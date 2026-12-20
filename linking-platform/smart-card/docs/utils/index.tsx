@@ -31,6 +31,7 @@ export const toAbsolutePath = (path: string = ''): string => {
 		if (current.indexOf('/docs') === -1) {
 			return sanitizeUrl(`${current}/docs/${path.replace('./', '')}`);
 		}
+		// @ts-expect-error - TS2769 - No overload matches this call.
 		return sanitizeUrl(path.replace(path[0], parent));
 	}
 	return sanitizeUrl(path);

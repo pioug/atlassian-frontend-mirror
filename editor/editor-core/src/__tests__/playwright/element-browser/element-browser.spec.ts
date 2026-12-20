@@ -73,6 +73,7 @@ test.describe('legacy Element Browser grid', () => {
 		await expect(firstItem).toBeFocused();
 		await expect(firstItem).toHaveAttribute('id', 'searched-item-0');
 		const columnCount = await cells.evaluateAll((elements) => {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const firstRowTop = elements[0].getBoundingClientRect().top;
 			return elements.filter((cell) => cell.getBoundingClientRect().top === firstRowTop).length;
 		});

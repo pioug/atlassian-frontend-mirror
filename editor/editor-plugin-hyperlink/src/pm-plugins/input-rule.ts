@@ -32,6 +32,7 @@ export function createLinkInputRule(
 	// Plain typed text (eg, typing 'www.google.com') should convert to a hyperlink
 	return createRule(regexp, (state: EditorState, match, start: number, end: number) => {
 		const { schema } = state;
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		if (state.doc.rangeHasMark(start, end, schema.marks.link)) {
 			return null;
 		}
@@ -127,6 +128,7 @@ export function createInputRulePlugin(
 			text = url;
 		}
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const tr = state.tr.replaceWith(start + prefix.length, end, schema.text(text, [markType]));
 
 		addLinkMetadata(state.selection, tr, {

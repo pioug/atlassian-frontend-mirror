@@ -27,8 +27,10 @@ export const panelTypes = (nodes: { [key: string]: NodeType }): NodeType[] => {
 	const { panel, panel_c1 } = nodes;
 
 	return expValEquals('platform_editor_nest_table_in_panel', 'isEnabled', true)
-		? [panel, panel_c1]
-		: [panel];
+		? // @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
+			[panel, panel_c1]
+		: // @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
+			[panel];
 };
 
 export const findPanel = (
@@ -132,12 +134,14 @@ export const handleCut = (
 	if (panelContentCheck(newState, oldState)) {
 		// Create a panel using oldState with an empty paragraph node
 		// and insert it in the same location when panel previously existed
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const emptyParagraph = schema.nodes.paragraph.create();
 		const oldPanelNode = findParentNode((node) => isPanel(node.type.name))(oldState.tr.selection);
 		const clonedPanelNode = oldPanelNode?.node.copy();
 		const panelNodeType = expValEquals('platform_editor_nest_table_in_panel', 'isEnabled', true)
 			? (oldPanelNode?.node.type ?? schema.nodes.panel)
 			: schema.nodes.panel;
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const newPanelNode = panelNodeType.create({ ...clonedPanelNode?.attrs }, emptyParagraph);
 		const endPos = oldState.tr.selection.$from.pos;
 
@@ -162,6 +166,7 @@ export const panelContentCheck = (newState: EditorState, oldState: EditorState):
 	const isParentTypePanel = findParentNodeOfType(panelTypes(newState.schema.nodes))(
 		oldState.tr.selection,
 	);
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const isparentTypeDecision = findParentNodeOfType(newState.schema.nodes.decisionList)(
 		oldState.tr.selection,
 	);

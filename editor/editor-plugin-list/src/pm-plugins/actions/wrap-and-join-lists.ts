@@ -86,6 +86,7 @@ function doWrapInList(
 ) {
 	let content = Fragment.empty;
 	for (let i = wrappers.length - 1; i >= 0; i--) {
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		content = Fragment.from(wrappers[i].type.create(wrappers[i].attrs, content));
 	}
 
@@ -103,6 +104,7 @@ function doWrapInList(
 
 	let found = 0;
 	for (let i = 0; i < wrappers.length; i++) {
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		if (wrappers[i].type === listType) {
 			found = i + 1;
 		}

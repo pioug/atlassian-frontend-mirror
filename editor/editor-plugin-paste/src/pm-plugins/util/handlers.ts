@@ -99,6 +99,7 @@ import {
 const insideExpand = (state: EditorState): boolean => {
 	const { expand, nestedExpand } = state.schema.nodes;
 
+	// @ts-expect-error TS2322: indexed values may be undefined with noUncheckedIndexedAccess.
 	return hasParentNodeOfType([expand, nestedExpand])(state.selection);
 };
 
@@ -196,11 +197,15 @@ export function handlePasteIntoTaskOrDecisionOrPanel(
 			'isEnabled',
 			true,
 		)
-			? hasParentNodeOfType([decisionItem, taskItem, panel, panel_c1].filter(Boolean))(
+			? // @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
+				hasParentNodeOfType([decisionItem, taskItem, panel, panel_c1].filter(Boolean))(
 					state.selection,
 				)
-			: hasParentNodeOfType([decisionItem, taskItem, panel])(state.selection);
+			: // @ts-expect-error TS2322: indexed values may be undefined with noUncheckedIndexedAccess.
+				hasParentNodeOfType([decisionItem, taskItem, panel])(state.selection);
+		// @ts-expect-error TS2322: indexed values may be undefined with noUncheckedIndexedAccess.
 		const selectionIsCodeBlock = hasParentNodeOfType([codeBlock])(state.selection);
+		// @ts-expect-error TS2322: indexed values may be undefined with noUncheckedIndexedAccess.
 		const selectionIsListItem = hasParentNodeOfType([listItem])(state.selection);
 		const panelNode = isSelectionInsidePanel(selection);
 		const selectionIsPanel = Boolean(panelNode);
@@ -273,7 +278,9 @@ export function handlePasteIntoTaskOrDecisionOrPanel(
 			selection instanceof TextSelection &&
 			Array.isArray(selectionMarks) &&
 			selectionMarks.length > 0 &&
+			// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 			hasOnlyNodesOfType(paragraph, text, emoji, mention, hardBreak)(slice) &&
+			// @ts-expect-error TS18048, TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 			(!codeMark.isInSet(selectionMarks) || anyMarkActive(state, codeMark)) // check if there is a code mark anywhere in the selection
 		) {
 			filters.push(applyTextMarksToSlice(schema, selection.$head.marks()));
@@ -321,8 +328,10 @@ export function handlePasteIntoTaskOrDecisionOrPanel(
 			'isEnabled',
 			true,
 		)
-			? selectionIsPanel && (panelNode?.type ?? panel).validContent(transformedSlice.content)
-			: selectionIsPanel && panel.validContent(transformedSlice.content);
+			? // @ts-expect-error TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
+				selectionIsPanel && (panelNode?.type ?? panel).validContent(transformedSlice.content)
+			: // @ts-expect-error TS18048: indexed values may be undefined with noUncheckedIndexedAccess.
+				selectionIsPanel && panel.validContent(transformedSlice.content);
 
 		// A task slice carrying its own open taskList wrapper would, on a plain replaceSelection,
 		// nest that wrapper inside the current item and add an extra taskList level. Unwrapping one
@@ -334,6 +343,7 @@ export function handlePasteIntoTaskOrDecisionOrPanel(
 		// Restrict the unwrap to a taskItem destination: its task content is schema-invalid inside a
 		// decisionItem (decisionList only accepts decisionItem), so decisionItem must fall through to
 		// the normal replaceSelection path.
+		// @ts-expect-error TS2322: indexed values may be undefined with noUncheckedIndexedAccess.
 		const pastingIntoTaskItem = hasParentNodeOfType([taskItem])(selection);
 		if (isOpenTaskListSlice && pastingIntoTaskItem && !selectionIsPanel) {
 			const unwrappedSlice = new Slice(
@@ -372,8 +382,10 @@ export function handlePasteIntoTaskOrDecisionOrPanel(
 				selectionIsPanel
 			) {
 				const parentNode = expValEquals('platform_editor_nest_table_in_panel', 'isEnabled', true)
-					? findParentNodeOfType([panel, panel_c1].filter(Boolean))(selection)
-					: findParentNodeOfType(panel)(selection);
+					? // @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
+						findParentNodeOfType([panel, panel_c1].filter(Boolean))(selection)
+					: // @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
+						findParentNodeOfType(panel)(selection);
 				if (selectionIsPanel && parentNode && isNodeEmpty(parentNode.node)) {
 					tr.insert(selection.$from.pos, transformedSlice.content).scrollIntoView();
 					// Place the cursor at the the end of the insersertion
@@ -421,7 +433,9 @@ export function handlePasteNonNestableBlockNodesIntoList(slice: Slice): Command 
 		const { orderedList, bulletList, listItem } = state.schema.nodes;
 
 		// Selected nodes
+		// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 		const selectionParentListItemNode = findParentNodeOfType(listItem)(selection);
+		// @ts-expect-error TS2322: indexed values may be undefined with noUncheckedIndexedAccess.
 		const selectionParentListNodeWithPos = findParentNodeOfType([bulletList, orderedList])(
 			selection,
 		);
@@ -490,6 +504,7 @@ export function handlePasteNonNestableBlockNodesIntoList(slice: Slice): Command 
 		// handle the insertion of the slice
 		if (
 			slice.content.firstChild?.type.name === 'blockquote' &&
+			// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 			contains(slice.content.firstChild, state.schema.nodes.listItem)
 		) {
 			insertSliceInsideBlockquote({ tr, slice });
@@ -512,6 +527,7 @@ export function handlePasteNonNestableBlockNodesIntoList(slice: Slice): Command 
 		}
 		const nodeAfterPastedContentResolvedPos = findParentNodeOfTypeClosestToPos(
 			tr.doc.resolve(mappedPositionOfNextListItem),
+			// @ts-expect-error TS2322: indexed values may be undefined with noUncheckedIndexedAccess.
 			[orderedList],
 		);
 
@@ -519,6 +535,7 @@ export function handlePasteNonNestableBlockNodesIntoList(slice: Slice): Command 
 		const originalParentOrderedListNodeOrder = selectionParentListNode?.attrs.order;
 		const numOfListItemsInOriginalList = findParentNodeOfTypeClosestToPos(
 			tr.doc.resolve(from - 1),
+			// @ts-expect-error TS2322: indexed values may be undefined with noUncheckedIndexedAccess.
 			[orderedList],
 		)?.node.childCount;
 
@@ -837,12 +854,14 @@ export function handlePastePreservingMarks(
 		const hasActiveCodeMark =
 			codeMark && codeMark.isInSet(selectionMarks) && anyMarkActive(state, codeMark);
 		const hasAnnotationMark = annotationMark && annotationMark.isInSet(selectionMarks);
+		// @ts-expect-error TS2322: indexed values may be undefined with noUncheckedIndexedAccess.
 		const selectionIsHeading = hasParentNodeOfType([heading])(state.selection);
 
 		// if the pasted data is one of the node types below
 		// we apply current selection marks to the pasted slice
 		if (
 			hasOnlyNodesOfType(
+				// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 				bulletList,
 				hardBreak,
 				heading,
@@ -1179,6 +1198,7 @@ export function handleMacroAutoConvert(
 export function handleCodeBlock(text: string): Command {
 	return (state, dispatch) => {
 		const { codeBlock } = state.schema.nodes;
+		// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 		if (text && hasParentNodeOfType(codeBlock)(state.selection)) {
 			const tr = closeHistory(state.tr);
 
@@ -1247,6 +1267,7 @@ const hasTopLevelExpand = (slice: Slice): boolean => {
 
 export function handleTableContentPasteInBodiedExtension(slice: Slice): Command {
 	return (state, dispatch) => {
+		// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 		const isInsideBodyExtension = hasParentNodeOfType(state.schema.nodes.bodiedExtension)(
 			state.selection,
 		);
@@ -1289,7 +1310,9 @@ export function handleNestedTablePaste(slice: Slice, isNestingTablesSupported?: 
 
 		if (sliceHasTable) {
 			// if slice has table - if pasting to deeply nested location place paste after top table
+			// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 			if (getParentOfTypeCount(schema.nodes.table)(selection.$from) > 1) {
+				// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 				const positionAfterTopTable = getPositionAfterTopParentNodeOfType(schema.nodes.table)(
 					selection.$from,
 				);
@@ -1327,6 +1350,7 @@ export function handleExpandPaste(slice: Slice): Command {
 			if (maybeNode.type === expand || maybeNode.type === nestedExpand) {
 				hasExpand = true;
 				try {
+					// @ts-expect-error TS18048: indexed values may be undefined with noUncheckedIndexedAccess.
 					return nestedExpand.createChecked(maybeNode.attrs, maybeNode.content, maybeNode.marks);
 				} catch {
 					tr = safeInsert(maybeNode, tr.selection.$to.pos)(tr);
@@ -1597,6 +1621,7 @@ export function handleParagraphBlockMarks(state: EditorState, slice: Slice): Sli
 		slice = unwrapContainerNodesWithBlockMarks(slice, schema, fontSize);
 	}
 
+	// @ts-expect-error TS2322: indexed values may be undefined with noUncheckedIndexedAccess.
 	const destinationListNode = findParentNodeOfType([bulletList, orderedList])(selection)?.node;
 	const currentNode = typeof $from.node === 'function' ? $from.node() : undefined;
 	const isInNormalTaskContext = currentNode?.type === taskItem || $from.parent.type === taskItem;
@@ -1672,6 +1697,7 @@ export function handleParagraphBlockMarks(state: EditorState, slice: Slice): Sli
 					paragraphMarks,
 					destinationBlockMarkAttrs,
 					shouldNormalizeFontSizeForTarget,
+					// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 					fontSize,
 				),
 			);
@@ -1785,7 +1811,8 @@ export function handleRichText(
 		const listContainerNodeTypes = [bulletList, orderedList];
 		const hasFontSize = !!fontSize;
 		const destinationListNode = hasFontSize
-			? findParentNodeOfType(listContainerNodeTypes)(selection)?.node
+			? // @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
+				findParentNodeOfType(listContainerNodeTypes)(selection)?.node
 			: undefined;
 		const destinationListFontSizeAttrs = hasFontSize
 			? getFirstParagraphBlockMarkAttrs(destinationListNode, fontSize)
@@ -1814,6 +1841,7 @@ export function handleRichText(
 
 		const sliceContentBlockquoteListNodes = doesSliceContainBlockquoteListNodes(
 			slice,
+			// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 			listContainerNodeTypes,
 		);
 
@@ -1848,8 +1876,10 @@ export function handleRichText(
 			'isEnabled',
 			true,
 		)
-			? findParentNodeOfType([panel, panel_c1].filter(Boolean))(tr.selection)
-			: findParentNodeOfType(panel)(tr.selection);
+			? // @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
+				findParentNodeOfType([panel, panel_c1].filter(Boolean))(tr.selection)
+			: // @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
+				findParentNodeOfType(panel)(tr.selection);
 		const isTargetPanelEmpty =
 			panelParentOverCurrentSelection && panelParentOverCurrentSelection.node?.content.size === 2;
 
@@ -1926,6 +1956,7 @@ export function handleRichText(
 		if (hasFontSize && (isSliceContentListNodes || sliceContentBlockquoteListNodes)) {
 			const containingList = findParentNodeOfTypeClosestToPos(
 				tr.selection.$from,
+				// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 				listContainerNodeTypes,
 			);
 			if (containingList) {
@@ -2071,6 +2102,7 @@ export function handlePasteIntoCaption(slice: Slice): Command {
 
 		const { caption } = state.schema.nodes;
 		const tr = state.tr;
+		// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 		if (hasParentNodeOfType(caption)(state.selection)) {
 			// We let PM replace the selection and it will insert as text where it can't place the node
 			// This is totally fine as caption is just a simple block that only contains inline contents
@@ -2113,7 +2145,9 @@ export function checkTaskListInList(state: EditorState, slice: Slice): boolean {
 export function checkIfSelectionInNestedList(state: EditorState): boolean {
 	const { selection, tr } = state;
 	const { orderedList, bulletList, listItem } = state.schema.nodes;
+	// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 	const selectionParentListItemNode = findParentNodeOfType(listItem)(selection);
+	// @ts-expect-error TS2322: indexed values may be undefined with noUncheckedIndexedAccess.
 	const selectionParentListNodeWithPos = findParentNodeOfType([bulletList, orderedList])(selection);
 
 	if (!selectionParentListItemNode || !selectionParentListNodeWithPos) {
@@ -2122,6 +2156,7 @@ export function checkIfSelectionInNestedList(state: EditorState): boolean {
 
 	const grandParentListNode = findParentNodeOfTypeClosestToPos(
 		tr.doc.resolve(selectionParentListNodeWithPos.pos),
+		// @ts-expect-error TS2322: indexed values may be undefined with noUncheckedIndexedAccess.
 		[bulletList, orderedList],
 	);
 	const selectionIsInNestedList = !!grandParentListNode;
@@ -2142,6 +2177,7 @@ export function handlePasteExpand(slice: Slice): Slice {
 			const children: PMNode[] = [];
 			if (node.attrs.title) {
 				children.push(
+					// @ts-expect-error TS18048: indexed values may be undefined with noUncheckedIndexedAccess.
 					node.type.schema.nodes.paragraph.createChecked(
 						undefined,
 						Fragment.from(node.type.schema.text(node.attrs.title)),

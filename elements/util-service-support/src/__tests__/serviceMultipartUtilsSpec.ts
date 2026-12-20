@@ -22,16 +22,19 @@ const makeMockMerosMultipartResult = (): AsyncGenerator<Part<MockContent, string
 		const parts: Part<MockContent, string>[] = [
 			{
 				json: true,
+				// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 				body: { author: mockAuthorNames[0] },
 				headers: { 'content-type': 'application/json' },
 			},
 			{
 				json: true,
+				// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 				body: { author: mockAuthorNames[1] },
 				headers: { 'content-type': 'application/json' },
 			},
 			{
 				json: true,
+				// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 				body: { author: mockAuthorNames[2] },
 				headers: { 'content-type': 'application/json' },
 			},

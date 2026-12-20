@@ -96,6 +96,7 @@ const createHandleTooltip = ({
 
 	return new VanillaTooltip(
 		anchor,
+		// @ts-expect-error TS2769: current noUncheckedIndexedAccess diagnostic.
 		intl.formatMessage(resizeHandleMessage[nodeName]),
 		// Let the tooltip generate its own id.
 		undefined,

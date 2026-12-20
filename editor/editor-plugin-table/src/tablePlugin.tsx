@@ -764,13 +764,16 @@ const tablePlugin: TablePlugin = ({ config, api }) => {
 									let { tr } = state;
 									// If the cursor is inside a table
 									if (
+										// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 										hasParentNodeOfType(state.schema.nodes.table)(state.selection) &&
 										options?.tableOptions?.allowNestedTables
 									) {
 										// If trying to nest deeper than one level, we insert the table after the top table
+										// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 										if (getParentOfTypeCount(state.schema.nodes.table)(state.selection.$from) > 1) {
 											// Nesting is too deep insert table after the top parent table
 											const positionAfterTopTable = getPositionAfterTopParentNodeOfType(
+												// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 												state.schema.nodes.table,
 											)(state.selection.$from);
 											tr = safeInsert(tableNode, positionAfterTopTable)(tr);

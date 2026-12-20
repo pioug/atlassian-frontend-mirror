@@ -80,6 +80,7 @@ const convertTaskItemToBlockTaskItem = (
 	return createBlockTaskItem({
 		attrs: node.attrs,
 		content: node.content,
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		marks: [fontSize.create(smallTextAttrs)],
 		schema,
 	});
@@ -101,6 +102,7 @@ const addSmallTextToBlockTaskItem = (
 					child.content,
 					child.marks
 						.filter((mark) => mark.type !== fontSize)
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						.concat(fontSize.create(smallTextAttrs)),
 				),
 			);
@@ -129,6 +131,7 @@ const normalizeBlockTaskItemToTaskItems = (node: PMNode, schema: Schema): PMNode
 		const transformedContent: PMNode[] = [];
 		node.content.forEach((paragraphNode) => {
 			transformedContent.push(
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				taskItem.create(
 					{
 						localId: uuid.generate(),
@@ -178,6 +181,7 @@ export const normalizeNodeForTaskTextSize = (
 		node.content.forEach((child) => {
 			transformedChildren.push(...normalizeNodeForTaskTextSize(child, schema, smallTextAttrs));
 		});
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		return [taskList.create(node.attrs, transformedChildren)];
 	}
 

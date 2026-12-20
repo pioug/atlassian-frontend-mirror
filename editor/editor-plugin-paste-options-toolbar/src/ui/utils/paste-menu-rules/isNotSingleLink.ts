@@ -9,9 +9,11 @@ const isUrlOnlyLinkTextNode = (node: PMNode): boolean => {
 	if (!node.isText) {
 		return false;
 	}
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	if (node.marks.length !== 1 || node.marks[0].type.name !== 'link') {
 		return false;
 	}
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const href: string = node.marks[0].attrs?.href ?? '';
 
 	// Check if the text content is a URL
@@ -85,14 +87,17 @@ const containsExactlyOneMeaningfulLeaf = (
 	}
 
 	const [child] = children;
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	if (isSupportedLeaf(child)) {
 		return true;
 	}
 
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	if (!transparentSingleChildContainerNodeTypes.has(child.type.name)) {
 		return false;
 	}
 
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	return containsExactlyOneMeaningfulLeaf(child.content, isSupportedLeaf);
 };
 

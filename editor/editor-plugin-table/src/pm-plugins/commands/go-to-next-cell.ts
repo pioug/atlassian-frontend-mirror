@@ -48,6 +48,7 @@ export const goToNextCell =
 
 		const map = TableMap.get(table.node);
 		const { tableCell, tableHeader } = state.schema.nodes;
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		// Ignored via go/ees005
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 		const cell = findParentNodeOfType([tableCell, tableHeader])(state.selection)!;

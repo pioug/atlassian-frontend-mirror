@@ -16,6 +16,7 @@ export function getScreenReaderText(
 	intl: IntlShape,
 ): string | undefined {
 	if (items.length && selectedIndex > -1) {
+		// @ts-expect-error - TS2339 - Property 'lastViewedDate' does not exist on type 'LinkSearchListItemData | undefined'.
 		const { name, container, lastUpdatedDate, lastViewedDate } = items[selectedIndex];
 
 		const date = transformTimeStamp(intl, lastViewedDate, lastUpdatedDate);

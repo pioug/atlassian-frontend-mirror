@@ -73,6 +73,7 @@ export const updateAnnotationIdCounts = (
 
 	const ranges = getDirtyTopLevelRanges(tr, tr.doc);
 	const isWholeDoc =
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		ranges.length === 1 && ranges[0].from === 0 && ranges[0].to === tr.doc.content.size;
 
 	if (isWholeDoc) {

@@ -34,10 +34,12 @@ export class ZoomLevel {
 	}
 
 	get min(): number {
+		// @ts-expect-error - TS2322 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		return this.zoomLevels[0];
 	}
 
 	get max(): number {
+		// @ts-expect-error - TS2322 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		return this.zoomLevels.slice(-1)[0];
 	}
 

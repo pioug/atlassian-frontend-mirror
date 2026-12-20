@@ -439,9 +439,11 @@ export default class ReactSerializer implements Serializer<JSX.Element> {
 		const childNodes = this.getChildNodes(fragment, !parentInfo?.path.length);
 		const serializeChild = (index: number) => {
 			const node = childNodes[index];
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			if (isTextWrapper(node)) {
 				return this.serializeTextWrapper(node.content, { index, parentInfo });
 			}
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			return this.serializeFragmentChild(node, { index, parentInfo });
 		};
 		return this.renderNode(
@@ -517,6 +519,7 @@ export default class ReactSerializer implements Serializer<JSX.Element> {
 			),
 			nodeKey,
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				parentIsIncompleteTask,
 				path: [...currentPath, node],
 				pos: this.startPos,
@@ -928,6 +931,7 @@ export default class ReactSerializer implements Serializer<JSX.Element> {
 	private getHardBreakProps(node: Node, path: Array<Node> = []) {
 		let forceNewLine = false;
 
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		const parentNode: Node | null = path.length > 0 ? path[path.length - 1] : null;
 
 		if (parentNode && parentNode.lastChild === node) {
@@ -1029,6 +1033,7 @@ export default class ReactSerializer implements Serializer<JSX.Element> {
 
 	private headingAnchorSupported(path: Array<Node> = []): boolean {
 		const isImmediateParent = (path: Array<Node>, nodeName: string): boolean => {
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			return path.length > 0 && path[path.length - 1].type.name === nodeName;
 		};
 
@@ -1064,6 +1069,7 @@ export default class ReactSerializer implements Serializer<JSX.Element> {
 			};
 		}
 
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const nestedHeaderIds = findChildrenByType(node, node.type.schema.nodes.heading).map(
 			({ node }) => this.getHeadingId(node, this.expandHeadingIds),
 		);

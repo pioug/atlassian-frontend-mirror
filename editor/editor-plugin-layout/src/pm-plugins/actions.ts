@@ -148,9 +148,11 @@ export const createMultiColumnLayoutSection = (state: EditorState, numberOfColum
 		Array.from(
 			{ length: numberOfColumns },
 			() =>
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				layoutColumn.createAndFill({ width: EVEN_DISTRIBUTED_COL_WIDTHS[numberOfColumns] }) as Node,
 		),
 	);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	return layoutSection.createAndFill(undefined, columns) as Node;
 };
 
@@ -159,10 +161,13 @@ export const createDefaultLayoutSection = (state: EditorState) => {
 
 	// create a 50-50 layout by default
 	const columns = Fragment.fromArray([
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		layoutColumn.createAndFill({ width: 50 }) as Node,
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		layoutColumn.createAndFill({ width: 50 }) as Node,
 	]);
 
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	return layoutSection.createAndFill(undefined, columns) as Node;
 };
 
@@ -205,6 +210,7 @@ function addColumn(schema: Schema, pos: number) {
 		tr.replaceWith(
 			tr.mapping.map(pos),
 			tr.mapping.map(pos),
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			schema.nodes.layoutColumn.createAndFill(undefined) as Node,
 		);
 	};
@@ -667,6 +673,7 @@ const insertLayoutColumnAt =
 		}
 
 		const { layoutColumn } = tr.doc.type.schema.nodes;
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const newColumn = layoutColumn.createAndFill({ width: redistributedWidths[insertIndex] });
 		if (!newColumn) {
 			return null;

@@ -179,6 +179,7 @@ const resolveTagAnchorPos = (doc: PMNode, from: number, to: number): number => {
 		const chars = buildCharsByOffset(node);
 		for (let offset = contentFrom - blockStart; offset < contentTo - blockStart; offset++) {
 			const char = chars[offset];
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			if (char === null || !isWhitespaceChar(char)) {
 				visibleEdge = blockStart + offset;
 				break;

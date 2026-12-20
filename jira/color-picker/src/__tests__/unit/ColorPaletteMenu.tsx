@@ -65,6 +65,7 @@ describe('ColorPaletteMenu', () => {
 			expect(redOption).toHaveAttribute('aria-checked', 'false');
 
 			// onClick - on red color
+			// @ts-expect-error - TS2345 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			await userEvent.click(redOption);
 			expect(mockFn).toHaveBeenCalledTimes(1);
 			expect(mockFn).toHaveBeenCalledWith(expect.anything(), 'red', undefined);

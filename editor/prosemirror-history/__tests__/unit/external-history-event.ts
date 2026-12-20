@@ -1352,6 +1352,7 @@ describe('external history event: atomic external undo', () => {
 		expect(after.doc).toEqualDocument(doc(p('hello'), p('wo!rld')));
 		expect(undoDepth(after)).toBe(0);
 		expect(redoDepth(after)).toBe(1);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(succeeded('undo'));
 	});
 
@@ -1371,6 +1372,7 @@ describe('external history event: atomic external undo', () => {
 		expect(after.doc).toEqualDocument(doc(p('hlo')));
 		expect(undoDepth(after)).toBe(0);
 		expect(redoDepth(after)).toBe(0);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('undo', 'required-step-unmappable'));
 	});
 
@@ -1386,6 +1388,7 @@ describe('external history event: atomic external undo', () => {
 		expect(handled).toBe(true);
 		expect(after.doc).toEqualDocument(doc(p('tail')));
 		expect(undoDepth(after)).toBe(0);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('undo', 'required-step-unmappable'));
 	});
 
@@ -1402,6 +1405,7 @@ describe('external history event: atomic external undo', () => {
 		expect(handled).toBe(true);
 		expect(after.doc).toEqualDocument(doc(p('ho')));
 		expect(undoDepth(after)).toBe(0);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('undo', 'required-step-unmappable'));
 	});
 
@@ -1422,6 +1426,7 @@ describe('external history event: atomic external undo', () => {
 		expect(handled).toBe(true);
 		expect(after.doc).toEqualDocument(doc(p('ad')));
 		expect(undoDepth(after)).toBe(0);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('undo', 'mapped-step-failed'));
 	});
 
@@ -1444,6 +1449,7 @@ describe('external history event: atomic external undo', () => {
 		// `RangeError: Invalid content for node blockquote` straight out of the undo command.
 		expect(after.doc).toEqualDocument(doc(blockquote(p('x'))));
 		expect(undoDepth(after)).toBe(0);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('undo', 'mapped-step-failed'));
 	});
 
@@ -1463,6 +1469,7 @@ describe('external history event: atomic external undo', () => {
 		expect(handled).toBe(true);
 		expect(after.doc).toEqualDocument(doc(code_block()('ab')));
 		expect(undoDepth(after)).toBe(0);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('undo', 'mapped-step-failed'));
 	});
 
@@ -1490,11 +1497,16 @@ describe('external history event: atomic external undo', () => {
 		// `true` keeps the browser's own DOM undo from running on top of ours.
 		expect(handled).toBe(true);
 		expect(dispatched).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dispatched[0].steps).toHaveLength(0);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dispatched[0].docChanged).toBe(false);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dispatched[0].getMeta('addToHistory')).toBe(false);
 		// No history meta, so nothing moves between branches.
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dispatched[0].getMeta(historyKey)).toBeUndefined();
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('undo', 'required-step-unmappable'));
 	});
 
@@ -1509,6 +1521,7 @@ describe('external history event: atomic external undo', () => {
 
 		expect(after.doc).toEqualDocument(doc(p('hlo')));
 		expect(undoDepth(after)).toBe(0);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('undo', 'required-step-unmappable'));
 	});
 
@@ -1523,6 +1536,7 @@ describe('external history event: atomic external undo', () => {
 		expect(after.doc).toEqualDocument(doc(p('a1')));
 		expect(undoDepth(after)).toBe(1);
 		// A human event carries no external metadata, so no outcome is reported for it.
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toBeUndefined();
 	});
 });
@@ -1543,6 +1557,7 @@ describe('external history event: atomic external redo', () => {
 		expect(after.doc).toEqualDocument(doc(p('heXYllo'), p('wo!rld')));
 		expect(undoDepth(after)).toBe(1);
 		expect(redoDepth(after)).toBe(0);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(succeeded('redo'));
 	});
 
@@ -1560,6 +1575,7 @@ describe('external history event: atomic external redo', () => {
 		expect(after.doc).toEqualDocument(doc(p('o')));
 		expect(redoDepth(after)).toBe(0);
 		expect(undoDepth(after)).toBe(0);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('redo', 'required-step-unmappable'));
 	});
 
@@ -1575,6 +1591,7 @@ describe('external history event: atomic external redo', () => {
 		expect(handled).toBe(true);
 		expect(after.doc).toEqualDocument(doc(p('tail')));
 		expect(redoDepth(after)).toBe(0);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('redo', 'required-step-unmappable'));
 	});
 
@@ -1590,6 +1607,7 @@ describe('external history event: atomic external redo', () => {
 		expect(handled).toBe(true);
 		expect(after.doc).toEqualDocument(doc(p()));
 		expect(redoDepth(after)).toBe(0);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('redo', 'required-step-unmappable'));
 	});
 
@@ -1612,6 +1630,7 @@ describe('external history event: atomic external redo', () => {
 		expect(handled).toBe(true);
 		expect(after.doc).toEqualDocument(doc(ul(li(p('x')))));
 		expect(redoDepth(after)).toBe(0);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('redo', 'mapped-step-failed'));
 	});
 
@@ -1630,6 +1649,7 @@ describe('external history event: atomic external redo', () => {
 		expect(handled).toBe(true);
 		expect(after.doc).toEqualDocument(doc(blockquote(p('x'))));
 		expect(redoDepth(after)).toBe(0);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('redo', 'mapped-step-failed'));
 	});
 
@@ -1654,6 +1674,7 @@ describe('external history event: atomic external redo', () => {
 		expect(handled).toBe(true);
 		expect(after.doc).toEqualDocument(doc(code_block()('ab')));
 		expect(redoDepth(after)).toBe(0);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('redo', 'mapped-step-failed'));
 	});
 
@@ -1681,10 +1702,15 @@ describe('external history event: atomic external redo', () => {
 
 		expect(handled).toBe(true);
 		expect(dispatched).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dispatched[0].steps).toHaveLength(0);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dispatched[0].docChanged).toBe(false);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dispatched[0].getMeta('addToHistory')).toBe(false);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dispatched[0].getMeta(historyKey)).toBeUndefined();
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('redo', 'required-step-unmappable'));
 	});
 
@@ -1720,6 +1746,7 @@ describe('external history event: atomic external redo', () => {
 
 		expect(after.doc).toEqualDocument(doc(p('hlo')));
 		expect(undoDepth(after)).toBe(0);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('undo', 'required-step-unmappable'));
 	});
 
@@ -1799,6 +1826,7 @@ describe('external history event: a blocked operation during a history slice', (
 
 		const { dispatched, state: after } = runCommand(state, undo);
 
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('undo', 'required-step-unmappable'));
 		expect(undoDepth(after)).toBe(0);
 		expect(historyStateOf(after).historySliceActive).toBe(before.historySliceActive);
@@ -2052,6 +2080,7 @@ describe('external history event: compression keeps an unmappable event refused'
 
 	it('still refuses the undo after an explicit compression', () => {
 		const state = stateWithUnmappableTail();
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(runCommand(state, undo).dispatched[0])).toEqual(
 			blocked('undo', 'required-step-unmappable'),
 		);
@@ -2062,6 +2091,7 @@ describe('external history event: compression keeps an unmappable event refused'
 		expect(handled).toBe(true);
 		expect(after.doc).toEqualDocument(doc(p('aXb')));
 		expect(undoDepth(after)).toBe(0);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('undo', 'required-step-unmappable'));
 	});
 
@@ -2087,6 +2117,7 @@ describe('external history event: compression keeps an unmappable event refused'
 		expect(after.doc).toEqualDocument(doc(p('cYdZ')));
 		expect(undoDepth(after)).toBe(1);
 		expect(bookmarkCount(after)).toBe(1);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('undo', 'required-step-unmappable'));
 		// The human event below is intact and is the next thing undone, on its own.
 		expect(command(after, undo).doc).toEqualDocument(doc(p('cYd')));
@@ -2100,6 +2131,7 @@ describe('external history event: compression keeps an unmappable event refused'
 
 		expect(after.doc).toEqualDocument(doc(p('aXb')));
 		expect(undoDepth(after)).toBe(0);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('undo', 'required-step-unmappable'));
 	});
 
@@ -2135,6 +2167,7 @@ describe('external history event: compression keeps an unmappable event refused'
 		const { dispatched, state: after } = runCommand(state, undo);
 		expect(after.doc).toEqual(state.doc);
 		expect(undoDepth(after)).toBe(0);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('undo', 'required-step-unmappable'));
 	});
 
@@ -2150,6 +2183,7 @@ describe('external history event: compression keeps an unmappable event refused'
 		// Deletes across the position the second insert would go back to, but not the first.
 		state = applyBuiltRemote(state, (tr) => tr.delete(3, 6));
 		expect(state.doc).toEqualDocument(doc(p('he')));
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(runCommand(state, redo).dispatched[0])).toEqual(
 			blocked('redo', 'required-step-unmappable'),
 		);
@@ -2159,6 +2193,7 @@ describe('external history event: compression keeps an unmappable event refused'
 
 		expect(after.doc).toEqualDocument(doc(p('he')));
 		expect(redoDepth(after)).toBe(0);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(dispatched[0])).toEqual(blocked('redo', 'required-step-unmappable'));
 	});
 });
@@ -2187,6 +2222,7 @@ describe('external history event: a refused event does not wedge the stack', () 
 		// Second press: the human typing beneath it is undone.
 		const second = runCommand(first.state, undo);
 
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(outcomeOf(second.dispatched[0])).toBeUndefined();
 		expect(second.state.doc).not.toBe(state.doc);
 		expect(undoDepth(second.state)).toBe(0);

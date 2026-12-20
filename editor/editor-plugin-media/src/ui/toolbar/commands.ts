@@ -41,8 +41,10 @@ export const DEFAULT_BORDER_SIZE = 2;
 export const getNodeType = (state: EditorState): 'mediaInline' | 'mediaSingle' => {
 	const { mediaSingle, mediaInline } = state.schema.nodes;
 	return isSelectionMediaSingleNode(state)
-		? (mediaSingle.name as 'mediaSingle')
-		: (mediaInline.name as 'mediaInline');
+		? // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+			(mediaSingle.name as 'mediaSingle')
+		: // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+			(mediaInline.name as 'mediaInline');
 };
 
 export const changeInlineToMediaCard =
@@ -62,11 +64,13 @@ export const changeInlineToMediaCard =
 		}
 
 		const { id, type, collection } = selectedNode.attrs;
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const mediaNode = media.createChecked({
 			id,
 			type,
 			collection,
 		});
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const group = mediaGroup.createChecked({}, mediaNode);
 
 		const parent = findParentNodeClosestToPos(state.selection.$from, (node) => {
@@ -133,12 +137,14 @@ export const changeMediaCardToInline =
 			return false;
 		}
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const mediaInlineNode = mediaInline.create({
 			id: selectedNode.attrs.id,
 			collection: selectedNode.attrs.collection,
 		});
 		const space = state.schema.text(' ');
 		const content = Fragment.from([mediaInlineNode, space]);
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const node = paragraph.createChecked({}, content);
 
 		const nodePos = state.tr.doc.resolve(state.selection.from).start();
@@ -233,7 +239,8 @@ export const toggleBorderMark =
 			.concat(
 				borderMark
 					? []
-					: state.schema.marks.border.create({
+					: // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+						state.schema.marks.border.create({
 							color: DEFAULT_BORDER_COLOR,
 							size: DEFAULT_BORDER_SIZE,
 						}),
@@ -300,6 +307,7 @@ export const setBorderMark =
 		const size = attrs.size ?? borderMark?.size ?? DEFAULT_BORDER_SIZE;
 		const marks = node.marks
 			.filter((m) => m.type.name !== 'border')
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			.concat(state.schema.marks.border.create({ color, size }));
 
 		const tr = state.tr.setNodeMarkup(pos, node.type, node.attrs, marks);
@@ -414,6 +422,7 @@ export const changeMediaSingleToMediaInline =
 			return false;
 		}
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const mediaInlineNode = mediaInline.create(
 			{
 				...mediaNode.attrs,
@@ -426,6 +435,7 @@ export const changeMediaSingleToMediaInline =
 		const space = state.schema.text(' ');
 		const content = Fragment.from([mediaInlineNode, space]);
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const node = paragraph.createChecked({}, content);
 
 		const { from } = state.selection;

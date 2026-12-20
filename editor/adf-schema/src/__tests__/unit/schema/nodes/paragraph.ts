@@ -66,7 +66,9 @@ describe(`${packageName}/schema paragraph node`, () => {
 		const mark = schema.marks.fontSize.create({ fontSize: 'small' });
 		const node = schema.nodes.paragraph.create({}, [], [mark]);
 		expect(node.marks).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(node.marks[0].type.name).toBe('fontSize');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(node.marks[0].attrs.fontSize).toBe('small');
 	});
 
@@ -97,7 +99,9 @@ describe(`${packageName}/schema paragraph node`, () => {
 		const parsedDoc = fromHTML(html, schema);
 		const parsedParagraph = parsedDoc.firstChild!;
 		expect(parsedParagraph.marks).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(parsedParagraph.marks[0].type.name).toBe('fontSize');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(parsedParagraph.marks[0].attrs.fontSize).toBe('small');
 	});
 });

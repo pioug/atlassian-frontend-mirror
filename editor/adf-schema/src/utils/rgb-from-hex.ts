@@ -8,8 +8,11 @@ export const rgbFromHex = (input: string): RGB | null => {
 	return result === null
 		? null
 		: {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				r: parseInt(result[1], 16),
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				g: parseInt(result[2], 16),
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				b: parseInt(result[3], 16),
 			};
 };

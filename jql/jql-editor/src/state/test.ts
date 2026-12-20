@@ -98,12 +98,15 @@ describe('opening rich node suggestions', () => {
 			team: 'team',
 		}[type];
 		const prefix = `"${fieldName}" =${space}`;
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		const node = schema.nodes[type].create(
 			{ id: '123', name: 'Example', fieldName },
 			schema.text('123'),
 		);
+		// @ts-expect-error - TS18048 - 'schema.nodes.doc' is possibly 'undefined'.
 		const doc = schema.nodes.doc.create(
 			undefined,
+			// @ts-expect-error - TS18048 - 'schema.nodes.paragraph' is possibly 'undefined'.
 			schema.nodes.paragraph.create(undefined, [schema.text(prefix), node]),
 		);
 		const nodePos = prefix.length + 1;
@@ -331,6 +334,7 @@ describe('getAutocompleteOptions', () => {
 					...initialState.autocomplete.options,
 					tokens: [
 						{
+							// @ts-expect-error - TS2345 - Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
 							id: getAutocompleteOptionId(multipleTokens.values[1]),
 							name: multipleTokens.values[1],
 							value: multipleTokens.values[1],
@@ -340,6 +344,7 @@ describe('getAutocompleteOptions', () => {
 							type: 'keyword',
 						},
 						{
+							// @ts-expect-error - TS2345 - Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
 							id: getAutocompleteOptionId(multipleTokens.values[2]),
 							name: multipleTokens.values[2],
 							value: multipleTokens.values[2],

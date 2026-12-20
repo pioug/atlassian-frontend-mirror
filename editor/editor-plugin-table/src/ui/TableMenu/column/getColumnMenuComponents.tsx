@@ -51,6 +51,7 @@ export const getColumnMenuComponents = ({
 			{
 				type: COLUMN_MENU.type,
 				key: COLUMN_MENU.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: COLUMN_SECTION_RANK[COLUMN_TOGGLE_SECTION.key],
 			},
 		],
@@ -63,8 +64,10 @@ export const getColumnMenuComponents = ({
 		key: HEADER_COLUMN_TOGGLE_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: COLUMN_TOGGLE_SECTION.type,
 				key: COLUMN_TOGGLE_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: COLUMN_TOGGLE_SECTION_RANK[HEADER_COLUMN_TOGGLE_ITEM.key],
 			},
 		],
@@ -79,6 +82,7 @@ export const getColumnMenuComponents = ({
 			{
 				type: COLUMN_MENU.type,
 				key: COLUMN_MENU.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: COLUMN_SECTION_RANK[COLUMN_BACKGROUND_SECTION.key],
 			},
 		],
@@ -95,6 +99,7 @@ export const getColumnMenuComponents = ({
 			{
 				type: COLUMN_MENU.type,
 				key: COLUMN_MENU.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: COLUMN_SECTION_RANK[COLUMN_SORT_SECTION.key],
 			},
 		],
@@ -107,8 +112,10 @@ export const getColumnMenuComponents = ({
 		key: SORT_INCREASING_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: COLUMN_SORT_SECTION.type,
 				key: COLUMN_SORT_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: COLUMN_SORT_SECTION_RANK[SORT_INCREASING_ITEM.key],
 			},
 		],
@@ -119,8 +126,10 @@ export const getColumnMenuComponents = ({
 		key: SORT_DECREASING_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: COLUMN_SORT_SECTION.type,
 				key: COLUMN_SORT_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: COLUMN_SORT_SECTION_RANK[SORT_DECREASING_ITEM.key],
 			},
 		],
@@ -135,6 +144,7 @@ export const getColumnMenuComponents = ({
 			{
 				type: COLUMN_MENU.type,
 				key: COLUMN_MENU.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: COLUMN_SECTION_RANK[COLUMN_ADD_SECTION.key],
 			},
 		],
@@ -147,8 +157,10 @@ export const getColumnMenuComponents = ({
 		key: ADD_COLUMN_LEFT_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: COLUMN_ADD_SECTION.type,
 				key: COLUMN_ADD_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: COLUMN_ADD_SECTION_RANK[ADD_COLUMN_LEFT_ITEM.key],
 			},
 		],
@@ -159,8 +171,10 @@ export const getColumnMenuComponents = ({
 		key: MOVE_COLUMN_LEFT_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: COLUMN_ADD_SECTION.type,
 				key: COLUMN_ADD_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: COLUMN_ADD_SECTION_RANK[MOVE_COLUMN_LEFT_ITEM.key],
 			},
 		],
@@ -171,8 +185,10 @@ export const getColumnMenuComponents = ({
 		key: MOVE_COLUMN_RIGHT_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: COLUMN_ADD_SECTION.type,
 				key: COLUMN_ADD_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: COLUMN_ADD_SECTION_RANK[MOVE_COLUMN_RIGHT_ITEM.key],
 			},
 		],
@@ -187,6 +203,7 @@ export const getColumnMenuComponents = ({
 			{
 				type: COLUMN_MENU.type,
 				key: COLUMN_MENU.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: COLUMN_SECTION_RANK[COLUMN_DANGER_SECTION.key],
 			},
 		],

@@ -296,11 +296,13 @@ describe('getApprovedLinkDraftPrompt', () => {
 				ENTRIES[1],
 			];
 
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			expect(fromQuery(query, PROMPT, entries)).toBeUndefined();
 			expect(
 				fromQuery(
 					'rovoChatPathway=chat&rovoChatPrompt=What+should+I+focus+on+today%3F',
 					undefined,
+					// @ts-expect-error - TS2345 - Argument type is not assignable.
 					entries,
 				),
 			).toBe('What should I focus on today?');

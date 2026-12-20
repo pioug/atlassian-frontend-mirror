@@ -287,6 +287,7 @@ const rule: Rule.RuleModule = {
 						node.callee.property.type === AST_NODE_TYPES.Identifier &&
 						node.callee.property.name === 'use' &&
 						node.arguments.length > 0 &&
+						// @ts-expect-error - TS2532 - Object is possibly undefined.
 						node.arguments[0].type === AST_NODE_TYPES.ObjectExpression
 					) {
 						testUseCalls.push(node);

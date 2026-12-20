@@ -40,6 +40,7 @@ const getSecurityHeader = (call: MockFetchResponse) => {
 	if (typeof data === 'string') {
 		return undefined;
 	}
+	// @ts-expect-error - TS18048 - 'data' is possibly 'undefined'.
 	return data.headers[defaultSecurityHeader];
 };
 
@@ -335,6 +336,7 @@ describe('MentionResource', () => {
 			const resource = new MentionResource(apiConfig);
 			resource.subscribe('test1', undefined, undefined, undefined, (mentions) => {
 				expect(mentions).toHaveLength(1);
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(mentions[0].lozenge).toEqual('APP');
 
 				done();

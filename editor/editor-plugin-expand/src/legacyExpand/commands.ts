@@ -205,6 +205,7 @@ export const createExpandNode = (state: EditorState): PMNode | null => {
 
 	const expandType = isSelectionInTable || isSelectionInExpand ? nestedExpand : expand;
 
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	return expandType.createAndFill({});
 };
 

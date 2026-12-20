@@ -75,6 +75,7 @@ export const hasMergedCellsInBetween =
 		const mergedCellsInRectArr = indexes.map((index) => getMergedCellsInRect(index, type));
 
 		// Currently only support 2 indexes, but we can extend this to support more indexes in the future.
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		return mergedCellsInRectArr[0].some((cell) => mergedCellsInRectArr[1].includes(cell));
 	};
 
@@ -205,6 +206,7 @@ export const checkEdgeHasMergedCells = (
 		const prevSelectionSet = map[minIndex - 1];
 		const minSelectionSet = map[minIndex];
 		for (let i = 0; i < lengthLimiter; i++) {
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			if (prevSelectionSet[i] === minSelectionSet[i]) {
 				isTopSideHaveMergedCells = true;
 				break;
@@ -217,6 +219,7 @@ export const checkEdgeHasMergedCells = (
 		const maxSelectionSet = map[maxIndex];
 
 		for (let i = 0; i < lengthLimiter; i++) {
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			if (afterSelectionSet[i] === maxSelectionSet[i]) {
 				isBottomSideHaveMergedCells = true;
 				break;

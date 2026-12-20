@@ -13,6 +13,7 @@ const Example = (): React.JSX.Element => {
 				options={exampleOptions}
 				isMulti
 				isDisabled={true}
+				/* @ts-expect-error - TS2322 - Type 'OptionData | undefined' is not assignable to type 'OptionData'. */
 				defaultValue={[exampleOptions[27], exampleOptions[37]]}
 			/>
 		</IntlProvider>

@@ -396,6 +396,7 @@ export const changeColumnWidthByStep =
 		if (ariaNotify && getIntl) {
 			ariaNotify(
 				getIntl().formatMessage(messages.changedColumnWidth, {
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					width: Math.floor(newResizeState.cols[colIndex].width),
 				}),
 			);

@@ -163,6 +163,7 @@ const removeInlineCommentFromNode = (
 
 		tr.removeNodeMark(
 			from,
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			annotationMarkType.create({
 				id,
 				type: AnnotationTypes.INLINE_COMMENT,
@@ -207,6 +208,7 @@ export const removeInlineCommentNearSelection =
 		tr.removeMark(
 			$from.start(),
 			$from.end(),
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			annotationMarkType.create({
 				id,
 				type: AnnotationTypes.INLINE_COMMENT,

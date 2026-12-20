@@ -32,6 +32,7 @@ const Example = (): React.JSX.Element => {
 						onChange={console.log}
 						onInputChange={onInputChange}
 						isMulti
+						/* @ts-expect-error - TS2322 - Type 'OptionData | undefined' is not assignable to type 'OptionData'. */
 						defaultValue={[options[0], options[1]]}
 						groupByTypeOrder={['team', 'group']}
 						autoFocus

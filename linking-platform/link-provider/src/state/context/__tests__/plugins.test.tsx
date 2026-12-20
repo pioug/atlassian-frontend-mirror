@@ -48,6 +48,7 @@ describe('nested provider plugins', () => {
 		});
 		expect(parent.resolve).toHaveBeenCalledTimes(1);
 		expect(child.resolve).not.toHaveBeenCalled();
+		// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 		expect(result.current.remix?.open).toBe(parent.resolve.mock.results[0].value.remix.open);
 	});
 
@@ -76,6 +77,7 @@ describe('nested provider plugins', () => {
 				</SmartCardProvider>
 			),
 		});
+		// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 		expect(result.current.remix?.open).toBe(parent.resolve.mock.results[0].value.remix.open);
 		expect(parent.render).toHaveBeenCalledTimes(1);
 	});
@@ -99,6 +101,7 @@ describe('nested provider plugins', () => {
 				),
 			});
 			expect(result.current.remix?.open).toBe(
+				// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 				hasParent ? parent.resolve.mock.results[0].value.remix.open : undefined,
 			);
 			expect(child.resolve).not.toHaveBeenCalled();

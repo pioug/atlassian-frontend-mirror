@@ -12,6 +12,7 @@ export const applyMarks = (
 	for (const mark of marks) {
 		// ignore marks with unknown type
 		if (markSerializers[mark.type.name]) {
+			// @ts-expect-error TS2722: current noUncheckedIndexedAccess diagnostic.
 			output = markSerializers[mark.type.name]({ mark, text: output, context });
 		}
 	}

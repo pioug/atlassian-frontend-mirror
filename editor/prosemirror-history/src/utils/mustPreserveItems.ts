@@ -15,6 +15,7 @@ export function mustPreserveItems(state: EditorState): boolean {
 		cachedPreserveItemsPlugins = plugins;
 		for (let i = 0; i < plugins.length; i++) {
 			// To match existing behaviour of prosemirror-history
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			if ((plugins[i].spec as any).historyPreserveItems) {
 				cachedPreserveItems = true;

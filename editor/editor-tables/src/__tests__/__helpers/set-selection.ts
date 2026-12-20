@@ -16,6 +16,7 @@ export function setSelectionTransform(
 	if (refs) {
 		// Collapsed selection.
 		if (positionExists(refs['<>'])) {
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			tr.setSelection(TextSelection.create(tr.doc, refs['<>']));
 			// Expanded selection
 		} else if (positionExists(refs['<']) || positionExists(refs['>'])) {
@@ -25,10 +26,12 @@ export function setSelectionTransform(
 			if (!positionExists(refs['>'])) {
 				throw new Error('A `>` ref must complement a `<` ref.');
 			}
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			tr.setSelection(TextSelection.create(tr.doc, refs['<'], refs['>']));
 		}
 		// NodeSelection
 		else if (positionExists(refs['<node>'])) {
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			tr.setSelection(NodeSelection.create(tr.doc, refs['<node>']));
 		}
 	}

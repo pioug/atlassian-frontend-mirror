@@ -22,10 +22,13 @@ export function formatShortcut(keymap: Keymap): string | undefined {
 	}
 	const keys = shortcut.split('-');
 	let lastKey = keys[keys.length - 1];
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	if (lastKey.length === 1) {
 		// capitalise single letters
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		lastKey = lastKey.toUpperCase();
 	}
+	// @ts-expect-error - TS18048/TS2322 - Value may be undefined.
 	keys[keys.length - 1] = arrowKeysMap[lastKey.toUpperCase()] || lastKey;
 	return keys.join(browserSupport.mac ? '' : '+');
 }

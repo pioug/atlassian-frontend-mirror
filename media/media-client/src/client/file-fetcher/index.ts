@@ -430,6 +430,7 @@ export class FileFetcherImpl implements FileFetcher {
 			collection,
 			traceContext,
 			expectedFileSize,
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		).then((touchedFiles) => touchedFiles.created[0].uploadId);
 
 		return {
@@ -910,6 +911,7 @@ export class FileFetcherImpl implements FileFetcher {
 
 		/* TEMPORARYLY PULLING NEW METADATA till the endpoint is fixed */
 		const { data: altData } = await this.mediaApi.getItems([id], collectionName, traceContext);
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		const itemDetails = altData.items[0].details;
 		// ------------------------------------------------------------
 
@@ -1040,6 +1042,7 @@ export class FileFetcherImpl implements FileFetcher {
 		return durations.reduce(
 			(acc, curr, i) => {
 				if (curr !== -1) {
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					const id = files[i].id;
 					acc[id] = curr;
 				}

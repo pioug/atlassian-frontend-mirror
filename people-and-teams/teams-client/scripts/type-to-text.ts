@@ -27,6 +27,7 @@ export function typeToText(t: Type<ts.Type>, level: number = 1): string {
 		if (t.getSymbol()?.getName() === 'Promise') {
 			const typeArgs = t.getTypeArguments();
 			if (typeArgs.length > 0) {
+				// @ts-expect-error - TS2345 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				const text = typeToText(typeArgs[0], level + 1).trim();
 				return `${stripImportPath(t.getText())}\n${indent(level + 1)}${
 					text.startsWith('*') ? text : `* ${text}`
@@ -40,6 +41,7 @@ export function typeToText(t: Type<ts.Type>, level: number = 1): string {
 				.getTupleElements()
 				.map((t, i) => {
 					const elementName =
+						// @ts-expect-error - TS2345/TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 						tupleText.length > i ? `${stripImportPath(tupleText[i].split(':')[0]).trim()}: ` : '';
 					return `${elementName}${typeToText(t, level + 1)}`.trim();
 				})

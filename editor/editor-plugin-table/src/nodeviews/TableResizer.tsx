@@ -623,6 +623,7 @@ export const TableResizer = ({
 				(state, dispatch) => {
 					return switchToCenterAlignment(pos, node, newWidth, state, dispatch);
 				},
+				// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 				updateWidthToWidest({
 					[currentTableNodeLocalId]: shouldUpdateWidthToWidest,
 				}),

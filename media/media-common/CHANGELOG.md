@@ -1,5 +1,12 @@
 # @atlaskit/media-common
 
+## 14.7.1
+
+### Patch Changes
+
+- [`02a4b60aca7cc`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/02a4b60aca7cc) -
+  Enable noUncheckedIndexedAccess for the ninth category 7 recovery group.
+
 ## 14.7.0
 
 ### Minor Changes

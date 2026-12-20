@@ -19,6 +19,7 @@ describe('clipboard text serializer and parser', () => {
 			const testCase = testCases[index];
 			// @ts-ignore incorrect constructor type definition
 			const pos = new ResolvedPos(0, [], 0);
+			// @ts-expect-error - TS2345 - Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
 			const slice = clipboardTextParser(testCase, pos);
 			expect(clipboardTextSerializer(slice)).toEqual(testCase);
 		});

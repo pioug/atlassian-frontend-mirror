@@ -36,6 +36,7 @@ const mapTransactionToState = (
 		const { pos, deleted } = tr.mapping.mapResult(state.pos, 1);
 		const node = tr.doc.nodeAt(pos) as Node;
 		// If the position was not deleted & it is still a link
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		if (!deleted && !!node.type.schema.marks.link.isInSet(node.marks)) {
 			if (node === state.node && pos === state.pos) {
 				return state;

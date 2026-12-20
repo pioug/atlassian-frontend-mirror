@@ -121,7 +121,9 @@ describe('usePlugins', () => {
 			});
 
 			expect(result.current.tabs).toHaveLength(2);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(result.current.tabs[0].tabTitle).toBe('tab1');
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(result.current.tabs[1].tabTitle).toBe('tab2');
 		});
 
@@ -315,7 +317,9 @@ describe('resolvePluginUpdates', () => {
 			const { data, promises, resolve, state, next } = setup();
 
 			// Resolve, no cancel
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			promises[0].resolve();
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			promises[1].resolve();
 
 			expect(resolve).toHaveBeenCalledTimes(1);
@@ -333,6 +337,7 @@ describe('resolvePluginUpdates', () => {
 		it('should reject with cancellation error if cancel is called before the promise fulfills', async () => {
 			const { data, promises, next, cancel } = setup();
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			promises[0].resolve();
 			await expect(next()).resolves.toEqual({
 				done: false,
@@ -341,6 +346,7 @@ describe('resolvePluginUpdates', () => {
 
 			// Cancel after first yield, but before second yield
 			cancel();
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			promises[1].resolve();
 
 			await expect(next()).rejects.toBeInstanceOf(CancellationError);
@@ -349,7 +355,9 @@ describe('resolvePluginUpdates', () => {
 		it('should reject with cancellation error if cancel is called before before results are yielded by next()', async () => {
 			const { promises, next, cancel } = setup();
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			promises[0].resolve();
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			promises[1].resolve();
 
 			// Cancel before yield using next()
@@ -366,7 +374,9 @@ describe('resolvePluginUpdates', () => {
 			const result0 = next();
 			const result1 = next();
 			cancel();
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			promises[0].resolve();
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			promises[1].resolve();
 
 			await expect(result0).rejects.toBeInstanceOf(CancellationError);

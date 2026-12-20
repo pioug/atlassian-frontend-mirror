@@ -94,6 +94,7 @@ export const upgradePanelNodesToPanelC1 = (
 			const shouldUsePanelC1 =
 				!parentNode || isNodeTypeValidChildOf('panel_c1', parentNode, schema);
 			if (shouldUsePanelC1) {
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				return schema.nodes['panel_c1'].createAndFill(node.attrs, node.content, node.marks) ?? node;
 			}
 		}

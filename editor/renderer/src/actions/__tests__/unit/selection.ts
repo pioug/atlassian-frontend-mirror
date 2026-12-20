@@ -190,7 +190,9 @@ describe('selection actions helper', () => {
 			endOffset: 4,
 		});
 		jest.spyOn(steps, 'getPosFromRange').mockReturnValue({
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			from: firstStartPos + 15,
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			to: firstStartPos + 6,
 		});
 
@@ -252,7 +254,9 @@ describe('selection actions helper', () => {
 			endOffset: 4,
 		});
 		jest.spyOn(steps, 'getPosFromRange').mockReturnValue({
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			from: firstStartPos + 2,
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			to: firstStartPos + 2,
 		});
 

@@ -342,6 +342,7 @@ describe('EditorCardProvider', () => {
 
 			expect(setItemSpy).not.toHaveBeenCalled();
 			expect(callback).toHaveBeenCalledTimes(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(callback.mock.calls[0].at(0)).toEqual(
 				expect.objectContaining({
 					error: expect.any(Error),
@@ -407,6 +408,7 @@ describe('EditorCardProvider', () => {
 
 				expect(setItemSpy).not.toHaveBeenCalled();
 				expect(callback).toHaveBeenCalledTimes(1);
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				expect(callback.mock.calls[0].at(0)).toEqual({
 					data: expect.objectContaining({
 						data: expect.any(Object),

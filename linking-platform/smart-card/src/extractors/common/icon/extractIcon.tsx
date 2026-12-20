@@ -47,6 +47,7 @@ export const extractIcon = (
 		const highestPriorityType = type.sort(
 			(a, b) => extractorPriorityMap[b] - extractorPriorityMap[a],
 		)[0];
+		// @ts-expect-error - TS2345 - Argument type is not assignable.
 		return extractIconByType(highestPriorityType, opts);
 	} else {
 		return extractIconByType(type, opts);

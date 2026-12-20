@@ -23,6 +23,7 @@ const generateBlockCardLazyIcons = (Component: React.ComponentType<any>, totalIt
 		const existingItem = item[totalItems];
 
 		if (!existingItem && item.length) {
+			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			item[item.length - 1].scrollIntoView();
 		}
 

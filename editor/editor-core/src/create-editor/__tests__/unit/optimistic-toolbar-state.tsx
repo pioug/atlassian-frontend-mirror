@@ -122,6 +122,7 @@ describe('editor state before EditorView mounts', () => {
 				renderWithIntl(editor);
 				expect(screen.getByRole('textbox')).toHaveTextContent('Document content');
 				expect(result.currentState()?.doc.textContent).toBe('Document content');
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				const { view } = jest.mocked(result.props.onEditorCreated).mock.calls[0][0];
 				act(() => view.dispatch(view.state.tr.insertText('Updated ', 1)));
 				expect(result.currentState()?.doc.textContent).toBe('Updated Document content');
@@ -149,7 +150,9 @@ describe('editor state before EditorView mounts', () => {
 				expect(observations[0]).toEqual({ hasState: false, hasView: false });
 				if (ssr) {
 					const renderer = jest.mocked(editorSSRRendererModule.EditorSSRRenderer);
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					expect(renderer.mock.calls[0][0].prebuiltEditorState).toBeUndefined();
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					expect(renderer.mock.calls[0][0].prebuiltPMPlugins).toBeUndefined();
 				}
 			},

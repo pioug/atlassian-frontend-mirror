@@ -24,7 +24,9 @@ import type { MediaStore } from '@atlaskit/media-state/media-store';
 import type { Store } from '@atlaskit/media-state/store';
 
 export const dataURItoBlob = (dataURI: string): Blob => {
+	// @ts-expect-error - TS2769 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 	const byteString = atob(dataURI.split(',')[1]);
+	// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 	const mimeString = dataURI.split(',')[0].split(':')[1].split(';')[0];
 	const ab = new ArrayBuffer(byteString.length);
 	const ia = new Uint8Array(ab);
@@ -73,6 +75,7 @@ interface CreateGetLocalPreviewHelper {
 
 const createGetLocalPreviewHelper: CreateGetLocalPreviewHelper = (mediaStore) => (fileId) => {
 	const fileState = mediaStore.getState().files[fileId];
+	// @ts-expect-error - TS2345 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 	return isUploadingFileState(fileState) ? fileState.preview : undefined;
 };
 

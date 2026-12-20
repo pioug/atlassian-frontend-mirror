@@ -23,6 +23,7 @@ export const createStatusNode = (
 	attrs: Partial<StatusType> = {},
 	marks?: readonly Mark[],
 ): Node =>
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	schema.nodes.status.createChecked(
 		{
 			...getDefaultStatusAttrs(),

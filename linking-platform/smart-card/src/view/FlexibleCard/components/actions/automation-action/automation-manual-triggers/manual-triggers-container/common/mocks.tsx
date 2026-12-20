@@ -69,16 +69,22 @@ export const mockRules: GetManualRulesResponse = {
 };
 
 export const mockTransformedRules: ManualRule[] = [
+	// @ts-expect-error - TS2322 - Type is not assignable.
 	{
 		...mockRules.data[0],
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		userInputPrompts: mockRules.data[0].userInputs,
 	},
+	// @ts-expect-error - TS2322 - Type is not assignable.
 	{
 		...mockRules.data[1],
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		userInputPrompts: mockRules.data[1].userInputs,
 	},
+	// @ts-expect-error - TS2322 - Type is not assignable.
 	{
 		...mockRules.data[2],
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		userInputPrompts: mockRules.data[2].userInputs,
 	},
 ];

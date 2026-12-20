@@ -91,6 +91,7 @@ const validateReturnExpression = ({ body }: Node<'BlockStatement'>, context: Rul
 
 	const [statement] = body;
 
+	// @ts-expect-error - TS18048 - Value is possibly undefined.
 	if (statement.type === 'ReturnStatement') {
 		const { argument } = statement;
 

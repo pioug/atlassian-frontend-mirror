@@ -228,6 +228,7 @@ export const getPasteMenuComponents = ({
 		type: PASTE_MENU_SECTION.type,
 		key: PASTE_MENU_SECTION.key,
 		parents: [
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			{ type: PASTE_MENU.type, key: PASTE_MENU.key, rank: PASTE_MENU_RANK[PASTE_MENU_SECTION.key] },
 		],
 		isHidden: () => {

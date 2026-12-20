@@ -18,5 +18,6 @@ export const getFieldType = (field: JQLFieldResponse): string | null => {
 		return null;
 	}
 
+	// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 	return matches[1];
 };

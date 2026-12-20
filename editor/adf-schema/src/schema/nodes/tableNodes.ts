@@ -396,8 +396,11 @@ export const tableBackgroundColorNameByHex: Map<string, string> = new Map<string
 	[R100, 'Dark red'],
 	[P100, 'Dark purple'],
 ].forEach(([colorValue, colorName]) => {
+	// @ts-expect-error TS2345, TS18048: current noUncheckedIndexedAccess diagnostic.
 	tableBackgroundColorPalette.set(colorValue.toLowerCase(), colorName);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	tableBackgroundColorNames.set(colorName.toLowerCase(), colorValue.toLowerCase());
+	// @ts-expect-error TS2345, TS18048: current noUncheckedIndexedAccess diagnostic.
 	tableBackgroundColorNameByHex.set(colorValue.toLowerCase(), colorName);
 });
 
@@ -435,8 +438,11 @@ export const tableBackgroundColorNameByHex: Map<string, string> = new Map<string
 	[M400, 'Bold magenta'],
 	[PurpleBold, 'Bold purple'],
 ].forEach(([colorValue, colorName]) => {
+	// @ts-expect-error TS2345, TS18048: current noUncheckedIndexedAccess diagnostic.
 	tableBackgroundColorPaletteNew.set(colorValue.toLowerCase(), colorName);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	tableBackgroundColorNames.set(colorName.toLowerCase(), colorValue.toLowerCase());
+	// @ts-expect-error TS2345, TS18048: current noUncheckedIndexedAccess diagnostic.
 	tableBackgroundColorNameByHex.set(colorValue.toLowerCase(), colorName);
 });
 

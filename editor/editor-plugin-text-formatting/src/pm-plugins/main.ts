@@ -109,16 +109,19 @@ const getTextFormattingState = (
 		] as const
 	).filter(([mark]) => mark);
 
+	// @ts-expect-error TS2769: current noUncheckedIndexedAccess diagnostic.
 	const marksToName = new Map<Mark | MarkType, (typeof marks)[0][1]>(marks);
 
 	const activeMarks = wholeSelectionHasMarks(editorState, Array.from(marksToName.keys()));
 
 	for (const [mark, markName] of marks) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const active = activeMarks.get(mark);
 		if (active !== undefined) {
 			state[`${markName}Active`] = active;
 		}
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const markType = mark instanceof MarkType ? mark : mark.type;
 		state[`${markName}Disabled`] =
 			// Disable when code is active, except for code itself which should not be disabled
@@ -178,6 +181,7 @@ export const plugin = (
 					},
 				} = state;
 
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				if (parentNodeType.allowsMarkType(schema.marks.code)) {
 					return createInlineCodeFromTextInputWithAnalytics(editorAnalyticsAPI)(from, to, text)(
 						state,

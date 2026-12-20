@@ -90,6 +90,7 @@ export function parseString({
 				 * keyword
 				 */
 				let match: { type: TokenType } | null = null;
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				if (buffer.length > 0 && buffer[buffer.length - 1].endsWith('{')) {
 					match = parseOtherKeyword(substring);
 				} else {
@@ -182,6 +183,7 @@ export function parseString({
 		if (
 			newLines.length > 0 &&
 			inlineNodes.length > 0 &&
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			!inlineNodes[inlineNodes.length - 1].isBlock
 		) {
 			inlineNodes.push(...newLines);

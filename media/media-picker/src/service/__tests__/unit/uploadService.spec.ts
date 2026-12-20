@@ -1747,10 +1747,12 @@ describe('UploadService', () => {
 				expect(mediaClient.file.touchFiles).toHaveBeenCalledTimes(1);
 
 				// Complete the first batch uploads
+				// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				fileStateSubjects[0].next({
 					status: 'processing',
 					id: 'file-0',
 				} as FileState);
+				// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				fileStateSubjects[1].next({
 					status: 'processing',
 					id: 'file-1',
@@ -1763,10 +1765,12 @@ describe('UploadService', () => {
 				});
 
 				// Complete second batch
+				// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				fileStateSubjects[2].next({
 					status: 'processing',
 					id: 'file-2',
 				} as FileState);
+				// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				fileStateSubjects[3].next({
 					status: 'processing',
 					id: 'file-3',
@@ -1786,10 +1790,12 @@ describe('UploadService', () => {
 				});
 
 				// First file succeeds, second errors
+				// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				fileStateSubjects[0].next({
 					status: 'processing',
 					id: 'file-0',
 				} as FileState);
+				// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				fileStateSubjects[1].error(new Error('upload failed'));
 
 				// Second batch should still start
@@ -1798,10 +1804,12 @@ describe('UploadService', () => {
 					expect(mediaClient.file.upload).toHaveBeenCalledTimes(4);
 				});
 
+				// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				fileStateSubjects[2].next({
 					status: 'processing',
 					id: 'file-2',
 				} as FileState);
+				// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				fileStateSubjects[3].next({
 					status: 'processing',
 					id: 'file-3',
@@ -1821,6 +1829,7 @@ describe('UploadService', () => {
 					expect(mediaClient.file.upload).toHaveBeenCalledTimes(1);
 				});
 
+				// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				fileStateSubjects[0].next({
 					status: 'processing',
 					id: 'file-0',
@@ -1843,7 +1852,9 @@ describe('UploadService', () => {
 				});
 
 				// Complete first batch
+				// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				fileStateSubjects[0].next({ status: 'processing', id: 'file-0' } as FileState);
+				// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				fileStateSubjects[1].next({ status: 'processing', id: 'file-1' } as FileState);
 
 				// Flush microtasks so the await Promise.allSettled resolves
@@ -1862,7 +1873,9 @@ describe('UploadService', () => {
 				});
 
 				// Complete second batch
+				// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				fileStateSubjects[2].next({ status: 'processing', id: 'file-2' } as FileState);
+				// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				fileStateSubjects[3].next({ status: 'processing', id: 'file-3' } as FileState);
 
 				await addPromise;
@@ -1880,7 +1893,9 @@ describe('UploadService', () => {
 					expect(mediaClient.file.upload).toHaveBeenCalledTimes(2);
 				});
 
+				// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				fileStateSubjects[0].next({ status: 'processing', id: 'file-0' } as FileState);
+				// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				fileStateSubjects[1].next({ status: 'processing', id: 'file-1' } as FileState);
 
 				await addPromise;

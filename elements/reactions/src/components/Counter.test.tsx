@@ -55,6 +55,7 @@ describe('@atlaskit/reactions/components/Counter', () => {
 		rerender(<Counter value={1} rollCount />);
 		expect(layers().map((layer) => layer.textContent)).toEqual(['2', '1']);
 
+		// @ts-expect-error - TS2345 - Argument type is not assignable.
 		fireEvent.animationEnd(layers()[1]);
 		expect(layers()).toHaveLength(0);
 		expect(screen.getByTestId(RENDER_LABEL_TESTID)).toHaveTextContent('1');

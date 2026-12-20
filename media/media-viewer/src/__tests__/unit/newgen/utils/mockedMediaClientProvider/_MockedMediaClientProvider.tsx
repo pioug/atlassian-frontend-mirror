@@ -63,6 +63,7 @@ interface CreateGetLocalPreviewHelper {
 
 const createGetLocalPreviewHelper: CreateGetLocalPreviewHelper = (mediaStore) => (fileId) => {
 	const fileState = mediaStore.getState().files[fileId];
+	// @ts-expect-error - TS2345 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 	return isUploadingFileState(fileState) ? fileState.preview : undefined;
 };
 

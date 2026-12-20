@@ -62,6 +62,7 @@ export const wrapInMarkViews = (
 	let wrapped = nodeDom;
 	for (let index = targetNode.marks.length - 1; index >= 0; index--) {
 		const mark = targetNode.marks[index];
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const rendered = renderMarkView(mark, targetNode.isInline, sources);
 		// No content hole means nowhere to nest the node, so skip the mark, not the node.
 		if (!rendered?.contentDOM) {

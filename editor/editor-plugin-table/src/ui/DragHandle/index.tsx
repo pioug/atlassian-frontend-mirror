@@ -118,13 +118,17 @@ const DragHandleComponent = ({
 		) {
 			const { rowIndex, colIndex } = hoveredCell;
 
+			// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 			const mergedPositionInRow = findDuplicatePosition(mapByRow[rowIndex]);
+			// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 			const mergedPositionInCol = findDuplicatePosition(mapByColumn[colIndex]);
 
 			const hasMergedCellsInFirstRowOrColumn =
 				direction === 'column'
-					? mergedPositionInRow.includes(mapByRow[0][colIndex])
-					: mergedPositionInCol.includes(mapByColumn[0][rowIndex]);
+					? // @ts-expect-error TS2345, TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
+						mergedPositionInRow.includes(mapByRow[0][colIndex])
+					: // @ts-expect-error TS2345, TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
+						mergedPositionInCol.includes(mapByColumn[0][rowIndex]);
 
 			const isHoveredOnFirstRowOrColumn =
 				direction === 'column'
@@ -134,8 +138,10 @@ const DragHandleComponent = ({
 			if (isHoveredOnFirstRowOrColumn) {
 				const mergedSizes =
 					direction === 'column'
-						? mapByRow[0].filter((el: number) => el === mapByRow[0][colIndex]).length
-						: mapByColumn[0].filter((el: number) => el === mapByColumn[0][rowIndex]).length;
+						? // @ts-expect-error TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
+							mapByRow[0].filter((el: number) => el === mapByRow[0][colIndex]).length
+						: // @ts-expect-error TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
+							mapByColumn[0].filter((el: number) => el === mapByColumn[0][rowIndex]).length;
 
 				const mergedSelection = hasMergedCellsInSelection(
 					direction === 'column'

@@ -74,9 +74,11 @@ export const removeCodeBlock: Command = (state, dispatch) => {
 	} = state;
 	if (dispatch) {
 		let removeTr = tr;
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		if (findSelectedNodeOfType(nodes.codeBlock)(tr.selection)) {
 			removeTr = removeSelectedNode(tr);
 		} else {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			removeTr = removeParentNodeOfType(nodes.codeBlock)(tr);
 		}
 
@@ -434,6 +436,7 @@ export const copyContentToClipboardWithAnalytics =
 			tr,
 		} = state;
 
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const codeBlock = findParentNodeOfType(nodes.codeBlock)(tr.selection);
 		const textContent = codeBlock && codeBlock.node.textContent;
 
@@ -471,6 +474,7 @@ export const copyContentToClipboard: Command = (state, dispatch) => {
 		tr,
 	} = state;
 
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const codeBlock = findParentNodeOfType(nodes.codeBlock)(tr.selection);
 	const textContent = codeBlock && codeBlock.node.textContent;
 
@@ -577,12 +581,14 @@ export function createInsertCodeBlockTransaction({ state }: { state: EditorState
 		shouldSplitSelectedNodeOnNodeInsertion({
 			parentNodeType,
 			grandParentNodeType,
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			content: codeBlock.createAndFill() as PMNode,
 		}) && contentAllowedInCodeBlock(state);
 
 	if (canInsertCodeBlock) {
 		tr = transformToCodeBlockAction(state, from, codeBlockAttrs);
 	} else {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		safeInsert(codeBlock.createAndFill(codeBlockAttrs) as PMNode)(tr).scrollIntoView();
 	}
 
@@ -686,7 +692,9 @@ export const toggleLineNumbersForCodeBlockNodeEditorCommand =
 	({ tr }) => {
 		const { codeBlock: codeBlockType } = tr.doc.type.schema.nodes;
 		const codeBlock =
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			findSelectedNodeOfType(codeBlockType)(tr.selection) ||
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			findParentNodeOfType(codeBlockType)(tr.selection);
 
 		if (!codeBlock) {

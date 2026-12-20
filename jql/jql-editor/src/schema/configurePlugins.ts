@@ -67,6 +67,7 @@ export const configurePlugins = (
 				'Mod-Shift-z': redo,
 				'Mod-y': redo,
 				// Mimic default Enter behavior in PM's base keymap, allowing to insert new lines even when autocomplete is open
+				// @ts-expect-error - TS2322 - Type 'Command | undefined' is not assignable to type 'Command'.
 				'Shift-Enter': baseKeymap.Enter,
 			}),
 			...(!onSearchCommand

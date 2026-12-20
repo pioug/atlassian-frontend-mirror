@@ -33,11 +33,13 @@ export default function media(node: NodeSerializerOpts): string {
 	}
 
 	const metadata = context.hydration.mediaMetaData[attrs.id];
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	switch (metadata.mediaType) {
 		case 'image':
 			return renderImage(node, metadata);
 		case 'video':
 		case 'doc':
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			return renderPreview(node, metadata);
 		case 'audio':
 		case 'unknown':

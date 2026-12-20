@@ -20,6 +20,7 @@ export const getListQuickInsertComponents = ({
 }: {
 	api: ExtractInjectionAPI<ListPlugin> | undefined;
 }): RegisterMenuItem[] =>
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	[
 		{ item: UNORDERED_LIST_MENU_ITEM, type: 'unordered' as const },
 		{ item: ORDERED_LIST_MENU_ITEM, type: 'ordered' as const },

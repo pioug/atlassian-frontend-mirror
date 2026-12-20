@@ -1548,6 +1548,7 @@ describe('ConfluenceSearchConfigModal', () => {
 			overrideParameters: undefined,
 			mockSiteDataOverride: mockSiteData.slice(3),
 			parameters: {
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				cloudId: mockSiteData[0].cloudId,
 				searchString: '',
 				entityTypes: ['original1'],
@@ -1572,6 +1573,7 @@ describe('ConfluenceSearchConfigModal', () => {
 				entityTypes: ['entity1', 'entity2', 'entity3', 'entity4'],
 			},
 			mockSiteDataOverride: mockSiteData.slice(3),
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			parameters: { cloudId: mockSiteData[0].cloudId, searchString: '' },
 			url: '',
 		});
@@ -1594,6 +1596,7 @@ describe('ConfluenceSearchConfigModal', () => {
 			},
 			mockSiteDataOverride: mockSiteData.slice(3),
 			parameters: {
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				cloudId: mockSiteData[0].cloudId,
 				searchString: '',
 				entityTypes: ['originalType1', 'originalType2'],
@@ -1619,6 +1622,7 @@ describe('ConfluenceSearchConfigModal', () => {
 			},
 			mockSiteDataOverride: mockSiteData.slice(3),
 			parameters: {
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				cloudId: mockSiteData[0].cloudId,
 			},
 			url: '',

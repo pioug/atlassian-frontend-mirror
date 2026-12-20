@@ -9,6 +9,7 @@ export function isBlockAnnotationTarget(node: Node, schema: Schema): boolean {
 		node.type === media ||
 		(node.type === extension &&
 			fg('cc_maui_annotations_on_extensions') &&
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			node.type.allowsMarkType(schema.marks.annotation))
 	);
 }
@@ -38,6 +39,7 @@ export function getIndexMatch(
 
 		// Containers may allow annotations for their children; skip their own text to avoid double-counting.
 		if (
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			(node.isText || !nodeType.allowsMarkType(schema.marks.annotation) || isBlockContainer) &&
 			!isBlockTarget
 		) {

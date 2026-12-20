@@ -41,8 +41,11 @@ test.describe('tasks in an email', () => {
 		const [open, done] = await icons.evaluateAll((images: HTMLImageElement[]) =>
 			images.map((image) => ({ src: image.src, loaded: image.naturalWidth > 0 })),
 		);
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		expect(open.loaded).toBe(true);
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		expect(done.loaded).toBe(true);
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		expect(open.src).not.toBe(done.src);
 	});
 

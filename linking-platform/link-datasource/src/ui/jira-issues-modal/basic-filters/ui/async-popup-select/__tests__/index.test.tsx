@@ -574,6 +574,7 @@ describe('Testing AsyncPopupSelect', () => {
 
 		const [firstOption] = queryAllByTestId('basic-filter-popup-select-option--lozenge');
 
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.click(firstOption);
 
 		expect(mockOnSelection).toHaveBeenNthCalledWith(1, 'status', [
@@ -606,6 +607,7 @@ describe('Testing AsyncPopupSelect', () => {
 
 		const [_, secondOption] = queryAllByTestId('basic-filter-popup-select-option--lozenge');
 
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.click(secondOption);
 
 		expect(mockOnSelection).toHaveBeenNthCalledWith(2, 'status', [

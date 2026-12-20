@@ -1,6 +1,7 @@
 const hackerNouns = ['system', 'protocol', 'microchip', 'alarm', 'protocol', 'panel', 'pixel'];
 
 export const getHackerNoun = (): string =>
+	// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 	hackerNouns[Math.round(Math.random() * hackerNouns.length)];
 
 const commonFileName = [
@@ -15,8 +16,10 @@ const commonFileName = [
 export const imageFileTypes: string[] = ['.svgz', '.svg'];
 export const textFileTypes: string[] = ['.txt', '.in', '.ini', '.text', '.conf', '.list'];
 export const getTextFileType = (): string =>
+	// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 	textFileTypes[Math.floor(Math.random() * textFileTypes.length)];
 
+// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 export const getFakeFileName = (ext: string = imageFileTypes[Math.round(Math.random())]) =>
 	`${commonFileName[Math.floor(Math.random() * commonFileName.length)]}${ext}`;
 

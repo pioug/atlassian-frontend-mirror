@@ -59,6 +59,7 @@ describe('AssetsSearchContainer', () => {
 		// Open the menu via the PopupSelect trigger button. Query by role rather than
 		// `children[0]`, since Compiled may inject a <style> tag as the first child.
 		fireEvent.click(within(objectSchemaSelect).getByRole('button'));
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.click((await screen.findAllByText(name))[0]);
 	};
 	const renderAssetsSearchContainer = async (

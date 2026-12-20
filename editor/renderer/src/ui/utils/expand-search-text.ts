@@ -108,6 +108,7 @@ export const holdsRevealableContent = (node: PMNode): boolean => {
 };
 
 const hasInlineComment = (node: PMNode): boolean =>
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	findChildrenByMark(node, node.type.schema.marks.annotation, true).some((annotation) =>
 		annotation.node.marks.some((mark) => mark.attrs.annotationType === 'inlineComment'),
 	);

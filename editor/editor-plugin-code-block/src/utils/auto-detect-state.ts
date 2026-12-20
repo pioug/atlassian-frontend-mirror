@@ -93,7 +93,9 @@ const getCodeBlockLocalIdsRemovedFromChangedRanges = (
 				return;
 			}
 
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const clampedOldEnd = Math.min(oldEnd, docAtStep.content.size);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			docAtStep.nodesBetween(oldStart, clampedOldEnd, (node, pos) => {
 				if (node.type !== codeBlockType) {
 					return true;
@@ -194,6 +196,7 @@ export const updateAutoDetectState = (
 		return pluginState.languageDetectionMap;
 	}
 
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const { deletedLocalIds, insertedCodeBlocks } = getCodeBlockTransactionChanges(tr, codeBlock);
 
 	let languageDetectionMap: AutoDetectState['languageDetectionMap'] = hasTrackedEntries

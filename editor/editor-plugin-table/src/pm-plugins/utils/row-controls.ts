@@ -23,12 +23,16 @@ export const getRowHeights = (tableRef: HTMLTableElement): number[] => {
 		);
 		for (let i = 0, count = rows.length; i < count; i++) {
 			const row = rows[i];
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			heights[i] = row.getBoundingClientRect().height + 1;
 
 			// padding only gets applied when the container has sticky
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			if (row.classList.contains('sticky') && i === 0) {
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				const styles = window.getComputedStyle(row);
 				const paddingTop = parsePx(styles.paddingTop || '');
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				heights[i] -= paddingTop ? paddingTop + 1 : +1;
 			}
 		}
@@ -63,6 +67,7 @@ export const getRenderedRowNumberLabels = (
 		);
 		for (let i = 0, count = rows.length; i < count; i++) {
 			const row = rows[i];
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			if (row.hasAttribute('data-show-diff-table-row-replacement')) {
 				rowNumberLabels.push(getRowNumberLabel(nextRowIndex, hasHeaderRow));
 				continue;
@@ -211,6 +216,7 @@ export const copyPreviousRow =
 		const fixRowspans: { node: PMNode; pos: number }[] = [];
 		for (let i = 0; i < cellsPositionsInOriginalRow.length;) {
 			const pos = cellsPositionsInOriginalRow[i];
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			const documentCellPos = pos + table.start;
 			const node = tr.doc.nodeAt(documentCellPos);
 			if (!node) {
@@ -229,8 +235,10 @@ export const copyPreviousRow =
 				return tr;
 			}
 
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			if (cellsPositionsInNextRow.indexOf(pos) > -1) {
 				fixRowspans.push({ pos: documentCellPos, node });
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			} else if (cellsInRow.indexOf(pos) > -1) {
 				if (node.attrs.colspan > 1) {
 					const newCellWithColspanFixed = node.type.createAndFill({
@@ -268,5 +276,6 @@ export const copyPreviousRow =
 			rowPos += tableNode.child(i).nodeSize;
 		}
 
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		return safeInsert(tableRow.createChecked(cloneRow.attrs, cells, cloneRow.marks), rowPos)(tr);
 	};

@@ -240,6 +240,7 @@ export const profilecardDataStable: {
 }[] = [
 	{
 		User: {
+			// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			avatarUrl: avatarImages[0],
 			fullName: 'Kramer Hatfield',
 			nickname: 'khatfield',
@@ -256,6 +257,7 @@ export const profilecardDataStable: {
 	},
 	{
 		User: {
+			// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			avatarUrl: avatarImages[1],
 			fullName: 'Schwartz Mclaughlin',
 			nickname: 'smclaughlin',
@@ -272,6 +274,7 @@ export const profilecardDataStable: {
 	},
 	{
 		User: {
+			// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			avatarUrl: avatarImages[2],
 			fullName: 'Nichole Walter',
 			nickname: 'nwalter',

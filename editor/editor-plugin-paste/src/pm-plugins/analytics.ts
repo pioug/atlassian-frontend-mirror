@@ -152,12 +152,14 @@ export function getContent({ schema, slice }: GetContentProps): PasteContent {
 			return;
 		}
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		if (node.type.name === 'text' && link.isInSet(node.marks)) {
 			nodeOrMarkName.add('url');
 			return;
 		}
 
 		// Check node contain link
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		if (node.type === paragraph && node.rangeHasMark(0, node.nodeSize - 2, link)) {
 			nodeOrMarkName.add('url');
 			return;
@@ -418,6 +420,7 @@ export const handlePasteAsPlainTextWithAnalytics =
 	(view: EditorView, event: ClipboardEvent, slice: Slice): Command =>
 		injectAnalyticsPayloadBeforeCommand(editorAnalyticsAPI)(
 			createPasteAnalyticsPayloadBySelection(event, slice, {
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				type: PasteTypes.plain,
 				asPlain: true,
 			}),
@@ -455,6 +458,7 @@ export const handleCodeBlockWithAnalytics =
 	(view: EditorView, event: ClipboardEvent, slice: Slice, text: string): Command =>
 		injectAnalyticsPayloadBeforeCommand(editorAnalyticsAPI)(
 			createPasteAnalyticsPayloadBySelection(event, slice, {
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				type: PasteTypes.plain,
 			}),
 		)(handleCodeBlock(text));
@@ -502,6 +506,7 @@ export const handleMarkdownWithAnalytics = (
 ): Command =>
 	injectAnalyticsPayloadBeforeCommand(pluginInjectionApi?.analytics?.actions)(
 		createPasteAnalyticsPayloadBySelection(event, slice, {
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			type: PasteTypes.markdown,
 		}),
 	)(handleMarkdown(slice, pluginInjectionApi?.card?.actions?.queueCardsFromChangedTr));
@@ -517,6 +522,7 @@ export const handleRichTextWithAnalytics = (
 			event,
 			slice,
 			{
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				type: PasteTypes.richText,
 			},
 			pluginInjectionApi,
@@ -563,6 +569,7 @@ export const handlePastePanelOrDecisionIntoListWithAnalytics =
 	): Command =>
 		injectAnalyticsPayloadBeforeCommand(editorAnalyticsAPI)(
 			createPasteAnalyticsPayloadBySelection(event, slice, {
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				type: PasteTypes.richText,
 			}),
 		)(handlePastePanelOrDecisionContentIntoList(slice, findRootParentListNode));
@@ -572,6 +579,7 @@ export const handlePasteNonNestableBlockNodesIntoListWithAnalytics =
 	(view: EditorView, event: ClipboardEvent, slice: Slice): Command =>
 		injectAnalyticsPayloadBeforeCommand(editorAnalyticsAPI)(
 			createPasteAnalyticsPayloadBySelection(event, slice, {
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				type: PasteTypes.richText,
 				pasteSplitList: true,
 			}),
@@ -582,6 +590,7 @@ export const handleExpandWithAnalytics =
 	(view: EditorView, event: ClipboardEvent, slice: Slice): Command =>
 		injectAnalyticsPayloadBeforeCommand(editorAnalyticsAPI)(
 			createPasteAnalyticsPayloadBySelection(event, slice, {
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				type: PasteTypes.richText,
 				pasteSplitList: true,
 			}),
@@ -592,6 +601,7 @@ export const handleNestedTablePasteWithAnalytics =
 	(view: EditorView, event: ClipboardEvent, slice: Slice): Command =>
 		injectAnalyticsPayloadBeforeCommand(editorAnalyticsAPI)(
 			createPasteAnalyticsPayloadBySelection(event, slice, {
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				type: PasteTypes.richText,
 				pasteSplitList: true,
 			}),
@@ -602,6 +612,7 @@ export const handleSelectedTableWithAnalytics =
 	(view: EditorView, event: ClipboardEvent, slice: Slice): Command =>
 		injectAnalyticsPayloadBeforeCommand(editorAnalyticsAPI)(
 			createPasteAnalyticsPayloadBySelection(event, slice, {
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				type: PasteTypes.richText,
 			}),
 		)(handleSelectedTable(editorAnalyticsAPI)(slice));

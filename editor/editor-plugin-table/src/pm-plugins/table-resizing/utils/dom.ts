@@ -41,9 +41,11 @@ export const updateControls =
 		for (let i = 0, count = rowControls.length; i < count; i++) {
 			const height = rowHeights[i];
 			if (height) {
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				rowControls[i].style.height = `${height}px`;
 
 				if (numberedRows.length) {
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					numberedRows[i].style.height = `${height}px`;
 				}
 			}

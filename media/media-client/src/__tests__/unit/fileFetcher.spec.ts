@@ -429,34 +429,45 @@ describe('FileFetcher', () => {
 			const { fileFetcher, mediaStore, items } = setup();
 
 			fileFetcher
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				.getFileState(items[0].id, {
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					collectionName: items[0].collection,
 				})
 				.subscribe((fileState) => {
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					expect(fileState.id).toEqual(items[0].id);
 				});
 
 			fileFetcher
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				.getFileState(items[1].id, {
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					collectionName: items[1].collection,
 				})
 				.subscribe((fileState) => {
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					expect(fileState.id).toEqual(items[1].id);
 				});
 
 			fileFetcher
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				.getFileState(items[2].id, {
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					collectionName: items[2].collection,
 				})
 				.subscribe((fileState) => {
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					expect(fileState.id).toEqual(items[2].id);
 					expect(mediaStore.getItems).toHaveBeenCalledTimes(2);
 					expect(mediaStore.getItems.mock.calls[0]).toEqual([
+						// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 						[items[0].id, items[1].id],
 						'collection-1',
 						expect.any(Object),
 					]);
 					expect(mediaStore.getItems.mock.calls[1]).toEqual([
+						// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 						[items[2].id],
 						'collection-2',
 						expect.any(Object),
@@ -467,20 +478,26 @@ describe('FileFetcher', () => {
 			// eslint-disable-next-line @atlaskit/platform/no-set-immediate
 			setImmediate(() => {
 				const { files } = fileStateStore.getState();
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(files[items[0].id]).toEqual(
 					expect.objectContaining({
+						// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 						id: items[0].id,
 						name: 'file-1',
 					}),
 				);
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(files[items[1].id]).toEqual(
 					expect.objectContaining({
+						// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 						id: items[1].id,
 						name: 'file-2',
 					}),
 				);
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(files[items[2].id]).toEqual(
 					expect.objectContaining({
+						// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 						id: items[2].id,
 						name: 'file-3',
 					}),
@@ -503,18 +520,25 @@ describe('FileFetcher', () => {
 				},
 			});
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			fileFetcher.getFileState(items[0].id).subscribe((fileState) => {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(fileState.id).toEqual(items[0].id);
 			});
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			fileFetcher.getFileState(items[1].id).subscribe((fileState) => {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(fileState.id).toEqual(items[1].id);
 			});
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			fileFetcher.getFileState(items[2].id).subscribe((fileState) => {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(fileState.id).toEqual(items[2].id);
 				expect(mediaStore.getItems).toHaveBeenCalledTimes(1);
 				expect(mediaStore.getItems.mock.calls[0]).toEqual([
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					[items[0].id, items[1].id, items[2].id],
 					undefined,
 					expect.any(Object),
@@ -525,20 +549,26 @@ describe('FileFetcher', () => {
 			// eslint-disable-next-line @atlaskit/platform/no-set-immediate
 			setImmediate(() => {
 				const { files } = fileStateStore.getState();
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(files[items[0].id]).toEqual(
 					expect.objectContaining({
+						// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 						id: items[0].id,
 						name: 'file-1',
 					}),
 				);
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(files[items[1].id]).toEqual(
 					expect.objectContaining({
+						// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 						id: items[1].id,
 						name: 'file-2',
 					}),
 				);
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(files[items[2].id]).toEqual(
 					expect.objectContaining({
+						// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 						id: items[2].id,
 						name: 'file-3',
 					}),
@@ -552,6 +582,7 @@ describe('FileFetcher', () => {
 			const next = jest.fn();
 			const error = jest.fn();
 
+			// @ts-expect-error - TS2345 - Argument of type '(_: string[], collectionName?: string) => Promise<MediaStoreResponse<ItemsPayload>> | Promise<{ data: { items: (ResponseFileItem | undefined)[]; }; }>' is not assignable to parameter of type '(ids: string[], collectionName?: string | undefined, traceContext?: MediaTraceContext | undefined, includeHashForDuplicateFiles?: boolean | undefined) => Promise<...>'.
 			mediaStore.getItems.mockImplementation((_: string[], collectionName?: string) => {
 				// We want to make one of the /items call to fail
 				if (collectionName === 'collection-1') {
@@ -565,10 +596,12 @@ describe('FileFetcher', () => {
 				});
 			});
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			fileFetcher.getFileState(items[0].id, { collectionName: items[0].collection }).subscribe({
 				error,
 			});
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			fileFetcher.getFileState(items[2].id, { collectionName: items[2].collection }).subscribe({
 				next,
 			});
@@ -576,6 +609,7 @@ describe('FileFetcher', () => {
 			// eslint-disable-next-line @atlaskit/platform/no-set-immediate
 			setImmediate(() => {
 				const expectedFileState = {
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					id: items[2].id,
 					status: 'processing',
 					name: 'file-3',
@@ -591,6 +625,7 @@ describe('FileFetcher', () => {
 				expect(mediaStore.getItems).toHaveBeenCalledTimes(2);
 				expect(error).toHaveBeenCalledWith(expect.any(Error));
 				expect(next).toHaveBeenCalledWith(expectedFileState);
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				const storedFileState = fileStateStore.getState().files[items[2].id];
 				expect(storedFileState).toEqual(expectedFileState);
 				done();
@@ -608,15 +643,19 @@ describe('FileFetcher', () => {
 				}),
 			);
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			fileFetcher.getFileState(items[0].id, { collectionName: items[0].collection }).subscribe({
 				error: (err) => {
 					expect(err).toBeInstanceOf(FileFetcherError);
 					expect(err.attributes.reason).toEqual('emptyItems');
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					expect(err.attributes.id).toEqual(items[0].id);
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					expect(err.attributes.collectionName).toEqual(items[0].collection);
 
 					const expectedErrorAttributes = {
 						collectionName: 'collection-1',
+						// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 						id: items[0].id,
 						occurrenceKey: undefined,
 						reason: 'emptyItems',
@@ -630,6 +669,7 @@ describe('FileFetcher', () => {
 							innerError: undefined,
 							metadata: {
 								collectionName: 'collection-1',
+								// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 								id: items[0].id,
 								occurrenceKey: undefined,
 								traceContext: {
@@ -643,6 +683,7 @@ describe('FileFetcher', () => {
 
 					const expectedFileState = {
 						details: expectedErrorAttributes,
+						// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 						id: items[0].id,
 						message: 'emptyItems',
 						occurrenceKey: undefined,
@@ -650,6 +691,7 @@ describe('FileFetcher', () => {
 						status: 'error',
 					};
 
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					const storedFileState = fileStateStore.getState().files[items[0].id];
 					expect(storedFileState).toEqual(expectedFileState);
 					done();
@@ -663,6 +705,7 @@ describe('FileFetcher', () => {
 			const error = jest.fn();
 
 			const expectedFileState = {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				id: items[0].id,
 				status: 'processing',
 				name: 'file-1',
@@ -678,13 +721,19 @@ describe('FileFetcher', () => {
 				data: {
 					items: [
 						{
+							// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 							id: items[0].id,
 							type: 'file',
+							// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 							collection: items[0].collection,
 							details: {
+								// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 								name: items[0].details.name,
+								// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 								mimeType: items[0].details.mimeType,
+								// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 								mediaType: items[0].details.mediaType,
+								// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 								processingStatus: items[0].details.processingStatus,
 								size: 0,
 								artifacts: {},
@@ -695,6 +744,7 @@ describe('FileFetcher', () => {
 				},
 			});
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			fileFetcher.getFileState(items[0].id, { collectionName: items[0].collection }).subscribe({
 				next,
 				error,
@@ -705,6 +755,7 @@ describe('FileFetcher', () => {
 				expect(next).toHaveBeenCalledTimes(1);
 				expect(error).toHaveBeenCalledTimes(0);
 				expect(next).toHaveBeenCalledWith(expectedFileState);
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				const storedFileState = fileStateStore.getState().files[items[0].id];
 				expect(storedFileState).toEqual(expectedFileState);
 				done();
@@ -726,6 +777,7 @@ describe('FileFetcher', () => {
 			const destinationAuthProvider = jest.fn();
 
 			const source = {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				id: items[0].id,
 				collection: 'someCollectionName',
 				authProvider: mockAuthProvider,
@@ -739,6 +791,7 @@ describe('FileFetcher', () => {
 			expectFunctionToHaveBeenCalledWith(copyFileWithTokenMock, [
 				{
 					sourceFile: {
+						// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 						id: items[0].id,
 						collection: 'someCollectionName',
 						owner: authToOwner(await mockAuthProvider()),
@@ -760,6 +813,7 @@ describe('FileFetcher', () => {
 			mediaStore.copyFile = copyFileMock;
 
 			const source = {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				id: items[0].id,
 				collection: 'someCollectionName',
 			};
@@ -790,6 +844,7 @@ describe('FileFetcher', () => {
 			mediaStore.copyFile = copyFileMock;
 
 			const source = {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				id: items[0].id,
 				collection: 'someCollectionName',
 				clientId: 'source-client-id',
@@ -830,6 +885,7 @@ describe('FileFetcher', () => {
 				data: copiedFile,
 			});
 			const source = {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				id: items[0].id,
 				collection: 'someCollectionName',
 				authProvider: mockAuthProvider,
@@ -883,6 +939,7 @@ describe('FileFetcher', () => {
 				data: copiedFile,
 			});
 			const source = {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				id: items[0].id,
 				collection: 'someCollectionName',
 				authProvider: mockAuthProvider,
@@ -938,6 +995,7 @@ describe('FileFetcher', () => {
 				data: copiedFile,
 			});
 			const source = {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				id: items[0].id,
 				collection: 'someCollectionName',
 				authProvider: mockAuthProvider,
@@ -992,6 +1050,7 @@ describe('FileFetcher', () => {
 				data: copiedFile,
 			});
 			const source = {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				id: items[0].id,
 				collection: 'someCollectionName',
 				authProvider: mockAuthProvider,
@@ -1026,6 +1085,7 @@ describe('FileFetcher', () => {
 			asMock(mediaStore.copyFileWithToken).mockRejectedValue(error);
 
 			const source = {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				id: items[0].id,
 				collection: 'someCollectionName',
 				authProvider: mockAuthProvider,
@@ -1042,6 +1102,7 @@ describe('FileFetcher', () => {
 			} catch (err) {
 				expect(err).toEqual(error);
 
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				const fileObservable = getFileStreamsCache().get(items[0].id);
 				if (!fileObservable) {
 					return expect(fileObservable).toBeDefined();
@@ -1076,6 +1137,7 @@ describe('FileFetcher', () => {
 			});
 
 			const source = {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				id: items[0].id,
 				collection: 'someCollectionName',
 				authProvider: mockAuthProvider,
@@ -1105,7 +1167,9 @@ describe('FileFetcher', () => {
 			expect(copiedFileState.preview).toEqual(copyOptions.preview);
 
 			const storedFileState = fileStateStore.getState().files['copied-file-id'];
+			// @ts-expect-error - TS2345 - Argument of type 'FileState | undefined' is not assignable to parameter of type 'FileState'.
 			if (!isPreviewableFileState(storedFileState)) {
+				// @ts-expect-error - TS2345 - Argument of type 'FileState | undefined' is not assignable to parameter of type 'FileState'.
 				return expect(isPreviewableFileState(storedFileState)).toBeTruthy();
 			}
 
@@ -1130,6 +1194,7 @@ describe('FileFetcher', () => {
 			});
 
 			const source = {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				id: items[0].id,
 				collection: 'someCollectionName',
 				authProvider: mockAuthProvider,
@@ -1161,7 +1226,9 @@ describe('FileFetcher', () => {
 			expect(copiedFileState.mimeType).toEqual(copyOptions.mimeType);
 
 			const storedFileState = fileStateStore.getState().files['copied-file-id'];
+			// @ts-expect-error - TS2345 - Argument of type 'FileState | undefined' is not assignable to parameter of type 'FileState'.
 			if (!isPreviewableFileState(storedFileState)) {
+				// @ts-expect-error - TS2345 - Argument of type 'FileState | undefined' is not assignable to parameter of type 'FileState'.
 				return expect(isPreviewableFileState(storedFileState)).toBeTruthy();
 			}
 			expect(storedFileState.preview).toEqual(copyOptions.preview);
@@ -1185,6 +1252,7 @@ describe('FileFetcher', () => {
 			});
 
 			const source = {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				id: items[0].id,
 				collection: 'someCollectionName',
 				authProvider: mockAuthProvider,
@@ -1216,7 +1284,9 @@ describe('FileFetcher', () => {
 
 			const storedFileState = fileStateStore.getState().files['copied-file-id'];
 
+			// @ts-expect-error - TS2345 - Argument of type 'FileState | undefined' is not assignable to parameter of type 'FileState'.
 			if (!isPreviewableFileState(storedFileState)) {
+				// @ts-expect-error - TS2345 - Argument of type 'FileState | undefined' is not assignable to parameter of type 'FileState'.
 				return expect(isPreviewableFileState(storedFileState)).toBeTruthy();
 			}
 
@@ -1239,6 +1309,7 @@ describe('FileFetcher', () => {
 			tenantMediaStore.copyFileWithToken = copyFileWithTokenMock;
 
 			const source = {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				id: items[0].id,
 				collection: 'someCollectionName',
 				authProvider: mockAuthProvider,
@@ -1278,6 +1349,7 @@ describe('FileFetcher', () => {
 			tenantMediaStore.copyFileWithToken = copyFileWithTokenMock;
 
 			const source = {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				id: items[0].id,
 				collection: 'someCollectionName',
 				authProvider: mockAuthProvider,
@@ -1318,6 +1390,7 @@ describe('FileFetcher', () => {
 			tenantMediaStore.copyFileWithToken = copyFileWithTokenMock;
 
 			const source = {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				id: items[0].id,
 				collection: 'someCollectionName',
 				authProvider: mockAuthProvider,
@@ -1431,6 +1504,7 @@ describe('FileFetcher', () => {
 				collection,
 				undefined,
 			);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(uploadSpy.mock.calls[0][0]).toEqual(expect.objectContaining({ collection }));
 		});
 
@@ -1451,7 +1525,9 @@ describe('FileFetcher', () => {
 				traceContext,
 			);
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(uploadSpy.mock.calls[0][0]).toEqual(expect.objectContaining({ collection }));
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(uploadSpy.mock.calls[0][3]).toEqual(traceContext);
 		});
 
@@ -2334,14 +2410,18 @@ describe('FileFetcher', () => {
 
 			// Verify that the artifact was removed from file state
 			const updatedFileState = fileFetcher['store'].getState().files[fileId];
+			// @ts-expect-error - TS18048 - 'updatedFileState' is possibly 'undefined'.
 			expect(updatedFileState.status).toBe('processed');
+			// @ts-expect-error - TS18048 - 'updatedFileState' is possibly 'undefined'.
 			if (updatedFileState.status === 'processed') {
+				// @ts-expect-error - TS18048 TS2339 - TS18048: 'updatedFileState' is possibly 'undefined'.; TS2339: Property 'artifacts' does not exist on type 'FileState'.
 				expect(updatedFileState.artifacts).toEqual({
 					'video.mp4': {
 						url: 'https://test-url.com/video',
 						processingStatus: 'succeeded',
 					},
 				});
+				// @ts-expect-error - TS18048 TS2339 - TS18048: 'updatedFileState' is possibly 'undefined'.; TS2339: Property 'artifacts' does not exist on type 'FileState'.
 				expect(updatedFileState.artifacts['ugc_caption_en']).toBeUndefined();
 			}
 		});

@@ -100,12 +100,16 @@ export function liftTextSelectionList(selection: Selection, tr: Transaction): Tr
 	});
 	for (let i = listCol.length - 1; i >= 0; i--) {
 		const paragraph = listCol[i];
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const start = tr.doc.resolve(tr.mapping.map(paragraph.pos));
 		if (start.depth > 0) {
 			let end;
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			if (paragraph.node.textContent && paragraph.node.textContent.length > 0) {
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				end = tr.doc.resolve(tr.mapping.map(paragraph.pos + paragraph.node.textContent.length));
 			} else {
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				end = tr.doc.resolve(tr.mapping.map(paragraph.pos + 1));
 			}
 			const range = start.blockRange(end);
@@ -223,6 +227,7 @@ export function applyListNormalisationFixes({
 		});
 
 		for (let i = listItemPositions.length - 1; i >= 0; i--) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			const mappedPos = tr.mapping.map(listItemPositions[i]);
 			const node = tr.doc.nodeAt(mappedPos);
 			if (!node || node.type !== listItem) {

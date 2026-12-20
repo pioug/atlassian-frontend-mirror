@@ -50,6 +50,7 @@ const rule: Rule.RuleModule = {
 					return;
 				}
 				const isConcatenationPrefix = node.parent?.type === 'BinaryExpression';
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				if (match[1].length > 0 || isConcatenationPrefix) {
 					report(node);
 				}
@@ -65,6 +66,7 @@ const rule: Rule.RuleModule = {
 					if (!match) {
 						continue;
 					}
+					// @ts-expect-error - TS2532 - Object is possibly undefined.
 					if (match[1].length > 0 || !quasi.tail) {
 						report(node);
 						return;

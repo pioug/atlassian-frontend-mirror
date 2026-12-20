@@ -29,6 +29,7 @@ export const useIntersectionObserver = (
 
 		if (node) {
 			observerRef.current = new IntersectionObserver(([entry]) => {
+				// @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 				if (entry.isIntersecting && !isVisibleRef.current) {
 					isVisibleRef.current = true;
 					timeoutRef.current = setTimeout(() => {
@@ -39,10 +40,12 @@ export const useIntersectionObserver = (
 					}, 100);
 				}
 
+				// @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 				if (!entry.isIntersecting && isVisibleRef.current) {
 					isVisibleRef.current = false;
 				}
 
+				// @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 				if (!entry.isIntersecting && isVisibleRef.current && timeoutRef.current) {
 					isVisibleRef.current = false;
 					clearTimeout(timeoutRef.current);

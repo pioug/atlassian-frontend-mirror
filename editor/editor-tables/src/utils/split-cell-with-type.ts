@@ -61,6 +61,7 @@ export function splitCellWithType(getCellType: GetCellTypeCallback): Command {
 			const tr = state.tr;
 			for (let i = 0; i < rect.right - rect.left; i++) {
 				attrs.push(
+					// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 					colwidth
 						? {
 								...cellAttrs,

@@ -23,6 +23,7 @@ export type NodeReducer = (node: PMNode, schema: Schema) => string;
 
 export const reduce: NodeReducer = (node: PMNode, schema: Schema) => {
 	const reducer = nodeToReducerMapping[node.type.name] || nodeToReducerMapping.unknown;
+	// @ts-expect-error TS2722 (FUN-1770 migration; preserve existing behavior)
 	return reducer(node, schema);
 };
 

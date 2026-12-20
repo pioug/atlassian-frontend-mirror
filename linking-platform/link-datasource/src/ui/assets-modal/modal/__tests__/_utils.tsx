@@ -308,6 +308,7 @@ export const setup = async (
 		const objectSchemaSelect = await findByTestId('assets-datasource-modal--object-schema-select');
 
 		// Open Menu, needs to find the button element to perform click correctly
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.click(objectSchemaSelect.children[0]);
 
 		(await findByText(option)).click();

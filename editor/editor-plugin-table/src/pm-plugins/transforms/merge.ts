@@ -34,10 +34,13 @@ export function mergeCells(tr: Transaction): Transaction {
 
 		for (let colIndex = 0; colIndex < map.width; colIndex++) {
 			const cellPos = map.map[rowIndex * map.width + colIndex];
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const cell = table.node.nodeAt(cellPos);
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			if (!cell || seen.indexOf(cellPos) > -1) {
 				continue;
 			}
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			seen.push(cellPos);
 
 			// merged cell
@@ -45,12 +48,16 @@ export function mergeCells(tr: Transaction): Transaction {
 				mergedCellPos = cellPos;
 				// merge content of the selected cells, dropping empty cells
 				let content = isEmptyCell(cell) ? Fragment.empty : cell.content;
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				const seenContent: number[] = [mergedCellPos];
 				for (let i = rect.top; i < rect.bottom; i++) {
 					for (let j = rect.left; j < rect.right; j++) {
 						const pos = map.map[i * map.width + j];
+						// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 						if (seenContent.indexOf(pos) === -1) {
+							// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 							seenContent.push(pos);
+							// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 							const copyCell = table.node.nodeAt(pos);
 							if (copyCell && !isEmptyCell(copyCell)) {
 								content = content.append(copyCell.content);
@@ -78,6 +85,7 @@ export function mergeCells(tr: Transaction): Transaction {
 				// Ignored via go/ees005
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				rowCells.push(newCell!);
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			} else if (selectedCells.indexOf(cellPos) === -1) {
 				// if its one of the selected cells, but not the merged cell, we get rid of it
 				// otherwise we keep the cell
@@ -94,7 +102,9 @@ export function mergeCells(tr: Transaction): Transaction {
 				const cells: PMNode[] = [];
 				let rowChanged = false;
 
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				for (let j = 0; j < prevRow.childCount; j++) {
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					const cell = prevRow.child(j);
 					const { rowspan } = cell.attrs;
 					if (rowspan && rowspan + i - 1 >= rows.length) {
@@ -117,6 +127,7 @@ export function mergeCells(tr: Transaction): Transaction {
 					}
 				}
 				if (rowChanged) {
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					rows[i] = row.type.createChecked(prevRow.attrs, cells, prevRow.marks);
 				}
 			}
@@ -262,7 +273,9 @@ export function mergeEmptyColumns(table: PMNode): PMNode | null {
 		// Work backwards so that calculating colwidths is easier with Array.slice
 		for (let colIndex = map.width - 1; colIndex >= 0; colIndex--) {
 			const cellPos = map.map[colIndex + rowIndex * map.width];
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const rect = map.findCell(cellPos);
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			let cell = cellsByCols[rect.left] || table.nodeAt(cellPos);
 
 			if (rect.top !== rowIndex) {
@@ -272,21 +285,27 @@ export function mergeEmptyColumns(table: PMNode): PMNode | null {
 			// If this column is empty, we want to decrement the colspan of its corresponding
 			// cell as this column is being "merged"
 			if (emptyColumnIndexes.has(colIndex)) {
+				// @ts-expect-error TS18047 (FUN-1770 migration; preserve existing behavior)
 				const { colspan, colwidth } = cell.attrs;
 
 				if (colspan > 1) {
+					// @ts-expect-error TS18047 (FUN-1770 migration; preserve existing behavior)
 					cell = cell.type.createChecked(
 						{
+							// @ts-expect-error TS18047 (FUN-1770 migration; preserve existing behavior)
 							...cell.attrs,
 							colspan: colspan - 1,
 							colwidth: colwidth ? colwidth.slice(0, colspan) : null,
 						},
+						// @ts-expect-error TS18047 (FUN-1770 migration; preserve existing behavior)
 						cell.content,
+						// @ts-expect-error TS18047 (FUN-1770 migration; preserve existing behavior)
 						cell.marks,
 					);
 				}
 			}
 
+			// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 			cellsByCols[rect.left] = cell;
 		}
 

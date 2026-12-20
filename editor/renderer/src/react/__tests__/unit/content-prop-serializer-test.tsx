@@ -111,17 +111,21 @@ describe('Renderer - ReactSerializer - content props', () => {
 		expect(unread.toJSONCalls).toBeLessThan(read.toJSONCalls / 2);
 
 		ALL_NODE_TYPES.forEach((nodeType) => {
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			read.recorded[nodeType].forEach(({ content }) => {
 				expect(content).toBeUndefined();
 			});
 		});
 
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		expect(read.recorded.table.map((entry) => entry.getContent)).toEqual(
 			expectedTableContent.table,
 		);
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		expect(read.recorded.tableRow.map((entry) => entry.getContent)).toEqual(
 			expectedTableContent.tableRow,
 		);
+		// @ts-expect-error TS18048 and TS2769 (FUN-1770 migration; preserve existing behavior)
 		read.recorded.tableHeader.concat(read.recorded.tableCell).forEach(({ getContent }) => {
 			expect(getContent).toEqual([expect.objectContaining({ type: 'paragraph' })]);
 		});
@@ -132,6 +136,7 @@ describe('Renderer - ReactSerializer - content props', () => {
 		const read = serializeTableDoc({ readContent: true });
 
 		expect(read.recorded.paragraph).toHaveLength(4);
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		read.recorded.paragraph.forEach(({ content, getContent }) => {
 			expect(content).toBeUndefined();
 			expect(getContent).toEqual([expect.objectContaining({ type: 'text' })]);
@@ -191,7 +196,9 @@ describe('Renderer - ReactSerializer - content props', () => {
 		render(serializer.serializeFragment(doc.content) as any);
 
 		expect(recorded).toHaveLength(1);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(recorded[0].content).toBeUndefined();
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(recorded[0].getContent).toEqual([
 			expect.objectContaining({ type: 'text', text: 'Title' }),
 		]);

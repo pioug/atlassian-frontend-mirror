@@ -47,7 +47,9 @@ describe(`${packageName}/schema alignment mark`, () => {
 		);
 		const node = doc.firstChild!;
 		expect(node.marks).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(node.marks[0].type.name).toBe('alignment');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(node.marks[0].attrs).toEqual({
 			align: 'center',
 		});

@@ -62,6 +62,7 @@ export const measureTableWithAutoLayout = (
 	} finally {
 		tableRef.style.width = prevTableWidth;
 		tableRef.style.tableLayout = prevTableLayout;
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		cols.forEach((col, i) => (col.style.width = prevColWidths[i]));
 
 		if (hadTableSticky) {

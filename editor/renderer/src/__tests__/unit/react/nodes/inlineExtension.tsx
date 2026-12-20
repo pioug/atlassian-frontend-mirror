@@ -128,6 +128,7 @@ describe('Renderer - React/Nodes/InlineExtension', () => {
 		};
 
 		const fragmentLocalId = 'fragment-local-id';
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		const fragmentMark = rendererContext.schema!.marks.fragment.create({
 			localId: fragmentLocalId,
 		});

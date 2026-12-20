@@ -27,6 +27,7 @@ export const AlignmentMenu = ({
 			// Selected alignment icon and chevron, as in the legacy alignment dropdown.
 			iconBefore={
 				<>
+					{/* @ts-expect-error TS18048: selected alignment may be missing from buttons. */}
 					<AlignmentIcon value={selected.value} />
 					<MoreItemsIcon label="" />
 				</>

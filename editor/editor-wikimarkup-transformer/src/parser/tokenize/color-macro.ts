@@ -42,6 +42,7 @@ const rawContentProcessor = (
 		input: rawContent,
 	});
 	const decoratedContent = content.map((n) => {
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const mark = schema.marks.textColor.create({
 			color: getEditorColor(parsedAttrs) || '#000000',
 		});

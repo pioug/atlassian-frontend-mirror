@@ -100,6 +100,7 @@ export const describeJsonSyntaxError = (source: string, error: unknown): JsonSyn
 		message,
 		length: failure?.length ?? 1,
 		line: linesBefore.length,
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		column: linesBefore[linesBefore.length - 1].length + 1,
 	};
 };

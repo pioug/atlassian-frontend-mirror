@@ -17,6 +17,7 @@ const factory = pluginFactory(pluginKey, reducer, {
 		const positions = { ...previousPositions };
 		// eslint-disable-next-line guard-for-in
 		for (const key in positions) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			positions[key] = tr.mapping.map(positions[key]);
 		}
 

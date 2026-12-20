@@ -559,6 +559,7 @@ describe('@atlaskit/renderer/ui/Renderer', () => {
 			// This is due to a HOT created in an attempt to reduce re-renders, which broken dynamic extensions on SSR pages
 			// PIR Action - https://product-fabric.atlassian.net/browse/ED-19393
 			// https://product-fabric.atlassian.net/wiki/spaces/E/pages/3656254243/PIR-15961+HOT-104596+-+Macros+are+not+loaded+on+SSR+enabled+views
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect(renderDocumentSpy.mock.calls[0][1]).not.toEqual(renderDocumentSpy.mock.calls[1][1]);
 
 			await expect(document.body).toBeAccessible();

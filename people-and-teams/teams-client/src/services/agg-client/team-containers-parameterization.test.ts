@@ -13,6 +13,7 @@ describe('AGGClient.getTeamContainers cypher parameterization', () => {
 			.mockResolvedValue(emptyResponse);
 		const client = new AGGClient(DEFAULT_CONFIG.stargateRoot, { logException });
 		await client.getTeamContainers(teamId);
+		// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		const variables = (spy.mock.calls[0][0] as any).variables;
 		spy.mockRestore();
 		return variables;

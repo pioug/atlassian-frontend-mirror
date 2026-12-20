@@ -469,10 +469,12 @@ describe('Expand', () => {
 			expect(nestedWrappers).toHaveLength(2);
 
 			await waitFor(() => {
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				expect(nestedWrappers[0].getAttribute('hidden')).toBe('until-found');
 			});
 
 			// The browser reveals the element holding the match, which is nested A's own wrapper.
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			fireEvent(nestedWrappers[0], new Event('beforematch'));
 
 			await waitFor(() => {
@@ -492,9 +494,11 @@ describe('Expand', () => {
 
 			const nestedWrappers = container.querySelectorAll('.nestedExpand-content-wrapper');
 			await waitFor(() => {
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				expect(nestedWrappers[0].getAttribute('hidden')).toBe('until-found');
 			});
 
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			fireEvent(nestedWrappers[0], new Event('beforematch'));
 
 			await waitFor(() => {

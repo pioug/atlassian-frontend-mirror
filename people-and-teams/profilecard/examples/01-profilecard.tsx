@@ -6,6 +6,7 @@ import { reportingLinesData } from '../src/mocks/reporting-lines-data';
 import ExampleWrapper from './helper/example-wrapper';
 import { MainStage } from './helper/main-stage';
 
+// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 const avatarImage = profiles[4].User.avatarUrl;
 
 export default function Example(): React.JSX.Element {

@@ -12,6 +12,7 @@ export async function parsePNGChunks(chunks: PNGChunk[]): Promise<PNGMetaData> {
 		const chunk = chunks[i];
 
 		// Must be last
+		// @ts-expect-error - TS18048 - 'chunk' is possibly 'undefined'.
 		if (chunk.name === 'IEND') {
 			break;
 		}
@@ -20,7 +21,9 @@ export async function parsePNGChunks(chunks: PNGChunk[]): Promise<PNGMetaData> {
 		 * http://www.libpng.org/pub/png/spec/1.2/PNG-Chunks.html#C.Anc-text
 		 * iTXt contains the useful XMP/XML string data of meta tags
 		 */
+		// @ts-expect-error - TS18048 - 'chunk' is possibly 'undefined'.
 		if (chunk.name === 'iTXt') {
+			// @ts-expect-error - TS18048 - 'chunk' is possibly 'undefined'.
 			iTXt = String.fromCharCode.apply(null, Array.from(chunk.data));
 		}
 		/**
@@ -29,7 +32,9 @@ export async function parsePNGChunks(chunks: PNGChunk[]): Promise<PNGMetaData> {
 		 * Pixels per unit, Y axis: 4 bytes (unsigned integer)
 		 * Unit specifier:          1 byte  (0: unit is unknown 1: unit is the meter)
 		 */
+		// @ts-expect-error - TS18048 - 'chunk' is possibly 'undefined'.
 		if (chunk.name === 'pHYs') {
+			// @ts-expect-error - TS18048 - 'chunk' is possibly 'undefined'.
 			const dv = new DataView(chunk.data.buffer);
 			const unitSpecifier = dv.getUint8(8);
 			// meter

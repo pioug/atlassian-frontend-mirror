@@ -44,13 +44,16 @@ export const triggerInputRule = (
 	for (let i = 0; i < rules.length; i++) {
 		let match;
 		if (text.length) {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			match = rules[i].matchTyping.exec(textBefore);
 		} else {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			match = rules[i].matchEnter.exec(textBefore);
 		}
 		if (match) {
 			// kick off the handler
 			const pos = from - (match[0].length - text.length);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			rules[i].handler(view, match, pos, to);
 			return true;
 		}

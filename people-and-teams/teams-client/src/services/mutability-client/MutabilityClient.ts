@@ -20,7 +20,9 @@ function mapToMutabilityConstraints(json: Profile): MutabilityConstraint[] {
 	if (json[NOT_EDITABLE] != null) {
 		for (const value of json[NOT_EDITABLE]) {
 			constraints = constraints.concat({
+				// @ts-expect-error - TS2769 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				field: value[NOT_EDITABLE_FIELD],
+				// @ts-expect-error - TS2345 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				reason: determineReason(value[NOT_EDITABLE_REASON]),
 			});
 		}

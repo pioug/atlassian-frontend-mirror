@@ -58,6 +58,7 @@ export const markToReact: {
 // Ignored via go/ees005
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const toReact = (mark: Mark): ComponentType<React.PropsWithChildren<any>> => {
+	// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 	return markToReact[mark.type.name];
 };
 

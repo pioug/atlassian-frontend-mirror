@@ -24,6 +24,7 @@ const ExampleInternal = (props: ExampleInternalProps) => {
 					onInputChange={onInputChange}
 					isMulti
 					value={value}
+					/* @ts-expect-error - TS2322 - Type 'OptionData | undefined' is not assignable to type 'OptionData'. */
 					defaultValue={[exampleOptions[0], exampleOptions[1]]}
 					groupByTypeOrder={['team', 'group']}
 				/>

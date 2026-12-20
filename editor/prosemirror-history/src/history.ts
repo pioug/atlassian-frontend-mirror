@@ -251,6 +251,7 @@ function applyTransaction(
 		const startHistorySlice = tr.getMeta('startHistorySlice') === true;
 		const newTrackedSteps = [
 			...(history.trackedSteps || []),
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			...tr.steps.map((s, idx) => new InvertableStep(s, s.invert(tr.docs[idx]))),
 		];
 		const mappedRanges = history.prevRanges ? mapRanges(history.prevRanges, tr.mapping) : null;
@@ -497,8 +498,10 @@ function isAdjacentTo(transform: Transform, prevRanges: readonly number[]) {
 		return true;
 	}
 	let adjacent = false;
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	transform.mapping.maps[0].forEach((start, end) => {
 		for (let i = 0; i < prevRanges.length; i += 2) {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			if (start <= prevRanges[i + 1] && end >= prevRanges[i]) {
 				adjacent = true;
 			}
@@ -512,6 +515,7 @@ function rangesFor(maps: readonly StepMap[]) {
 	// To match existing behaviour of prosemirror-history
 	// eslint-disable-next-line eqeqeq
 	for (let i = maps.length - 1; i >= 0 && result.length == 0; i--) {
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		maps[i].forEach((_from, _to, from, to) => result.push(from, to));
 	}
 	return result;
@@ -523,7 +527,9 @@ function mapRanges(ranges: readonly number[], mapping: Mapping) {
 	}
 	const result: number[] = [];
 	for (let i = 0; i < ranges.length; i += 2) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const from = mapping.map(ranges[i], 1),
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			to = mapping.map(ranges[i + 1], -1);
 		if (from <= to) {
 			result.push(from, to);

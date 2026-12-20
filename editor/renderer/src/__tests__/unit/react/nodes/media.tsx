@@ -1473,7 +1473,9 @@ describe('Media', () => {
 
 			const borders = container.querySelectorAll('div[data-mark-type="border"]');
 			expect(borders).toHaveLength(1);
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			expect(getComputedStyle(borders[0]).getPropertyValue('box-shadow')).toContain('3px');
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			expect(getComputedStyle(borders[0])).toHaveProperty(
 				'borderRadius',
 				'var(--ds-radius-large, 8px)',

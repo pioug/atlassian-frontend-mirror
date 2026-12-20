@@ -129,29 +129,37 @@ const testSubscriptions = (subCount: number) => {
 	if (subCount > 0) {
 		it('unsubscribed listeners are not called on notifyResult', () => {
 			const removedListener = listeners[0];
+			// @ts-expect-error - TS2345 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			resource.unsubscribe(removedListener);
 			resource.callNotifyResult(result);
+			// @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			expect(removedListener.result.calledOnce).toEqual(false);
 		});
 
 		it('unsubscribed listeners are not called on notifyResult', () => {
 			const removedListener = listeners[0];
+			// @ts-expect-error - TS2345 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			resource.unsubscribe(removedListener);
 			resource.callNotifyError(errMsg);
+			// @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			expect(removedListener.error.calledOnce).toEqual(false);
 		});
 
 		it('unsubscribed listeners are not called on notifyResult', () => {
 			const removedListener = listeners[0];
+			// @ts-expect-error - TS2345 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			resource.unsubscribe(removedListener);
 			resource.callNotifyInfo(infoMsg);
+			// @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			expect(removedListener.info.calledOnce).toEqual(false);
 		});
 
 		it('unsubscribed listeners are not called on notifyResult', () => {
 			const removedListener = listeners[0];
+			// @ts-expect-error - TS2345 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			resource.unsubscribe(removedListener);
 			resource.callNotifyNotReady();
+			// @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			expect(removedListener.notReady.calledOnce).toEqual(false);
 		});
 	}

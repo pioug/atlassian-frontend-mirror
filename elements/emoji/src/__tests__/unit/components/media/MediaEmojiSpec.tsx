@@ -77,6 +77,7 @@ describe('Media Emoji Handling across components', () => {
 			expect(container.querySelectorAll('img.emoji')).toHaveLength(1);
 
 			// Hover to force preview
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			await userEvent.hover(emoji);
 
 			const emojiPreview = await findEmojiPreview();
@@ -88,6 +89,7 @@ describe('Media Emoji Handling across components', () => {
 			expect(previewEmojiDescription).toHaveAttribute('aria-label', mediaEmojiLabel);
 
 			// CachingMediaEmoji
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(previewEmojiDescription.querySelectorAll('img.emoji')).toHaveLength(1);
 		});
 	});

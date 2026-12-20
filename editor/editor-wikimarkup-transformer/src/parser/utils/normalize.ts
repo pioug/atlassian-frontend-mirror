@@ -107,6 +107,7 @@ function normalizeMediaGroups(nodes: PMNode[], schema: Schema, _parentNode?: str
 function createMergedMediaGroup(mediaGroupNodes: PMNode[], schema: Schema): PMNode {
 	const { mediaGroup } = schema.nodes;
 	const mediaNodes: PMNode[] = mediaGroupNodes.map((v) => v.child(0));
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	return mediaGroup.createChecked({}, mediaNodes);
 }
 
@@ -146,5 +147,6 @@ export function isNextLineEmpty(input: string): boolean {
 
 function convertNodeToExpand(node: PMNode, schema: Schema) {
 	const { expand } = schema.nodes;
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	return expand.createChecked(node.attrs, node.content);
 }

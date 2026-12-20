@@ -224,6 +224,7 @@ export const Trigger: React.ForwardRefExoticComponent<
 	const intl = useIntl();
 	const { formatMessage } = intl;
 	const markFallbackLanguage =
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		fg('a11y-42839-fix-for-translated-text') && intl.locale.split(/[-_]/)[0].toLowerCase() !== 'en';
 	const defaultButtonName =
 		markFallbackLanguage && !props.reactionPickerTriggerIcon

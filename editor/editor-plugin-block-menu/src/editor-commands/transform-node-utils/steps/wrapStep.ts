@@ -61,6 +61,7 @@ export const wrapStep: TransformStep = (nodes, context) => {
 	}
 
 	const sourceSupportsBreakout = breakoutResizableNodesList.includes(fromNode.type.name);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	const targetSupportsBreakout = breakoutResizableNodesList.includes(targetNodeType.name);
 	const shouldPreserveBreakout = sourceSupportsBreakout && targetSupportsBreakout;
 
@@ -72,8 +73,10 @@ export const wrapStep: TransformStep = (nodes, context) => {
 		}
 	}
 
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	const outputNode = targetNodeType.createAndFill(
 		nodeAttrs,
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		removeDisallowedMarks(processedNodes, schema.nodes[targetNodeTypeName]),
 		marks,
 	);

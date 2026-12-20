@@ -5,6 +5,7 @@ export function rgbToHex(value: string): string | null {
 
 	if (matches && matches.length >= 3) {
 		const [red, green, blue] = matches.map(Number);
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		return '#' + (blue | (green << 8) | (red << 16) | (1 << 24)).toString(16).slice(1);
 	}
 

@@ -351,6 +351,7 @@ const measureTyping = async (
 		}
 	}
 	const sorted = [...samples].sort((a, b) => a - b);
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return { p50: percentile(sorted, 0.5), p90: percentile(sorted, 0.9) };
 };
 

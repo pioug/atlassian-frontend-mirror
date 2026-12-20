@@ -42,43 +42,58 @@ export function fixTable(
 		const prob = map.problems[i];
 
 		if (reportFixedTable) {
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			reportFixedTable({ state, tr, reason: prob.type || 'unknown' });
 		}
 
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		if (prob.type === TableProblemTypes.COLLISION) {
 			const collision = prob as TableProblemCollision;
+			// @ts-expect-error TS18048 and TS2339 (FUN-1770 migration; preserve existing behavior)
 			const cell = table.nodeAt(prob.pos);
 			if (!cell) {
+				// @ts-expect-error TS18048 and TS2339 (FUN-1770 migration; preserve existing behavior)
 				throw new Error(`fixTable: unable to find cell at pos ${prob.pos}`);
 			}
 			for (let j = 0; j < cell.attrs.rowspan; j++) {
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				mustAdd[collision.row + j] += collision.n;
 			}
 			tr.setNodeMarkup(
+				// @ts-expect-error TS18048 and TS2339 (FUN-1770 migration; preserve existing behavior)
 				tr.mapping.map(tablePos + 1 + prob.pos),
 				undefined,
 				removeColSpan(cell.attrs, cell.attrs.colspan - collision.n, collision.n),
 			);
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		} else if (prob.type === TableProblemTypes.MISSING) {
 			const missing = prob as TableProblemMissing;
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			mustAdd[missing.row] += missing.n;
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		} else if (prob.type === TableProblemTypes.OVERLONG_ROWSPAN) {
 			const overlong = prob as TableProblemLongRowspan;
 			const cell = table.nodeAt(overlong.pos);
 			if (!cell) {
+				// @ts-expect-error TS18048 and TS2339 (FUN-1770 migration; preserve existing behavior)
 				throw new Error(`fixTable: unable to find cell at pos ${prob.pos}`);
 			}
 			tr.setNodeMarkup(tr.mapping.map(tablePos + 1 + overlong.pos), undefined, {
 				...cell.attrs,
 				rowspan: cell.attrs.rowspan - overlong.n,
 			});
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		} else if (prob.type === TableProblemTypes.COLWIDTH_MISMATCH) {
+			// @ts-expect-error TS18048 and TS2339 (FUN-1770 migration; preserve existing behavior)
 			const cell = table.nodeAt(prob.pos);
 			if (!cell) {
+				// @ts-expect-error TS18048 and TS2339 (FUN-1770 migration; preserve existing behavior)
 				throw new Error(`fixTable: unable to find cell at pos ${prob.pos}`);
 			}
+			// @ts-expect-error TS18048 and TS2339 (FUN-1770 migration; preserve existing behavior)
 			tr.setNodeMarkup(tr.mapping.map(tablePos + 1 + prob.pos), undefined, {
 				...cell.attrs,
+				// @ts-expect-error TS18048 and TS2339 (FUN-1770 migration; preserve existing behavior)
 				colwidth: prob.colwidth,
 			});
 		}
@@ -101,14 +116,17 @@ export function fixTable(
 		const row = table.child(i);
 		const end = pos + row.nodeSize;
 		const add = mustAdd[i];
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		if (add > 0) {
 			let tableNodeType = 'cell';
 			if (row.firstChild) {
 				tableNodeType = row.firstChild.type.spec.tableRole;
 			}
 			const nodes: Node[] = [];
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			for (let j = 0; j < add; j++) {
 				// Ignored via go/ees005
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				nodes.push(tableNodeTypes(state.schema)[tableNodeType].createAndFill()!);
 			}

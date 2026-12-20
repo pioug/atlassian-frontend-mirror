@@ -309,6 +309,7 @@ describe('comment editor', () => {
 					'.custom-key-handler-wrapper',
 				);
 				const toolbarClickWrapper = toolbarClickWrappers[toolbarClickWrappers.length - 1];
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				fireEvent.keyDown(toolbarClickWrapper, { key: 'Escape' });
 				expect(editorFocusSpy).toHaveBeenCalled();
 			});

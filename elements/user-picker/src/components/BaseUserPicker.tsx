@@ -248,6 +248,7 @@ export class BaseUserPickerWithoutAnalytics extends React.Component<
 					options: (resolving ? options : []).concat(
 						newOptions.reduce<OptionData[]>(
 							(nextOptions, item) =>
+								// @ts-expect-error - TS2769 - No overload matches this call.
 								Array.isArray(item) ? nextOptions.concat(item[0]) : nextOptions.concat(item),
 							[],
 						),
@@ -313,6 +314,7 @@ export class BaseUserPickerWithoutAnalytics extends React.Component<
 	}
 
 	abortOptionsShownUfoExperience = (): void => {
+		// @ts-expect-error - TS18048 - 'UFOExperienceState.STARTED' is possibly 'undefined'.
 		if (this.optionsShownUfoExperienceInstance.state.id === UFOExperienceState.STARTED.id) {
 			// There may be an existing UFO timing running from previous key entry or focus,
 			// so abort it and restart it just in case.
@@ -485,6 +487,7 @@ export class BaseUserPickerWithoutAnalytics extends React.Component<
 			(!prevProps.loadOptions || prevState.menuIsOpen) &&
 			count === 0 &&
 			!resolving &&
+			// @ts-expect-error - TS18048 - 'UFOExperienceState.IN_PROGRESS' is possibly 'undefined'.
 			[UFOExperienceState.STARTED.id, UFOExperienceState.IN_PROGRESS.id].includes(
 				this.optionsShownUfoExperienceInstance.state.id,
 			)

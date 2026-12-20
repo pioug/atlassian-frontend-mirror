@@ -77,6 +77,7 @@ it('loads the flag on a fresh Connect after a chunk failure', async () => {
 		await waitFor(() => expect(status).toHaveTextContent('closed'));
 		expect(screen.queryByTestId('connect-auth-flag')).not.toBeInTheDocument();
 		expect(mockLoadFlag).toHaveBeenCalledTimes(1);
+		// @ts-expect-error - TS2488 - Value must be iterable.
 		const [[firstAttempt]] = onStart.mock.calls;
 		act(() => expect(firstAttempt.handleAuthSuccess()).toBe(false));
 

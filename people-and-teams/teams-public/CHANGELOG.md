@@ -1,5 +1,13 @@
 # @atlaskit/teams-public
 
+## 3.29.1
+
+### Patch Changes
+
+- [`0c73d39e9b2b2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0c73d39e9b2b2) -
+  Enable noUncheckedIndexedAccess in 125 Platform workspaces.
+- Updated dependencies
+
 ## 3.29.0
 
 ### Minor Changes

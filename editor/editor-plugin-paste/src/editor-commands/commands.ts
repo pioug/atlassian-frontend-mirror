@@ -59,6 +59,7 @@ const getListType = (node: Node, schema: Schema): [NodeType, number] | null => {
 
 	const { bulletList, orderedList } = schema.nodes;
 
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return [
 		{
 			node: bulletList,
@@ -68,6 +69,7 @@ const getListType = (node: Node, schema: Schema): [NodeType, number] | null => {
 			node: orderedList,
 			matcher: numbers,
 		},
+		// @ts-expect-error TS2769: current noUncheckedIndexedAccess diagnostic.
 	].reduce((lastMatch: [NodeType, number] | null, listType) => {
 		if (lastMatch) {
 			return lastMatch;
@@ -126,21 +128,27 @@ export const extractListFromParagraph = (
 		const line = linesSplitByHardbreaks[index];
 		let listMatch: [NodeType, number] | null;
 		if (index === 0) {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			if (line[0]?.type === hardBreak) {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				paragraphParts.push(line);
 				continue;
 			} else {
 				// the first line the potential list item is at postion 0
+				// @ts-expect-error TS2345, TS18048: current noUncheckedIndexedAccess diagnostic.
 				listMatch = getListType(line[0], schema);
 			}
 		} else {
 			// lines after the first the potential list item is at postion 1
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			if (line.length === 1) {
 				// if the line only has a line break return as is
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				paragraphParts.push(line);
 				continue;
 			}
 
+			// @ts-expect-error TS2345, TS18048: current noUncheckedIndexedAccess diagnostic.
 			listMatch = getListType(line[1], schema);
 		}
 		if (
@@ -150,13 +158,17 @@ export const extractListFromParagraph = (
 			isListItem(parent, schema)
 		) {
 			// if there is not list match return as is
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			paragraphParts.push(line);
 			continue;
 		}
 
 		const [nodeType, length] = listMatch;
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const firstNonHardBreakNode = line.find((node) => node.type !== hardBreak);
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const chunksWithoutLeadingHardBreaks = line.slice(
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			line.findIndex((node) => node.type !== hardBreak),
 		);
 
@@ -173,10 +185,12 @@ export const extractListFromParagraph = (
 		// convert to list
 		const listItemNode = listItem?.createAndFill(
 			undefined,
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			paragraph.createChecked(undefined, restOfChunk),
 		);
 
 		if (!listItemNode) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			paragraphParts.push(line);
 			continue;
 		}
@@ -185,6 +199,7 @@ export const extractListFromParagraph = (
 				? {
 						// Ignored via go/ees005
 						// Ignored via go/ees005
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion, @atlassian/perf-linting/no-expensive-split-replace -- Ignored via go/ees017 (to be fixed)
 						order: parseInt(firstNonHardBreakNode!.text!.split('.')[0]),
 					}
@@ -193,9 +208,11 @@ export const extractListFromParagraph = (
 
 		if (
 			paragraphParts.length !== 0 &&
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			paragraph.validContent(Fragment.from(paragraphParts.flat()))
 		) {
 			splitListsAndParagraphs.push(
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				paragraph.createAndFill(node.attrs, paragraphParts.flat(), node.marks) as Node,
 			);
 			paragraphParts = [];
@@ -203,8 +220,10 @@ export const extractListFromParagraph = (
 		splitListsAndParagraphs.push(newList);
 	}
 
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	if (paragraphParts.length !== 0 && paragraph.validContent(Fragment.from(paragraphParts.flat()))) {
 		splitListsAndParagraphs.push(
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			schema.nodes.paragraph.createAndFill(node.attrs, paragraphParts.flat(), node.marks) as Node,
 		);
 	}
@@ -265,6 +284,7 @@ export const splitParagraphs = (slice: Slice, schema: Schema): Slice => {
 	});
 
 	// slice might just be a raw text string
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	if (schema.nodes.paragraph.validContent(slice.content) && !hasCodeMark) {
 		const replSlice = splitIntoParagraphs({ fragment: slice.content, schema });
 		return new Slice(replSlice, slice.openStart + 1, slice.openEnd + 1);
@@ -303,6 +323,7 @@ export const splitIntoParagraphs = ({
 	const { hardBreak, paragraph } = schema.nodes;
 
 	fragment.forEach((node, i) => {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const isNodeValidContentForParagraph = schema.nodes.paragraph.validContent(Fragment.from(node));
 
 		if (!isNodeValidContentForParagraph) {
@@ -312,6 +333,7 @@ export const splitIntoParagraphs = ({
 		// ED-14725 Fixed the issue that it make duplicated line
 		// when pasting <br /> from google docs.
 		if (i === 0 && node.type === hardBreak) {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			paragraphs.push(paragraph.createChecked(undefined, curChildren, [...blockMarks]));
 			lastNode = node;
 			return;
@@ -322,6 +344,7 @@ export const splitIntoParagraphs = ({
 			curChildren.pop();
 
 			// create a new paragraph
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			paragraphs.push(paragraph.createChecked(undefined, curChildren, [...blockMarks]));
 			curChildren = [];
 			return;
@@ -333,12 +356,14 @@ export const splitIntoParagraphs = ({
 	});
 
 	if (curChildren.length) {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		paragraphs.push(paragraph.createChecked(undefined, curChildren, [...blockMarks]));
 	}
 	return Fragment.from(
 		paragraphs.length
 			? paragraphs
 			: // Ignored via go/ees005
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				[paragraph.createAndFill(undefined, undefined, [...blockMarks])!],
 	);

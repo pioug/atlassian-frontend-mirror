@@ -20,8 +20,11 @@ export function genericExtractPropsFromJSONLD<T>(options: ExtractOptions<T>): T 
 			let highestPriority = 0;
 			let highestPriorityExtractorFunction = defaultExtractorFunction;
 			for (let t of type) {
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				if (extractorPrioritiesByType[t] > highestPriority) {
+					// @ts-expect-error - TS2322 - Type is not assignable.
 					highestPriority = extractorPrioritiesByType[t];
+					// @ts-expect-error - TS2322 - Type is not assignable.
 					highestPriorityExtractorFunction = extractorFunctionsByType[t];
 				}
 			}

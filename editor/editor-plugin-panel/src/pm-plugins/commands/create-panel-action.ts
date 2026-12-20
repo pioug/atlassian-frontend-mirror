@@ -38,6 +38,7 @@ export const createPanelAction = ({
 		: state.schema.nodes.panel;
 	let tr;
 	if (state.selection.empty) {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const node = panelNodeType.createAndFill({ ...attributes });
 
 		if (!node) {
@@ -50,6 +51,7 @@ export const createPanelAction = ({
 	} else {
 		tr = createWrapSelectionTransaction({
 			state,
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			type: panelNodeType,
 			nodeAttributes: { ...attributes },
 		});

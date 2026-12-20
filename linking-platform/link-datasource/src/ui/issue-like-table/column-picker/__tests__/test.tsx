@@ -2016,6 +2016,7 @@ describe('Column picker', () => {
 			expect(reorderHint).toHaveTextContent('Drag attributes to change their display order');
 			expect(reorderHint.compareDocumentPosition(tomOption)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 			expect(dragHandles).toHaveLength(1);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(dragHandles[0].parentElement).toContainElement(tomOption as HTMLElement);
 			expect(tomOption.compareDocumentPosition(separator)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 			expect(separator.compareDocumentPosition(mattOption)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
@@ -2039,7 +2040,9 @@ describe('Column picker', () => {
 			const [dragHandle] = await screen.findAllByTestId('column-picker-drag-handle');
 
 			await act(async () => {
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				fireEvent.mouseDown(dragHandle);
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				fireEvent.click(dragHandle);
 			});
 
@@ -2097,6 +2100,7 @@ describe('Column picker', () => {
 			];
 
 			expectedOrder.slice(1).forEach((element, index) => {
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				expect(expectedOrder[index].compareDocumentPosition(element)).toBe(
 					Node.DOCUMENT_POSITION_FOLLOWING,
 				);
@@ -2414,6 +2418,7 @@ describe('Column picker', () => {
 				];
 
 				expectedOrder.slice(1).forEach((element, index) => {
+					// @ts-expect-error - TS2532 - Value may be undefined.
 					expect(expectedOrder[index].compareDocumentPosition(element)).toBe(
 						Node.DOCUMENT_POSITION_FOLLOWING,
 					);
@@ -2447,6 +2452,7 @@ describe('Column picker', () => {
 
 					const [firstTrigger] = screen.getAllByTestId('column-picker-trigger-button');
 					await act(async () => {
+						// @ts-expect-error - TS2345 - Value may be undefined.
 						fireEvent.click(firstTrigger);
 					});
 					await screen.findByText('Matt');

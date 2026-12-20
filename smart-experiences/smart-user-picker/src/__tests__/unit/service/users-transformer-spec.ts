@@ -167,6 +167,7 @@ describe('users-transformer', () => {
 
 			const result = transformUsers(serverResponse, mockIntl);
 
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			expect(result[0].lozenge).toBe('MEMBER');
 			expect(mockIntl.formatMessage).toHaveBeenCalledWith(
 				expect.objectContaining({
@@ -193,6 +194,7 @@ describe('users-transformer', () => {
 
 			const result = transformUsers(serverResponse, mockIntl);
 
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			expect(result[0].lozenge).toEqual({
 				text: 'GUEST',
 				tooltip: 'Guests can only access certain spaces and have limited access to user info.',
@@ -220,6 +222,7 @@ describe('users-transformer', () => {
 
 			const result = transformUsers(serverResponse, mockIntl);
 
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			expect(result[0].lozenge).toBe('GUEST');
 		});
 
@@ -243,6 +246,7 @@ describe('users-transformer', () => {
 
 			const result = transformUsers(serverResponse, mockIntl);
 
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			expect(result[0].lozenge).toBeUndefined();
 		});
 
@@ -318,6 +322,7 @@ describe('users-transformer', () => {
 
 			const result = transformUsers(serverResponse, mockIntl);
 
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			expect(result[0].lozenge).toEqual({
 				text: 'GUEST',
 				tooltip:
@@ -350,6 +355,7 @@ describe('users-transformer', () => {
 			const result = transformUsers(serverResponse, mockIntl);
 
 			expect(result).toHaveLength(1);
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			expect(result[0].id).toBe('user-1');
 		});
 
@@ -383,8 +389,11 @@ describe('users-transformer', () => {
 			const result = transformUsers(serverResponse, mockIntl);
 
 			expect(result).toHaveLength(3);
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			expect(result[0].type).toBe(UserType);
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			expect(result[1].type).toBe(TeamType);
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			expect(result[2].type).toBe(GroupType);
 		});
 
@@ -407,6 +416,7 @@ describe('users-transformer', () => {
 
 			const result = transformUsers(serverResponse, mockIntl);
 
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			expect(result[0].lozenge).toBe('MEMBER');
 		});
 
@@ -426,6 +436,7 @@ describe('users-transformer', () => {
 
 			const result = transformUsers(serverResponse, mockIntl);
 
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			expect(result[0].name).toBe('');
 		});
 	});

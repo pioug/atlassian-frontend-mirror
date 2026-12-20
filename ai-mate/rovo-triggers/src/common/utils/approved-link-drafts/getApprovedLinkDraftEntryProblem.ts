@@ -70,9 +70,11 @@ const getExpiryEnd = (expires: unknown): number | undefined => {
 		return undefined;
 	}
 	const [year, month, day] = match.slice(1).map(Number);
+	// @ts-expect-error - TS18048/TS2769 - Multiple new diagnostics on this line: TS18048, TS2769.
 	const start = Date.UTC(year, month - 1, day);
 	const date = new Date(start);
 	// Date.UTC rolls an impossible date, such as 31 February, over into the next month.
+	// @ts-expect-error - TS18048 - Value is possibly undefined.
 	if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
 		return undefined;
 	}

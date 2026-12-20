@@ -104,7 +104,9 @@ const interactions: PublicInteractionTask[] = [
 				});
 			});
 			const columnItems = getColumnItems(container, 'A');
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			invariant(columnItems[0].getAttribute('data-testid') === 'item-A1');
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			invariant(columnItems[1].getAttribute('data-testid') === 'item-A0');
 		},
 	},
@@ -122,7 +124,9 @@ const interactions: PublicInteractionTask[] = [
 					target: itemB0,
 				});
 			});
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			invariant(getColumnItems(container, 'A')[0].getAttribute('data-testid') === 'item-A1');
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			invariant(getColumnItems(container, 'B')[0].getAttribute('data-testid') === 'item-A0');
 		},
 	},

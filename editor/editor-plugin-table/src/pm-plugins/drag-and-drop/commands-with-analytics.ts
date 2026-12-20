@@ -73,6 +73,7 @@ export const moveSourceWithAnalytics =
 		tr?: Transaction,
 	): Command => {
 		return withEditorAnalyticsAPI(({ selection }: EditorState) => {
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			const direction = sourceIndexes[0] > targetIndex ? -1 : 1;
 			const { totalRowCount, totalColumnCount } = getSelectedTableInfo(selection);
 			return {
@@ -104,6 +105,7 @@ export const moveSourceWithAnalytics =
 					ariaNotify &&
 					getIntl
 				) {
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					const direction = sourceIndexes[0] > targetIndex ? -1 : 1; // -1 for left/up , 1 for right/down
 					const { totalRowCount, totalColumnCount } = getSelectedTableInfo(state.selection);
 					ariaNotify(
@@ -193,6 +195,7 @@ export const cloneSourceWithAnalytics =
 		tr?: Transaction,
 	): Command => {
 		return withEditorAnalyticsAPI(({ selection }: EditorState) => {
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			const direction = sourceIndexes[0] > targetIndex ? -1 : 1;
 			const { totalRowCount, totalColumnCount } = getSelectedTableInfo(selection);
 			return {

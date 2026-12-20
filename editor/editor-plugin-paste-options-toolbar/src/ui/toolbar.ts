@@ -71,6 +71,7 @@ export const isToolbarVisible = (
 	const grandParentNodeType = $from.node($from.depth - 1)?.type;
 
 	if (
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		(grandParentNodeType?.name === state.schema.nodes.doc.name || isInsideTopLevelList($from)) &&
 		parentNodeType.name !== state.schema.nodes.codeBlock?.name &&
 		!isPastedFromFabricEditor(lastContentPasted.pasteSource) &&

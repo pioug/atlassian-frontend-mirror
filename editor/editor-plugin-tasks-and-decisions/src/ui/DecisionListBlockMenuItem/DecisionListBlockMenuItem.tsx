@@ -30,6 +30,7 @@ export const DecisionListBlockMenuItem = ({
 
 		api?.core.actions.execute(({ tr }) => {
 			const command = api?.blockMenu?.commands.transformNode(
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				tr.doc.type.schema.nodes.decisionList,
 				{
 					inputMethod,

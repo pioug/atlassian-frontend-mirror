@@ -218,7 +218,9 @@ describe('providers > editor', () => {
 		};
 		mockFetch.mockResolvedValueOnce(mockResolveResponse);
 		const datasourceAdfData: Datasource = {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			id: mocks.datasourceSuccess.datasources[0].id,
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			parameters: mocks.datasourceSuccess.datasources[0].parameters,
 			views: [{ type: 'table' }],
 		};

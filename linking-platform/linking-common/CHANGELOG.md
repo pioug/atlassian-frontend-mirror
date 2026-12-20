@@ -1,5 +1,12 @@
 # @atlaskit/linking-common
 
+## 13.3.1
+
+### Patch Changes
+
+- [`3d76c691f5013`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3d76c691f5013) -
+  Enable noUncheckedIndexedAccess in 15 linking and navigation workspaces.
+
 ## 13.3.0
 
 ### Minor Changes

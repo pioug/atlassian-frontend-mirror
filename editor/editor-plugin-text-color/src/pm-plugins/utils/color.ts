@@ -40,6 +40,7 @@ export const getActiveColor = (state: EditorState): string | null => {
 	if (marksWithColor.length > 1 || (marksWithColor.length === 1 && marks.length > 1)) {
 		return null;
 	}
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	return marksWithColor.length ? marksWithColor[0].attrs.color : DEFAULT_COLOR.color;
 };
 
@@ -77,5 +78,6 @@ export const getActiveColorNew = (tr: Transaction): string | null => {
 	if (marksWithColor.length > 1 || (marksWithColor.length === 1 && marks.length > 1)) {
 		return null;
 	}
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	return marksWithColor.length ? marksWithColor[0].attrs.color : DEFAULT_COLOR.color;
 };

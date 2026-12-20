@@ -22,6 +22,7 @@ const getNestedSelector = (key: string, nativeTabs: boolean = false): string => 
 	if (key === 'multiBodiedExtensionView-content-wrap' && nativeTabs) {
 		return '.multiBodiedExtension--wrapper';
 	}
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return nestedCases[key];
 };
 
@@ -59,6 +60,7 @@ const measureWidth = (style: CSSStyleDeclaration) => {
 
 const measureValue = (style: CSSStyleDeclaration, measureValues: Array<string>) => {
 	const [base, ...contentBoxValues] = measureValues;
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const measures = [style.getPropertyValue(base)];
 
 	const boxSizing = style.getPropertyValue('box-sizing');
@@ -70,6 +72,7 @@ const measureValue = (style: CSSStyleDeclaration, measureValues: Array<string>) 
 
 	let result = 0;
 	for (let i = 0; i < measures.length; i++) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		result += parseFloat(measures[i]);
 	}
 	return result;

@@ -89,6 +89,7 @@ describe('RemixAction', () => {
 			id: 'uid',
 			resourceType: 'r1',
 		});
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(invoke.mock.calls[0][0]).not.toHaveProperty('prompt');
 	});
 

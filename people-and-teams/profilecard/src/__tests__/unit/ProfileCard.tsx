@@ -151,7 +151,9 @@ describe('ProfileCard', () => {
 			});
 
 			expect(getByTestId('profilecard-actions')).not.toBeNull();
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(getByText(actions[0].label)).not.toBeNull();
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(getByText(actions[1].label)).not.toBeNull();
 			expect(queryByTestId('profilecard-actions-overflow')).toBeNull();
 		});
@@ -162,8 +164,11 @@ describe('ProfileCard', () => {
 			});
 
 			expect(getByTestId('profilecard-actions')).not.toBeNull();
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(getByText(actions[0].label)).not.toBeNull();
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(getByText(actions[1].label)).not.toBeNull();
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(queryByText(actions[2].label)).toBeNull();
 			expect(getByTestId('profilecard-actions-overflow')).not.toBeNull();
 		});

@@ -16,6 +16,7 @@ export function isHeaderEnabledByType(
 	});
 
 	for (let i = 0; i < cellPositions.length; i++) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const cell = rect.table.nodeAt(cellPositions[i]);
 		if (cell && cell.type !== types.header_cell) {
 			return false;

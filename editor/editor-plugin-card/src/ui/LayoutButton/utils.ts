@@ -23,6 +23,7 @@ export const getDatasource = (
 		const { selection, schema } = editorView.state;
 		const { blockCard } = schema.nodes;
 
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		const findResult = findSelectedNodeOfType([blockCard])(selection);
 
 		if (findResult && isDatasourceNode(findResult.node)) {

@@ -11,6 +11,7 @@ const createRebaseableStep = (
 ): Rebaseable => ({
 	step,
 	origin: Object.assign(new Transform(origin.docs[0] ?? createDoc('')), origin),
+	// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 	inverted: origin.docs.length > 0 ? step.invert(origin.docs[origin.docs.length - 1]) : step,
 });
 

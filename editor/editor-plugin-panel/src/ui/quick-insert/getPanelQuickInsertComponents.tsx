@@ -132,6 +132,7 @@ export const getPanelQuickInsertComponents = ({
 		...(allowCustomPanel && allowCustomPanelEdit ? [customPanelItem] : []),
 	];
 
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return allPanelItems.map(
 		({ description, icon, keywords, menuItem, panelType, previewImageUrls, title }) => ({
 			key: menuItem.key,

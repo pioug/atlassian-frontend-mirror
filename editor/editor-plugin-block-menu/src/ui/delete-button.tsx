@@ -58,6 +58,7 @@ const DeleteDropdownItemContent = ({ api }: Props) => {
 
 			// Fire node deletion analytics event if nodes are being deleted
 			if (nodeCount > 0) {
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				const nodeType = sourceNodes.length === 1 ? sourceNodes[0].type.name : 'multiple';
 
 				const nodeDeletedPayload: NodeDeletedAEP = {

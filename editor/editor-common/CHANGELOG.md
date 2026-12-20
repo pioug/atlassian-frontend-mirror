@@ -1,5 +1,13 @@
 # @atlaskit/editor-common
 
+## 143.0.2
+
+### Patch Changes
+
+- [`c446a0f9cfdf8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c446a0f9cfdf8) -
+  Enable noUncheckedIndexedAccess and add targeted TypeScript suppressions in Editor Common.
+- Updated dependencies
+
 ## 143.0.1
 
 ### Patch Changes

@@ -31,12 +31,15 @@ const fetchMessages = async (locale: string): Promise<{ [key: string]: string }>
 		const targetLocale = (localeMap[locale] ?? locale ?? '').replace('-', '_');
 
 		if (targetLocale in locales) {
+			// @ts-expect-error - TS2532/TS2722 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			const messages = await locales[targetLocale]();
 			return messages.default;
 		}
 
 		const parentLocale = locale.split(/[-_]/)[0];
+		// @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 		if (parentLocale in locales) {
+			// @ts-expect-error - TS2538 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			const messages = await locales[parentLocale]();
 			return messages.default;
 		}

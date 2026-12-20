@@ -131,6 +131,7 @@ describe('Uploader', () => {
 
 		uploadFile(file, mediaStore as MediaStore, uploadableFileUpfrontIds);
 
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		expect(ChunkinatorMock.mock.calls[0][0]).toEqual('file-content');
 	});
 

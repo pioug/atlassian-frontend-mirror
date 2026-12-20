@@ -38,6 +38,7 @@ export class CellSelection extends Selection {
 
 	constructor($anchorCell: ResolvedPos, $headCell: ResolvedPos = $anchorCell) {
 		const ranges = getCellSelectionRanges($anchorCell, $headCell);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		super(ranges[0].$from, ranges[0].$to, ranges);
 		// :: ResolvedPos
 		// A resolved position pointing _in front of_ the anchor cell (the one
@@ -89,9 +90,13 @@ export class CellSelection extends Selection {
 				col++, index++
 			) {
 				const pos = map.map[index];
+				// @ts-expect-error TS2538 (FUN-1770 migration; preserve existing behavior)
 				if (!seen[pos]) {
+					// @ts-expect-error TS2538 (FUN-1770 migration; preserve existing behavior)
 					seen[pos] = true;
+					// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 					const cellRect = map.findCell(pos);
+					// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 					let cell = table.nodeAt(pos) as PMNode | null | undefined;
 					if (cell === null || cell === undefined) {
 						throw new Error(`No cell at position ${pos}`);
@@ -149,6 +154,7 @@ export class CellSelection extends Selection {
 		const mapFrom = tr.steps.length;
 		const { ranges } = this;
 		for (let i = 0; i < ranges.length; i++) {
+			// @ts-expect-error TS2339 (FUN-1770 migration; preserve existing behavior)
 			const { $from, $to } = ranges[i];
 			const mapping = tr.mapping.slice(mapFrom);
 			// eslint-disable-next-line @atlassian/perf-linting/no-expensive-split-replace -- Ignored via go/ees017 (to be fixed)
@@ -172,10 +178,12 @@ export class CellSelection extends Selection {
 			map.rectBetween(this.$anchorCell.pos - start, this.$headCell.pos - start),
 		);
 		for (let i = 0; i < cells.length; i++) {
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const cell = table.nodeAt(cells[i]);
 			if (cell === null || cell === undefined) {
 				throw new Error(`undefined cell at pos ${cells[i]}`);
 			}
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			f(cell, start + cells[i]);
 		}
 	}
@@ -219,19 +227,23 @@ export class CellSelection extends Selection {
 		const doc = $calculatedAnchorCell.node(0);
 		if (anchorRect.top <= headRect.top) {
 			if (anchorRect.top > 0) {
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				$calculatedAnchorCell = doc.resolve(start + map.map[anchorRect.left]);
 			}
 			if (headRect.bottom < map.height) {
 				$calculatedHeadCell = doc.resolve(
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					start + map.map[map.width * (map.height - 1) + headRect.right - 1],
 				);
 			}
 		} else {
 			if (headRect.top > 0) {
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				$calculatedHeadCell = doc.resolve(start + map.map[headRect.left]);
 			}
 			if (anchorRect.bottom < map.height) {
 				$calculatedAnchorCell = doc.resolve(
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					start + map.map[map.width * (map.height - 1) + anchorRect.right - 1],
 				);
 			}
@@ -310,16 +322,20 @@ export class CellSelection extends Selection {
 		const doc = $calculatedAnchorCell.node(0);
 		if (anchorRect.left <= headRect.left) {
 			if (anchorRect.left > 0) {
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				$calculatedAnchorCell = doc.resolve(start + map.map[anchorRect.top * map.width]);
 			}
 			if (headRect.right < map.width) {
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				$calculatedHeadCell = doc.resolve(start + map.map[map.width * (headRect.top + 1) - 1]);
 			}
 		} else {
 			if (headRect.left > 0) {
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				$calculatedHeadCell = doc.resolve(start + map.map[headRect.top * map.width]);
 			}
 			if (anchorRect.right < map.width) {
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				$calculatedAnchorCell = doc.resolve(start + map.map[map.width * (anchorRect.top + 1) - 1]);
 			}
 		}

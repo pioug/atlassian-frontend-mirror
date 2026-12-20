@@ -9,6 +9,7 @@ export function batchByKey<T>(
 	return (key: string, ...args: T[]) => {
 		if (!calls[key]) {
 			window.setTimeout(() => {
+				// @ts-expect-error - TS2345 - Argument of type 'T[][] | undefined' is not assignable to parameter of type 'T[][]'.
 				callback(key, calls[key]);
 				delete calls[key];
 			});

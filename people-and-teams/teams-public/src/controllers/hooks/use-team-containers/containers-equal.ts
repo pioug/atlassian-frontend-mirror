@@ -13,5 +13,6 @@ export function containersEqual<T extends { id: string }>(arr1: T[], arr2: T[]):
 	const sortById = (a: T, b: T) => a.id.localeCompare(b.id);
 	const sorted1 = [...arr1].sort(sortById);
 	const sorted2 = [...arr2].sort(sortById);
+	// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 	return sorted1.every((item, index) => item.id === sorted2[index].id);
 }

@@ -1,5 +1,13 @@
 # @atlaskit/editor-plugin-block-collapse
 
+## 25.0.1
+
+### Patch Changes
+
+- [`6eb19f753b0d3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6eb19f753b0d3) -
+  Enable noUncheckedIndexedAccess in 15 Editor workspaces.
+- Updated dependencies
+
 ## 25.0.0
 
 ### Patch Changes

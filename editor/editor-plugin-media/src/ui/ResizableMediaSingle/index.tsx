@@ -97,6 +97,7 @@ export default class ResizableMediaSingle extends React.Component<Props, State> 
 		if (!this.$pos) {
 			return false;
 		}
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		return !!findParentNodeOfTypeClosestToPos(this.$pos, table);
 	}
 
@@ -172,6 +173,7 @@ export default class ResizableMediaSingle extends React.Component<Props, State> 
 		const newPct = calcPctFromPx(newWidth, this.props.lineLength) * 100;
 		this.setState({ resizedPctWidth: newPct });
 
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		let newLayout: MediaSingleLayout = hasParentNodeOfType(state.schema.nodes.table)(
 			state.selection,
 		)
@@ -272,6 +274,7 @@ export default class ResizableMediaSingle extends React.Component<Props, State> 
 		}
 
 		const { listItem } = this.props.view.state.schema.nodes;
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		return !!findParentNodeOfTypeClosestToPos($pos, [listItem]);
 	}
 
@@ -283,6 +286,7 @@ export default class ResizableMediaSingle extends React.Component<Props, State> 
 
 		const { layoutColumn } = this.props.view.state.schema.nodes;
 
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		return !!findParentNodeOfTypeClosestToPos($pos, [layoutColumn]);
 	}
 
@@ -299,6 +303,7 @@ export default class ResizableMediaSingle extends React.Component<Props, State> 
 			? [layoutColumn, table, expand, nestedExpand, panel, panel_c1].filter(Boolean)
 			: [layoutColumn, table, expand, nestedExpand, panel].filter(Boolean);
 
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		if (this.$pos && !!findParentNodeOfTypeClosestToPos(this.$pos, parentsToHideGridLines)) {
 			return [];
 		}

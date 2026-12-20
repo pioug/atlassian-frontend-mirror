@@ -202,6 +202,7 @@ export function useColumnMoveMenu(
 					isDisabled={target === index}
 					onClick={() => {
 						const handleKey = invoker.current === anchor.button ? anchor.key : null;
+						// @ts-expect-error - TS2345 - Value may be undefined.
 						moveColumn(anchor.key, orderedKeys[target], target < index ? 'top' : 'bottom');
 						close();
 						setMoveResult({

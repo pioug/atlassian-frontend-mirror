@@ -28,6 +28,7 @@ class FakeImage {
 	}
 }
 
+// @ts-expect-error - TS2322 - Value may be undefined.
 const lastImage = (): FakeImage => FakeImage.instances[FakeImage.instances.length - 1];
 
 const fileOfSize = (size: number): File => ({ size }) as File;

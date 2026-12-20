@@ -33,6 +33,7 @@ test.describe('EmojiPicker In Form', () => {
 		await page.keyboard.press('Enter');
 		await expect(page.getByTestId(formMessageTestId)).toHaveText(formNotSubmittedMsg);
 		// select emoji
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		await emojis[0].focus();
 		await page.keyboard.press('Enter');
 		// fill in title
@@ -61,6 +62,7 @@ test.describe('EmojiPicker In Form', () => {
 		await page.keyboard.press('Control+Enter');
 		await expect(page.getByTestId(formMessageTestId)).toHaveText(formNotSubmittedMsg);
 		// select emoji
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		await emojis[0].focus();
 		await page.keyboard.press('Control+Enter');
 		// fill in title
@@ -95,6 +97,7 @@ test.describe('EmojiPicker In Form', () => {
 		await page.keyboard.press('Enter');
 		await expect(page.getByTestId(formMessageTestId)).toHaveText(formNotSubmittedMsg);
 		// select emoji
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		await emojis[0].focus();
 		await page.keyboard.press('Enter');
 		// fill in title
@@ -129,6 +132,7 @@ test.describe('EmojiPicker In Form', () => {
 		await page.keyboard.press('Control+Enter');
 		await expect(page.getByTestId(formMessageTestId)).toHaveText(formNotSubmittedMsg);
 		// select emoji
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		await emojis[0].focus();
 		await page.keyboard.press('Control+Enter');
 		// fill in title

@@ -48,12 +48,16 @@ export const buildExtensionNode = <S extends Schema>(
 ): PmNode => {
 	switch (type) {
 		case 'extension':
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			return schema.nodes.extension.createChecked(attrs, content, marks);
 		case 'inlineExtension':
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			return schema.nodes.inlineExtension.createChecked(attrs, content, marks);
 		case 'bodiedExtension':
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			return schema.nodes.bodiedExtension.create(attrs, content, marks);
 		case 'multiBodiedExtension':
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			return schema.nodes.multiBodiedExtension.create(attrs, content, marks);
 	}
 };
@@ -83,7 +87,9 @@ export const performNodeUpdate =
 
 		const { selection, schema } = state;
 		const { extension, inlineExtension, bodiedExtension, multiBodiedExtension } = schema.nodes;
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		const isBodiedExtensionSelected = !!findSelectedNodeOfType([bodiedExtension])(selection);
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		const isMultiBodiedExtensionSelected = !!findSelectedNodeOfType([multiBodiedExtension])(
 			selection,
 		);
@@ -101,14 +107,17 @@ export const performNodeUpdate =
 
 		// When it's a bodiedExtension but not selected
 		if (newNode.type === bodiedExtension && !isBodiedExtensionSelected) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			updateSelectionsByNodeType(state.schema.nodes.bodiedExtension);
 		}
 		// When it's a multiBodiedExtension but not selected
 		else if (newNode.type === multiBodiedExtension && !isMultiBodiedExtensionSelected) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			updateSelectionsByNodeType(state.schema.nodes.multiBodiedExtension);
 		}
 		// If any extension is currently selected
 		else if (
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			findSelectedNodeOfType([extension, bodiedExtension, inlineExtension, multiBodiedExtension])(
 				selection,
 			)

@@ -75,6 +75,7 @@ export const getResizeDropdownOption = (
 	const { allowResizing, allowResizingInTables, allowAdvancedToolBarOptions, allowPixelResizing } =
 		mediaOptions;
 
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const isWithinTable = hasParentNodeOfType(state.schema.nodes.table)(state.selection);
 	if (
 		allowAdvancedToolBarOptions &&

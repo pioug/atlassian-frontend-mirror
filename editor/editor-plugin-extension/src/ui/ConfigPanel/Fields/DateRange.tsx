@@ -122,6 +122,7 @@ const DateRange = function ({
 	}, [field.items, name, intl]);
 
 	const [currentValue, setCurrentValue] = useState(
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		getFromDefaultValue(field, 'value') || items[0].value,
 	);
 

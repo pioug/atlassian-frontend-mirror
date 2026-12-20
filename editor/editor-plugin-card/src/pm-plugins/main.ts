@@ -159,6 +159,7 @@ export const createPlugin =
 
 					// the code below is related to the "Inline Switcher" project, for more information pls see EDM-7984
 					const isSingleInlineLink =
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						pluginState?.requests?.length === 1 && pluginState.requests[0].appearance === 'inline';
 
 					const isSmartLinkPulseDiscovered = isLocalStorageKeyDiscovered(
@@ -169,6 +170,7 @@ export const createPlugin =
 						return newState;
 					}
 
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					const linkPosition = pluginState.requests[0].pos;
 					const canBeUpgradedToEmbed =
 						allowEmbeds && isEmbedSupportedAtPosition(linkPosition, prevEditorState, 'inline');

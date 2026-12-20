@@ -1,5 +1,13 @@
 # @atlaskit/smart-card
 
+## 46.32.7
+
+### Patch Changes
+
+- [`6e6ab5b8d1edd`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6e6ab5b8d1edd) -
+  Enable noUncheckedIndexedAccess and suppress newly reported TypeScript errors.
+- Updated dependencies
+
 ## 46.32.6
 
 ### Patch Changes

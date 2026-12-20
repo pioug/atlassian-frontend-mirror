@@ -40,6 +40,7 @@ export const buildSectionedResult = ({
 			if (assignedToSection.has(i) || excludedByLimit.has(i)) {
 				continue;
 			}
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			if (section.filter(items[i])) {
 				matchingIndexes.push(i);
 			}
@@ -73,6 +74,7 @@ export const buildSectionedResult = ({
 		}
 
 		const startIndex = flattenedItems.length;
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		flattenedItems.push(...grouped.indexes.map((i) => items[i]));
 		const endIndex = flattenedItems.length - 1;
 		const resolvedSection: TypeAheadResolvedSection = {
@@ -96,6 +98,7 @@ export const buildSectionedResult = ({
 	// Append items not claimed by any section and not excluded by a limit
 	for (let i = 0; i < items.length; i++) {
 		if (!assignedToSection.has(i) && !excludedByLimit.has(i)) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			flattenedItems.push(items[i]);
 		}
 	}

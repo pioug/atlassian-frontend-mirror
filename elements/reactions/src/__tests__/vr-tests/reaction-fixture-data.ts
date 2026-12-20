@@ -34,6 +34,7 @@ export const reactions: ReactionSummary[] = [
 ];
 
 const usersWithLoadingAgent: User[] = [
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	...(reactions[0].users ?? []),
 	{
 		id: 'morgan',
@@ -42,6 +43,7 @@ const usersWithLoadingAgent: User[] = [
 	},
 ];
 
+// @ts-expect-error - TS2322 - Type is not assignable.
 export const reactionWithLoadingAgent: ReactionSummary = {
 	...reactions[0],
 	count: usersWithLoadingAgent.length,

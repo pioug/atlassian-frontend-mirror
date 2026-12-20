@@ -62,8 +62,11 @@ export const FormattingTextDropdownMenu: React.MemoExoticComponent<
 			[editorView.state, editorView.dispatch, closeMenu],
 		);
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		const activeItem = items[0].items.find((item) => item.isActive);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		const defaultIcon = items[0].items[0]?.elemBefore;
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		const defaultIconName = items[0].items[0]?.value.name;
 		const iconBefore = activeItem ? activeItem?.elemBefore : defaultIcon;
 		const activeIconName = activeItem?.value.name || defaultIconName;

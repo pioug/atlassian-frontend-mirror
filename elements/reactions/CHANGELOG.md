@@ -1,5 +1,13 @@
 # @atlaskit/reactions
 
+## 37.13.1
+
+### Patch Changes
+
+- [`6e6ab5b8d1edd`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6e6ab5b8d1edd) -
+  Enable noUncheckedIndexedAccess and suppress newly reported TypeScript errors.
+- Updated dependencies
+
 ## 37.13.0
 
 ### Minor Changes

@@ -14,6 +14,7 @@ import { isInsidePotentialEmptyParagraph } from './media-common';
 type MediaNodeType = 'inline' | 'block' | 'group';
 
 export const isInSupportedInlineImageParent = (state: EditorState): boolean => {
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return hasParentNodeOfType([state.schema.nodes.listItem])(state.selection);
 };
 

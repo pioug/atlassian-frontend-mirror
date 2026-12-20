@@ -68,9 +68,11 @@ const loadExample = (path: string): Promise<Record<string, unknown>> => {
 };
 
 // Group the flat list by folder name for the dropdown sections
+// @ts-expect-error - TS2322 - Type is not assignable.
 const selectOptions: GroupType[] = Object.entries(
 	vrExamples.reduce<Record<string, VRExampleType[]>>((acc, path) => {
 		const folder = path.split('/')[0];
+		// @ts-expect-error - TS2538 - Type undefined cannot be used as an index type.
 		(acc[folder] ??= []).push(path);
 		return acc;
 	}, {}),
@@ -104,6 +106,7 @@ export default (): React.JSX.Element => {
 	useEffect(() => {
 		const saved = localStorage.getItem(STORAGE_KEY);
 		if (saved && vrExamples.includes(saved)) {
+			// @ts-expect-error - TS2322 - Type is not assignable.
 			const option: OptionType = { label: saved.split('/')[1], value: saved };
 			handleChange(option);
 		}

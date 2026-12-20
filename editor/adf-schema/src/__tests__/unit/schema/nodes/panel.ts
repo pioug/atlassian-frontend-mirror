@@ -186,6 +186,7 @@ describe(`${packageName}/schema panel node `, () => {
 
 	describe('With default panel NodeSpec ', () => {
 		it('should have data-panel-type when serializing to DOM', () => {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const html = toHTML(schema.nodes.panel.create({ panelType: 'info' }), schema);
 			expectHtmlWithData(html, {
 				panelType: 'info',
@@ -193,6 +194,7 @@ describe(`${packageName}/schema panel node `, () => {
 		});
 
 		it('should have info panel type by default', () => {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const html = toHTML(schema.nodes.panel.create(), schema);
 			expectHtmlWithData(html, {
 				panelType: 'info',
@@ -203,6 +205,7 @@ describe(`${packageName}/schema panel node `, () => {
 	describe('With CustomPanel NodeSpec FF On ', () => {
 		it('should have data-panel-icon, data-panel-color, data-panel-icon-id and data-panel-icon-text when serializing to DOM', () => {
 			const html = toHTML(
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				schemaWithAllowCustomPanel.nodes.panel.create({
 					panelType: 'custom',
 					panelIcon: ':smiley:',
@@ -311,6 +314,7 @@ describe(`${packageName}/schema panel node `, () => {
 
 		it('should have data-panel-type when serializing to DOM', () => {
 			const html = toHTML(
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				schemaWithoutCustomPanel.nodes.panel.create({
 					panelType: 'info',
 				}),
@@ -325,45 +329,58 @@ describe(`${packageName}/schema panel node `, () => {
 
 	describe('fontSize mark support in panel', () => {
 		it('paragraph with fontSize is valid inside panel node', () => {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const fontSizeMark = schema.marks.fontSize.create({ fontSize: 'small' });
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const paragraph = schema.nodes.paragraph.create(
 				{},
 				[schema.text('Small text in panel')],
 				[fontSizeMark],
 			);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const panel = schema.nodes.panel.create({ panelType: 'info' }, [paragraph]);
 
 			expect(panel.type.name).toBe('panel');
 			expect(panel.firstChild).toBeTruthy();
 			expect(panel.firstChild!.type.name).toBe('paragraph');
 			expect(panel.firstChild!.marks).toHaveLength(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(panel.firstChild!.marks[0].type.name).toBe('fontSize');
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(panel.firstChild!.marks[0].attrs.fontSize).toBe('small');
 		});
 
 		it('panel can contain multiple paragraphs with different fontSize values', () => {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const fontSizeMark = schema.marks.fontSize.create({ fontSize: 'small' });
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const paragraph1 = schema.nodes.paragraph.create(
 				{},
 				[schema.text('Small text')],
 				[fontSizeMark],
 			);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const paragraph2 = schema.nodes.paragraph.create({}, [schema.text('Normal text')], []);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const panel = schema.nodes.panel.create({ panelType: 'info' }, [paragraph1, paragraph2]);
 
 			expect(panel.childCount).toBe(2);
 			expect(panel.firstChild!.marks).toHaveLength(1);
+			// @ts-expect-error TS2532: indexed child or mark lookup may be undefined.
 			expect(panel.firstChild!.marks[0].type.name).toBe('fontSize');
 			expect(panel.lastChild!.marks).toHaveLength(0);
 		});
 
 		it('panel with fontSize paragraph validates correctly in JSON schema', () => {
+			// @ts-expect-error TS18048: schema registry lookup may be undefined.
 			const fontSizeMark = schema.marks.fontSize.create({ fontSize: 'small' });
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const paragraph = schema.nodes.paragraph.create(
 				{},
 				[schema.text('Small text')],
 				[fontSizeMark],
 			);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const panel = schema.nodes.panel.create({ panelType: 'info' }, [paragraph]);
 
 			const html = toHTML(panel, schema);
@@ -373,7 +390,9 @@ describe(`${packageName}/schema panel node `, () => {
 			expect(parsedPanel.type.name).toBe('panel');
 			expect(parsedPanel.firstChild).toBeTruthy();
 			expect(parsedPanel.firstChild!.marks).toHaveLength(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(parsedPanel.firstChild!.marks[0].type.name).toBe('fontSize');
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(parsedPanel.firstChild!.marks[0].attrs.fontSize).toBe('small');
 		});
 	});

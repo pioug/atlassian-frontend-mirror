@@ -150,6 +150,7 @@ const backspaceAfterMediaNode = (schema: Schema): Command => {
 			return false;
 		}
 
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		if (!isSelectionInsideOf(state.selection, schema.nodes.paragraph)) {
 			return false;
 		}
@@ -158,7 +159,9 @@ const backspaceAfterMediaNode = (schema: Schema): Command => {
 
 		// no media single or media group
 		if (
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			!isSiblingOfType(state.selection, schema.nodes.mediaSingle, previousSibling) &&
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			!isSiblingOfType(state.selection, schema.nodes.mediaGroup, previousSibling)
 		) {
 			return false;

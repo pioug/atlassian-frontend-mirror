@@ -224,6 +224,7 @@ it.each([
 		await mockInvoke.mock.calls[0][0].actionFn();
 		expect(sendPromptMessage).toHaveBeenCalled();
 		const events = spotlightEvents();
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(events[1].attributes.interactionSource).toBe('spotlightCta');
 		expect(events.map((event) => event.action)).toEqual(['viewed', 'clicked']);
 		for (const event of events) {
@@ -311,6 +312,7 @@ it('preserves the highlighted action and counts its click once', async () => {
 	expect(mockInvoke).toHaveBeenCalledTimes(1);
 	expect(spotlightEvents().map((event) => event.action)).toEqual(['viewed', 'clicked']);
 	expect(mockNavigate).not.toHaveBeenCalled();
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	expect(spotlightEvents()[1].attributes.interactionSource).toBe('inlineAction');
 	expect(mockInvoke).toHaveBeenCalledWith(
 		expect.objectContaining({ interactionSource: 'inlineAction' }),

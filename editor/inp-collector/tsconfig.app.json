@@ -32,6 +32,7 @@
 	],
 	"exclude": [],
 	"compilerOptions": {
+		"noUncheckedIndexedAccess": true,
 		"disableReferencedProjectLoad": true,
 		"disableSolutionSearching": true,
 		"composite": true,

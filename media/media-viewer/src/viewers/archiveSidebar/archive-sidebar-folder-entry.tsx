@@ -121,13 +121,16 @@ class ArchiveSidebarFolderEntryBase extends React.Component<
 			const paths = name.replace(root, '').split('/').filter(Boolean);
 
 			if (paths.length > 1) {
+				// @ts-expect-error - TS2345 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				if (!navItems.has(paths[0])) {
+					// @ts-expect-error - TS2345 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 					navItems.set(paths[0], {
 						name: `${root}${paths[0]}/`,
 						isDirectory: true,
 					} as ZipEntry);
 				}
 			} else if (paths.length === 1) {
+				// @ts-expect-error - TS2345 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				navItems.set(paths[0], value);
 			}
 		}

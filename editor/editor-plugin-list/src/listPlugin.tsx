@@ -138,10 +138,13 @@ export const listPlugin: ListPlugin = ({ api }) => {
 								icon: () => <IconList />,
 								action(insert, state) {
 									const tr = insert(
+										// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 										state.schema.nodes.bulletList.createChecked(
 											{},
+											// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 											state.schema.nodes.listItem.createChecked(
 												{},
+												// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 												state.schema.nodes.paragraph.createChecked(),
 											),
 										),
@@ -169,10 +172,13 @@ export const listPlugin: ListPlugin = ({ api }) => {
 								icon: () => <IconListNumber />,
 								action(insert, state) {
 									const tr = insert(
+										// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 										state.schema.nodes.orderedList.createChecked(
 											{},
+											// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 											state.schema.nodes.listItem.createChecked(
 												{},
+												// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 												state.schema.nodes.paragraph.createChecked(),
 											),
 										),

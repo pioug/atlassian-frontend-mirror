@@ -71,6 +71,7 @@ const rule: Rule.RuleModule = {
 				if (node.type === 'CallExpression') {
 					const args = node.arguments;
 
+					// @ts-expect-error - TS2532 - Object is possibly undefined.
 					if (args.length === 1 && args[0].type !== 'Literal') {
 						return context.report({
 							node,

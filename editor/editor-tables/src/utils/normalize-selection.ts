@@ -37,6 +37,7 @@ export function normalizeSelection(
 		} else if (!allowTableNodeSelection) {
 			const map = TableMap.get(sel.node);
 			const start = sel.from + 1;
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			const lastCell = start + map.map[map.width * map.height - 1];
 			normalize = CellSelection.create(doc, start + 1, lastCell);
 		}

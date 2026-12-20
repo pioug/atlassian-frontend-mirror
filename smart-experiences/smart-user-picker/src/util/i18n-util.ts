@@ -160,6 +160,7 @@ export const getMessagesForLocale = async (locale: string): Promise<Record<strin
 		default: {
 			const fragments = locale.split(/[_-]/);
 			if (fragments.length === 2) {
+				// @ts-expect-error - TS2345 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				return getMessagesForLocale(fragments[0]);
 			} else {
 				return import(

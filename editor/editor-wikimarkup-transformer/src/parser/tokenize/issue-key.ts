@@ -69,6 +69,7 @@ export const getIssue = (context: Context, key: string): Issue | null =>
 
 export const buildInlineCard = (schema: Schema, issue: Issue): PMNode[] => {
 	return [
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		schema.nodes.inlineCard.createChecked({
 			url: withInlineCardFromTextStamp(issue),
 		}),

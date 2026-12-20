@@ -28,8 +28,10 @@ import { createHorizontalRule } from './input-rule';
 export const getSelectedDivider = (state: EditorState): ContentNodeWithPos | undefined => {
 	const { rule, bodiedRule } = state.schema.nodes;
 	if (isExperimentEnabled('platform_editor_lovability_dividers_m2') && bodiedRule) {
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		return findSelectedNodeOfType([rule, bodiedRule])(state.selection);
 	}
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	return findSelectedNodeOfType(rule)(state.selection);
 };
 
@@ -57,6 +59,7 @@ export const addTextToRule =
 			return true;
 		}
 
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const selectedRule = findSelectedNodeOfType(rule)(state.selection);
 		if (!bodiedRule || !selectedRule) {
 			return false;
@@ -72,6 +75,7 @@ export const addTextToRule =
 				...selectedRule.node.attrs,
 				localId: selectedRule.node.attrs.localId || uuid.generate(),
 			},
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			paragraph.create(),
 			selectedRule.node.marks,
 		);

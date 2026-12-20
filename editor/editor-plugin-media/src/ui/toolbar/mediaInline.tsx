@@ -257,6 +257,7 @@ const getMediaInlineImageToolbar = (
 				{
 					state,
 					formatMessage: intl.formatMessage,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					nodeType: mediaInline,
 				},
 			],

@@ -48,8 +48,10 @@ const rawContentProcessor = (
 		if (allowedNodeType.indexOf(n.type.name) !== -1) {
 			contentBuffer.push(n);
 		} else {
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			const panelNode = schema.nodes.panel.createChecked(
 				nodeAttrs,
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				contentBuffer.length ? contentBuffer : schema.nodes.paragraph.createChecked(),
 			);
 			contentBuffer = [];
@@ -59,6 +61,7 @@ const rawContentProcessor = (
 	}
 
 	if (contentBuffer.length > 0) {
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const panelNode = schema.nodes.panel.createChecked(nodeAttrs, contentBuffer);
 		output.push(panelNode);
 	}
@@ -71,6 +74,8 @@ const rawContentProcessor = (
 };
 
 function emptyPanel(schema: Schema) {
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	const p = schema.nodes.paragraph.createChecked();
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	return schema.nodes.panel.createChecked({}, p);
 }

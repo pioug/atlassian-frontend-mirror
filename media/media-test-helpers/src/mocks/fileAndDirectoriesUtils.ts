@@ -36,6 +36,7 @@ const createFileList = (filesArray: File[]): FileList =>
 	({
 		...filesArray,
 		length: filesArray.length,
+		// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 		item: (index: number) => filesArray[index],
 	});
 

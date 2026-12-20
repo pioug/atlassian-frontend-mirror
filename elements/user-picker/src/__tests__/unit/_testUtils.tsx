@@ -45,6 +45,7 @@ export class MockConcurrentExperienceInstance extends UFOExperience {
 		this.successSpy = jest.fn();
 		this.failureSpy = jest.fn();
 		this.abortSpy = jest.fn();
+		// @ts-expect-error - TS18048 - 'UFOExperienceState.NOT_STARTED' is possibly 'undefined'.
 		this.transitions = [UFOExperienceState.NOT_STARTED.id];
 	}
 
@@ -80,6 +81,7 @@ export class MockConcurrentExperienceInstance extends UFOExperience {
 		this.successSpy.mockReset();
 		this.failureSpy.mockReset();
 		this.abortSpy.mockReset();
+		// @ts-expect-error - TS18048 - 'UFOExperienceState.NOT_STARTED' is possibly 'undefined'.
 		this.transitions = [UFOExperienceState.NOT_STARTED.id];
 	}
 }

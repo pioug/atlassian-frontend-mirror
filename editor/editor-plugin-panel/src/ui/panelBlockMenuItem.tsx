@@ -34,6 +34,7 @@ const PanelBlockMenuItem = ({ api, isSuggested }: Props) => {
 			const panelNodeType = expValEquals('platform_editor_nest_table_in_panel', 'isEnabled', true)
 				? pickPanelTypeForInsertion(tr.selection.$from)
 				: tr.doc.type.schema.nodes.panel;
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			const command = api?.blockMenu?.commands.transformNode(panelNodeType, {
 				inputMethod,
 				isSuggested,

@@ -53,6 +53,7 @@ export const getCardQuickInsertComponents = ({ api, options }: Params): Register
 				{
 					key: DATA_AND_CHARTS_SECTION.key,
 					type: DATA_AND_CHARTS_SECTION.type,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					rank: DATA_AND_CHARTS_SECTION_RANK[JIRA_WORK_ITEMS_MENU_ITEM.key],
 				},
 			],
@@ -79,6 +80,7 @@ export const getCardQuickInsertComponents = ({ api, options }: Params): Register
 				{
 					key: DATA_AND_CHARTS_SECTION.key,
 					type: DATA_AND_CHARTS_SECTION.type,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					rank: DATA_AND_CHARTS_SECTION_RANK[ASSETS_MENU_ITEM.key],
 				},
 			],
@@ -105,6 +107,7 @@ export const getCardQuickInsertComponents = ({ api, options }: Params): Register
 				{
 					key: DATA_AND_CHARTS_SECTION.key,
 					type: DATA_AND_CHARTS_SECTION.type,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					rank: DATA_AND_CHARTS_SECTION_RANK[CONFLUENCE_LIST_MENU_ITEM.key],
 				},
 			],

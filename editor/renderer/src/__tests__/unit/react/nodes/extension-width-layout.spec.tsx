@@ -162,6 +162,7 @@ describe('Extension - canUseCustomLayout behavior with rendererAppearance', () =
 	});
 
 	describe('table fit-to-content containment', () => {
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const tablePath = [rendererContext.schema!.nodes.table.create()];
 
 		it('does not affect containment inside a regular table', async () => {

@@ -24,6 +24,7 @@ function getSelectionDecorationStartAndEnd({
 	transaction: ReadonlyTransaction;
 }) {
 	const codeBlockNode = getSelectedNodeOrNodeParentByNodeType({
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		nodeType: state.schema.nodes.codeBlock,
 		selection: transaction.selection,
 	});

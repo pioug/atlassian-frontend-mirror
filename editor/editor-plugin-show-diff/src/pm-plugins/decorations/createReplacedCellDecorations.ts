@@ -100,7 +100,9 @@ export const getReplacedCells = ({
 
 	return otherCells.map((otherCell, index) => ({
 		otherCell,
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		liveCell: liveCells[index].node,
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		liveCellPos: liveCells[index].pos,
 	}));
 };

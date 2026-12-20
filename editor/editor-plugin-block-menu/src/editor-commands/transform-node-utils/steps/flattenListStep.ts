@@ -34,6 +34,7 @@ const extractNestedLists = (
 						if (isInlineItem) {
 							contentWithoutNestedLists.push(grandChild);
 						} else {
+							// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 							contentWithoutNestedLists.push(paragraph.createAndFill({}, grandChild) as PMNode);
 						}
 					} else {

@@ -104,7 +104,8 @@ const addBreakoutToResizableNode = ({
 		if (isNativeEmbedExtension(node)) {
 			return {
 				updatedTr: breakoutMark
-					? newTr.setNodeMarkup(pos, node.type, node.attrs, breakout.removeFromSet(node.marks))
+					? // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+						newTr.setNodeMarkup(pos, node.type, node.attrs, breakout.removeFromSet(node.marks))
 					: newTr,
 				updatedDocChanged: !!breakoutMark,
 			};
@@ -114,9 +115,11 @@ const addBreakoutToResizableNode = ({
 			// this gate is a kill-switch and the true path is the original behaviour.
 			// during clean-up, remove this and preserve the false path.
 			if (fg('platform_editor_lovability_extensions_bugfix')) {
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				const marks = breakout.create({ width }).addToSet(node.marks);
 				return newTr.setNodeMarkup(pos, node.type, node.attrs, marks);
 			}
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			return newTr.addNodeMark(pos, breakout.create({ width, mode: breakoutMark?.attrs.mode }));
 		};
 
@@ -130,6 +133,7 @@ const addBreakoutToResizableNode = ({
 				updatedTr = setBreakoutMark(width);
 			} else {
 				updatedTr = newTr.setNodeMarkup(pos, node.type, node.attrs, [
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					breakout.create({ width: width }),
 				]);
 			}
@@ -156,6 +160,7 @@ const addBreakoutToResizableNode = ({
 				updatedTr = setBreakoutMark(width);
 			} else {
 				updatedTr = newTr.setNodeMarkup(pos, node.type, node.attrs, [
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					breakout.create({ width: width, mode: mode }),
 				]);
 			}

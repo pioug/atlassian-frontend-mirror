@@ -60,6 +60,7 @@ describe('DuplicateLimitedQueue', () => {
 			expect(queuedItems).toEqual(itemsToAdd.slice(0, 6));
 
 			// add one more item and 'Dopey' should be evicted
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			queue.enqueue(itemsToAdd[6]);
 			queuedItems = queue.getItemsOrderedByDuplicateCount();
 			expect(queuedItems).toHaveLength(6);
@@ -127,6 +128,7 @@ describe('DuplicateLimitedQueue', () => {
 			expect(queuedItems[1]).toEqual('c');
 
 			let equalFrequencyItems = ['b', 'd'];
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			expect(equalFrequencyItems.indexOf(queuedItems[2])).not.toEqual(-1);
 
 			// removed the item we just matched

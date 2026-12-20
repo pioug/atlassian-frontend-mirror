@@ -10,6 +10,7 @@ export const emptyCell =
 	(cell: NodeWithPos, schema: Schema) =>
 	(tr: Transaction): Transaction => {
 		if (cell) {
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			const node = tableNodeTypes(schema).cell.createAndFill();
 			if (node && !cell.node.content.eq(node.content)) {
 				tr.replaceWith(cell.pos + 1, cell.pos + cell.node.nodeSize, node.content);

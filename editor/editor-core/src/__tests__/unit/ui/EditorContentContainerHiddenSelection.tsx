@@ -17,12 +17,15 @@ const getActiveHighlightSelectors = (pseudo: string): string[] => {
 	return Array.from(document.querySelectorAll('style')).flatMap((style) => {
 		const selectors: string[] = [];
 		for (const match of (style.textContent ?? '').matchAll(/([^{}]+)\{([^{}]*)\}/gu)) {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const selector = match[1].trim();
 			const scope = selector.match(/^\.([\w-]+)\s/u);
 			if (
 				scope &&
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				container.classList.contains(scope[1]) &&
 				selector.includes(pseudo) &&
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				/background(?:-color)?:\s*transparent/u.test(match[2])
 			) {
 				selectors.push(selector);

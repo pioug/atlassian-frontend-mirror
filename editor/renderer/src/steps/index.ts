@@ -319,6 +319,7 @@ export function createAnnotationStep(
 	return new AddMarkStep(
 		Math.min(from, to),
 		Math.max(from, to),
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		opts.schema.marks.annotation.create({
 			id: opts.annotationId,
 			annotationType: opts.annotationType,

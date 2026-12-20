@@ -72,6 +72,7 @@ export const updateDecorationSetWithLineNumberDecorators = (
 		if (
 			existingWidgetsOnNode.length === 0 ||
 			existingWidgetsOnNode.length !== newLineAttributes.length ||
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			existingWidgetsOnNode[0].spec.totalLineCount !== newLineAttributes.length
 		) {
 			updatedDecorationSet = updatedDecorationSet.remove(existingWidgetsOnNode);

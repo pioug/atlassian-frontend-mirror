@@ -103,6 +103,7 @@ export const updateStatus =
 
 		if (!showStatusPickerAt) {
 			// Same behaviour as quick insert (used in createStatus)
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const statusNode = schema.nodes.status.createChecked(statusProps);
 			tr = verifyAndInsertStatus(statusNode, state.tr);
 			if (dispatch) {

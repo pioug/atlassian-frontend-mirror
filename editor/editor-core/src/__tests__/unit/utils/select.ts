@@ -58,12 +58,14 @@ describe('toEqualDocumentAndSelection matches', () => {
 	it('node selections', () => {
 		const { editorView, refs } = editor(doc(p('HelloWorld{<>}'), '{nextPos}', hr()));
 		const { state, dispatch } = editorView;
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		dispatch(state.tr.setSelection(NodeSelection.create(state.doc, refs.nextPos)));
 		expect(editorView.state).toEqualDocumentAndSelection(doc(p('HelloWorld'), '{<node>}', hr()));
 	});
 
 	it('gap cursor selections', () => {
 		const { editorView, refs } = editor(doc(p('HelloWorld'), hr(), '{nextPos}'));
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		setGapCursorSelection(editorView, refs.nextPos, GapCursorSide.RIGHT);
 
 		expect(editorView.state).toEqualDocumentAndSelection(doc(p('HelloWorld'), hr(), '{<|gap>}'));
@@ -78,6 +80,7 @@ describe('toEqualDocumentAndSelection matches', () => {
 				),
 			),
 		);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		setCellSelection(editorView, refs.firstCell, refs.lastCell);
 
 		expect(editorView.state).toEqualDocumentAndSelection(

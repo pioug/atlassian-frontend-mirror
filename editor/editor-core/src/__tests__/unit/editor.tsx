@@ -594,6 +594,7 @@ describe(`Editor`, () => {
 			const unregisterSpy = jest.spyOn(EditorActions.prototype, '_privateUnregisterEditor');
 			const onEditorReady = jest.fn<void, [EditorActions]>();
 			const { unmount } = render(<Editor onEditorReady={onEditorReady} />);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const editorView = onEditorReady.mock.calls[0][0]._privateGetEditorView();
 
 			expect(editorView).toBeDefined();

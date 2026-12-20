@@ -136,6 +136,7 @@ export const ProviderCategory = ({
 					<ProviderCard
 						key={example.resolver}
 						{...example}
+						// @ts-expect-error - TS2322 - Type is not assignable.
 						expanded={expanded[example.resolver]}
 						onExpand={handleExpand}
 						onCollapse={handleCollapse}

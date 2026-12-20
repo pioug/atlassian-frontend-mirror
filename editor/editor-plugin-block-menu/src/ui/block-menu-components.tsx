@@ -99,6 +99,7 @@ const getMoveUpMoveDownMenuComponents = (
 			parent: {
 				type: 'block-menu-section' as const,
 				key: POSITION_MENU_SECTION.key,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				rank: (POSITION_MENU_SECTION_RANK as Record<string, number>)[
 					POSITION_MOVE_UP_MENU_ITEM.key
 				],
@@ -111,6 +112,7 @@ const getMoveUpMoveDownMenuComponents = (
 			parent: {
 				type: 'block-menu-section' as const,
 				key: POSITION_MENU_SECTION.key,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				rank: (POSITION_MENU_SECTION_RANK as Record<string, number>)[
 					POSITION_MOVE_DOWN_MENU_ITEM.key
 				],
@@ -130,6 +132,7 @@ const getTurnIntoMenuComponents = (
 			parent: {
 				type: 'block-menu-section' as const,
 				key: TRANSFORM_MENU_SECTION.key,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				rank: (TRANSFORM_MENU_SECTION_RANK as Record<string, number>)[TRANSFORM_MENU_ITEM.key],
 			},
 			component: ({ children }: { children: React.ReactNode } = { children: null }) => {
@@ -143,6 +146,7 @@ const getTurnIntoMenuComponents = (
 			parent: {
 				type: 'block-menu-nested' as const,
 				key: TRANSFORM_MENU_ITEM.key,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				rank: (TRANSFORM_MENU_ITEM_RANK as Record<string, number>)[
 					TRANSFORM_SUGGESTED_MENU_SECTION.key
 				],
@@ -157,6 +161,7 @@ const getTurnIntoMenuComponents = (
 			parent: {
 				type: 'block-menu-section' as const,
 				key: TRANSFORM_SUGGESTED_MENU_SECTION.key,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				rank: (TRANSFORM_SUGGESTED_MENU_SECTION_RANK as Record<string, number>)[
 					TRANSFORM_SUGGESTED_MENU_ITEM.key
 				],
@@ -186,6 +191,7 @@ const getTurnIntoMenuComponents = (
 			parent: {
 				type: 'block-menu-nested' as const,
 				key: TRANSFORM_MENU_ITEM.key,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				rank: (TRANSFORM_MENU_ITEM_RANK as Record<string, number>)[
 					TRANSFORM_CREATE_MENU_SECTION.key
 				],
@@ -204,6 +210,7 @@ const getTurnIntoMenuComponents = (
 			parent: {
 				type: 'block-menu-nested' as const,
 				key: TRANSFORM_MENU_ITEM.key,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				rank: (TRANSFORM_MENU_ITEM_RANK as Record<string, number>)[
 					TRANSFORM_STRUCTURE_MENU_SECTION.key
 				],
@@ -225,6 +232,7 @@ const getTurnIntoMenuComponents = (
 			parent: {
 				type: 'block-menu-nested' as const,
 				key: TRANSFORM_MENU_ITEM.key,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				rank: (TRANSFORM_MENU_ITEM_RANK as Record<string, number>)[
 					TRANSFORM_TEXTFORMATTING_MENU_SECTION.key
 				],
@@ -259,7 +267,9 @@ export const getBlockMenuComponents = ({
 	config: BlockMenuPluginOptions | undefined;
 }): RegisterBlockMenuComponent[] => {
 	return [
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		...getTurnIntoMenuComponents(api),
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		{
 			type: 'block-menu-section',
 			key: BLOCK_ACTIONS_MENU_SECTION.key,
@@ -270,6 +280,7 @@ export const getBlockMenuComponents = ({
 				<CopySection>{children}</CopySection>
 			),
 		},
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		{
 			type: 'block-menu-section' as const,
 			key: BLOCK_ACTIONS_COPY_MENU_SECTION.key,
@@ -283,6 +294,7 @@ export const getBlockMenuComponents = ({
 		{
 			type: 'block-menu-item' as const,
 			key: BLOCK_ACTIONS_COPY_LINK_TO_BLOCK_MENU_ITEM.key,
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			parent: {
 				type: 'block-menu-section' as const,
 				key: BLOCK_ACTIONS_COPY_MENU_SECTION.key,
@@ -293,6 +305,7 @@ export const getBlockMenuComponents = ({
 			isHidden: () => fg('platform-dst-new-menu') && !isCopyLinkEnabled(config),
 			component: () => <CopyLinkDropdownItem api={api} config={config} />,
 		},
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		{
 			type: 'block-menu-section' as const,
 			key: POSITION_MENU_SECTION.key,
@@ -301,7 +314,9 @@ export const getBlockMenuComponents = ({
 				return <ToolbarDropdownItemSection hasSeparator>{children}</ToolbarDropdownItemSection>;
 			},
 		},
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		...getMoveUpMoveDownMenuComponents(api),
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		{
 			type: 'block-menu-section' as const,
 			key: DELETE_MENU_SECTION.key,
@@ -313,6 +328,7 @@ export const getBlockMenuComponents = ({
 		{
 			type: 'block-menu-item' as const,
 			key: DELETE_MENU_ITEM.key,
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			parent: {
 				type: 'block-menu-section' as const,
 				key: DELETE_MENU_SECTION.key,

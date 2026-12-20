@@ -29,6 +29,7 @@ function createMockFileSystem(files: Record<string, string>): FileSystem {
 			if (!(path in files)) {
 				throw new Error(`ENOENT: no such file or directory, open '${path}'`);
 			}
+			// @ts-expect-error - TS2322 - Type is not assignable.
 			return files[path];
 		},
 		realpathSync(path: string): string {
@@ -98,6 +99,7 @@ function tabindent(strings: TemplateStringsArray, ...values: unknown[]): string 
 		.map((line) => {
 			const match = line.match(/^( +)/);
 			if (match) {
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				const spaces = match[1].length;
 				const tabs = Math.floor(spaces / 2);
 				return '\t'.repeat(tabs) + line.slice(spaces);

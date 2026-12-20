@@ -503,6 +503,7 @@ describe('LinkPicker analytics', () => {
 		it('should track the url field value as `url` when submitting by clicking a result', async () => {
 			const { spy } = setupWithPlugins();
 
+			// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Element'.
 			await user.click((await screen.findAllByTestId(testIds.searchResultItem))[0]);
 
 			// Should not have fired a text field update
@@ -590,6 +591,7 @@ describe('LinkPicker analytics', () => {
 							meta: {
 								source: 'plugin-source',
 							},
+							// @ts-expect-error - TS2322 - Type '() => Promise<{ data: { objectId?: string | undefined; name?: string | undefined; url?: string | undefined; icon?: string | React.ComponentType<{ alt: string; }> | undefined; iconAlt?: string | MessageDescriptor | undefined; ... 5 more ...; meta: { source: string; }; }[]; }>' is not assignable to type '(state: LinkPickerState) => AsyncGenerator<ResolveResult, ResolveResult, any> | Promise<ResolveResult>'.
 							resolve: async () => {
 								return {
 									data: [
@@ -635,6 +637,7 @@ describe('LinkPicker analytics', () => {
 							meta: {
 								source: 'plugin-source',
 							},
+							// @ts-expect-error - TS2322 - Type 'Promise<{ data: { objectId?: string | undefined; name?: string | undefined; url?: string | undefined; icon?: string | ComponentType<{ alt: string; }> | undefined; iconAlt?: string | MessageDescriptor | undefined; ... 5 more ...; meta: {}; }[]; }>' is not assignable to type 'AsyncGenerator<ResolveResult, ResolveResult, any> | Promise<ResolveResult>'.
 							resolve: async () => ({
 								data: [
 									{
@@ -674,6 +677,7 @@ describe('LinkPicker analytics', () => {
 					plugins: [
 						{
 							meta: {},
+							// @ts-expect-error - TS2322 - Type 'Promise<{ data: { objectId?: string | undefined; name?: string | undefined; url?: string | undefined; icon?: string | ComponentType<{ alt: string; }> | undefined; iconAlt?: string | MessageDescriptor | undefined; ... 5 more ...; meta: {}; }[]; }>' is not assignable to type 'AsyncGenerator<ResolveResult, ResolveResult, any> | Promise<ResolveResult>'.
 							resolve: async () => ({
 								data: [
 									{
@@ -715,6 +719,7 @@ describe('LinkPicker analytics', () => {
 							meta: {
 								source: 'plugin-source',
 							},
+							// @ts-expect-error - TS2322 - Type 'Promise<{ data: { objectId?: string | undefined; name?: string | undefined; url?: string | undefined; icon?: string | ComponentType<{ alt: string; }> | undefined; iconAlt?: string | MessageDescriptor | undefined; ... 5 more ...; meta: {}; }[]; }>' is not assignable to type 'AsyncGenerator<ResolveResult, ResolveResult, any> | Promise<ResolveResult>'.
 							resolve: async () => ({
 								data: [
 									{

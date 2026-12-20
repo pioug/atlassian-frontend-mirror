@@ -68,8 +68,11 @@ export const table: TokenParser = ({ input, position, schema, context }) => {
 						builder = new TableBuilder(schema);
 					}
 					// Capture empty spaces
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					index += tableMatch[1].length;
+					// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 					cellStyle = tableMatch[2];
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					index += tableMatch[2].length;
 					currentState = processState.BUFFER;
 					continue;
@@ -132,8 +135,10 @@ export const table: TokenParser = ({ input, position, schema, context }) => {
 						const cellMatch = substring.match(CELL_REGEXP);
 						// The below if statement should aways be true, we leave it here to prevent any future code changes fall into infinite loop
 						if (cellMatch) {
+							// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 							cellStyle = cellMatch[2];
 							// Move into the cell content
+							// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 							index += cellMatch[2].length;
 							continue;
 						}
@@ -305,6 +310,7 @@ function bufferToCells(
 }
 
 function createTableHeader(node: PMNode, schema: Schema): PMNode {
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	const mark = schema.marks.strong.create();
 	return traverseNodeAndAddMarks(node, mark, schema);
 }

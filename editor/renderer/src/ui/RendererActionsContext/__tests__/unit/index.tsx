@@ -103,9 +103,11 @@ describe('Registering renderer actions', () => {
 			);
 
 			expect(actionsRegisterRendererSpy).toHaveBeenCalledTimes(2);
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect(actionsRegisterRendererSpy.mock.calls[0][1].toJSON().content).toMatchObject(
 				exampleDocumentWithExtension.content,
 			);
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect(actionsRegisterRendererSpy.mock.calls[1][1].toJSON().content).toMatchObject(
 				exampleDocumentWithExtension.content,
 			);

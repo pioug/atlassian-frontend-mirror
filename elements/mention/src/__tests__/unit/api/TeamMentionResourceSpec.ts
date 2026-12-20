@@ -158,8 +158,11 @@ describe('TeamMentionResourceSpec', () => {
 					// the second is for user results + team results
 				} else if (currentCount === 2) {
 					const firstTeam = mentions[resultCraig.length];
+					// @ts-expect-error - TS18048 - 'firstTeam' is possibly 'undefined'.
 					expect(firstTeam.userType).toBe('TEAM');
+					// @ts-expect-error - TS18048 - 'firstTeam' is possibly 'undefined'.
 					const teamLink = firstTeam.context ? firstTeam.context.teamLink : null;
+					// @ts-expect-error - TS18048 - 'firstTeam' is possibly 'undefined'.
 					expect(teamLink).toBe(`/wiki/team/${firstTeam.id}`);
 
 					expect(mentions).toHaveLength(resultCraig.length + teamResults.length);

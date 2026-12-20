@@ -76,6 +76,7 @@ describe('Renderer', () => {
 					{
 						type: 'text',
 						text: 'rodrigo',
+						// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 						marks: [
 							{
 								type: 'annotation' as const,
@@ -102,6 +103,7 @@ describe('Renderer', () => {
 					{
 						type: 'text',
 						text: 'bola',
+						// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 						marks: [
 							{
 								type: 'annotation' as const,
@@ -222,9 +224,11 @@ describe('Renderer', () => {
 
 			if (custom) {
 				expect(mockCustomSerializeFragment).toHaveBeenCalled();
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				expect(wrapperDivs[0].textContent).toEqual(mockCustomSerializerText);
 			} else {
 				expect(mockCustomSerializeFragment).not.toHaveBeenCalled();
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				expect(wrapperDivs[0].textContent).not.toEqual(mockCustomSerializerText);
 			}
 		};

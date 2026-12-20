@@ -23,6 +23,7 @@ export function getWatermarkVersionFromToken(token: string): string | undefined 
 			return undefined;
 		}
 		const payload: JwtWatermarkPayload = JSON.parse(
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')),
 		);
 		if (!payload.watermark) {

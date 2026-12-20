@@ -20,6 +20,7 @@ const DESIRED_PKG_VERSIONS: Record<string, string[]> = {
 const matchMinorVersion = (desiredVersion: string, versionInResolutions: string): boolean => {
 	const firstChar = versionInResolutions[0];
 	// The version is invalid if it doesn't start with a number or ~
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	if (!/^\d$/.test(firstChar) && firstChar !== '~' && !versionInResolutions.startsWith('npm:')) {
 		return false;
 	}

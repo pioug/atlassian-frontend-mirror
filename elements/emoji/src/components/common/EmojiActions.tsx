@@ -404,6 +404,7 @@ const TonesWrapper = (props: TonesWrapperProps) => {
 
 	let previewToneEmoji = toneEmoji;
 	if (selectedTone !== DEFAULT_TONE && previewToneEmoji.skinVariations) {
+		// @ts-expect-error - TS2322 - Value may be undefined.
 		previewToneEmoji = previewToneEmoji.skinVariations[selectedTone - 1];
 	}
 

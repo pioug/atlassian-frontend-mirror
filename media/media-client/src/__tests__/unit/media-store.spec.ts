@@ -1689,6 +1689,7 @@ describe('MediaStore', () => {
 
 					await mediaStore.getImage('123');
 
+					// @ts-expect-error - TS2532 - TS2532: Object is possibly 'undefined'.
 					const calledUrl = fetchMock.mock.calls[fetchMock.mock.calls.length - 1][0];
 					expect(calledUrl).not.toContain('wmv=');
 				});
@@ -1743,6 +1744,7 @@ describe('MediaStore', () => {
 
 					await mediaStore.getImage('123');
 
+					// @ts-expect-error - TS2532 - TS2532: Object is possibly 'undefined'.
 					const calledUrl = fetchMock.mock.calls[fetchMock.mock.calls.length - 1][0];
 					expect(calledUrl).not.toContain('wmv=');
 				});

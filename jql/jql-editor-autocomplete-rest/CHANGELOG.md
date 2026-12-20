@@ -1,5 +1,12 @@
 # @atlaskit/jql-editor-autocomplete-rest
 
+## 4.8.1
+
+### Patch Changes
+
+- [`d137497cb91f6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d137497cb91f6) -
+  Enable noUncheckedIndexedAccess in 72 Platform follow-up workspaces.
+
 ## 4.8.0
 
 ### Minor Changes

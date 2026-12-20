@@ -77,6 +77,7 @@ export const isNestedInTable = (state: EditorState): boolean => {
 	}
 	const { table } = schema.nodes;
 
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const tableNode = findParentNodeOfTypeClosestToPos(selection.$from, table);
 	if (!tableNode) {
 		return false;

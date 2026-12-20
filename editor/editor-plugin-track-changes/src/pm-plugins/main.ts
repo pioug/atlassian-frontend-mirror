@@ -148,6 +148,7 @@ export const createTrackChangesPlugin = (
 					: (state.steps.at(-1)?.allocation ?? 0) + 1;
 
 				const newSteps = tr.steps.map(
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					(step, idx) => new InvertableStep(step, step.invert(tr.docs[idx]), currentAllocation),
 				);
 				const concatSteps = resetBaseline ? newSteps : [...state.steps, ...newSteps];

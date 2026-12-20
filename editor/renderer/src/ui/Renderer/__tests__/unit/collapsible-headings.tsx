@@ -439,6 +439,7 @@ describe('collapsible headings', () => {
 		renderRenderer({ createAnalyticsEvent });
 
 		await userEvent.hover(screen.getByRole('heading', { name: 'Alpha' }));
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		await userEvent.click(screen.getAllByRole('button', { name: 'Collapse section' })[0]);
 
 		expect(createAnalyticsEvent).toHaveBeenCalledWith({
@@ -475,10 +476,15 @@ describe('collapsible headings', () => {
 		const sections = buildTopLevelHeadingSections(pmDocument);
 
 		expect(sections.map(({ level }) => level)).toEqual([1, 2, 3, 2, 1]);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(sections[0].to).toBe(sections[4].headingPos);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(sections[1].to).toBe(sections[3].headingPos);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(sections[2].to).toBe(sections[3].headingPos);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(sections[3].to).toBe(sections[4].headingPos);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(sections[4].to).toBe(pmDocument.content.size + 1);
 		expect(sections.every(({ contentFrom, headingPos }) => contentFrom > headingPos)).toBe(true);
 	});
@@ -526,6 +532,7 @@ describe('collapsible headings', () => {
 		}
 
 		await userEvent.hover(betaHeading);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		await userEvent.click(screen.getAllByRole('button', { name: 'Collapse section' })[1]);
 		await waitFor(() => expect(betaContent).toHaveAttribute('hidden', 'until-found'));
 
@@ -582,6 +589,7 @@ describe('collapsible headings', () => {
 		mockExpEnabled('platform_editor_collapsible_headings');
 		const { rerender } = renderRenderer();
 		await userEvent.hover(screen.getByRole('heading', { name: 'Alpha' }));
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		await userEvent.click(screen.getAllByRole('button', { name: 'Collapse section' })[0]);
 		expect(screen.getByRole('button', { name: 'Expand section' })).toBeInTheDocument();
 
@@ -622,6 +630,7 @@ describe('collapsible headings', () => {
 		}
 
 		await userEvent.hover(screen.getByRole('heading', { name: 'Section with content' }));
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		await userEvent.click(screen.getAllByRole('button', { name: 'Collapse section' })[1]);
 
 		await waitFor(() => expect(sectionContent).toHaveAttribute('hidden', 'until-found'));
@@ -646,19 +655,25 @@ describe('collapsible headings', () => {
 		renderRenderer();
 
 		const button = screen.getAllByRole('button', { name: 'Collapse section' })[1];
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const buttonContainer = button.parentElement;
 		if (!buttonContainer) {
 			throw new Error('Expected the collapse button to have a container');
 		}
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const matches = button.matches.bind(button);
 		const matchesSpy = jest
+			// @ts-expect-error TS2769: current noUncheckedIndexedAccess diagnostic.
 			.spyOn(button, 'matches')
+			// @ts-expect-error TS2339/TS7006: current noUncheckedIndexedAccess diagnostic.
 			.mockImplementation((selector) => (selector === ':focus-visible' ? true : matches(selector)));
 
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		fireEvent.focus(button);
 
 		expect(buttonContainer).not.toHaveCompiledCss('opacity', '0');
 
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		fireEvent.blur(button);
 
 		expect(buttonContainer).toHaveCompiledCss('opacity', '0');
@@ -673,18 +688,23 @@ describe('collapsible headings', () => {
 
 		const heading = screen.getByRole('heading', { name: 'Beta' });
 		const button = screen.getAllByRole('button', { name: 'Collapse section' })[1];
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const buttonContainer = button.parentElement;
 		if (!buttonContainer) {
 			throw new Error('Expected the collapse button to have a container');
 		}
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const matches = button.matches.bind(button);
 		const matchesSpy = jest
+			// @ts-expect-error TS2769: current noUncheckedIndexedAccess diagnostic.
 			.spyOn(button, 'matches')
+			// @ts-expect-error TS2339/TS7006: current noUncheckedIndexedAccess diagnostic.
 			.mockImplementation((selector) =>
 				selector === ':focus-visible' ? false : matches(selector),
 			);
 
 		await userEvent.hover(heading);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		await userEvent.click(button);
 		await userEvent.unhover(heading);
 
@@ -708,21 +728,27 @@ describe('collapsible headings', () => {
 			renderRenderer();
 
 			const button = screen.getAllByRole('button', { name: 'Collapse section' })[1];
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const buttonContainer = button.parentElement;
 			if (!buttonContainer) {
 				throw new Error('Expected the collapse button to have a container');
 			}
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const matches = button.matches.bind(button);
 			const matchesSpy = jest
+				// @ts-expect-error TS2769: current noUncheckedIndexedAccess diagnostic.
 				.spyOn(button, 'matches')
+				// @ts-expect-error TS2339/TS7006: current noUncheckedIndexedAccess diagnostic.
 				.mockImplementation((selector) =>
 					selector === ':focus-visible' ? true : matches(selector),
 				);
 
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			fireEvent.focus(button);
 
 			expect(buttonContainer).not.toHaveCompiledCss('opacity', cssHoverHiddenOpacity);
 
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			fireEvent.blur(button);
 
 			expect(buttonContainer).toHaveCompiledCss('opacity', cssHoverHiddenOpacity);
@@ -738,18 +764,23 @@ describe('collapsible headings', () => {
 			const heading = screen.getByRole('heading', { name: 'Beta' });
 			const wrapper = heading.parentElement;
 			const button = screen.getAllByRole('button', { name: 'Collapse section' })[1];
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const buttonContainer = button.parentElement;
 			if (!wrapper || !buttonContainer) {
 				throw new Error('Expected the heading wrapper and the collapse button container');
 			}
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const matches = button.matches.bind(button);
 			const matchesSpy = jest
+				// @ts-expect-error TS2769: current noUncheckedIndexedAccess diagnostic.
 				.spyOn(button, 'matches')
+				// @ts-expect-error TS2339/TS7006: current noUncheckedIndexedAccess diagnostic.
 				.mockImplementation((selector) =>
 					selector === ':focus-visible' ? false : matches(selector),
 				);
 
 			await userEvent.hover(heading);
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			await userEvent.click(button);
 			await userEvent.click(screen.getByRole('button', { name: 'Expand section' }));
 			await userEvent.unhover(heading);
@@ -785,6 +816,7 @@ describe('collapsible headings', () => {
 		expect(betaButton).toHaveAttribute('aria-expanded', 'true');
 
 		await userEvent.hover(betaHeading);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		await userEvent.click(betaButton);
 
 		await waitFor(() => expect(betaContent.closest('p')).toHaveAttribute('hidden', 'until-found'));
@@ -854,6 +886,7 @@ describe('collapsible headings', () => {
 		}
 
 		await userEvent.hover(screen.getByRole('heading', { name: 'Beta' }));
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		await userEvent.click(screen.getAllByRole('button', { name: 'Collapse section' })[1]);
 		await waitFor(() => expect(gammaHeadingWrapper).toHaveAttribute('hidden', 'until-found'));
 		expect(window.getComputedStyle(gammaHeadingWrapper).display).toBe('block');
@@ -880,6 +913,7 @@ describe('collapsible headings', () => {
 		}
 
 		await userEvent.hover(screen.getByRole('heading', { name: 'Rich content section' }));
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		await userEvent.click(collapseButton);
 
 		await waitFor(() => expect(tableContainer).toHaveAttribute('hidden', 'until-found'));
@@ -1013,6 +1047,7 @@ describe('collapsible headings', () => {
 
 			// Collapse the empty final section
 			await userEvent.hover(emptyFinalHeading);
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			await userEvent.click(emptyFinalButton);
 
 			await waitFor(() => expect(emptyFinalButton).toHaveAttribute('aria-expanded', 'false'));
@@ -1042,6 +1077,7 @@ describe('collapsible headings', () => {
 
 			// Collapse empty section
 			await userEvent.hover(emptySectionHeading);
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			await userEvent.click(emptySectionButton);
 
 			await waitFor(() => expect(emptySectionButton).toHaveAttribute('aria-expanded', 'false'));
@@ -1093,6 +1129,7 @@ describe('collapsible headings', () => {
 
 			// Collapse parent
 			await userEvent.hover(parentHeading);
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			await userEvent.click(parentButton);
 
 			await waitFor(() => expect(parentButton).toHaveAttribute('aria-expanded', 'false'));

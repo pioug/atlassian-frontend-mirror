@@ -90,6 +90,7 @@ describe('useDatasourceTableState', () => {
 
 			await waitFor(() => {
 				expect(result.current.responseItems).toHaveLength(1);
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				expect(result.current.responseItems[0].id.data).toBe('DONUT-11721');
 				expect(result.current.status).toBe('resolved');
 			});

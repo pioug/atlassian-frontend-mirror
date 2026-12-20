@@ -27,9 +27,13 @@ jest.mock('./ReactionParticleEffect', () => {
  * Pre defined selected emoji ids
  */
 const reactions: ReactionSummary[] = [
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	getReactionSummary(DefaultReactions[0].shortName, 5, false),
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	getReactionSummary(DefaultReactions[1].shortName, 4, true),
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	getReactionSummary(DefaultReactions[2].shortName, 3, false),
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	getReactionSummary(DefaultReactions[3].shortName, 10, true),
 ];
 
@@ -243,7 +247,9 @@ describe('ReactionSummaryButton', () => {
 		renderComponent({ emojisToShow: 2, summaryGetOptimisticImageURL: getOptimisticImageURL });
 
 		expect(getOptimisticImageURL.mock.calls).toEqual([
+			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			[reactions[3].emojiId],
+			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			[reactions[0].emojiId],
 		]);
 	});

@@ -57,7 +57,9 @@ describe('EmojiPickerEmojiRow', () => {
 		);
 
 		const items = within(screen.getByRole('list')).getAllByRole('listitem');
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		const waveButton = within(items[0]).getByRole('button');
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		const smileButton = within(items[1]).getByRole('button');
 		expect(waveButton).toHaveAttribute('tabindex', '-1');
 		expect(smileButton).toHaveAttribute('tabindex', '0');
@@ -93,7 +95,9 @@ describe('EmojiPickerEmojiRow', () => {
 		);
 		const items = screen.getAllByRole('listitem');
 
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		await user.hover(within(items[0]).getByRole('button'));
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		await user.unhover(within(items[0]).getByRole('button'));
 		expect(onMouseLeave).toHaveBeenCalledTimes(1);
 	});

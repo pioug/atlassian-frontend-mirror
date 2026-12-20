@@ -387,6 +387,7 @@ export class EmojiResource
 			// If this is fails, it won't be primed until a good emoji is loaded later.
 			const { emojis } = emojiResponse;
 			if (emojis.length) {
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				const done = this.siteEmojiResource.optimisticRendering(emojis[0]);
 				if (isPromise(done)) {
 					return done

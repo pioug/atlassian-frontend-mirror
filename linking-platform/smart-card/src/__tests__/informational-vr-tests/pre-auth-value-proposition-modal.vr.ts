@@ -74,6 +74,7 @@ const checkImageLayout = async (page: Page, socialProofGap: number) => {
 				const benefits = element.previousElementSibling!.querySelectorAll('p');
 				const lastBenefit = benefits[benefits.length - 1];
 				return Math.round(
+					// @ts-expect-error - TS18048 - Value is possibly undefined.
 					element.getBoundingClientRect().top - lastBenefit.getBoundingClientRect().bottom,
 				);
 			}),

@@ -52,6 +52,7 @@ export const getAnonymousAvatarWithStyling = async (
 	props: GetAnonymousAvatarWithStylingProps,
 ): Promise<AnonymousAsset | undefined> => {
 	const index = getAssetIndex(props?.index);
+	// @ts-expect-error - TS2339 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 	const { id, messageDescriptor, src } = ANONYMOUS_ASSETS[index];
 	const intl = await getIntl();
 
@@ -94,8 +95,10 @@ export const getAnonymousAsset = async (props?: { index?: number }): Promise<Ano
 	const asset = ANONYMOUS_ASSETS[index];
 	const intl = await getIntl();
 
+	// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 	return {
 		...asset,
+		// @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 		name: intl.formatMessage(asset.messageDescriptor),
 	};
 };

@@ -385,6 +385,7 @@ export const ResizableMediaSingleNextFunctional = (
 		const $pos = view.state.doc.resolve(nodePosition);
 
 		const { listItem } = view.state.schema.nodes;
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		return !!findParentNodeOfTypeClosestToPos($pos, [listItem]);
 	}, [nodePosition, view]);
 

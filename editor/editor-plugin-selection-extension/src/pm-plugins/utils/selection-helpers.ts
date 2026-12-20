@@ -164,11 +164,13 @@ export const getCommonParentContainer = (
  */
 export const wrapNodesInDoc = (schema: Schema, nodes: PMNode[]): PMNode => {
 	if (nodes.length === 0) {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		return schema.nodes.doc.createChecked({}, Fragment.empty);
 	}
 
 	// Single node: return unwrapped
 	if (nodes.length === 1) {
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		return nodes[0];
 	}
 
@@ -177,6 +179,7 @@ export const wrapNodesInDoc = (schema: Schema, nodes: PMNode[]): PMNode => {
 		return schema.node('doc', null, Fragment.from(nodes));
 	} catch (error) {
 		logException(error as Error, { location: 'editor-plugin-selection-extension' });
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		return schema.nodes.doc.createChecked({}, Fragment.empty);
 	}
 };

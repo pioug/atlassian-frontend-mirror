@@ -84,37 +84,47 @@ export const panelTypeDropdown = ({
 	const dropdownOptions: DropdownOptionT<Command>[] = [
 		{
 			id: 'editor.panel.info',
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			icon: panelTitleAndIcon[PanelType.INFO].icon,
 			onClick: changePanelType(editorAnalyticsAPI)(PanelType.INFO),
 			selected: activePanelType === PanelType.INFO,
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			title: formatMessage(panelTitleAndIcon[PanelType.INFO].title),
 		},
 		{
 			id: 'editor.panel.note',
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			icon: panelTitleAndIcon[PanelType.NOTE].icon,
 			onClick: changePanelType(editorAnalyticsAPI)(PanelType.NOTE),
 			selected: activePanelType === PanelType.NOTE,
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			title: formatMessage(panelTitleAndIcon[PanelType.NOTE].title),
 		},
 		{
 			id: 'editor.panel.success',
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			icon: panelTitleAndIcon[PanelType.SUCCESS].icon,
 			onClick: changePanelType(editorAnalyticsAPI)(PanelType.SUCCESS),
 			selected: activePanelType === PanelType.SUCCESS,
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			title: formatMessage(panelTitleAndIcon[PanelType.SUCCESS].title),
 		},
 		{
 			id: 'editor.panel.warning',
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			icon: panelTitleAndIcon[PanelType.WARNING].icon,
 			onClick: changePanelType(editorAnalyticsAPI)(PanelType.WARNING),
 			selected: activePanelType === PanelType.WARNING,
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			title: formatMessage(panelTitleAndIcon[PanelType.WARNING].title),
 		},
 		{
 			id: 'editor.panel.error',
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			icon: panelTitleAndIcon[PanelType.ERROR].icon,
 			onClick: changePanelType(editorAnalyticsAPI)(PanelType.ERROR),
 			selected: activePanelType === PanelType.ERROR,
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			title: formatMessage(panelTitleAndIcon[PanelType.ERROR].title),
 		},
 	];
@@ -128,7 +138,9 @@ export const panelTypeDropdown = ({
 		type: 'dropdown',
 		options: dropdownOptions,
 		showSelected: true,
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		iconBefore: () => selectedTitleAndIcon.icon,
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		title: formatMessage(selectedTitleAndIcon.title),
 	};
 };

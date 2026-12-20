@@ -116,6 +116,7 @@ describe('validator input mutation', () => {
 
 			validator()(input, () => repairMark);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(input.content[0].attrs).toEqual({ level: 1, unknownAttribute: 'keep-me' });
 		});
 
@@ -124,6 +125,7 @@ describe('validator input mutation', () => {
 
 			validator()(input, () => repairMark);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(input.content[0].content[0].marks).toEqual([{ type: 'strong' }]);
 		});
 
@@ -154,6 +156,7 @@ describe('validator input mutation', () => {
 
 			validator()(input, () => repairMark);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(input.content[0].marks[0].attrs).toEqual({
 				type: { nodeType: 'heading' },
 				unsupported: { previous: 'value' },
@@ -165,6 +168,7 @@ describe('validator input mutation', () => {
 
 			validator()(input, () => repairMark);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect([input.content[0].attrs, input.content[1].attrs]).toEqual([
 				{ level: 2, bogusOne: 'one' },
 				{ level: 3, bogusTwo: 'two' },
@@ -176,6 +180,7 @@ describe('validator input mutation', () => {
 
 			validator()(input, () => repairMark);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(input.content[0].content[0].content[0].content[0].attrs).toEqual({
 				level: 4,
 				deepBogus: 'deep',

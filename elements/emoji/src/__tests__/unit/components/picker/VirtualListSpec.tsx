@@ -107,6 +107,7 @@ describe('VirtualList', () => {
 				Emoji {index}
 			</button>
 		));
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		const scrollToIndex = jest.spyOn(useVirtualizer.mock.results[0].value, 'scrollToIndex');
 		const firstEmoji = screen.getByRole('button', { name: 'Emoji 0' });
 		const targetEmoji = screen.getByRole('button', { name: 'Emoji 1' });
@@ -180,6 +181,7 @@ describe('VirtualList', () => {
 				Emoji {index}
 			</button>
 		));
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		const scrollToIndex = jest.spyOn(useVirtualizer.mock.results[0].value, 'scrollToIndex');
 		const start = screen.getByRole('button', { name: 'Emoji 0' });
 		start.focus();

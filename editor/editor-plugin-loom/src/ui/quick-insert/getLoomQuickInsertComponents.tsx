@@ -22,6 +22,7 @@ export const getLoomQuickInsertComponents = ({
 			{
 				key: CREATE_SECTION.key,
 				type: CREATE_SECTION.type,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				rank: CREATE_SECTION_RANK[LOOM_MENU_ITEM.key],
 			},
 		],

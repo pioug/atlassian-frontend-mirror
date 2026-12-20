@@ -30,6 +30,7 @@ export const linkFormat: TokenParser = ({ input, position, schema, context }) =>
 		return fallback();
 	}
 
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	const content = parseContentLink(match[1]);
 
 	const resolvedLink = resolveLink(content, schema, context);

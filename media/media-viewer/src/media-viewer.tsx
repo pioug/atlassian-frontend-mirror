@@ -268,6 +268,7 @@ const MediaViewerComponent = ({
 										}}
 									>
 										<List
+											/* @ts-expect-error - TS2322 - Checked indexed access can be undefined under noUncheckedIndexedAccess. */
 											defaultSelectedItem={defaultSelectedItem}
 											items={items}
 											// Note: `onClose` here is what the prev/next list passes down for

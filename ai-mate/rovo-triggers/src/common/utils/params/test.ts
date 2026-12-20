@@ -397,6 +397,7 @@ describe('Rovo Query', () => {
 					setCurrentUrl(`http://example.com${route}&${launch}#anchor`);
 
 					updatePageRovoParams({ pathway: 'chat', conversationId: 'new' });
+					// @ts-expect-error - TS2532 - Object is possibly undefined.
 					const updated = jest.mocked(window.history.pushState).mock.calls[0][2];
 					expect(updated).toBe(route + '&rovoChatPathway=chat&rovoChatConversationId=new#anchor');
 					expect(getRovoParams('http://example.com' + updated)).toEqual({

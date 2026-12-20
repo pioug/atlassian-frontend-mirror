@@ -39,6 +39,7 @@ import { getStatusQuickInsertComponents } from './ui/quick-insert/getStatusQuick
 import { createStatusBlockMenuItem } from './ui/statusBlockMenuItem';
 import { isStatusTurnIntoHidden } from './utils/turnInto';
 
+// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 export const statusPlugin: StatusPlugin = ({ config: options, api }) => {
 	api?.blockMenu?.actions.registerBlockMenuComponents([
 		{
@@ -47,6 +48,7 @@ export const statusPlugin: StatusPlugin = ({ config: options, api }) => {
 			parent: {
 				type: 'block-menu-section' as const,
 				key: TRANSFORM_STRUCTURE_MENU_SECTION.key,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				rank: TRANSFORM_STRUCTURE_MENU_SECTION_RANK[TRANSFORM_STRUCTURE_STATUS_MENU_ITEM.key],
 			},
 			component: createStatusBlockMenuItem(api),

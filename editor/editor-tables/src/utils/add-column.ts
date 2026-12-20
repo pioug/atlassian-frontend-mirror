@@ -28,6 +28,7 @@ export function addColumn(
 		// If this position falls inside a col-spanning cell
 		if (col > 0 && col < map.width && map.map[index - 1] === map.map[index]) {
 			const pos = map.map[index];
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const cell = table.nodeAt(pos);
 			if (!cell) {
 				throw new Error(`addColumn: invalid cell for pos ${pos}`);
@@ -36,8 +37,10 @@ export function addColumn(
 			assertColspan(attributes);
 
 			tr.setNodeMarkup(
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				tr.mapping.map(tableStart + pos),
 				undefined,
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				addColSpan(attributes as CellAttributesWithColSpan, col - map.colCount(pos)),
 			);
 			// Skip ahead if rowspan > 1
@@ -46,9 +49,11 @@ export function addColumn(
 			let type: NodeType;
 			let attrs: CellAttributes = {};
 			if (refColumn === null) {
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type = tableNodeTypes(table.type.schema).cell;
 			} else {
 				const mappedPos = map.map[index + refColumn];
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				const cell = table.nodeAt(mappedPos);
 				if (!cell) {
 					throw new Error(`addColumn: invalid node at mapped pos ${mappedPos}`);

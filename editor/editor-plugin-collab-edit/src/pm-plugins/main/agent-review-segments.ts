@@ -68,6 +68,7 @@ const topLevelNodeEnd = (doc: PMNode, pos: number): number => {
 const mapToFinalDoc = (steps: Step[], pos: number, stepIndex: number, bias: number): number => {
 	let p = pos;
 	for (let j = stepIndex + 1; j < steps.length; j++) {
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		p = steps[j].getMap().map(p, bias);
 	}
 	return p;
@@ -80,6 +81,7 @@ const mapToFinalDoc = (steps: Step[], pos: number, stepIndex: number, bias: numb
 const mapToBeforeDoc = (steps: Step[], pos: number, stepIndex: number, bias: number): number => {
 	let p = pos;
 	for (let j = stepIndex - 1; j >= 0; j--) {
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		p = steps[j].getMap().invert().map(p, bias);
 	}
 	return p;
@@ -174,6 +176,7 @@ export const getAgentEditSegments = (
 			}
 			// Mark-only steps have an empty StepMap, so the getMap().forEach below never fires for them.
 			// Derive their range from step.from/.to so a formatting-only agent edit still becomes a segment.
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			const markRange = getMarkStepRange(steps[index]);
 			if (markRange) {
 				const mappedFrom = mapToFinalDoc(steps, markRange.from, index, -1);

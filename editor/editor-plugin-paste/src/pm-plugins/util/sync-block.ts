@@ -38,6 +38,7 @@ const transformSyncBlockNode = (
 
 	// sync blocks need a unique localId to function correctly
 	const newAttrs = { ...node.attrs, localId: uuid.generate() };
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	return schema.nodes.syncBlock.create(newAttrs, null, [...node.marks]);
 };
 

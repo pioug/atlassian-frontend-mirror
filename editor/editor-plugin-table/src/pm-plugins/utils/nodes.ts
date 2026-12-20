@@ -22,6 +22,7 @@ export const containsHeaderColumn = (table: PmNode): boolean => {
 
 	for (let i = 0; i < cellPositions.length; i++) {
 		try {
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const cell = table.nodeAt(cellPositions[i]);
 			if (cell && cell.type !== table.type.schema.nodes.tableHeader) {
 				return false;
@@ -37,6 +38,7 @@ export const containsHeaderColumn = (table: PmNode): boolean => {
 export const containsHeaderRow = (table: PmNode): boolean => {
 	const map = TableMap.get(table);
 	for (let i = 0; i < map.width; i++) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const cell = table.nodeAt(map.map[i]);
 		if (cell && cell.type !== table.type.schema.nodes.tableHeader) {
 			return false;

@@ -40,6 +40,7 @@ describe(`${packageName}/schema confluence-inline-comment mark`, () => {
 
 	it('serializes to the correct HTML', () => {
 		const node = schema.text('foo', [
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			schema.marks.annotation.create({
 				id: 'hash-ref-goes-here',
 			}),
@@ -58,7 +59,9 @@ describe(`${packageName}/schema confluence-inline-comment mark`, () => {
 		);
 		const annotationNode = doc.firstChild!.firstChild!;
 		expect(annotationNode.marks).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(annotationNode.marks[0].type.name).toBe('annotation');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(annotationNode.marks[0].attrs).toEqual({
 			id: 'comment-id',
 			annotationType: 'inlineComment',
@@ -82,13 +85,17 @@ describe(`${packageName}/schema confluence-inline-comment mark`, () => {
 		expect(mediaNode.marks).toHaveLength(1);
 		expect(mediaInlineNode.marks).toHaveLength(1);
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(mediaNode.marks[0].type.name).toBe('annotation');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(mediaInlineNode.marks[0].type.name).toBe('annotation');
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(mediaNode.marks[0].attrs).toEqual({
 			id: 'comment-id',
 			annotationType: 'inlineComment',
 		});
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(mediaInlineNode.marks[0].attrs).toEqual({
 			id: 'comment-id',
 			annotationType: 'inlineComment',

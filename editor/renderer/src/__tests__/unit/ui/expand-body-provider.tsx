@@ -77,6 +77,7 @@ describe('ExpandBodyProvider', () => {
 	it('mounts an expand the reader opened open again after a remount', () => {
 		const { container, getByText } = renderWithIntl(<Remounted>{expand}</Remounted>);
 
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		fireEvent.click(expandButtons(container)[0]);
 		remount(getByText);
 
@@ -86,7 +87,9 @@ describe('ExpandBodyProvider', () => {
 	it('mounts it closed again after the reader closed it', () => {
 		const { container, getByText } = renderWithIntl(<Remounted>{expand}</Remounted>);
 
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		fireEvent.click(expandButtons(container)[0]);
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		fireEvent.click(expandButtons(container)[0]);
 		remount(getByText);
 
@@ -96,7 +99,9 @@ describe('ExpandBodyProvider', () => {
 	it('mounts a nested expand the reader opened open again after a remount', () => {
 		const { container, getByText } = renderWithIntl(<Remounted>{nestedExpands}</Remounted>);
 
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		fireEvent.click(expandButtons(container)[0]);
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		fireEvent.click(expandButtons(container)[1]);
 		remount(getByText);
 

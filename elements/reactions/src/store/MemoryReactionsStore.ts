@@ -440,6 +440,7 @@ export class MemoryReactionsStore implements Store {
 						this.setReactions(
 							containerAri,
 							ari,
+							// @ts-expect-error - TS2532 - Object is possibly undefined.
 							readyState(value[ari].sort(getReactionsSortFunction(reactions))),
 						);
 					});

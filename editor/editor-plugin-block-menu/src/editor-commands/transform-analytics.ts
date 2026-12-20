@@ -24,6 +24,7 @@ type TransformedAttrs = {
 };
 
 const sourceTypeName = (sourceNodes: readonly PMNode[]): string =>
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	sourceNodes.length === 1 ? sourceNodes[0].type.name : 'multiple';
 
 const sourceNodesCountByType = (sourceNodes: readonly PMNode[]): Record<string, number> => {

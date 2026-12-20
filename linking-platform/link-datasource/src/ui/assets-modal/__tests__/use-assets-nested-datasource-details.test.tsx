@@ -178,6 +178,7 @@ describe('useAssetsNestedDatasourceDetails', () => {
 			await act(async () => result.current.loadNestedDatasourceDetails?.('trainer'));
 			expect(result.current.columns).toEqual([child]);
 			expect(
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				getPickerDetails(result.current.columns[0], createIntl({ locale: 'en' })),
 			).toBeUndefined();
 		},

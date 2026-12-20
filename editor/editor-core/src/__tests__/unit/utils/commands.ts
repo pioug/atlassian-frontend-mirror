@@ -247,6 +247,7 @@ describe('utils -> commands', () => {
 
 			expect($cut!.nodeBefore).toBeDefined();
 			expect($cut!.nodeAfter).toBeDefined();
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect($cut!.pos).toBe(refs['<>'] - 3);
 		});
 

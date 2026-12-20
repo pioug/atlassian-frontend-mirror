@@ -122,7 +122,9 @@ describe(`${packageName}/schema listItem node`, () => {
 			const listItemNode = testSchema.nodes.listItem.create({}, paragraphWithFontSize);
 
 			expect(listItemNode.firstChild?.marks).toHaveLength(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(listItemNode.firstChild?.marks[0].type.name).toBe('fontSize');
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(listItemNode.firstChild?.marks[0].attrs.fontSize).toBe('small');
 		});
 
@@ -133,7 +135,9 @@ describe(`${packageName}/schema listItem node`, () => {
 			const listItemNode = testSchema.nodes.listItem.create({}, paragraphWithFontSize);
 
 			expect(listItemNode.firstChild?.marks).toHaveLength(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(listItemNode.firstChild?.marks[0].type.name).toBe('fontSize');
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(listItemNode.firstChild?.marks[0].attrs.fontSize).toBe('small');
 		});
 
@@ -148,7 +152,9 @@ describe(`${packageName}/schema listItem node`, () => {
 			const outerParagraph = testSchema.nodes.paragraph.create({}, [], [fontSizeMark]);
 			const outerListItem = testSchema.nodes.listItem.create({}, [outerParagraph, innerList]);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(outerListItem.firstChild?.marks[0].type.name).toBe('fontSize');
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(innerListItem.firstChild?.marks[0].type.name).toBe('fontSize');
 		});
 

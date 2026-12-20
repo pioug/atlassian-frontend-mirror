@@ -144,21 +144,25 @@ export const DropdownMenu = ({
 			});
 
 			if (firstIndex === -1 || index <= firstIndex) {
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				onItemActivated && onItemActivated({ item: results[index] });
 				return;
 			}
 
 			for (let i = firstIndex; i < results.length; i += 1) {
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				const key = results[i].key;
 				if (key !== undefined && keys.includes(key)) {
 					doubleItemCount += 1;
 				}
 				if (firstIndex % 2 === 0 && index - doubleItemCount === i) {
+					// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 					onItemActivated && onItemActivated({ item: results[i] });
 					return;
 				}
 
 				if (firstIndex % 2 === 1 && index - doubleItemCount === i) {
+					// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 					onItemActivated && onItemActivated({ item: results[i] });
 					return;
 				}

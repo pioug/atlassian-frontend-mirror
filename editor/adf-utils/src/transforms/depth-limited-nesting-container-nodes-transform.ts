@@ -54,6 +54,7 @@ const resolveEffectiveRootParentType = (
 
 	for (let index = parentNodes.length - 1; index >= 0; index--) {
 		const parentType = parentNodes[index];
+		// @ts-expect-error TS2538: current noUncheckedIndexedAccess diagnostic.
 		if (schema.nodes[parentType]?.contentMatch?.matchType(panelType)) {
 			return parentType;
 		}

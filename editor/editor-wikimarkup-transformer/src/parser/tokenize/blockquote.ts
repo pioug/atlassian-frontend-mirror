@@ -12,6 +12,7 @@ export const blockquote: TokenParser = ({ input, position, schema, context }) =>
 	}
 
 	const [, rawContent] = match;
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	return rawContentProcessor('', rawContent, match[0].length, schema, context);
 };
 

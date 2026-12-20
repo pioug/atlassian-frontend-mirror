@@ -208,11 +208,15 @@ describe('smart-card: unauthorized analytics', () => {
 				expectAuthStarts(2);
 				const [first, second] = accountEventAttributes('authStarted').map(attemptFields);
 				expect([first, second]).toEqual([initialAttempt, initialAttempt]);
+				// @ts-expect-error - TS18048 - Value is possibly undefined.
 				expect(second.journeyId).not.toBe(first.journeyId);
+				// @ts-expect-error - TS18048 - Value is possibly undefined.
 				expect(second.attemptId).not.toBe(first.attemptId);
+				// @ts-expect-error - TS2345 - Argument type is not assignable.
 				expectOutcome('connectFailed', second);
 
 				await act(async () => finishFirst());
+				// @ts-expect-error - TS2345 - Argument type is not assignable.
 				expectOutcome('connectSucceeded', first);
 				const [connected] = accountEventAttributes('connected');
 				expectNoAttemptFields(connected);
@@ -236,18 +240,25 @@ describe('smart-card: unauthorized analytics', () => {
 			expect(offer).toEqual(initialAttempt);
 			expect(continued).toEqual({
 				...initialAttempt,
+				// @ts-expect-error - TS18048 - Value is possibly undefined.
 				journeyId: offer.journeyId,
+				// @ts-expect-error - TS18048 - Value is possibly undefined.
 				retryOfAttemptId: offer.attemptId,
 				fromStage: 'auth_pending',
 			});
 			expect(retried).toEqual({
 				...initialAttempt,
+				// @ts-expect-error - TS18048 - Value is possibly undefined.
 				journeyId: offer.journeyId,
+				// @ts-expect-error - TS18048 - Value is possibly undefined.
 				retryOfAttemptId: continued.attemptId,
 				fromStage: 'auth_recovery',
 			});
+			// @ts-expect-error - TS18048 - Value is possibly undefined.
 			expect(new Set([offer.attemptId, continued.attemptId, retried.attemptId]).size).toBe(3);
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			expectOutcome('connectFailed', continued);
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			expectOutcome('connectSucceeded', retried);
 		});
 
@@ -397,6 +408,7 @@ describe('smart-card: unauthorized analytics', () => {
 				{ timeout: 10000 },
 			);
 			expect(unauthorizedLink).toBeTruthy();
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			await userEvent.click(unauthorizedLink);
 			expect(mockAnalyticsClient.sendUIEvent).toHaveBeenCalledWith(
 				expect.objectContaining({

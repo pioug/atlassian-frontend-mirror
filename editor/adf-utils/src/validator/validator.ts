@@ -348,9 +348,12 @@ export function validateAttrs<T>(spec: AttributesSpec, value: T): boolean {
 				if (isTuple) {
 					// If value has fewer items than tuple has specs - we are fine with that.
 					const numberOfItemsToCheck = Math.min(spec.items.length, value.length);
-					return Array(numberOfItemsToCheck)
-						.fill(null)
-						.every((_, i) => validateAttrs(spec.items[i], value[i]));
+					return (
+						Array(numberOfItemsToCheck)
+							.fill(null)
+							// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
+							.every((_, i) => validateAttrs(spec.items[i], value[i]))
+					);
 				} else {
 					return value.every((valueItem) =>
 						// We check that at least one of the specs in the list (spec.items) matches each value from
@@ -660,7 +663,9 @@ export function validator(
 							return {
 								valid: false,
 								originalMark: mark,
+								// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 								errorCode: finalResult.marksValidationOutput[0].errorCode,
+								// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 								message: finalResult.marksValidationOutput[0].message,
 							};
 						} else {
@@ -717,6 +722,7 @@ export function validator(
 				allowedMarks.some((allowedMark) => allowedMark === mark.type),
 			);
 		};
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		if (allowsChildMarks(variants[0])) {
 			return undefined;
 		}
@@ -1034,9 +1040,12 @@ export function validator(
 		const invalidValues: ADFEntity['attrs'] = {};
 		// eslint-disable-next-line guard-for-in
 		for (const invalidAttr in invalidAttrs) {
+			// @ts-expect-error TS2538: current noUncheckedIndexedAccess diagnostic.
 			invalidValues[invalidAttrs[invalidAttr]] =
+				// @ts-expect-error TS2538: current noUncheckedIndexedAccess diagnostic.
 				prevEntity.attrs && prevEntity.attrs[invalidAttrs[invalidAttr]];
 			if (newEntity.attrs) {
+				// @ts-expect-error TS2538: current noUncheckedIndexedAccess diagnostic.
 				delete newEntity.attrs[invalidAttrs[invalidAttr]];
 			}
 		}
@@ -1310,6 +1319,7 @@ export function validator(
 						);
 						if (isExperimentEnabled('platform_editor_fix_tuple_content_variants')) {
 							// Use a later variant when only it allows the child's marks.
+							// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 							const laterVariant = findLaterVariantForMarks(child, allowedForChild);
 							if (laterVariant) {
 								allowedForChild = [laterVariant];
@@ -1319,6 +1329,7 @@ export function validator(
 						const { entity: newChildEntity, marksValidationOutput } = validateNode(
 							child,
 							errorCallback,
+							// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 							allowedForChild,
 							validatorSpec,
 						);
@@ -1370,6 +1381,7 @@ export function validator(
 									valid,
 									entity: newChildEntity,
 									marksValidationOutput,
+									// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 								} = validateNode(child, errorCallback, allowedValueForCurrentSpec, validatorSpec);
 								if (valid) {
 									const isLastValidationSpec = i === allowedSpecsForChild.length - 1;

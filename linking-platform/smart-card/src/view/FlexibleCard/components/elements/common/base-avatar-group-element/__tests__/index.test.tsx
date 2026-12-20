@@ -109,6 +109,7 @@ describe('Element: Avatar Group', () => {
 			const avatarInGroup = screen.getByTestId(`${testId}--avatar-${author.index}`);
 			fireEvent.mouseEnter(avatarInGroup);
 			const nameTooltip = await screen.findByTestId(`${testId}--tooltip-${author.index}`);
+			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			expect(nameTooltip).toHaveTextContent(authorsWithNoImages[author.index].name);
 		},
 	);

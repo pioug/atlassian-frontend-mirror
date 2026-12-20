@@ -585,7 +585,9 @@ const TypeAheadListComponent = React.memo(
 								)
 							) : (
 								<TypeAheadListItem
+									/* @ts-expect-error TS2532: itemIndex may be outside the items array. */
 									key={items[currentRow.itemIndex].title}
+									/* @ts-expect-error TS2322: itemIndex may be outside the items array. */
 									item={items[currentRow.itemIndex]}
 									firstOnlineSupportedIndex={firstOnlineSupportedRow}
 									itemsLength={itemsLength}

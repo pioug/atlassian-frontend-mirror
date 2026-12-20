@@ -84,6 +84,7 @@ describe('renderDocument validation memoisation', () => {
 		const card = pmDoc?.firstChild?.firstChild;
 
 		expect(card?.type.name).toBe('inlineCard');
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(card?.attrs.url).not.toBe(unsafeInlineCardDoc.content[0].content[0].attrs.url);
 		expect(card?.marks.map((mark) => mark.type.name)).toContain('unsupportedNodeAttribute');
 	});

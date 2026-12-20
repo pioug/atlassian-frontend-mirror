@@ -10,5 +10,6 @@ const ORIENT_TRANSFORMS: { [key: number]: string } = {
 };
 
 export const getCssFromImageOrientation = (orientation: number): string => {
+	// @ts-expect-error - TS2322 - Type 'string | undefined' is not assignable to type 'string'.
 	return ORIENT_TRANSFORMS[orientation];
 };

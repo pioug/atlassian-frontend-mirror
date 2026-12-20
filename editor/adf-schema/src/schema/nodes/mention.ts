@@ -41,13 +41,16 @@ export const mention: NodeSpec = mentionFactory({
 				// eslint-disable-next-line @atlaskit/editor/no-as-casting
 				const dom = domNode as HTMLElement;
 				const attrs: MentionAttributes = {
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					id: dom.getAttribute('data-mention-id') || mention.attrs!.id.default,
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					text: dom.textContent || mention.attrs!.text.default,
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					accessLevel:
 						dom.getAttribute('data-access-level') ||
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 						mention.attrs!.accessLevel.default,
 					localId: uuid.generate(),

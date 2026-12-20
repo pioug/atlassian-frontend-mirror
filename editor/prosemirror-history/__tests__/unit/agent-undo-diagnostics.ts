@@ -147,7 +147,9 @@ describe('agent undo diagnostics', () => {
 			transactionIndexes: [0, 1],
 		});
 		expect(JSON.stringify(artifact)).not.toContain('SECRET');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		artifact.events[0].transactionIndexes?.push(88);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		if (artifact.events[0].history) artifact.events[0].history.after.doneItems = 999;
 		expect(agentUndoDiagnostics.exportArtifact().events[0]).toMatchObject({
 			transactionIndexes: [0, 1],
@@ -173,6 +175,7 @@ describe('agent undo diagnostics', () => {
 			preflight: 'blocked',
 			blockedReason: 'required-step-unmappable',
 		});
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		expect(blocked.history?.before).toEqual(blocked.history?.after);
 	});
 
@@ -357,7 +360,9 @@ describe('agent undo diagnostics', () => {
 			expect(events).toHaveLength(AGENT_UNDO_DIAGNOSTIC_MAX_EVENTS);
 			// Timestamps identify which records survived without relying on aliasing: the first 50
 			// were dropped, so the oldest survivor is the 51st.
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(events[0].timestamp).toBe(1_000_000 + 50);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(events[events.length - 1].timestamp).toBe(1_000_000 + total - 1);
 		});
 	});
@@ -400,6 +405,7 @@ describe('agent undo diagnostics', () => {
 				stage: 'undo-blocked',
 				timestamp: expect.any(Number),
 			});
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			expect('invocationAlias' in event).toBe(false);
 		});
 
@@ -412,9 +418,12 @@ describe('agent undo diagnostics', () => {
 
 			const { events } = agentUndoDiagnostics.exportArtifact();
 			const last = events[events.length - 1];
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			expect(last.editorAlias).toBe('editor-overflow');
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			expect(last.invocationAlias).toBe('invocation-overflow');
 			// The alias immediately below the cap is still a real, minted one.
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(events[events.length - 2].editorAlias).toBe(
 				`editor-${AGENT_UNDO_DIAGNOSTIC_MAX_ALIASES}`,
 			);
@@ -633,6 +642,7 @@ describe('agent undo diagnostics', () => {
 			state = runCommand(state, redo);
 
 			expect(stages()).toEqual(['batch-promoted', 'undo-succeeded', 'redo-blocked']);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(agentUndoDiagnostics.exportArtifact().events[2].blockedReason).toBe(
 				'required-step-unmappable',
 			);

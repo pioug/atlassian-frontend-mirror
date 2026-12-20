@@ -287,8 +287,10 @@ export const createPlugin = (
 						if (selection instanceof TextSelection || selection instanceof NodeSelection) {
 							const maybeBodiedExtension =
 								selection instanceof TextSelection
-									? findParentNodeOfTypeClosestToPos($head, bodiedExtension)
-									: findSelectedNodeOfType(bodiedExtension)(selection);
+									? // @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
+										findParentNodeOfTypeClosestToPos($head, bodiedExtension)
+									: // @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
+										findSelectedNodeOfType(bodiedExtension)(selection);
 
 							if (maybeBodiedExtension) {
 								const end = maybeBodiedExtension.pos + maybeBodiedExtension.node.nodeSize;
@@ -349,6 +351,7 @@ export const createPlugin = (
 						) {
 							const maybeMultiBodiedExtension = findParentNodeOfTypeClosestToPos(
 								$head,
+								// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 								multiBodiedExtension,
 							);
 							if (maybeMultiBodiedExtension) {
@@ -440,7 +443,9 @@ export const createPlugin = (
 			createSelectionBetween: function (view, anchor, head) {
 				const { schema, doc } = view.state;
 				const { multiBodiedExtension } = schema.nodes;
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				const isAnchorInMBE = findParentNodeOfTypeClosestToPos(anchor, multiBodiedExtension);
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				const isHeadInMBE = findParentNodeOfTypeClosestToPos(head, multiBodiedExtension);
 				if (isAnchorInMBE !== undefined && isHeadInMBE === undefined) {
 					// Anchor is in MBE, where user started selecting within MBE and then moved outside

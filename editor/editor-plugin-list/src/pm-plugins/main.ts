@@ -213,6 +213,7 @@ const getListState = (
 	selection: Selection,
 ): Omit<ListState, 'decorationSet' | 'listStructureToken'> => {
 	const { bulletList, orderedList, taskList } = doc.type.schema.nodes;
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	const listParent = findParentNodeOfType([bulletList, orderedList, taskList])(selection);
 
 	const bulletListActive = !!listParent && listParent.node.type === bulletList;
@@ -220,11 +221,13 @@ const getListState = (
 	const bulletListDisabled = !(
 		bulletListActive ||
 		orderedListActive ||
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		isWrappingPossible(bulletList, selection)
 	);
 	const orderedListDisabled = !(
 		bulletListActive ||
 		orderedListActive ||
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		isWrappingPossible(orderedList, selection)
 	);
 

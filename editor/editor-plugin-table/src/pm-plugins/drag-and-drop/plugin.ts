@@ -340,6 +340,7 @@ export const createPlugin = (
 						if (
 							cells &&
 							cells.length &&
+							// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 							cells[0].node !== tr.doc.nodeAt(newTargetCellPosition) &&
 							!isCellSelection
 						) {

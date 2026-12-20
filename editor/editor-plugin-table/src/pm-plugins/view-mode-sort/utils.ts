@@ -20,6 +20,7 @@ export const unsort = (
 
 	const sortedOrder = [...oldOrder].sort((a, b) => a.value - b.value);
 	sortedOrder.forEach((item) => {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		tbody?.appendChild(rows[item.index + 1]);
 	});
 };
@@ -108,6 +109,7 @@ export const toggleSort = (view: EditorView, event: Event, pluginState: TableSor
 		direction = SortOrder.ASC; // default direction when a new index is clicked
 	}
 
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	const order = getSortOrderFromTable(tableNode, sortIndex, direction);
 
 	if (direction === SortOrder.NO_ORDER) {

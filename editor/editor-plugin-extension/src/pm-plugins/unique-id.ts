@@ -30,6 +30,7 @@ const createPlugin = (): SafePlugin =>
 
 				const isAddingExtension = transaction.steps.some(
 					(step) =>
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						stepAddsOneOf(step, extensionTypes) ||
 						// There are instances where the localId will be reset to null on publish due to extension
 						// not existing in the Storage format (eg. Legacy Content Extensions) or not having a localId

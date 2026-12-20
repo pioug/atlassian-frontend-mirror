@@ -16,4 +16,5 @@ import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-e
  * in the styling decisions would move the legacy diff for readers who see no tags.
  */
 export const resolveBaseNodeName = (name: string): string =>
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	isExperimentEnabled('platform_editor_attributed_version_history') ? name.split('_')[0] : name;

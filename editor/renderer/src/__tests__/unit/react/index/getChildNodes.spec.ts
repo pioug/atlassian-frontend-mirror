@@ -75,6 +75,7 @@ describe('ReactSerializer - getChildNodes integration with inline bodied extensi
 		serializer.serializeFragment(document.content);
 
 		expect(getChildNodesSpy).toHaveBeenCalled();
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const result = getChildNodesSpy.mock.results[0].value;
 
 		// Nodes should remain unchanged
@@ -113,6 +114,7 @@ describe('ReactSerializer - getChildNodes integration with inline bodied extensi
 		serializer.serializeFragment(document.content);
 
 		expect(getChildNodesSpy).toHaveBeenCalled();
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const result = getChildNodesSpy.mock.results[0].value;
 
 		// Nodes should remain unchanged
@@ -151,6 +153,7 @@ describe('ReactSerializer - getChildNodes integration with inline bodied extensi
 		serializer.serializeFragment(document.content);
 
 		expect(getChildNodesSpy).toHaveBeenCalled();
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const result = getChildNodesSpy.mock.results[0].value;
 
 		// Nodes should remain unchanged
@@ -183,6 +186,7 @@ describe('ReactSerializer - getChildNodes integration with inline bodied extensi
 			serializer.serializeFragment(document.content);
 
 			expect(getChildNodesSpy).toHaveBeenCalled();
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			const result = getChildNodesSpy.mock.results[0].value;
 
 			// Nodes should remain unchanged

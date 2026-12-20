@@ -201,6 +201,7 @@ export const checkAndRemoveExtensionNode = (
 ): Transaction => {
 	let nodeType = state.schema.nodes.bodiedExtension;
 
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const maybeMBENode = findParentNodeOfType(state.schema.nodes.multiBodiedExtension)(
 		state.selection,
 	);
@@ -222,6 +223,7 @@ export const checkAndRemoveExtensionNode = (
 		}
 	}
 
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const bodiedExtensionNode = findParentNodeOfType(state.schema.nodes.bodiedExtension)(
 		state.selection,
 	);
@@ -242,5 +244,6 @@ export const checkAndRemoveExtensionNode = (
 		}
 	}
 
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	return removeParentNodeOfType(nodeType)(tr);
 };

@@ -79,6 +79,7 @@ export const findChanged = (
 
 	for (let i = 0; i < tr.steps.length; i++) {
 		const step = tr.steps[i];
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const stepMap = step.getMap();
 		const removedInStep: Entity[] = [];
 		const insertedInStep: Entity[] = [];
@@ -138,6 +139,7 @@ export const findChanged = (
 
 			// Removed
 			removedInRange.push(
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				...findInNodeRange(before, oldStart, oldEnd, (node) => !!getNodeSubject(node)),
 			);
 			// Inserted
@@ -214,10 +216,12 @@ export const findChanged = (
 			const newLink = inserted[i];
 
 			// what is the 2nd argument 'assoc = -1' doing here exactly?
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const mappedPos = tr.mapping.map(newLink.pos, -1);
 			const previousDisplay = getResolveLinkPrevDisplay(state, mappedPos);
 
 			updated.push({
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				inserted: inserted[i],
 				previous: {
 					display: previousDisplay,
@@ -228,7 +232,9 @@ export const findChanged = (
 		}
 
 		if (inserted.length === removed.length) {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const previousSubject = getNodeSubject(removed[i].node);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const currentSubject = getNodeSubject(inserted[i].node);
 
 			if (
@@ -239,7 +245,9 @@ export const findChanged = (
 				updateRemoved.push(removed[i]);
 			} else {
 				updated.push({
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					removed: removed[i],
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					inserted: inserted[i],
 				});
 			}
@@ -247,7 +255,9 @@ export const findChanged = (
 	}
 
 	return {
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		inserted: updateInserted,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		removed: updateRemoved,
 		updated,
 	};
@@ -411,6 +421,7 @@ export function eventsFromTransaction(
 
 		for (let i = 0; i < updated.length; i++) {
 			const update = updated[i];
+			// @ts-expect-error TS2339: current noUncheckedIndexedAccess diagnostic.
 			const { inserted } = update;
 			const { node, nodeContext } = inserted;
 			const subject = getNodeSubject(node);
@@ -419,9 +430,11 @@ export function eventsFromTransaction(
 			 * Not great, wish we had the previous node but we never stored it
 			 */
 			const previousDisplay =
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				'removed' in update
 					? appearanceForLink(update.removed.node)
-					: (update.previous.display ?? 'unknown');
+					: // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+						(update.previous.display ?? 'unknown');
 
 			if (subject) {
 				events.push({
@@ -443,6 +456,7 @@ export function eventsFromTransaction(
 
 		const pushEvents = (entities: Entity[], event: EVENT.CREATED | EVENT.DELETED) => {
 			for (let i = 0; i < entities.length; i++) {
+				// @ts-expect-error TS2339: current noUncheckedIndexedAccess diagnostic.
 				const { node, nodeContext } = entities[i];
 				const subject = getNodeSubject(node);
 

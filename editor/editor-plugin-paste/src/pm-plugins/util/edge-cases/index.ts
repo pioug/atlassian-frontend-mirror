@@ -59,6 +59,7 @@ export function insertSliceForLists({
 	// existing "insert at" node edge" behaviour if dealing with a list with more than one item, so that
 	// it still inserts whole list node after the action/decision item).
 	const pastingIntoActionOrDecision = Boolean(
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		findParentNodeOfType([schema.nodes.taskList, schema.nodes.decisionList])(selection),
 	);
 	const oneListItem =
@@ -114,9 +115,11 @@ export function insertSliceInsideBlockquote({
 }): void {
 	//insert blockquote explicitly and set the selection in blockquote since replaceSelection will only insert the list
 	const { schema } = tr.doc.type;
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	tr.replaceSelection(new Slice(Fragment.from(schema.nodes.blockquote.createAndFill()), 0, 0));
 	updateSelectionAfterReplace({ tr });
 	tr.replaceSelection(slice);
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const insertedBlockquotePos = findParentNodeOfType(schema.nodes.blockquote)(tr.selection);
 	if (!insertedBlockquotePos) {
 		return;
@@ -168,8 +171,10 @@ export function insertSliceForTaskInsideList({
 	while (
 		content.childCount === 1 &&
 		content.firstChild?.type === taskList &&
+		// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 		content.firstChild.firstChild?.type === taskList
 	) {
+		// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 		content = content.firstChild.content;
 	}
 

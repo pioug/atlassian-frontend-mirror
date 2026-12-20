@@ -47,7 +47,9 @@ describe(`${packageName}/schema indentation mark`, () => {
 		);
 		const node = doc.firstChild!;
 		expect(node.marks).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(node.marks[0].type.name).toBe('indentation');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(node.marks[0].attrs).toEqual({
 			level: 2,
 		});

@@ -87,8 +87,10 @@ const stringIndexToOffset = (indexMap: number[], strIdx: number, fallback: numbe
 	}
 	if (strIdx >= indexMap.length) {
 		// One-past-the-end maps to the offset after the last char.
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		return indexMap.length > 0 ? indexMap[indexMap.length - 1] + 1 : fallback;
 	}
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return indexMap[strIdx];
 };
 
@@ -121,6 +123,7 @@ export const segmentSentences = (chars: Array<string | null>, locale: string): O
 	let start = 0;
 	for (let i = 0; i < chars.length; i++) {
 		const ch = chars[i];
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		if (ch !== null && SENTENCE_TERMINATORS.has(ch)) {
 			// Consume trailing spaces as part of this sentence.
 			let end = i + 1;
@@ -220,6 +223,7 @@ export const segmentWordSpans = (
 				wordStart = -1;
 			}
 			spans.push({ from: span.from + i, to: span.from + i + 1 });
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		} else if (isWordChar(ch)) {
 			if (wordStart === -1) {
 				wordStart = i;

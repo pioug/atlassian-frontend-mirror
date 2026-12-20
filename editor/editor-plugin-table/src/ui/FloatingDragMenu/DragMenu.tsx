@@ -233,6 +233,7 @@ const convertToDropdownItems = (
 
 		const options = isPlural ? { 0: plural } : undefined;
 
+		// @ts-expect-error TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
 		menuItemsArr[menuGroupIndex].push({
 			key: item.id,
 			content: formatMessage(MapDragMenuOptionIdToMessage[item.id].message, options),
@@ -666,6 +667,7 @@ const DragMenu = React.memo(
 		}
 
 		if (allowBackgroundColor) {
+			// @ts-expect-error TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
 			menuItems[1].items.unshift(createBackgroundColorMenuItem());
 		}
 
@@ -685,7 +687,8 @@ const DragMenu = React.memo(
 		// All rows, add toggle for numbered rows, default is false
 		if (direction === 'row' && (pluginConfig?.advanced || pluginConfig?.allowNumberColumn)) {
 			index === 0
-				? menuItems[menuItems.length - 1].items.push(createRowNumbersMenuItem())
+				? // @ts-expect-error TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
+					menuItems[menuItems.length - 1].items.push(createRowNumbersMenuItem())
 				: menuItems.push({ items: [createRowNumbersMenuItem()] });
 		}
 

@@ -267,6 +267,7 @@ describe('<CardSSR />', () => {
 					),
 				);
 				expect(startUfoExperienceMock.mock.invocationCallOrder[0]).toBeLessThan(
+					// @ts-expect-error - TS2345 - Argument type is not assignable.
 					succeedUfoExperienceMock.mock.invocationCallOrder[0],
 				);
 			});

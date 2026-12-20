@@ -188,6 +188,7 @@ describe('(Common) RestClient', () => {
 
 			restClient.postResource('/mock', { key: 'value' });
 
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			expect(fetch.mock.calls[0][1]).toMatchObject({
 				method: 'post',
 				body: '{"key":"value"}',
@@ -210,6 +211,7 @@ describe('(Common) RestClient', () => {
 			mockFetchOnce();
 			await restClient.putResource('/mock', { key: 'value' });
 
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			expect(fetch.mock.calls[0][1]).toMatchObject({
 				method: 'put',
 				body: '{"key":"value"}',

@@ -59,9 +59,13 @@ describe('findChangedNodesFromTransaction', () => {
 		const nodes = findChangedNodesFromTransaction(transaction);
 
 		expect(nodes).toHaveLength(3);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(nodes[0].type).toEqual(state.schema.nodes.paragraph);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(nodes[1].type).toEqual(state.schema.nodes.expand);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(nodes[2].type).toEqual(state.schema.nodes.table);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(nodes[2].attrs.localId).toEqual('test-outer');
 	});
 
@@ -93,7 +97,9 @@ describe('findChangedNodesFromTransaction', () => {
 		const nodes = findChangedNodesFromTransaction(transaction);
 
 		expect(nodes).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(nodes[0].type).toEqual(state.schema.nodes.table);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(nodes[0].attrs.localId).toEqual('test-outer');
 	});
 
@@ -121,10 +127,14 @@ describe('findChangedNodesFromTransaction', () => {
 		const nodes = findChangedNodesFromTransaction(transaction);
 
 		expect(nodes).toHaveLength(2);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(nodes[0].type).toEqual(state.schema.nodes.paragraph);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(nodes[0].textContent).toEqual('top');
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(nodes[1].type).toEqual(state.schema.nodes.table);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(nodes[1].attrs.localId).toEqual('test-outer');
 	});
 
@@ -160,7 +170,9 @@ describe('findChangedNodesFromTransaction', () => {
 		const nodes = findChangedNodesFromTransaction(transaction);
 
 		expect(nodes).toHaveLength(2);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(nodes[0].type).toEqual(state.schema.nodes.mediaGroup);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(nodes[1].type).toEqual(state.schema.nodes.paragraph);
 	});
 });

@@ -74,6 +74,7 @@ export const useLoadAnnotations = ({
 					type: 'loadAnnotation',
 					data: Object.keys(payload).map((id) => ({
 						id,
+						// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 						markState: payload[id].state ?? undefined,
 					})),
 				});

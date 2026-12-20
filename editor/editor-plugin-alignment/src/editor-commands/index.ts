@@ -71,7 +71,9 @@ export const isAlignable =
 			const { ranges } = state.selection;
 			const firstRange = ranges[0];
 			const lastRange = ranges[ranges.length - 1];
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const lastCellRange = firstRange.$from.pos > lastRange.$from.pos ? firstRange : lastRange;
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const lastCell = lastCellRange.$from.parent;
 			const hasAlignableBlock = (parent: PMNode): boolean => {
 				for (let index = 0; index < parent.childCount; index++) {
@@ -81,6 +83,7 @@ export const isAlignable =
 					}
 					if (
 						(node.type === paragraph || node.type === heading) &&
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						parent.type.allowsMarkType(alignment)
 					) {
 						return true;
@@ -94,6 +97,7 @@ export const isAlignable =
 			return hasAlignableBlock(lastCell);
 		}
 		return toggleBlockMark(
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			alignment,
 			() => (!align ? undefined : align === 'start' ? false : { align }),
 			[paragraph, heading],
@@ -123,6 +127,7 @@ const changeBlockAlignmentWithAnalytics =
 			},
 		})(
 			toggleBlockMark(
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				alignment,
 				() => (!align ? undefined : align === 'start' ? false : { align }),
 				[paragraph, heading],
@@ -143,6 +148,7 @@ const changeBlockAlignmentWithAnalyticsTr =
 		} = tr.doc.type.schema;
 
 		const alignmentApplied = toggleBlockMarkNext(
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			alignment,
 			() => (!align ? undefined : align === 'start' ? false : { align }),
 			[paragraph, heading],

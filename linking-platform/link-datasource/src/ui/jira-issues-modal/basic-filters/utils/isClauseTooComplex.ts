@@ -53,7 +53,9 @@ export const isClauseTooComplex = (clauses: Clause[], key: string): boolean => {
 	if (key === 'text') {
 		const [clause] = clauses;
 
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		if (clause.clauseType === CLAUSE_TYPE_COMPOUND) {
+			// @ts-expect-error - TS18048/TS2339 - Value may be undefined.
 			const textClauses = clause.clauses;
 
 			/**
@@ -80,6 +82,7 @@ export const isClauseTooComplex = (clauses: Clause[], key: string): boolean => {
 			 * invalid: text ~ "EDM-6023*" or summary ~ "anotherValue" ORDER BY created DESC
 			 * invalid: text ~ "EDM-6023*" or text ~ "anotherValue" ORDER BY created DESC
 			 */
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			if (!areClauseFieldValuesEqual(clauseA, clauseB, clauseC)) {
 				return true;
 			}
@@ -88,6 +91,7 @@ export const isClauseTooComplex = (clauses: Clause[], key: string): boolean => {
 			 * valid: text ~ "EDM-6023*" ORDER BY created DESC
 			 * invalid: resolution = 40134 ORDER BY created DESC
 			 */
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			if (!areClauseFieldKeysAllowed(clauseA, clauseB, clauseC)) {
 				return true;
 			}

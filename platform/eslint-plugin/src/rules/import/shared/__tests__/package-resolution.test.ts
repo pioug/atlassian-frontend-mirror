@@ -41,6 +41,7 @@ function createCountingMockFs(files: Record<string, string>) {
 			if (!(path in files)) {
 				throw new Error(`ENOENT: no such file or directory, open '${path}'`);
 			}
+			// @ts-expect-error - TS2322 - Type is not assignable.
 			return files[path];
 		},
 		realpathSync(path: string): string {
@@ -401,6 +402,7 @@ describe('findExportForSourceFile / entry-point named-export filtering', () => {
 				if (!(path in files)) {
 					throw new Error(`ENOENT: ${path}`);
 				}
+				// @ts-expect-error - TS2322 - Type is not assignable.
 				return files[path];
 			},
 			realpathSync(path: string): string {
@@ -520,6 +522,7 @@ describe('findExportForSourceFile / @deprecated re-export shim exclusion', () =>
 				if (!(path in files)) {
 					throw new Error(`ENOENT: ${path}`);
 				}
+				// @ts-expect-error - TS2322 - Type is not assignable.
 				return files[path];
 			},
 			realpathSync: (p: string) => p,

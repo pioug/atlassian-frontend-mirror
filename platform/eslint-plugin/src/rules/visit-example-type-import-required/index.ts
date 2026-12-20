@@ -143,8 +143,11 @@ function extractCallArgs(
 		return null;
 	}
 
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	const groupId = resolveArg(node.arguments[argOffset]);
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	const packageId = resolveArg(node.arguments[argOffset + 1]);
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	const exampleId = resolveArg(node.arguments[argOffset + 2]);
 
 	if (!groupId || !packageId || !exampleId) {
@@ -253,6 +256,7 @@ function extractGenericType(node: TSESTree.CallExpression): GenericTypeInfo | nu
 	const [typeParam] = params;
 
 	// `typeof import('...')` → TSTypeQuery { exprName: TSImportType { ... } }
+	// @ts-expect-error - TS18048 - Value is possibly undefined.
 	if (typeParam.type === AST_NODE_TYPES.TSTypeQuery) {
 		const importPath = extractImportPathFromTypeQuery(typeParam);
 		if (importPath !== null) {
@@ -262,6 +266,7 @@ function extractGenericType(node: TSESTree.CallExpression): GenericTypeInfo | nu
 
 	// `SomeTypeAlias` → TSTypeReference { typeName: Identifier { name } }
 	if (
+		// @ts-expect-error - TS18048 - Value is possibly undefined.
 		typeParam.type === AST_NODE_TYPES.TSTypeReference &&
 		typeParam.typeName.type === AST_NODE_TYPES.Identifier
 	) {
@@ -422,6 +427,7 @@ const rule: Rule.RuleModule = {
 					resolvedExpected.replace(/\.(tsx?|jsx?)$/, '')
 				) {
 					context.report({
+						// @ts-expect-error - TS2322 - Type is not assignable.
 						node: estreeNode.arguments[0],
 						messageId: 'pathMismatch',
 						data: {

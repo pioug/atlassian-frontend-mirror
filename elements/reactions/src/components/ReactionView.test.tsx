@@ -58,12 +58,18 @@ it('sorts by the displayed agent or person name without mutating the reaction us
 
 	const rows = screen.getAllByRole('listitem');
 	expect(rows).toHaveLength(3);
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	expect(within(rows[0]).getByText('Agent with Taylor')).toBeVisible();
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	expect(within(rows[1]).getByText('Bea')).toBeVisible();
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	expect(within(rows[2]).getByText('Zoe')).toBeVisible();
 	expect(users.map((user) => user.id)).toEqual(['z', 'b', 't']);
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	expect(within(rows[0]).getByTestId('agent-profile')).toBeInTheDocument();
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	expect(within(rows[0]).getByTestId('agent-person-profile')).toBeInTheDocument();
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	expect(within(rows[1]).getByTestId('profile')).toBeInTheDocument();
 	expect(
 		within(screen.getByTestId('profile-card-zoe-account')).getByTestId('profile'),

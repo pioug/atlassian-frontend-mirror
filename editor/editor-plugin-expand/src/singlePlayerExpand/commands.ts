@@ -45,17 +45,20 @@ export const createExpandNode = (
 
 	const expandType = isSelectionInTable || isSelectionInExpand ? nestedExpand : expand;
 	const expandNode = fg('platform_editor_adf_with_localid')
-		? expandType.createAndFill(
+		? // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+			expandType.createAndFill(
 				addLocalId
 					? {
 							// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 							localId: uuid(),
 						}
 					: {},
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 				paragraph.createAndFill(addLocalId ? { localId: uuid() } : {}),
 			)
-		: expandType.createAndFill({});
+		: // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+			expandType.createAndFill({});
 
 	if (setExpandedState) {
 		// Ignored via go/ees005
@@ -324,6 +327,7 @@ export const toggleExpandWithMatch =
 	({ tr }) => {
 		const { expand, nestedExpand } = tr.doc.type.schema.nodes;
 		// if match is inside a nested expand, open the nested expand
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const nestedExpandNode = findParentNodeOfType(nestedExpand)(selection);
 		if (nestedExpandNode) {
 			const expanded = expandedState.get(nestedExpandNode.node) ?? false;
@@ -332,6 +336,7 @@ export const toggleExpandWithMatch =
 			}
 		}
 		// if match is (also) inside an expand, open the expand
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const expandNode = findParentNodeOfType(expand)(selection);
 		if (expandNode) {
 			const expanded = expandedState.get(expandNode.node) ?? false;

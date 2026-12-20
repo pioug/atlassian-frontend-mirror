@@ -578,9 +578,11 @@ export default function AdfSchemaValidator(): React.JSX.Element {
 										selectedError !== undefined && line.pathKey === selectedError.pathKey;
 									// Lines carrying an error select it, so the problems list follows the JSON.
 									const select =
+										// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 										decoration.own.length > 0
 											? () =>
 													setSelection({
+														// @ts-expect-error TS2345, TS18048: current noUncheckedIndexedAccess diagnostic.
 														index: errors.indexOf(decoration.own[0]),
 														source: 'json',
 													})
@@ -594,8 +596,11 @@ export default function AdfSchemaValidator(): React.JSX.Element {
 											}}
 											css={[
 												styles.line,
+												// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 												decoration.withinError && styles.lineWithinError,
+												// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 												decoration.ancestorOfError && styles.lineAncestor,
+												// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 												decoration.own.length > 0 && styles.lineError,
 												isSelected && styles.lineSelected,
 												select && styles.lineClickable,
@@ -617,6 +622,7 @@ export default function AdfSchemaValidator(): React.JSX.Element {
 											<span css={styles.lineNumber}>{index + 1}</span>
 											<span css={styles.lineText}>{line.text}</span>
 											{line.isOpening &&
+												// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 												decoration.own.map((error) => (
 													<span
 														key={`${error.code}:${error.message}`}

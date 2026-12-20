@@ -35,6 +35,7 @@
 	],
 	"exclude": [],
 	"compilerOptions": {
+		"noUncheckedIndexedAccess": true,
 		"lib": [
 			"ES2021.String"
 		],

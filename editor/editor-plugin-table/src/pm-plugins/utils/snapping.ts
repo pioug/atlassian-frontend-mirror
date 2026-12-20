@@ -116,11 +116,14 @@ export const findClosestSnap = (
 } => {
 	const closestGapIndex = snapWidths.reduce(
 		(prev, curr, index) =>
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			Math.abs(curr - currentWidth) < Math.abs(snapWidths[prev] - currentWidth) ? index : prev,
 		0,
 	);
+	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 	const gap = Math.abs(snapWidths[closestGapIndex] - currentWidth);
 	if (gap < snapGap) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const snappingWidth = Math.round(snapWidths[closestGapIndex]);
 		const guidelineKeys = guidelines.reduce<string[]>((acc, guideline) => {
 			// NOTE: The snap points are based on the guidelines, however their formatted as a length value whereas the guidelines

@@ -25,6 +25,7 @@ export const getExpandQuickInsertComponents = ({
 	{
 		key: EXPAND_MENU_ITEM.key,
 		type: EXPAND_MENU_ITEM.type,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		parents: [{ ...STRUCTURE_SECTION, rank: STRUCTURE_SECTION_RANK[EXPAND_MENU_ITEM.key] }],
 		match: createQuickInsertMatcher(({ formatMessage }) => ({
 			description: formatMessage(messages.expandDescription),

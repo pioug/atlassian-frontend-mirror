@@ -382,6 +382,7 @@ class _MediaPlayerBase extends Component<MediaPlayerBaseOwnProps, CustomMediaPla
 		}
 	};
 
+	// @ts-expect-error - TS2722 - Cannot invoke an object which is possibly 'undefined'.
 	private shouldRenderCurrentTime = () => breakpointControls.currentTime(this.state.playerWidth);
 
 	private renderCurrentTime = () => {
@@ -404,6 +405,7 @@ class _MediaPlayerBase extends Component<MediaPlayerBaseOwnProps, CustomMediaPla
 	};
 
 	private shouldRenderSpeedControls = () =>
+		// @ts-expect-error - TS2722 - Cannot invoke an object which is possibly 'undefined'.
 		breakpointControls.speedControls(this.state.playerWidth);
 
 	private renderSpeedControls = () => {
@@ -421,7 +423,9 @@ class _MediaPlayerBase extends Component<MediaPlayerBaseOwnProps, CustomMediaPla
 		);
 	};
 
+	// @ts-expect-error - TS2722 - Cannot invoke an object which is possibly 'undefined'.
 	private shouldRenderVolume = () => breakpointControls.volume(this.state.playerWidth);
+	// @ts-expect-error - TS2722 - Cannot invoke an object which is possibly 'undefined'.
 	private shouldRenderVolumeSLider = () => breakpointControls.volumeSlider(this.state.playerWidth);
 
 	private renderVolume = () => {
@@ -477,6 +481,7 @@ class _MediaPlayerBase extends Component<MediaPlayerBaseOwnProps, CustomMediaPla
 	};
 
 	private shouldRenderFullScreenButton = () =>
+		// @ts-expect-error - TS2722 - Cannot invoke an object which is possibly 'undefined'.
 		breakpointControls.fullScreenButton(this.state.playerWidth);
 
 	private renderFullScreenButton = () => {
@@ -511,6 +516,7 @@ class _MediaPlayerBase extends Component<MediaPlayerBaseOwnProps, CustomMediaPla
 	};
 
 	private shouldRenderDownloadButton = () =>
+		// @ts-expect-error - TS2722 - Cannot invoke an object which is possibly 'undefined'.
 		breakpointControls.downloadButton(this.state.playerWidth);
 
 	private renderDownloadButton = () =>
@@ -572,6 +578,7 @@ class _MediaPlayerBase extends Component<MediaPlayerBaseOwnProps, CustomMediaPla
 	};
 
 	private shouldRenderPlayPauseButton = () =>
+		// @ts-expect-error - TS2722 - Cannot invoke an object which is possibly 'undefined'.
 		breakpointControls.playPauseButton(this.state.playerWidth);
 
 	private renderPlayPauseButton = () => {
@@ -657,6 +664,7 @@ class _MediaPlayerBase extends Component<MediaPlayerBaseOwnProps, CustomMediaPla
 		);
 	};
 
+	// @ts-expect-error - TS2722 - Cannot invoke an object which is possibly 'undefined'.
 	private shouldRenderSkipButtons = () => breakpointControls.skipButtons(this.state.playerWidth);
 
 	private renderSkipButtons = () => {
@@ -978,6 +986,7 @@ class _MediaPlayerBase extends Component<MediaPlayerBaseOwnProps, CustomMediaPla
 		const { textTracks } = this.props;
 		const { playerWidth } = this.state;
 		return (
+			// @ts-expect-error - TS2722 - Cannot invoke an object which is possibly 'undefined'.
 			breakpointControls.captionsControls(playerWidth) &&
 			!!textTracks &&
 			!!textTracks.captions?.tracks?.length
@@ -1008,6 +1017,7 @@ class _MediaPlayerBase extends Component<MediaPlayerBaseOwnProps, CustomMediaPla
 		const { playerWidth } = this.state;
 		return (
 			(!this.props.fileState || this.props.fileState.status !== 'uploading') &&
+			// @ts-expect-error - TS2722 - Cannot invoke an object which is possibly 'undefined'.
 			breakpointControls.captionsAdminControls(playerWidth) &&
 			!!this.props.mediaSettings?.canUpdateVideoCaptions
 		);

@@ -23,12 +23,15 @@ if (typeof navigator !== 'undefined') {
 	result.ie_version = ieUpTo10
 		? (document as any).documentMode || 6
 		: ie11up
-			? +ie11up[1]
+			? // @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
+				+ie11up[1]
 			: ieEdge
-				? +ieEdge[1]
+				? // @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
+					+ieEdge[1]
 				: null;
 	result.gecko = !ie && /gecko\/\d/i.test(navigator.userAgent);
 	result.chrome = !ie && /Chrome\//.test(navigator.userAgent);
+	// @ts-expect-error - TS2345 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 	result.chrome_version = parseInt((navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1], 10);
 	result.android = /Android \d/.test(navigator.userAgent);
 	result.ios =

@@ -59,7 +59,9 @@ describe('ResolvedView', () => {
 		const reactCount = bottomMetadataElements[0];
 		const commentCount = bottomMetadataElements[1];
 		expect(metadataElements.length).toEqual(2);
+		// @ts-expect-error - TS18048/TS2532 - Multiple new diagnostics on this line: TS18048, TS2532.
 		expect(metadataElements[1].children).toContain(reactCount.parentElement);
+		// @ts-expect-error - TS18048/TS2532 - Multiple new diagnostics on this line: TS18048, TS2532.
 		expect(metadataElements[1].children).toContain(commentCount.parentElement);
 	});
 

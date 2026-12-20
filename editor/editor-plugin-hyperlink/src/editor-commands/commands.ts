@@ -45,6 +45,7 @@ function setLinkHrefEditorCommand(
 		const $pos = tr.doc.resolve(pos);
 		const node = tr.doc.nodeAt(pos) as Node;
 		const linkMark = tr.doc.type.schema.marks.link;
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const mark = linkMark.isInSet(node.marks) as Mark | undefined;
 		const url = normalizeUrl(href);
 
@@ -60,6 +61,7 @@ function setLinkHrefEditorCommand(
 			tr.addMark(
 				pos,
 				rightBound,
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				linkMark.create({
 					...((mark && mark.attrs) || {}),
 					href: url,
@@ -105,6 +107,7 @@ export function updateLinkEditorCommand(
 		}
 		const url = normalizeUrl(href);
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const mark = tr.doc.type.schema.marks.link.isInSet(node.marks);
 		const linkMark = tr.doc.type.schema.marks.link;
 
@@ -122,6 +125,7 @@ export function updateLinkEditorCommand(
 				...((mark && (mark.attrs as LinkAttributes)) || {}),
 				href: url,
 			};
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			tr.addMark(pos, pos + text.length, linkMark.create(linkAttrs));
 			tr.setMeta(stateKey, { type: LinkAction.HIDE_TOOLBAR });
 		}
@@ -166,6 +170,7 @@ export function insertLink(
 				}
 			}
 
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			tr.addMark(from, markEnd, link.create({ href: normalizedUrl }));
 			tr.setSelection(Selection.near(tr.doc.resolve(markEnd)));
 

@@ -89,6 +89,7 @@ describe('createWrappingJoinRule()', () => {
 					// Ignored via go/ees005
 					// eslint-disable-next-line require-unicode-regexp
 					match: new RegExp(''),
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					nodeType: bulletList,
 				});
 				// Ignored via go/ees005
@@ -141,6 +142,7 @@ describe('createWrappingJoinRule()', () => {
 					// Ignored via go/ees005
 					// eslint-disable-next-line require-unicode-regexp
 					match: new RegExp(''),
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					nodeType: bulletList,
 				});
 				// Ignored via go/ees005
@@ -197,6 +199,7 @@ describe('createWrappingJoinRule()', () => {
 					// Ignored via go/ees005
 					// eslint-disable-next-line require-unicode-regexp
 					match: new RegExp(''),
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					nodeType: bulletList,
 				});
 				// Ignored via go/ees005

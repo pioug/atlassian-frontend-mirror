@@ -61,6 +61,7 @@ export class BrowserBase extends LocalUploadComponentReact<BrowserProps> {
 
 		try {
 			if (replaceFileId) {
+				// @ts-expect-error - TS2345 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				this.uploadService.addFile(filesArray[0], replaceFileId);
 			} else {
 				this.uploadService.addFiles(filesArray);

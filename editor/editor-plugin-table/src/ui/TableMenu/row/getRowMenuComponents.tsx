@@ -43,6 +43,7 @@ export const getRowMenuComponents = ({ api }: TableMenuComponentsParams): Regist
 			{
 				type: ROW_MENU.type,
 				key: ROW_MENU.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: ROW_MENU_SECTION_RANK[ROW_TOGGLE_SECTION.key],
 			},
 		],
@@ -55,8 +56,10 @@ export const getRowMenuComponents = ({ api }: TableMenuComponentsParams): Regist
 		key: HEADER_ROW_TOGGLE_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: ROW_TOGGLE_SECTION.type,
 				key: ROW_TOGGLE_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: ROW_TOGGLE_SECTION_RANK[HEADER_ROW_TOGGLE_ITEM.key],
 			},
 		],
@@ -67,8 +70,10 @@ export const getRowMenuComponents = ({ api }: TableMenuComponentsParams): Regist
 		key: NUMBERED_ROWS_TOGGLE_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: ROW_TOGGLE_SECTION.type,
 				key: ROW_TOGGLE_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: ROW_TOGGLE_SECTION_RANK[NUMBERED_ROWS_TOGGLE_ITEM.key],
 			},
 		],
@@ -82,6 +87,7 @@ export const getRowMenuComponents = ({ api }: TableMenuComponentsParams): Regist
 			{
 				type: ROW_MENU.type,
 				key: ROW_MENU.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: ROW_MENU_SECTION_RANK[ROW_BACKGROUND_SECTION.key],
 			},
 		],
@@ -97,6 +103,7 @@ export const getRowMenuComponents = ({ api }: TableMenuComponentsParams): Regist
 			{
 				type: ROW_MENU.type,
 				key: ROW_MENU.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: ROW_MENU_SECTION_RANK[ROW_ADD_SECTION.key],
 			},
 		],
@@ -109,8 +116,10 @@ export const getRowMenuComponents = ({ api }: TableMenuComponentsParams): Regist
 		key: ADD_ROW_ABOVE_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: ROW_ADD_SECTION.type,
 				key: ROW_ADD_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: ROW_ADD_SECTION_RANK[ADD_ROW_ABOVE_ITEM.key],
 			},
 		],
@@ -121,8 +130,10 @@ export const getRowMenuComponents = ({ api }: TableMenuComponentsParams): Regist
 		key: MOVE_ROW_UP_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: ROW_ADD_SECTION.type,
 				key: ROW_ADD_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: ROW_ADD_SECTION_RANK[MOVE_ROW_UP_ITEM.key],
 			},
 		],
@@ -133,8 +144,10 @@ export const getRowMenuComponents = ({ api }: TableMenuComponentsParams): Regist
 		key: MOVE_ROW_DOWN_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: ROW_ADD_SECTION.type,
 				key: ROW_ADD_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: ROW_ADD_SECTION_RANK[MOVE_ROW_DOWN_ITEM.key],
 			},
 		],
@@ -148,6 +161,7 @@ export const getRowMenuComponents = ({ api }: TableMenuComponentsParams): Regist
 			{
 				type: ROW_MENU.type,
 				key: ROW_MENU.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: ROW_MENU_SECTION_RANK[ROW_DANGER_SECTION.key],
 			},
 		],

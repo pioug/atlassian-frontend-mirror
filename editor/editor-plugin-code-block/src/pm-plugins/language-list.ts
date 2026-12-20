@@ -929,6 +929,7 @@ export function filterSupportedLanguages(supportedLanguages: Array<string>): Lan
 	return DEFAULT_LANGUAGES.filter((language) => {
 		let i = language.alias.length;
 		while (i--) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			if (supportedLanguages.indexOf(language.alias[i]) > -1) {
 				return true;
 			}

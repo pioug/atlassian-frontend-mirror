@@ -40,8 +40,10 @@ describe('Zooming', () => {
 			const { onChange, zoomOutButton, zoomInButton } = setupBase();
 			const zoomLevel = new ZoomLevel(1);
 
+			// @ts-expect-error - TS2345 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			await userEvent.click(zoomOutButton);
 			expect(onChange).toHaveBeenLastCalledWith(zoomLevel.zoomOut());
+			// @ts-expect-error - TS2345 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			await userEvent.click(zoomInButton);
 			expect(onChange).toHaveBeenLastCalledWith(zoomLevel.zoomIn());
 		});
@@ -50,6 +52,7 @@ describe('Zooming', () => {
 			const { onChange, zoomInButton } = setupBase({
 				zoomLevel: new ZoomLevel(1).fullyZoomIn(),
 			});
+			// @ts-expect-error - TS2345 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			await userEvent.click(zoomInButton);
 			expect(onChange).not.toHaveBeenCalled();
 		});
@@ -58,6 +61,7 @@ describe('Zooming', () => {
 			const { onChange, zoomOutButton } = setupBase({
 				zoomLevel: new ZoomLevel(1).fullyZoomOut(),
 			});
+			// @ts-expect-error - TS2345 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			await userEvent.click(zoomOutButton);
 			expect(onChange).not.toHaveBeenCalled();
 		});
@@ -87,6 +91,7 @@ describe('Zooming', () => {
 		describe('analytics', () => {
 			it('triggers analytics events on zoom Out', async () => {
 				const { createAnalyticsEventSpy, zoomOutButton } = setupBase();
+				// @ts-expect-error - TS2345 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				await userEvent.click(zoomOutButton);
 
 				expect(createAnalyticsEventSpy).toHaveBeenCalledWith({
@@ -102,6 +107,7 @@ describe('Zooming', () => {
 
 			it('triggers analytics events on zoom in', async () => {
 				const { createAnalyticsEventSpy, zoomInButton } = setupBase();
+				// @ts-expect-error - TS2345 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				await userEvent.click(zoomInButton);
 
 				expect(createAnalyticsEventSpy).toHaveBeenCalledWith({

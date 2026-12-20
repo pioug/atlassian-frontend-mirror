@@ -1,5 +1,12 @@
 # @atlaskit/media-test-data
 
+## 4.0.3
+
+### Patch Changes
+
+- [`5697351b256ba`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5697351b256ba) -
+  Enable noUncheckedIndexedAccess in 20 Platform workspaces.
+
 ## 4.0.2
 
 ### Patch Changes

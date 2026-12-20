@@ -12,6 +12,7 @@ const options = {
 };
 
 it('uses bridge readiness for Aura only', () => {
+	// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 	expect(getForgeBodiedExtensionHandoffMode({ ...options, extensionKey: auraKey })).toBe(
 		'release-on-bridge-ready',
 	);
@@ -22,7 +23,9 @@ it('preserves Aura policy when a host also selects the instance', () => {
 	expect(
 		getForgeBodiedExtensionHandoffMode({
 			...options,
+			// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 			extensionKey: auraKey,
+			// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 			preserveUntilReadyInstances: new Map([['macro', auraKey]]),
 		}),
 	).toBe('release-on-bridge-ready');
@@ -52,6 +55,7 @@ it.each([{ localId: undefined }, { extensionType: 'com.atlassian.confluence.macr
 
 it('checks inline layout for Aura', () => {
 	const isInline = jest.fn(() => false);
+	// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 	expect(getForgeBodiedExtensionHandoffMode({ ...options, extensionKey: auraKey, isInline })).toBe(
 		'release-on-bridge-ready',
 	);
@@ -75,6 +79,7 @@ it.each([{ extensionType: 'com.atlassian.confluence.macro.core' }, { isInline: (
 	'preserves Aura eligibility checks %j',
 	(change) => {
 		expect(
+			// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 			getForgeBodiedExtensionHandoffMode({ ...options, extensionKey: auraKey, ...change }),
 		).toBeUndefined();
 	},

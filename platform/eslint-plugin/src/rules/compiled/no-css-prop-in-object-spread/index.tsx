@@ -93,13 +93,17 @@ export const noCssPropInObjectSpread: Rule.RuleModule = {
 
 					const def = variable.defs[0];
 					if (
+						// @ts-expect-error - TS18048 - Value is possibly undefined.
 						def.type !== 'Variable' ||
+						// @ts-expect-error - TS18048 - Value is possibly undefined.
 						!def.node.init ||
+						// @ts-expect-error - TS18048 - Value is possibly undefined.
 						def.node.init.type !== 'ObjectExpression'
 					) {
 						return;
 					}
 
+					// @ts-expect-error - TS18048 - Value is possibly undefined.
 					const initObject = def.node.init as ObjectExpression;
 					const cssProp = getCssProperty(initObject);
 					if (!cssProp) {

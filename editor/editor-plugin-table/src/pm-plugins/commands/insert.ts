@@ -231,6 +231,7 @@ function prependHeaderRow(tr: Transaction, table: ContentNodeWithPos): Transacti
 		for (let column = 0; column < colspan; column++) {
 			const width = colwidth?.[column];
 			headerCells.push(
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				tableHeader.create(width ? { colwidth: [width] } : null, paragraph.create()),
 			);
 		}
@@ -239,6 +240,7 @@ function prependHeaderRow(tr: Transaction, table: ContentNodeWithPos): Transacti
 		}
 	});
 
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	return tr.insert(table.start, tableRow.create(null, headerCells));
 }
 
@@ -428,9 +430,12 @@ export const insertTableWithNestingSupport: InsertTableWithNestingSupportCommand
 		// If the cursor is inside a table
 		let insertAt: Selection | undefined;
 		let isNestedTable = false;
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		if (hasParentNodeOfType(schema.nodes.table)(tr.selection) && isNestedTablesSupported(schema)) {
 			// If trying to nest deeper than one level, we insert the table after the top table
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			if (getParentOfTypeCount(schema.nodes.table)(tr.selection.$from) > 1) {
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				const positionAfterTopTable = getPositionAfterTopParentNodeOfType(schema.nodes.table)(
 					tr.selection.$from,
 				);

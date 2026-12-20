@@ -120,6 +120,7 @@ function deleteCellSelection(state: EditorState, dispatch?: Dispatch): boolean {
 	if (dispatch) {
 		const { tr } = state;
 		// Ignored via go/ees005
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 		const baseContent = tableNodeTypes(state.schema).cell.createAndFill()!.content;
 		sel.forEachCell((cell, pos) => {

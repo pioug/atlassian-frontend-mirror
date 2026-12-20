@@ -29,6 +29,7 @@ export const TaskListBlockMenuItem = ({
 		const inputMethod = INPUT_METHOD.BLOCK_MENU;
 
 		api?.core.actions.execute(({ tr }) => {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			const command = api?.blockMenu?.commands.transformNode(tr.doc.type.schema.nodes.taskList, {
 				inputMethod,
 				isSuggested,

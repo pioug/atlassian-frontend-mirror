@@ -145,6 +145,7 @@ describe('useTeamContainersHook with cypher query v2', () => {
 		await result.current[1].fetchTeamContainers('team-id-126', fireEvent);
 
 		const containerId =
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			MOCK_TEAM_CONTAINERSV2.graphStore.cypherQueryV2.edges[0].node.columns[0].value.data.id;
 
 		await result.current[1].unlinkTeamContainers('team-id-126', containerId);
@@ -173,6 +174,7 @@ describe('useTeamContainersHook with cypher query v2', () => {
 		await result.current[1].fetchTeamContainers('team-id-127', fireEvent);
 
 		const containerId =
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			MOCK_TEAM_CONTAINERSV2.graphStore.cypherQueryV2.edges[0].node.columns[0].value.data.id;
 
 		await result.current[1].unlinkTeamContainers('team-id-127', containerId);

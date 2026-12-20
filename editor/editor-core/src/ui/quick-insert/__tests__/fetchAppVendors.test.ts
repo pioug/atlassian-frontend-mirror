@@ -35,6 +35,7 @@ describe('fetchAppVendors', () => {
 		await fetchAppVendors([forgeLookup, connectLookup]);
 
 		expect(fetchSpy).toHaveBeenCalledTimes(1);
+		// @ts-expect-error TS2488: current noUncheckedIndexedAccess diagnostic.
 		const [path, init] = fetchSpy.mock.calls[0];
 		const body = JSON.parse(String(init?.body));
 		expect(path).toBe('/gateway/api/graphql');
@@ -133,6 +134,7 @@ describe('fetchAppVendors', () => {
 
 			await fetchAppVendors([forgeLookup]);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(fetchMock.mock.calls[0][1]?.signal?.aborted).toBe(false);
 			expect(jest.getTimerCount()).toBe(0);
 		});

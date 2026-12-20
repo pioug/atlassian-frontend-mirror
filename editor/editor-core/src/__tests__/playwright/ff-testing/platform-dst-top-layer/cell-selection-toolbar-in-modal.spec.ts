@@ -19,6 +19,7 @@ async function selectCells(page: Page, featureFlag: string) {
 			const toolbar = element
 				.querySelector('[aria-label="Selection toolbar"]')!
 				.getBoundingClientRect();
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const headCell = document.querySelectorAll('.ProseMirror td')[1].getBoundingClientRect();
 			return {
 				offsetParent:

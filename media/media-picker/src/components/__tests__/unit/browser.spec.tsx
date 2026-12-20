@@ -59,6 +59,7 @@ describe('Browser', () => {
 		const clickSpy = jest.spyOn(inputEl, 'click');
 
 		expect(onBrowseFnMock).toHaveBeenCalledTimes(1);
+		// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		onBrowseFnMock.mock.calls[0][0]();
 		expect(clickSpy).toHaveBeenCalled();
 	});
@@ -68,6 +69,7 @@ describe('Browser', () => {
 		render(<Browser mediaClient={mediaClient} config={browseConfig} onCancelFn={onCancelFnMock} />);
 
 		expect(onCancelFnMock).toHaveBeenCalledTimes(1);
+		// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		onCancelFnMock.mock.calls[0][0]('some-id');
 		expect(getLatestUploadServiceMock().cancel).toHaveBeenCalled();
 	});

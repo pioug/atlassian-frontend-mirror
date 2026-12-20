@@ -43,6 +43,7 @@ const LayoutBlockMenuItem = ({ api, isSuggested }: Props) => {
 
 		api?.core.actions.execute(({ tr }) => {
 			const command = api?.blockMenu?.commands.transformNode(
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				tr.doc.type.schema.nodes.layoutSection,
 				{
 					inputMethod,

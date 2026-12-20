@@ -336,9 +336,13 @@ export const buildToolbar = (
 			testId: commonMessages.remove.id,
 			title: intl.formatMessage(commonMessages.remove),
 			onClick: deleteActiveLayoutNode(editorAnalyticsAPI, INPUT_METHOD.FLOATING_TB),
+			// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 			onMouseEnter: hoverDecoration?.(nodeType, true),
+			// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 			onMouseLeave: hoverDecoration?.(nodeType, false),
+			// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 			onFocus: hoverDecoration?.(nodeType, true),
+			// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 			onBlur: hoverDecoration?.(nodeType, false),
 			tabIndex: null,
 		};
@@ -367,6 +371,7 @@ export const buildToolbar = (
 						return true;
 					},
 					icon: <CopyIcon label="" />,
+					// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 					...hoverDecorationProps(nodeType, akEditorSelectedNodeClassName),
 				},
 				{
@@ -374,6 +379,7 @@ export const buildToolbar = (
 					appearance: fg('platform-dst-new-menu') ? 'danger' : undefined,
 					onClick: deleteActiveLayoutNode(editorAnalyticsAPI, INPUT_METHOD.FLOATING_TB),
 					icon: <DeleteIcon label="" />,
+					// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 					...hoverDecorationProps(nodeType),
 				},
 			],
@@ -383,6 +389,7 @@ export const buildToolbar = (
 			// Ignored via go/ees005
 			// eslint-disable-next-line @atlaskit/editor/no-as-casting
 			getDomRef: (view) => findDomRefAtPos(pos, view.domAtPos.bind(view)) as HTMLElement,
+			// @ts-expect-error - TS2322: noUncheckedIndexedAccess may make this indexed value undefined.
 			nodeType,
 			groupLabel: intl.formatMessage(toolbarMessages.floatingToolbarRadioGroupAriaLabel),
 			items: [
@@ -391,6 +398,7 @@ export const buildToolbar = (
 							addSidebarLayouts,
 							intl,
 							editorAnalyticsAPI,
+							// @ts-expect-error - TS2322: noUncheckedIndexedAccess may make this indexed value undefined.
 							nodeType,
 							node,
 							separator,

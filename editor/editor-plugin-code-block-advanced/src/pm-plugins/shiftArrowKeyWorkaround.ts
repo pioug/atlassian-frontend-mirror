@@ -17,6 +17,7 @@ export const shiftArrowUpWorkaround = (view: EditorView, event: KeyboardEvent): 
 	const maybeProblematicNode = isNodeBefore ? doc.resolve(pos).nodeBefore : doc.resolve(pos).node();
 
 	if (maybeProblematicNode?.type === codeBlock) {
+		// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 		const nodeSize = maybeProblematicNode.nodeSize;
 		const startPos = isNodeBefore ? pos : $head.pos;
 
@@ -44,6 +45,7 @@ export const shiftArrowDownWorkaround = (view: EditorView, event: KeyboardEvent)
 	const maybeProblematicNode = isNodeAfter ? doc.resolve(pos).nodeAfter : doc.resolve(pos).node();
 
 	if (maybeProblematicNode?.type === codeBlock) {
+		// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 		const nodeSize = maybeProblematicNode.nodeSize;
 		const startPos = isNodeAfter ? pos : $head.pos;
 

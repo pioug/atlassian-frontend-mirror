@@ -84,8 +84,10 @@ export default function teamData({
 	return {
 		id: 'team-id',
 		largeHeaderImageUrl: headerImage === 'Picture' ? sampleImage : undefined,
+		// @ts-expect-error - TS2322 - Type 'string | undefined' is not assignable to type 'string'.
 		displayName: names[displayName] || names.Short,
 		members: members.slice(0, memberCount),
+		// @ts-expect-error - TS2322 - Type 'string | undefined' is not assignable to type 'string'.
 		description: description ? descriptions[description] : descriptions.Long,
 		isVerified,
 	};

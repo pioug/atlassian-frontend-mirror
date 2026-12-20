@@ -30,7 +30,9 @@ export const useSelectOptions = (
 			})),
 		[identifiers, fileKeys],
 	);
+	// @ts-expect-error - TS2345 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 	const [identifier, setIdentifier] = useState<FileIdentifier>(defaultOption.value);
 
+	// @ts-expect-error - TS2322 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 	return { options, defaultOption, identifier, setIdentifier };
 };

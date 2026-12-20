@@ -49,6 +49,7 @@ export class DefaultPresenceCache implements PresenceCache {
 	 * @param userId
 	 */
 	private _deleteIfExpired(userId: string): void {
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		if (this.contains(userId) && this.cache[userId].expired()) {
 			this._delete(userId);
 		}
@@ -81,6 +82,7 @@ export class DefaultPresenceCache implements PresenceCache {
 		if (!this.contains(userId)) {
 			return {};
 		}
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		return this.cache[userId].presence;
 	}
 
@@ -120,6 +122,7 @@ export class DefaultPresenceCache implements PresenceCache {
 			this._removeExpired();
 		}
 		Object.keys(presMap).forEach((userId) => {
+			// @ts-expect-error - TS2345 - Argument of type 'Presence | undefined' is not assignable to parameter of type 'Presence'.
 			this.cache[userId] = new CacheEntry(presMap[userId], this.expiryInMillis);
 			this.size++;
 		});

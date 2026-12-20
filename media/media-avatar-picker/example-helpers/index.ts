@@ -10,6 +10,7 @@ function generateAvatarIds(count = samples.length): Array<number> {
 }
 
 export function generateAvatars(count?: number): Array<Avatar> {
+	// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 	return generateAvatarIds(count).map((id) => ({
 		dataURI: samples[id],
 		name: id.toString(),

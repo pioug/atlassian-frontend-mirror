@@ -1,5 +1,12 @@
 # @atlaskit/feature-flag-client
 
+## 6.1.1
+
+### Patch Changes
+
+- [`1724640d5cbdc`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1724640d5cbdc) -
+  Enable noUncheckedIndexedAccess across the Growth workspace projects.
+
 ## 6.1.0
 
 ### Minor Changes

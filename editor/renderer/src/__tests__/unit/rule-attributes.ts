@@ -29,7 +29,9 @@ describe('rule with attributes', () => {
 		const rules = getRenderedRules(content);
 
 		expect(rules).toHaveLength(1);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(rules[0].attrs).toEqual(expect.objectContaining(attributes));
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(rules[0].marks.map((mark) => mark.type.name)).not.toContain('unsupportedNodeAttribute');
 	});
 
@@ -49,7 +51,9 @@ describe('rule with attributes', () => {
 		const rules = getRenderedRules(content);
 
 		expect(rules).toHaveLength(1);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(rules[0].attrs).toEqual(expect.objectContaining(attributes));
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(rules[0].marks.map((mark) => mark.type.name)).not.toContain('unsupportedNodeAttribute');
 	});
 
@@ -69,7 +73,9 @@ describe('rule with attributes', () => {
 		const rules = getRenderedRules(content);
 
 		expect(rules).toHaveLength(1);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(rules[0].attrs).toEqual(expect.objectContaining(attributes));
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(rules[0].marks.map((mark) => mark.type.name)).not.toContain('unsupportedNodeAttribute');
 	});
 
@@ -79,9 +85,13 @@ describe('rule with attributes', () => {
 		const rules = getRenderedRules(content, 'final');
 
 		expect(rules).toHaveLength(1);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(rules[0].attrs).not.toHaveProperty('color');
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(rules[0].attrs).not.toHaveProperty('style');
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(rules[0].attrs).not.toHaveProperty('weight');
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(rules[0].marks.map((mark) => mark.type.name)).toContain('unsupportedNodeAttribute');
 	});
 });

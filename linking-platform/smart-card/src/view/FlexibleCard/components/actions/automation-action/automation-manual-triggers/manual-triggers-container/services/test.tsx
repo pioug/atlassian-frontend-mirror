@@ -24,21 +24,33 @@ describe('searchManuallyTriggeredRules', () => {
 		});
 		expect(rulesById).toEqual({
 			0: {
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				id: mockRules.data[0].id,
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				name: mockRules.data[0].name,
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				ruleScope: mockRules.data[0].ruleScope,
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				userInputPrompts: mockRules.data[0].userInputs,
 			},
 			1: {
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				id: mockRules.data[1].id,
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				name: mockRules.data[1].name,
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				ruleScope: mockRules.data[1].ruleScope,
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				userInputPrompts: mockRules.data[1].userInputs,
 			},
 			2: {
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				id: mockRules.data[2].id,
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				name: mockRules.data[2].name,
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				ruleScope: mockRules.data[2].ruleScope,
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				userInputPrompts: mockRules.data[2].userInputs,
 			},
 		});
@@ -50,6 +62,7 @@ describe('invokeManuallyTriggeredRule', () => {
 	const object = 'ari:cloud:opsgenie::alert/123';
 
 	test('user inputs should not be appended to body if none were passed', async () => {
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		await invokeManuallyTriggeredRule(cloudId, mockRules.data[0].id, [object]);
 		expect(performPostRequest).toHaveBeenCalledWith(expect.anything(), {
 			body: JSON.stringify({ objects: [object] }),
@@ -60,6 +73,7 @@ describe('invokeManuallyTriggeredRule', () => {
 		const userInputs: Record<string, UserInputValue> = {
 			someInput: { inputType: UserInputType.TEXT, value: 'someValue' },
 		};
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		await invokeManuallyTriggeredRule(cloudId, mockRules.data[0].id, [object], userInputs);
 		expect(performPostRequest).toHaveBeenCalledWith(expect.anything(), {
 			body: JSON.stringify({ objects: [object], userInputs }),

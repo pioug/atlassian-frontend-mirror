@@ -27,6 +27,7 @@ export function buildTopLevelHeadingSections(pmDocument?: PMNode): HeadingSectio
 		const headingPos = offset + RENDERER_DOCUMENT_POSITION_OFFSET;
 		const level = Number(node.attrs.level);
 
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		while (openSections.length > 0 && openSections[openSections.length - 1].level >= level) {
 			const section = openSections.pop();
 			if (section) {

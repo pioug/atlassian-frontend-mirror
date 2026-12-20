@@ -44,10 +44,12 @@ const getTableElementsInfo = (doc: Document) => {
 	let hasThAfterTd = false;
 	const thsAndCells = doc.querySelectorAll('th,td');
 	for (let i = 0, cellFound = false; i < thsAndCells.length; i++) {
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		if (cellFound && thsAndCells[i].nodeName === 'TH') {
 			hasThAfterTd = true;
 			break;
 		}
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		if (thsAndCells[i].nodeName === 'TD') {
 			cellFound = true;
 		}

@@ -11,6 +11,7 @@ test('segment text no text', () => {
 	const text = '';
 	const segments = segmentText(text, highlighter);
 	expect(segments.length).toBe(1);
+	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 	expect(segments[0].type).toBe('plain');
 });
 
@@ -18,6 +19,7 @@ test('segment text no highlighter', () => {
 	const text = '';
 	const segments = segmentText(text, undefined);
 	expect(segments.length).toBe(1);
+	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 	expect(segments[0].type).toBe('plain');
 });
 
@@ -32,8 +34,11 @@ test('segment text simple regex', () => {
 		'Some text with an acronym ADF in the middle of the text, followed by another acronym ADF';
 	const segments = segmentText(text, highlighter);
 	expect(segments.length).toBe(4);
+	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 	expect(segments[0].type).toBe('plain');
+	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 	expect(segments[1].type).toBe('match');
+	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 	expect(segments[3].type).toBe('match');
 });
 
@@ -47,6 +52,7 @@ test('segment text simple regex full string match', () => {
 	const text = 'ADF';
 	const segments = segmentText(text, highlighter);
 	expect(segments.length).toBe(1);
+	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 	expect(segments[0].type).toBe('match');
 });
 
@@ -61,6 +67,7 @@ test('segment text simple regex no match', () => {
 		'Some text with no acronym in the middle of the text, followed by another acronym which is missing';
 	const segments = segmentText(text, highlighter);
 	expect(segments.length).toBe(1);
+	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 	expect(segments[0].type).toBe('plain');
 });
 
@@ -74,6 +81,7 @@ test('segment text simple regex no match single char string', () => {
 	const text = ' ';
 	const segments = segmentText(text, highlighter);
 	expect(segments.length).toBe(1);
+	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 	expect(segments[0].type).toBe('plain');
 });
 

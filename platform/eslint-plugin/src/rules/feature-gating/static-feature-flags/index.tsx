@@ -76,6 +76,7 @@ const rule: Rule.RuleModule = {
 				}
 
 				const nameArgument = node.arguments[0];
+				// @ts-expect-error - TS18048 - Value is possibly undefined.
 				if (nameArgument.type === 'Identifier') {
 					const def = getDef(nameArgument.name, context, node);
 					if (def != null && def.type === 'Variable') {
@@ -92,6 +93,7 @@ const rule: Rule.RuleModule = {
 				}
 
 				context.report({
+					// @ts-expect-error - TS2322 - Type is not assignable.
 					node: nameArgument,
 					messageId: 'FFLiteral',
 				});

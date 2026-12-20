@@ -16,8 +16,10 @@ const hasSampledFromStart = (experience: UFOExperience) => {
 	}
 	if (experience.instanceId) {
 		// if the instance of concurrent exp has been sampled from start, allow it.
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		return ufoExperiencesSampled[experience.id].sampledInstance[experience.instanceId];
 	}
+	// @ts-expect-error - TS2532 - Value may be undefined.
 	return ufoExperiencesSampled[experience.id].sampled;
 };
 
@@ -50,14 +52,18 @@ export const withSampling = (ufoExperience: UFOExperience): WithSamplingUFOExper
 		const isSampled = options.samplingFunc || isExperienceSampled;
 		if (!isSampled(options.samplingRate)) {
 			if (ufoExperience.instanceId) {
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				ufoExperiencesSampled[ufoExperience.id].sampledInstance[ufoExperience.instanceId] = false;
 			}
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			ufoExperiencesSampled[ufoExperience.id].sampled = false;
 			return;
 		}
 		// update sampled records
 		if (ufoExperience.instanceId) {
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			ufoExperiencesSampled[ufoExperience.id].sampledInstance[ufoExperience.instanceId] = true;
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			ufoExperiencesSampled[ufoExperience.id].sampled = true;
 		}
 		return ufoExperience.start(options.startTime);

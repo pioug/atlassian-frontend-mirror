@@ -166,6 +166,7 @@ describe('<EmojiPickerList />', () => {
 			const uploadedResult = await screen.findByRole('button', {
 				name: 'Change emoji, currently Uploaded result',
 			});
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			const scrollToIndex = jest.spyOn(useVirtualizer.mock.results[0].value, 'scrollToIndex');
 			act(() => firstResult.focus());
 			scrollToIndex.mockClear();
@@ -237,7 +238,9 @@ describe('<EmojiPickerList />', () => {
 			);
 			expect(headingItems).toBeDefined();
 			expect(headingItems.length).toBe(2);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(headingItems[0].textContent).toEqual(messages.frequentCategory.defaultMessage);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(headingItems[1].textContent).toEqual(messages.peopleCategory.defaultMessage);
 		});
 
@@ -612,9 +615,11 @@ describe('<EmojiPickerList />', () => {
 			);
 			expect(headingItems).toBeDefined();
 			expect(headingItems.length).toBe(2);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(headingItems[0].textContent).toEqual(
 				messages.userUploadsCustomCategory.defaultMessage,
 			);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(headingItems[1].textContent).toEqual(messages.allUploadsCustomCategory.defaultMessage);
 
 			// expected 3 emojis: foo in "Your Uploads", foo/wtf in "All uploads"
@@ -648,6 +653,7 @@ describe('<EmojiPickerList />', () => {
 			);
 			expect(headingItems).toBeDefined();
 			expect(headingItems.length).toBe(1);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(headingItems[0].textContent).toEqual(messages.allUploadsCustomCategory.defaultMessage);
 
 			// expected 2 custom emojis: foo and wtf
@@ -672,6 +678,7 @@ describe('<EmojiPickerList />', () => {
 			);
 			expect(headingItems).toBeDefined();
 			expect(headingItems.length).toBe(1);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(headingItems[0].textContent).toEqual(messages.allUploadsCustomCategory.defaultMessage);
 
 			// expected 2 custom emojis: foo and wtf
@@ -862,6 +869,7 @@ describe('<EmojiPickerList />', () => {
 			);
 			expect(headingItems).toBeDefined();
 			expect(headingItems.length).toBe(customEmojis.length);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(headingItems[0].textContent).toEqual(
 				messages.userUploadsCustomCategory.defaultMessage,
 			);
@@ -894,6 +902,7 @@ describe('<EmojiPickerList />', () => {
 				RENDER_EMOJI_PICKER_CATEGORY_HEADING_TESTID,
 			);
 			expect(headingItems).toBeDefined();
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(headingItems[0].textContent).toEqual(messages.allUploadsCustomCategory.defaultMessage);
 			// expected 2 custom emojis: foo and wtf
 			const images = await screen.findAllByRole('img');
@@ -965,7 +974,9 @@ describe('<EmojiPickerList />', () => {
 			});
 			const emojisList = await screen.getAllByRole('button');
 			const firstCell = emojisList[atlassianEmojis.length];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			act(() => firstCell.focus());
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			await waitFor(() => expect(firstCell.tabIndex).toEqual(0));
 			await user.keyboard('{Backspace}');
 			expect(mockOnDelete).toHaveBeenCalledTimes(1);
@@ -995,6 +1006,7 @@ describe('<EmojiPickerList />', () => {
 			});
 			const emojisList = await screen.queryAllByRole('button');
 			const emojiAtFirstCell = emojisList[0];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			act(() => emojiAtFirstCell.focus());
 			await user.keyboard('{ArrowUp}');
 			await user.keyboard('{ArrowLeft}');
@@ -1002,6 +1014,7 @@ describe('<EmojiPickerList />', () => {
 			await user.keyboard('{Home}');
 			await user.keyboard('{Control>}{Home}{/Control}');
 			await waitFor(() => expect(emojiAtFirstCell).toHaveFocus());
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(emojiAtFirstCell.tabIndex).toEqual(0);
 		});
 
@@ -1018,6 +1031,7 @@ describe('<EmojiPickerList />', () => {
 			});
 			const emojisList = await screen.queryAllByRole('button');
 			const emojiAtLastCell = emojisList[emojisList.length - 1];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			act(() => emojiAtLastCell.focus());
 			await user.keyboard('{ArrowRight}');
 			await user.keyboard('{ArrowDown}');
@@ -1025,6 +1039,7 @@ describe('<EmojiPickerList />', () => {
 			await user.keyboard('{End}');
 			await user.keyboard('{Control>}{End}{/Control}');
 			await waitFor(() => expect(emojiAtLastCell).toHaveFocus());
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(emojiAtLastCell.tabIndex).toEqual(0);
 		});
 
@@ -1041,13 +1056,17 @@ describe('<EmojiPickerList />', () => {
 			const startCell = emojisList[lastColumnIndex];
 			// target is next emoji which is shown at first cell of 2nd row
 			const targetCell = emojisList[lastColumnIndex + 1];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			act(() => startCell.focus());
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			await waitFor(() => expect(startCell.tabIndex).toEqual(0));
 			await user.keyboard('{ArrowRight}');
 			expect(targetCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(targetCell.tabIndex).toEqual(0);
 			await user.keyboard('{ArrowLeft}');
 			expect(startCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(startCell.tabIndex).toEqual(0);
 		});
 
@@ -1067,13 +1086,17 @@ describe('<EmojiPickerList />', () => {
 			const startCell = emojisList[atlassianEmojis.length - 1];
 			// target is next emoji which is shown at first cell of 2nd row
 			const nextCell = emojisList[atlassianEmojis.length];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			act(() => startCell.focus());
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			await waitFor(() => expect(startCell.tabIndex).toEqual(0));
 			await user.keyboard('{ArrowRight}');
 			expect(nextCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(nextCell.tabIndex).toEqual(0);
 			await user.keyboard('{ArrowLeft}');
 			expect(startCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(startCell.tabIndex).toEqual(0);
 		});
 
@@ -1093,13 +1116,17 @@ describe('<EmojiPickerList />', () => {
 			const startCell = emojisList[lastColumnIndex + 2];
 			// target is 2nd cell of 4th row, 3rd row is category heading "All uploads"
 			const nextCell = emojisList[emojisList.length - 1];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			act(() => startCell.focus());
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			await waitFor(() => expect(startCell.tabIndex).toEqual(0));
 			await user.keyboard('{ArrowDown}');
 			expect(nextCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(nextCell.tabIndex).toEqual(0);
 			await user.keyboard('{ArrowUp}');
 			expect(startCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(startCell.tabIndex).toEqual(0);
 		});
 
@@ -1115,13 +1142,17 @@ describe('<EmojiPickerList />', () => {
 			const emojisList = await screen.queryAllByRole('button');
 			const firstCell = emojisList[0];
 			const secondCell = emojisList[1];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			act(() => firstCell.focus());
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(firstCell.tabIndex).toEqual(0);
 			await user.keyboard('{ArrowRight}');
 			expect(secondCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(secondCell.tabIndex).toEqual(0);
 			await user.keyboard('{ArrowLeft}');
 			expect(firstCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(firstCell.tabIndex).toEqual(0);
 		});
 
@@ -1137,13 +1168,17 @@ describe('<EmojiPickerList />', () => {
 			const emojisList = await screen.queryAllByRole('button');
 			const firstCell = emojisList[0];
 			const secondCell = emojisList[lastColumnIndex + 1];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			act(() => firstCell.focus());
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(firstCell.tabIndex).toEqual(0);
 			await user.keyboard('{ArrowDown}');
 			expect(secondCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(secondCell.tabIndex).toEqual(0);
 			await user.keyboard('{ArrowUp}');
 			expect(firstCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(firstCell.tabIndex).toEqual(0);
 		});
 
@@ -1160,13 +1195,17 @@ describe('<EmojiPickerList />', () => {
 			const firstCell = emojisList[0];
 			const midCell = emojisList[3];
 			const lastCell = emojisList[lastColumnIndex];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			act(() => midCell.focus());
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			await waitFor(() => expect(midCell.tabIndex).toEqual(0));
 			await user.keyboard('{Home}');
 			expect(firstCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(firstCell.tabIndex).toEqual(0);
 			await user.keyboard('{End}');
 			expect(lastCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(lastCell.tabIndex).toEqual(0);
 		});
 
@@ -1185,13 +1224,17 @@ describe('<EmojiPickerList />', () => {
 			const startCell = emojisList[lastColumnIndex + 1];
 			const midCell = emojisList[lastColumnIndex + 3];
 			const endCell = emojisList[atlassianEmojis.length - 1];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			act(() => midCell.focus());
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			await waitFor(() => expect(midCell.tabIndex).toEqual(0));
 			await user.keyboard('{Home}');
 			expect(startCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(startCell.tabIndex).toEqual(0);
 			await user.keyboard('{End}');
 			expect(endCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(endCell.tabIndex).toEqual(0);
 		});
 
@@ -1214,17 +1257,21 @@ describe('<EmojiPickerList />', () => {
 			const midCell = emojisList[lastColumnIndex + 2];
 			// last cell of last row
 			const lastCell = emojisList[emojisList.length - 1];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			act(() => midCell.focus());
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			await waitFor(() => expect(midCell.tabIndex).toEqual(0));
 			await user.keyboard('{Control>}{Home}{/Control}');
 			jest.runAllTimers();
 			expect(firstCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			await waitFor(() => expect(firstCell.tabIndex).toEqual(0));
 
 			jest.useFakeTimers();
 			await user.keyboard('{Control>}{End}{/Control}');
 			jest.runAllTimers();
 			expect(lastCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			await waitFor(() => expect(lastCell.tabIndex).toEqual(0));
 		});
 
@@ -1245,16 +1292,20 @@ describe('<EmojiPickerList />', () => {
 			});
 			const emojisList = await screen.queryAllByRole('button');
 			const firstCell = emojisList[lastColumnIndex + 1];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			act(() => firstCell.focus());
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			await waitFor(() => expect(firstCell.tabIndex).toEqual(0));
 			await user.keyboard('{PageDown}');
 			jest.runAllTimers();
 			expect(firstCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(firstCell.tabIndex).toEqual(0);
 			jest.useFakeTimers();
 			await user.keyboard('{PageUp}');
 			jest.runAllTimers();
 			expect(firstCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(firstCell.tabIndex).toEqual(0);
 		});
 
@@ -1273,11 +1324,14 @@ describe('<EmojiPickerList />', () => {
 			const emojisList = await screen.queryAllByRole('button');
 			const firstCell = emojisList[0];
 			const nextCell = emojisList[atlassianEmojis.length];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			act(() => firstCell.focus());
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(firstCell.tabIndex).toEqual(0);
 			await user.keyboard('{PageDown}');
 			jest.runAllTimers();
 			expect(nextCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			await waitFor(() => expect(nextCell.tabIndex).toEqual(0));
 		});
 
@@ -1300,11 +1354,14 @@ describe('<EmojiPickerList />', () => {
 			const emojisList = await screen.queryAllByRole('button');
 			const firstCell = emojisList[emojisList.length - 2];
 			const nextCell = emojisList[lastColumnIndex + 1];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			act(() => firstCell.focus());
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			await waitFor(() => expect(firstCell.tabIndex).toEqual(0));
 			await user.keyboard('{PageUp}');
 			jest.runAllTimers();
 			expect(nextCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			await waitFor(() => expect(nextCell.tabIndex).toEqual(0));
 		});
 
@@ -1324,11 +1381,14 @@ describe('<EmojiPickerList />', () => {
 			const emojisList = await screen.queryAllByRole('button');
 			const firstCell = emojisList[0];
 			const nextCell = emojisList[atlassianEmojis.length];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			act(() => firstCell.focus());
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(firstCell.tabIndex).toEqual(0);
 			await user.keyboard('{PageDown}');
 			jest.runAllTimers();
 			expect(nextCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			await waitFor(() => expect(nextCell.tabIndex).toEqual(0));
 			/**
 			 * E x x x x x x x <- expect
@@ -1340,6 +1400,7 @@ describe('<EmojiPickerList />', () => {
 			await user.keyboard('{PageUp}');
 			jest.runAllTimers();
 			expect(firstCell).toHaveFocus();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			await waitFor(() => expect(firstCell.tabIndex).toEqual(0));
 		});
 	});

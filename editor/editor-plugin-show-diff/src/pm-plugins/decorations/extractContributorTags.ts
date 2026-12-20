@@ -103,6 +103,7 @@ const navigationLeader = (members: TagTarget[]): TagTarget => {
 				decoration.from === layoutColumn.decoration.from - 1,
 		);
 
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return startsWholeLayout ? layoutColumn : ordered[0];
 };
 
@@ -295,12 +296,14 @@ export const extractContributorTags = (
 			for (const target of nested) {
 				while (
 					open.length > 0 &&
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					!containsBlock(open[open.length - 1].decoration, target.decoration)
 				) {
 					open.pop();
 				}
 				// Outermost first, so the bottom of the stack is the block the tag survives on.
 				if (open.length > 0) {
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					fold(open[0], target);
 				}
 				open.push(target);

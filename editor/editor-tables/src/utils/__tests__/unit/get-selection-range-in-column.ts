@@ -38,7 +38,9 @@ describe('getSelectionRangeInColumn', () => {
 
 				const range = getSelectionRangeInColumn(0)(tr)!;
 				expect(range.indexes).toEqual([0]);
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				expect(range.$anchor.pos).toEqual(anchorCell - 2);
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				expect(range.$head.pos).toEqual(headCell - 2);
 			});
 
@@ -55,7 +57,9 @@ describe('getSelectionRangeInColumn', () => {
 
 					const range = getSelectionRangeInColumn(columnIndex + 1)(tr)!;
 					expect(range.indexes).toEqual([1, 2, 3, 4]);
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					expect(range.$anchor.pos).toEqual(anchorCell - 2);
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					expect(range.$head.pos).toEqual(headCell - 2);
 				});
 			});
@@ -72,7 +76,9 @@ describe('getSelectionRangeInColumn', () => {
 
 				const range = getSelectionRangeInColumn(5)(tr)!;
 				expect(range.indexes).toEqual([5]);
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				expect(range.$anchor.pos).toEqual(anchorCell - 2);
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				expect(range.$head.pos).toEqual(headCell - 2);
 			});
 		});
@@ -90,7 +96,9 @@ describe('getSelectionRangeInColumn', () => {
 
 				const range = getSelectionRangeInColumn(0)(tr)!;
 				expect(range.indexes).toEqual([0]);
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				expect(range.$anchor.pos).toEqual(anchorCell - 2);
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				expect(range.$head.pos).toEqual(headCell - 2);
 			});
 
@@ -107,7 +115,9 @@ describe('getSelectionRangeInColumn', () => {
 
 					const range = getSelectionRangeInColumn(columnIndex + 1)(tr)!;
 					expect(range.indexes).toEqual([1, 2, 3, 4]);
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					expect(range.$anchor.pos).toEqual(anchorCell - 2);
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					expect(range.$head.pos).toEqual(headCell - 2);
 				});
 			});
@@ -124,7 +134,9 @@ describe('getSelectionRangeInColumn', () => {
 
 				const range = getSelectionRangeInColumn(5)(tr)!;
 				expect(range.indexes).toEqual([5]);
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				expect(range.$anchor.pos).toEqual(anchorCell - 2);
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				expect(range.$head.pos).toEqual(headCell - 2);
 			});
 		});
@@ -145,7 +157,9 @@ describe('getSelectionRangeInColumn', () => {
 
 				const range = getSelectionRangeInColumn(0)(tr)!;
 				expect(range.indexes).toEqual([0]);
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				expect(range.$anchor.pos).toEqual(anchorCell - 2);
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				expect(range.$head.pos).toEqual(headCell - 2);
 			});
 
@@ -163,7 +177,9 @@ describe('getSelectionRangeInColumn', () => {
 
 					const range = getSelectionRangeInColumn(columnIndex + 1)(tr)!;
 					expect(range.indexes).toEqual([1, 2, 3]);
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					expect(range.$anchor.pos).toEqual(anchorCell - 2);
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					expect(range.$head.pos).toEqual(headCell - 2);
 				});
 			});
@@ -181,7 +197,9 @@ describe('getSelectionRangeInColumn', () => {
 
 				const range = getSelectionRangeInColumn(4)(tr)!;
 				expect(range.indexes).toEqual([4]);
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				expect(range.$anchor.pos).toEqual(anchorCell - 2);
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				expect(range.$head.pos).toEqual(headCell - 2);
 			});
 		});
@@ -200,7 +218,9 @@ describe('getSelectionRangeInColumn', () => {
 
 				const range = getSelectionRangeInColumn(0)(tr)!;
 				expect(range.indexes).toEqual([0]);
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				expect(range.$anchor.pos).toEqual(anchorCell - 2);
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				expect(range.$head.pos).toEqual(headCell - 2);
 			});
 
@@ -218,7 +238,9 @@ describe('getSelectionRangeInColumn', () => {
 
 					const range = getSelectionRangeInColumn(columnIndex + 1)(tr)!;
 					expect(range.indexes).toEqual([1, 2, 3]);
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					expect(range.$anchor.pos).toEqual(anchorCell - 2);
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					expect(range.$head.pos).toEqual(headCell - 2);
 				});
 			});
@@ -236,7 +258,9 @@ describe('getSelectionRangeInColumn', () => {
 
 				const range = getSelectionRangeInColumn(4)(tr)!;
 				expect(range.indexes).toEqual([4]);
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				expect(range.$anchor.pos).toEqual(anchorCell - 2);
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				expect(range.$head.pos).toEqual(headCell - 2);
 			});
 		});

@@ -11,6 +11,7 @@ export const buildUrl = (
 		// Since we only care about search params it is fine to have any base url here.
 		new URL(baseUrl, 'https://BASE_FALLBACK').search || undefined,
 	);
+	// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 	baseUrl = baseUrl.split('?')[0];
 	if (queryParams) {
 		for (const key in queryParams) {

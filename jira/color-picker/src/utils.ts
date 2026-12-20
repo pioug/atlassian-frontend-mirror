@@ -46,6 +46,7 @@ export const getOptions: MemoizedFn<
 
 		return {
 			options: palette,
+			// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			value,
 			focusedItemIndex,
 		};

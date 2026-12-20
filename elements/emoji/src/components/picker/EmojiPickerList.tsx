@@ -367,6 +367,7 @@ export const EmojiPickerVirtualListInternal: React.ForwardRefExoticComponent<
 
 			if (!query) {
 				// Calculate category in view - only relevant if categories shown, i.e. no query
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				const currentCategory = findCategoryToActivate(rowItem);
 				const currentAtlassianSubcategory = findAtlassianSubcategoryToActivate(startIndex);
 				if (activeAtlassianSubcategory !== currentAtlassianSubcategory) {

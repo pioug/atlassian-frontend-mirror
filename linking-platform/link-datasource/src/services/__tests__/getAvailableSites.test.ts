@@ -11,12 +11,14 @@ const ACCESSIBLE_PRODUCTS_UNIT_COMPLIANT_PATH = '/gateway/api/experimental/v2/ac
 const AGG_PATH = '/gateway/api/graphql';
 const MASTER_GATE = 'cc-units-ga';
 const ROLLOUT_GATE = 'linking_platform_link_datasource_unit_compliant';
+// @ts-expect-error - TS2532 - Value may be undefined.
 const FALLBACK_SITE_URL = mockProductsData[0].workspaces[0].cloudUrl;
 const productsWithoutDisplayName = [
 	{
 		...mockProductsData[0],
 		workspaces: [
 			{
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				...mockProductsData[0].workspaces[0],
 				workspaceDisplayName: undefined,
 			},
@@ -203,10 +205,13 @@ describe('getAvailableSites', () => {
 			await getAccessibleProducts('jira');
 
 			const [tenantContextRequest, settingsRequest] = getAggRequests();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(tenantContextRequest.variables).toEqual({
 				hostNames: [window.location.hostname],
 			});
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(settingsRequest.variables).toEqual({ orgId: ORG_ID });
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(settingsRequest.query).toContain('admin_unitSettings(orgId: $orgId)');
 		});
 

@@ -198,8 +198,11 @@ export class SmartUserPickerWithoutAnalytics extends React.Component<
 			// is not loading anything further, send the success UFO event
 			if (
 				![
+					// @ts-expect-error - TS18048 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 					UFOExperienceState.FAILED.id,
+					// @ts-expect-error - TS18048 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 					UFOExperienceState.SUCCEEDED.id,
+					// @ts-expect-error - TS18048 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 					UFOExperienceState.ABORTED.id,
 				].includes(this.optionsShownUfoExperienceInstance.state.id)
 			) {
@@ -209,6 +212,7 @@ export class SmartUserPickerWithoutAnalytics extends React.Component<
 	}
 
 	abortOptionsShownUfoExperience = (): void => {
+		// @ts-expect-error - TS18048 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		if (this.optionsShownUfoExperienceInstance.state.id === UFOExperienceState.STARTED.id) {
 			// There may be an existing UFO timing running from previous key entry or focus,
 			// so abort it and restart it just in case.

@@ -36,6 +36,7 @@ export const backspaceKeymap = ({ cm, view, getPos, getNode }: BackspaceProps): 
 	const tr = state.tr.replaceWith(
 		pos,
 		pos + node.nodeSize,
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		state.schema.nodes.paragraph.createChecked({}, node.content),
 	);
 

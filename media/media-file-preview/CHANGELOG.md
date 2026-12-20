@@ -1,5 +1,13 @@
 # @atlaskit/media-file-preview
 
+## 2.0.5
+
+### Patch Changes
+
+- [`5697351b256ba`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5697351b256ba) -
+  Enable noUncheckedIndexedAccess in 20 Platform workspaces.
+- Updated dependencies
+
 ## 2.0.4
 
 ### Patch Changes

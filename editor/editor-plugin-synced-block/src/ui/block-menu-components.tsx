@@ -22,6 +22,7 @@ export const getBlockMenuComponents = (
 			parent: {
 				type: 'block-menu-section',
 				key: TRANSFORM_MENU_SECTION.key,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				rank: TRANSFORM_MENU_SECTION_RANK[BLOCK_ACTIONS_CREATE_SYNCED_BLOCK_MENU_ITEM.key],
 			},
 			component: () => (

@@ -62,6 +62,7 @@ export const ToneSelectorInternal = (props: PropsWithAnalyticsEventsPropsType): 
 
 		// push description of selected tone to the end of the array
 		// so that it gets rendered last/rightmost
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		toneColletion.push(toneColletion.splice(selectedToneIndex, 1)[0]);
 
 		return toneColletion;
@@ -102,6 +103,7 @@ export const ToneSelectorInternal = (props: PropsWithAnalyticsEventsPropsType): 
 
 		fireAnalyticsEvent(
 			toneSelectedEvent({
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				skinToneModifier: toneList[toneValue],
 			}),
 		);

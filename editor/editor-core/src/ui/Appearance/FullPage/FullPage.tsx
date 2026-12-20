@@ -38,6 +38,7 @@ const useShowKeyline = (contentAreaRef: React.MutableRefObject<ScrollContainerRe
 		const intersection = new IntersectionObserver(
 			([entry]) => {
 				setShowKeyline(
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					!entry.isIntersecting && entry.boundingClientRect.top < entry.intersectionRect.top,
 				);
 			},

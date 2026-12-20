@@ -120,6 +120,7 @@ describe(`${packageName}/schema bodiedRule node`, () => {
 			rootSchema.marks.fontSize.create({ fontSize: 'small' }),
 		]);
 		expect(() =>
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			rootSchema.nodes.bodiedRule.createChecked({ localId: 'rule-id' }, paragraph),
 		).not.toThrow();
 	});

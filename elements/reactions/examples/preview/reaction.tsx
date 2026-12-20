@@ -31,6 +31,7 @@ export default function Preview(): React.JSX.Element {
 							ari: 'reaction',
 							containerAri: 'project',
 							emojiId,
+							// @ts-expect-error - TS2322 - Type is not assignable.
 							count: [4, 2, 3][index],
 							reacted: index === 0,
 						}}

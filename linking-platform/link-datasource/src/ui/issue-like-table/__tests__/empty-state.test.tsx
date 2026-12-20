@@ -14,6 +14,7 @@ describe('EmptyState', () => {
 		render(<EmptyState />);
 		const rows = screen.getAllByRole('row');
 		expect(rows.length).toEqual(11);
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		expect(within(rows[0]).getAllByRole('cell').length).toEqual(9);
 	});
 
@@ -22,6 +23,7 @@ describe('EmptyState', () => {
 		const rows = screen.getAllByRole('row');
 
 		expect(rows.length).toEqual(15);
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		expect(within(rows[0]).getAllByRole('cell').length).toEqual(6);
 	});
 

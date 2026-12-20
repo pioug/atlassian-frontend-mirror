@@ -45,6 +45,7 @@ export function commonMacro(input: string, schema: Schema, opt: MacroOption): To
 		 * Some macros do not have a closing symbol, for example
 		 * {anchor:here} {loremipsum}
 		 */
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		return opt.rawContentProcessor(rawAttrs, '', openingLength, schema, opt.context);
 	}
 
@@ -64,6 +65,7 @@ export function commonMacro(input: string, schema: Schema, opt: MacroOption): To
 		? openingLength + matchClosing.index + matchClosing[0].length
 		: openingLength;
 
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	return opt.rawContentProcessor(rawAttrs, rawContent, length, schema, opt.context);
 }
 

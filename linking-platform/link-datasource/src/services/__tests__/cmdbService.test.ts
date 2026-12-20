@@ -38,6 +38,7 @@ describe('cmdbService', () => {
 
 			expect(mock.calls()).toHaveLength(1);
 			expect(mock.done()).toBe(true);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(response).toEqual(mockResponse.results[0].id);
 			expect(fireEventMock).toHaveBeenCalledWith('operational.getWorkspaceId.success', {});
 		});

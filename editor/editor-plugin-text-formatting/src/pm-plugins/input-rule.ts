@@ -148,6 +148,7 @@ class ReverseRegexExp extends RegExp {
 
 		for (let i = 0; i < result.length; i++) {
 			if (result[i] && typeof result[i] === 'string') {
+				// @ts-expect-error TS2488: current noUncheckedIndexedAccess diagnostic.
 				result[i] = [...result[i]].reverse().join('');
 			}
 		}
@@ -222,11 +223,13 @@ function getStrongInputRules(
 	// **string** or __strong__ should bold the text
 	const doubleUnderscoreRule = createRule(
 		strongRegex1,
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		addMark(schema.marks.strong, schema, ValidAutoformatChars.STRONG),
 	);
 
 	const doubleAsterixRule = createRule(
 		strongRegex2,
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		addMark(schema.marks.strong, schema, ValidAutoformatChars.STRONG_MARKDOWN),
 	);
 
@@ -261,11 +264,13 @@ function getItalicInputRules(
 
 	const underscoreRule = createRule(
 		italicRegex1,
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		addMark(schema.marks.em, schema, ValidAutoformatChars.ITALIC),
 	);
 
 	const asterixRule = createRule(
 		italicRegex2,
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		addMark(schema.marks.em, schema, ValidAutoformatChars.ITALIC_MARKDOWN),
 	);
 
@@ -297,6 +302,7 @@ function getStrikeInputRules(
 
 	const doubleTildeRule = createRule(
 		strikeRegex,
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		addMark(schema.marks.strike, schema, ValidAutoformatChars.STRIKE),
 	);
 
@@ -329,6 +335,7 @@ function getCodeInputRules(
 
 	const backTickRule = createRule(
 		codeRegex,
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		addMark(schema.marks.code, schema, ValidAutoformatChars.CODE, api),
 		true,
 	);

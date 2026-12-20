@@ -29,10 +29,14 @@ export function checkOrder(expected: MentionDescription[][], actual: MentionDesc
 	expect(actual).toHaveLength(expected.length);
 
 	for (let i = 0; i < expected.length; i++) {
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		expect(actual[i]).toHaveLength(expected[i].length);
 
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		if (expected[i].length) {
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			for (let j = 0; j < expected[i].length; j++) {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(actual[i][j].id).toEqual(expected[i][j].id);
 			}
 		}

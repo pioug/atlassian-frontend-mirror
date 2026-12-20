@@ -179,6 +179,7 @@ export default function ConfigPanelWithExtensionPicker({
 							key={hash}
 							extension={extensionNode.extension}
 							extensionProvider={extensionProvider}
+							// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 							nodeKey={nodeKey}
 							node={extensionNode.node}
 							item={item}

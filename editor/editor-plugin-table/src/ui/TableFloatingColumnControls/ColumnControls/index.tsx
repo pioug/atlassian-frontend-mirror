@@ -361,7 +361,8 @@ export const ColumnControls = ({
 				// always position placeholder in first column to avoid overflow issues
 				selectedAppearance === 'placeholder'
 					? '1 / span 1'
-					: `${renderedSelectedColIndexes[0] + 1} / span ${renderedSelectedColIndexes.length}`,
+					: // @ts-expect-error TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
+						`${renderedSelectedColIndexes[0] + 1} / span ${renderedSelectedColIndexes.length}`,
 				renderedSelectedColIndexes,
 			),
 		);

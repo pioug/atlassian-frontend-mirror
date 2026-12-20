@@ -312,6 +312,7 @@ function parseDOMColumnWidths(
 
 	for (let col = 0; col < row.childElementCount; col++) {
 		const currentCol = row.children[col];
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const colspan = Number(currentCol.getAttribute('colspan') || 1);
 		for (let span = 0; span < colspan; span++) {
 			const colIdx = col + span;

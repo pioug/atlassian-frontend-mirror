@@ -73,6 +73,7 @@ const getPreviousOptionId = (
 		return options[options.length - 1]?.id;
 	}
 	if (index > 0) {
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		return options[index - 1].id;
 	}
 	return undefined;
@@ -92,6 +93,7 @@ const getNextOptionId = (
 		return options[0]?.id;
 	}
 	if (index < options.length - 1) {
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		return options[index + 1].id;
 	}
 	return undefined;
@@ -222,9 +224,11 @@ const AutocompleteDropdown = ({
 			}
 			const selectedOptionIndex = options.findIndex((option) => option.id === selectedOptionId);
 			if (selectedOptionId && selectedOptionIndex !== -1) {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				if (options[selectedOptionIndex].isDeprecated) {
 					return true;
 				}
+				// @ts-expect-error - TS2345 - Argument of type 'SelectableAutocompleteOption | undefined' is not assignable to parameter of type 'SelectableAutocompleteOption'.
 				handleClick(options[selectedOptionIndex], selectedOptionIndex, true);
 				return true;
 			}

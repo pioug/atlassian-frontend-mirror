@@ -46,6 +46,7 @@ export const getAgentInvocationReviewBatches = (
 				return;
 			}
 			if (oldFrom < oldTo && from < to) {
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				const previous = before.slice(oldFrom, oldTo);
 				const current = after.slice(from, to);
 				if (

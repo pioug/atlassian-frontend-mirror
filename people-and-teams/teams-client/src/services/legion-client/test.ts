@@ -210,6 +210,7 @@ const sampleLegionLinkResponseV4: LegionPaginatedResponse<LegionLinkResponseV4> 
 	cursor: faker.random.arrayElement([faker.random.uuid(), '']),
 };
 
+// @ts-expect-error - TS2322 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 const sampleTeamLink: TeamLink = randomTeamLinks(1, {
 	teamId: faker.random.uuid(),
 	creationTime: faker.date.past().toString(),

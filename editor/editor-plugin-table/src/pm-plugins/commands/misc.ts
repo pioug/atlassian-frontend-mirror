@@ -242,8 +242,10 @@ export const transformSliceToAddTableHeaders = (slice: Slice, schema: Schema): S
 			if (firstRow) {
 				const headerCols = [] as PMNode[];
 				firstRow.forEach((oldCol) => {
+					// @ts-expect-error TS18048: indexed values may be undefined with noUncheckedIndexedAccess.
 					headerCols.push(tableHeader.createChecked(oldCol.attrs, oldCol.content, oldCol.marks));
 				});
+				// @ts-expect-error TS18048: indexed values may be undefined with noUncheckedIndexedAccess.
 				const headerRow = tableRow.createChecked(firstRow.attrs, headerCols, firstRow.marks);
 				return maybeTable.copy(maybeTable.content.replaceChild(0, headerRow));
 			}
@@ -387,6 +389,7 @@ export const convertFirstRowToHeader =
 		const map = TableMap.get(table.node);
 		for (let i = 0; i < map.width; i++) {
 			const cell = table.node.child(0).child(i);
+			// @ts-expect-error TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
 			tr.setNodeMarkup(table.start + map.map[i], schema.nodes.tableHeader, cell.attrs);
 		}
 		return tr;
@@ -540,6 +543,7 @@ export const selectColumn = (
 	createCommand(
 		(state) => {
 			const cells = getCellsInColumn(column)(state.tr.selection);
+			// @ts-expect-error TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
 			if (!cells || !cells.length || typeof cells[0].pos !== 'number') {
 				return false;
 			}
@@ -551,6 +555,7 @@ export const selectColumn = (
 				decorations,
 				TableDecorations.COLUMN_SELECTED,
 			);
+			// @ts-expect-error TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
 			const targetCellPosition = cells[0].pos;
 
 			return {
@@ -592,6 +597,7 @@ export const selectColumns = (columnIndexes: number[]): Command =>
 			if (!cellsInFirstColumn || cellsInFirstColumn.length === 0) {
 				return false;
 			}
+			// @ts-expect-error TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
 			const targetCellPosition = cellsInFirstColumn[0].pos;
 
 			return {
@@ -610,6 +616,7 @@ export const selectRow = (row: number, expand?: boolean, triggeredByKeyboard = f
 			let targetCellPosition;
 			const cells = getCellsInRow(row)(state.tr.selection);
 			if (cells && cells.length) {
+				// @ts-expect-error TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
 				targetCellPosition = cells[0].pos;
 			}
 
@@ -638,6 +645,7 @@ export const selectRows = (rowIndexes: number[]): Command =>
 			if (!cellsInFirstRow || cellsInFirstRow.length === 0) {
 				return false;
 			}
+			// @ts-expect-error TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
 			const targetCellPosition = cellsInFirstRow[0].pos;
 
 			return { type: 'SET_TARGET_CELL_POSITION', data: { targetCellPosition } };
@@ -822,6 +830,7 @@ export const addBoldInEmptyHeaderCells =
 			isParagraph(tableCellHeader.node.firstChild, state.schema)
 		) {
 			const { strong } = state.schema.marks;
+			// @ts-expect-error TS2322: indexed values may be undefined with noUncheckedIndexedAccess.
 			tr.setStoredMarks([strong?.create()]).setMeta('addToHistory', false);
 
 			if (dispatch) {

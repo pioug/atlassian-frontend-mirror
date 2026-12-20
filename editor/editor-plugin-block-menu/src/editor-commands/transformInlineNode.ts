@@ -33,6 +33,7 @@ export const transformInlineNode: (
 
 		try {
 			const inlineNode = metadata.buildInlineNode(source.node);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const paragraphNode = tr.doc.type.schema.nodes.paragraph.createChecked({}, [inlineNode]);
 
 			tr.replaceWith(source.pos, source.pos + source.node.nodeSize, paragraphNode);

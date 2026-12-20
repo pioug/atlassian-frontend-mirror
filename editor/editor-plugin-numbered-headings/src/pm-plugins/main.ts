@@ -67,6 +67,7 @@ const createDecorations = (doc: PMNode): DecorationSet => {
 	return DecorationSet.create(
 		doc,
 		headings.map(({ node, pos }, index) => {
+			// @ts-expect-error TS2418: current noUncheckedIndexedAccess diagnostic.
 			const attrs: HeadingDecorationAttrs = { [HEADING_NUMBER_ATTRIBUTE]: numbers[index] };
 			// Also passed as the spec: decoration attrs can't be read back, the spec can. SSR copies
 			// the spec onto the heading, so any attribute added here reaches SSR HTML too.
@@ -188,6 +189,7 @@ const stepChangesHeadingStructure = (step: Step, docBefore: PMNode): boolean => 
  * remote (collab) steps are treated the same.
  */
 const transactionChangesHeadingStructure = (tr: ReadonlyTransaction): boolean =>
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	tr.steps.some((step, index) => stepChangesHeadingStructure(step, tr.docs[index]));
 
 enum NumberedHeadingsAction {

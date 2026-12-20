@@ -29,6 +29,7 @@ export const buildHandler = (_regex: string, handler: AutoformatHandler): InputR
 		view.dispatch(
 			autoformatAction(view.state.tr, {
 				action: 'resolved',
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				matchString: match[0],
 				replacement: replacementNode,
 			}),
@@ -50,7 +51,9 @@ export const isSoftBreakMatch = (docText: string, match: string[]): boolean => {
 	const docTextStartChar = docText[0];
 	const docTextEndSlice = docText.slice(1);
 
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const matchStartChar = match[0][0];
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const matchEndSlice = match[0].slice(1);
 
 	const slicesMatch = docTextEndSlice === matchEndSlice;
@@ -75,6 +78,7 @@ export const completeReplacements = (view: EditorView, state: CustomAutoformatSt
 			const prefix = match[1];
 			const suffix = match[match.length - 1];
 
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const matchEndPos = end + suffix.length;
 
 			// only permit inlineCard as replacement target for now
@@ -90,6 +94,7 @@ export const completeReplacements = (view: EditorView, state: CustomAutoformatSt
 			// only replace if text still remains the same as when typed at the start
 			if (docText === match[0] || canAutoformatAfterSoftbreak) {
 				tr = tr.replaceWith(
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					tr.mapping.map(start + prefix.length),
 					tr.mapping.map(end, -1),
 					replacement,

@@ -40,6 +40,7 @@ export function splitCellsInColumns(
 				(rowIndex < map.height - 1 && map.map[(rowIndex + 1) * map.width + column] === cellPos);
 			if (!hasMergedCellsBefore && hasMergedCellsAfter) {
 				// Is a merged cell that start in this row/column
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				const cellNode = table.nodeAt(cellPos) as ProseMirrorNode;
 				if (!cellNode) {
 					continue;
@@ -74,7 +75,9 @@ export function splitCellsInColumns(
 				// Delete the original cell
 				mapping = tr.mapping.slice(mapStart);
 				tr.delete(
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					mapping.map(cellPos + tableStart),
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					mapping.map(cellPos + tableStart + cellNode.nodeSize),
 				);
 

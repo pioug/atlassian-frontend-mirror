@@ -397,7 +397,9 @@ describe('Provider', () => {
 
 			const cardState = store.getState()[UNAUTHORIZED_URL];
 			expect(client.fetchData).toHaveBeenCalledWith(UNAUTHORIZED_URL, true);
+			// @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 			expect(cardState.status).toBe('unauthorized');
+			// @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 			expect(cardState.error).toBeUndefined();
 		});
 
@@ -411,7 +413,9 @@ describe('Provider', () => {
 			await dispatchExternalAuthEvent();
 
 			const cardState = store.getState()[UNAUTHORIZED_URL];
+			// @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 			expect(cardState.status).toBe('errored');
+			// @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 			expect(cardState.error).toBe(error);
 		});
 	});

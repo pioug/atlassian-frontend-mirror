@@ -592,6 +592,7 @@ const EmojiPickerComponent = ({
 					let newSelectedEmoji: EmojiDescription | undefined;
 					const visibleEmojisInCategory = filterHiddenEmojis(emojisInCategory || []);
 					if (visibleEmojisInCategory.length > 0) {
+						// @ts-expect-error - TS2345 - Value may be undefined.
 						newSelectedEmoji = getEmojiVariation(visibleEmojisInCategory[0], {
 							skinTone: selectedTone,
 						});

@@ -90,6 +90,7 @@ describe('splitCell', () => {
 		}
 
 		const splitCellWithOnlyHeaderInColumnZero: Command = (state, dispatch) =>
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			splitCellWithType(createGetCellType(state))(state, dispatch);
 
 		it('can split a row-spanning header cell into a header and normal cell ', () => {

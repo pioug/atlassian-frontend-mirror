@@ -91,6 +91,7 @@ describe('@atlaskit/editor-core/utils insert', () => {
 		it('should return null if content is not in the whitelist', () => {
 			const { editorView } = editor(doc(p('{<>}')));
 			const result = safeInsert(
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				editorView.state.schema.nodes.codeBlock.createChecked(),
 				editorView.state.selection.from,
 			)(editorView.state.tr);

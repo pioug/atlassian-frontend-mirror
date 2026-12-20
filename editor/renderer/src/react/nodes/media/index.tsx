@@ -249,6 +249,7 @@ const MediaAnnotations = ({
 
 	return (
 		<Fragment>
+			{/* @ts-expect-error TS18048: marks may be empty, leaving currentMark undefined. */}
 			<MediaAnnotation key={currentMark.attrs.id} mark={currentMark}>
 				{otherMarks.length ? (
 					<MediaAnnotations marks={otherMarks}>{children}</MediaAnnotations>

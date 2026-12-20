@@ -220,18 +220,21 @@ export abstract class NodeDataProvider<Node extends JSONNode, Data> {
 				const dataPromise = this.fetchNodesData([jsonNode]).then(([value]) => value);
 
 				// Store the promise in the in-flight requests map
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				this.networkRequestsInFlight[networkRequestInFlightKey] = dataPromise;
 
 				const data = await dataPromise;
 
 				// We need to call the callback with the data with result even if the cache version has changed,
 				// so all promises that are waiting for the data can resolve.
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				callback({ data });
 
 				// If the cache version has changed, we don't want to use the data from the network
 				// because it could be stale data.
 				if (cacheVersionBeforeRequest === this.cacheVersion) {
 					// Replace promise with the resolved data in the cache
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					this.updateCache({ [dataKey]: data }, { strategy: 'merge', source: 'network' });
 				}
 			} catch (error) {

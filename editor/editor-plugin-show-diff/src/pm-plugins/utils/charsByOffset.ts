@@ -32,6 +32,7 @@ export const buildCharsByOffset = (parent: PMNode): Array<string | null> => {
 		}
 		const text = child.text ?? '';
 		for (let i = 0; i < text.length; i++) {
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			chars[offset + i] = text[i];
 		}
 	});

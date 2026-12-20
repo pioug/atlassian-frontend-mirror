@@ -240,6 +240,7 @@ describe('useTeamContainers (multi-team)', () => {
 
 		const existingContainer = mockContainers1[0];
 
+		// @ts-expect-error - TS2345 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		hookResult.current.addTeamContainer(existingContainer);
 
 		await waitFor(() => {

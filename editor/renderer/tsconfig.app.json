@@ -41,6 +41,7 @@
 		"**/*.docs.tsx"
 	],
 	"compilerOptions": {
+		"noUncheckedIndexedAccess": true,
 		"composite": true,
 		"outDir": "../../../tsDist/@atlaskit__renderer/app",
 		"isolatedDeclarations": true,

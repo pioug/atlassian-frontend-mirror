@@ -90,6 +90,7 @@ export const cardReducer: CardReducer<CardStore, JsonLd.Response> = (state, acti
 	if (hasSameStatus) {
 		return state;
 	} else {
+		// @ts-expect-error - TS2345 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 		const nextState = reduceToNextState(cardState, action);
 		return { ...state, [action.url]: nextState };
 	}

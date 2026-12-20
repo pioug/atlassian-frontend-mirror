@@ -106,6 +106,7 @@ describe('DownloadButton', () => {
 			expect(fireAnalytics).toHaveBeenCalledWith(analyticspayload, expect.any(Function));
 			expect(onClick).toHaveBeenCalledWith(event, analyticsEvent);
 			expect(jest.mocked(fireAnalytics).mock.invocationCallOrder[0]).toBeLessThan(
+				// @ts-expect-error - TS2345 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				onClick.mock.invocationCallOrder[0],
 			);
 		},

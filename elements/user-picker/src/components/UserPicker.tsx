@@ -55,6 +55,7 @@ export class UserPickerWithoutAnalytics extends React.Component<UserPickerProps>
 		this.ufoId = uuidv4();
 		const experienceForId = experience.getInstance(this.ufoId);
 		if (
+			// @ts-expect-error - TS18048 - 'UFOExperienceState.STARTED' is possibly 'undefined'.
 			![UFOExperienceState.IN_PROGRESS.id, UFOExperienceState.STARTED.id].includes(
 				experienceForId.state.id,
 			)
@@ -73,6 +74,7 @@ export class UserPickerWithoutAnalytics extends React.Component<UserPickerProps>
 
 		// Send UFO success if the experience is still in progress i.e. hasn't failed
 		if (
+			// @ts-expect-error - TS18048 - 'UFOExperienceState.STARTED' is possibly 'undefined'.
 			[UFOExperienceState.IN_PROGRESS.id, UFOExperienceState.STARTED.id].includes(
 				experienceForId.state.id,
 			)

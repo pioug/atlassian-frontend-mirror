@@ -20,6 +20,7 @@ const getCodeBlockFromEntry = (view: EditorView, localId: string, entry: AutoDet
 	const node = view.state.doc.nodeAt(entry.pos);
 	const codeBlockType = view.state.schema.nodes.codeBlock;
 
+	// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 	if (node?.type === codeBlockType && node.attrs.localId === localId) {
 		return { node, pos: entry.pos };
 	}
@@ -46,6 +47,7 @@ const runPendingDetection = (
 		return;
 	}
 
+	// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 	const detectedLanguage = detectLanguage(found.node.textContent);
 	const detectionResult = detectedLanguage ? 'detected' : 'noneDetected';
 	const detectionPhase = entry.detectionResult ? 'redetection' : 'initial';
@@ -53,16 +55,20 @@ const runPendingDetection = (
 	const shouldPreserveAutoDetectedLanguage =
 		!detectedLanguage &&
 		Boolean(entry.autoDetectedLanguage) &&
+		// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 		found.node.attrs.language === entry.autoDetectedLanguage;
 	const nextEntry: AutoDetectEntry = {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		...createAutoDetectEntry(found.node, found.pos, false, entry),
 		detectionResult,
 		autoDetectedLanguage: detectedLanguage ?? entry.autoDetectedLanguage,
 	};
 
 	const hasDetectedLanguageChange =
+		// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 		Boolean(detectedLanguage) && found.node.attrs.language !== detectedLanguage;
 	const shouldClearStaleLanguage =
+		// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 		!detectedLanguage && Boolean(found.node.attrs.language) && !shouldPreserveAutoDetectedLanguage;
 	const shouldUpdateNodeLanguage = hasDetectedLanguageChange || shouldClearStaleLanguage;
 
@@ -71,7 +77,9 @@ const runPendingDetection = (
 			tr.setNodeMarkup(
 				found.pos,
 				undefined,
+				// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 				{ ...found.node.attrs, language: detectedLanguage },
+				// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 				found.node.marks,
 			);
 			api?.analytics?.actions.attachAnalyticsEvent({

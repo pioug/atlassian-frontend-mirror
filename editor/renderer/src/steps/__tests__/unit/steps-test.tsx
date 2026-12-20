@@ -143,6 +143,7 @@ describe('steps', () => {
 				const PARENT_OFFSET = 1;
 
 				myRange.setStart(firstValidParagraph, 0);
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				myRange.setEnd(firstValidParagraph.childNodes[1], 0);
 				const paragraphNode = docFromSchema.nodeAt(firstValidParagraphPosition - PARENT_OFFSET)!;
 				const textNode = paragraphNode.nodeAt(0)!;
@@ -183,11 +184,13 @@ describe('steps', () => {
 						'across an inline card',
 						{
 							setRange: (myRange: Range, inlineCardWithMarkParagraph: HTMLParagraphElement) => {
+								// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 								myRange.setStart(inlineCardWithMarkParagraph.childNodes[0], prefix.length);
 								myRange.setEnd(
 									// The third item in the document for this paragraph is a text node with a comment on it
 									// which means the html will be a span (for the comment), and then a text node
 									// so we reach in twice to get the text node
+									// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 									inlineCardWithMarkParagraph.childNodes[3].childNodes[0] as HTMLElement,
 									5,
 								);
@@ -201,7 +204,9 @@ describe('steps', () => {
 						'ending in an inline card',
 						{
 							setRange: (myRange: Range, inlineCardWithMarkParagraph: HTMLParagraphElement) => {
+								// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 								myRange.setStart(inlineCardWithMarkParagraph.childNodes[0], prefix.length);
+								// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 								myRange.setEnd(getFirstTextNode(inlineCardWithMarkParagraph.childNodes[2])!, 5);
 							},
 							expectedPositions: { from: 1843, to: 1868 },
@@ -212,7 +217,9 @@ describe('steps', () => {
 						'starting in an inline card',
 						{
 							setRange: (myRange: Range, inlineCardWithMarkParagraph: HTMLParagraphElement) => {
+								// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 								myRange.setStart(getFirstTextNode(inlineCardWithMarkParagraph.childNodes[2])!, 5);
+								// @ts-expect-error TS2345/TS2532: current noUncheckedIndexedAccess diagnostic.
 								myRange.setEnd(inlineCardWithMarkParagraph.childNodes[3].childNodes[0], 5);
 							},
 							expectedPositions: { from: 1867, to: 1873 },
@@ -223,7 +230,9 @@ describe('steps', () => {
 						'entirely in an inline card',
 						{
 							setRange: (myRange: Range, inlineCardWithMarkParagraph: HTMLParagraphElement) => {
+								// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 								myRange.setStart(getFirstTextNode(inlineCardWithMarkParagraph.childNodes[2])!, 5);
+								// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 								myRange.setEnd(getFirstTextNode(inlineCardWithMarkParagraph.childNodes[2])!, 10);
 							},
 							expectedPositions: { from: 1867, to: 1868 },
@@ -240,6 +249,7 @@ describe('steps', () => {
 					// This is a fragile, but sets a start position inside the paragraph
 					// see the test document for full structure
 
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					testItem.setRange(myRange, inlineCardWithMarkParagraph);
 
 					const posFromRange = getPosFromRange(myRange);
@@ -353,6 +363,7 @@ describe('steps', () => {
 			const finalTextNode = testElement.childNodes[testElement.childNodes.length - 1];
 
 			// 14 = start position (5) + 'Hello '.length (6) + inline node (1) + offset (2)
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			expect(resolvePos(finalTextNode, 2)).toBe(14);
 		});
 		describe('when the text node is inside code block', () => {
@@ -377,6 +388,7 @@ describe('steps', () => {
 				codeBlockElements.forEach((element, index) => {
 					const node = codeBlockNodes[index];
 					expect(resolvePos(element, 0)).toBe(false);
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					expect(resolvePos(element, node.size)).toBe(false);
 				});
 			});
@@ -387,6 +399,7 @@ describe('steps', () => {
 				await setup();
 				const firstChild = firstValidParagraph.childNodes[0];
 				expect(firstChild).toBeInstanceOf(Text);
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				expect(resolvePos(firstChild, 0)).toBe(firstValidParagraphPosition);
 			});
 		});

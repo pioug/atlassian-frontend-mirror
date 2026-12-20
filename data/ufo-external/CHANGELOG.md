@@ -1,5 +1,12 @@
 # @af/ufo-types
 
+## 2.0.1
+
+### Patch Changes
+
+- [`6e6ab5b8d1edd`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6e6ab5b8d1edd) -
+  Enable noUncheckedIndexedAccess and suppress newly reported TypeScript errors.
+
 ## 2.0.0
 
 ### Major Changes

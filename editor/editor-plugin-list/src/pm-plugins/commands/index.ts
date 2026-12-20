@@ -71,6 +71,7 @@ export const enterKeyCommand =
 						state,
 						dispatch,
 					);
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				} else if (!hasParentNodeOfType(codeBlock)(selection)) {
 					return splitListItem(listItem)(state, dispatch);
 				}
@@ -158,11 +159,13 @@ export const toggleList =
 	(inputMethod: InputMethod, listType: 'bulletList' | 'orderedList'): EditorCommand => {
 		return function ({ tr }) {
 			const { taskList } = tr.doc.type.schema.nodes;
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			if (hasParentNodeOfType(taskList)(tr.selection)) {
 				return tr;
 			}
 
 			const listInsideSelection = selectionContainsList(tr);
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			const listNodeType: NodeType = tr.doc.type.schema.nodes[listType];
 
 			const actionSubjectId =
@@ -351,8 +354,10 @@ function splitListItem(itemType: NodeType): Command {
 				// We need to insert a new list item after the current list item to simulate the split behaviour
 				const { listItem, paragraph } = state.schema.nodes;
 
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				const newListItem = listItem.createChecked(
 					{},
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					paragraph.createChecked(
 						{},
 						undefined,
@@ -444,6 +449,7 @@ const joinToPreviousListItem: Command = (state, dispatch) => {
 					: $cut.nodeAfter;
 				// append the codeblock to the list node
 				const list = $cut.nodeBefore.copy(
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					$cut.nodeBefore.content.append(Fragment.from(listItem.createChecked({}, nodeToNest))),
 				);
 				tr.replaceWith(nodeBeforePos, $from.pos + $cut.nodeAfter.nodeSize, list);
@@ -482,6 +488,7 @@ const joinToPreviousListItem: Command = (state, dispatch) => {
 
 				const containingList = findParentNodeOfTypeClosestToPos(
 					tr.doc.resolve(tr.mapping.map($cut.pos)),
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					[bulletList, orderedList],
 				);
 

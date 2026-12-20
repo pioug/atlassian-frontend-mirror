@@ -55,6 +55,7 @@ const BasicFilterContainer = ({
 		>
 			{availableBasicFilterTypes.map((filter: BasicFilterFieldType) => {
 				const shouldShowHydrationLoader =
+					// @ts-expect-error - TS2532 - Value may be undefined.
 					isJQLHydrating && extractedFilterValues[filter]?.length > 0;
 
 				return (

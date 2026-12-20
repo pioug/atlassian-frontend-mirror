@@ -40,8 +40,11 @@ const setup = (props: Partial<VideoProps> = {}): RenderVideoReturn => {
 	});
 
 	const latestChild = () => children.mock.calls[children.mock.calls.length - 1];
+	// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 	const state = () => latestChild()[1];
+	// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 	const ref = () => latestChild()[3];
+	// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 	const actions = children.mock.calls[0][2];
 
 	return { ...utils, children, elem, actions, state, ref };

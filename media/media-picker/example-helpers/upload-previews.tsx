@@ -60,6 +60,7 @@ export class UploadPreviews extends React.Component<PreviewsDataProps, PreviewsD
 					return prevState;
 				}
 				const updatedPreviews = [...previewsData];
+				// @ts-expect-error - TS2322 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				updatedPreviews[updatedPreviews.length - 1] = {
 					...updatedPreviews[updatedPreviews.length - 1],
 					preview: data.preview,
@@ -71,6 +72,7 @@ export class UploadPreviews extends React.Component<PreviewsDataProps, PreviewsD
 
 		const { previewsData } = this.state;
 		const currentItem = previewsData[previewsData.length - 1];
+		// @ts-expect-error - TS18048 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		currentItem.preview = data.preview;
 		this.setState({
 			previewsData: [...previewsData],

@@ -59,6 +59,7 @@ const CaptionsSelectControlsWithIntl = memo(
 		);
 
 		const popupSelectValue = useMemo(
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			() => popupSelectOptions[0].options.find((option) => option.value === selectedTracksIndex),
 			[popupSelectOptions, selectedTracksIndex],
 		);

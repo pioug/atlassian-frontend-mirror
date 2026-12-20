@@ -15,6 +15,7 @@ export const LocaleProvider = ({ children }: Props): React.JSX.Element => {
 
 	const onLocaleChange = useCallback(
 		(locale: Locale) => {
+			// @ts-expect-error - TS2345 - Argument of type 'LocaleMessages | undefined' is not assignable to parameter of type 'SetStateAction<{ [key: string]: string; }>'.
 			setMessages(locales[locale]);
 			setLocale(locale);
 		},

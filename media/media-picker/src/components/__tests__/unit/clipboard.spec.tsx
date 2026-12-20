@@ -81,6 +81,7 @@ describe('Clipboard', () => {
 			},
 		};
 
+		// @ts-expect-error - TS2722 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		lastDocumentPasteHandler()(event);
 
 		expect(getLatestUploadServiceMock().addFilesWithSource).toHaveBeenCalledTimes(0);
@@ -96,6 +97,7 @@ describe('Clipboard', () => {
 			},
 		};
 
+		// @ts-expect-error - TS2722 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		lastDocumentPasteHandler()(event);
 
 		expect(getLatestUploadServiceMock().addFilesWithSource).toHaveBeenCalledTimes(1);
@@ -111,6 +113,7 @@ describe('Clipboard', () => {
 			},
 		};
 
+		// @ts-expect-error - TS2722 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		lastDocumentPasteHandler()(event);
 
 		expect(getLatestUploadServiceMock().addFilesWithSource).not.toHaveBeenCalled();
@@ -129,6 +132,7 @@ describe('Clipboard', () => {
 			},
 		};
 
+		// @ts-expect-error - TS2722 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		lastDocumentPasteHandler()(event);
 
 		const uploadService = getLatestUploadServiceMock();
@@ -144,6 +148,7 @@ describe('Clipboard', () => {
 		render(<Clipboard mediaClient={mediaClient} config={legacyConfig} />);
 
 		const event = {};
+		// @ts-expect-error - TS2722 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		lastDocumentPasteHandler()(event);
 
 		expect(getLatestUploadServiceMock().addFilesWithSource).toHaveBeenCalledTimes(0);
@@ -159,6 +164,7 @@ describe('Clipboard', () => {
 				types: ['some-type'],
 			},
 		};
+		// @ts-expect-error - TS2722 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		lastDocumentPasteHandler()(event);
 
 		const uploadService = getLatestUploadServiceMock();
@@ -186,6 +192,7 @@ describe('Clipboard', () => {
 		);
 		const secondUploadService = getLatestUploadServiceMock();
 
+		// @ts-expect-error - TS2722 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		lastDocumentPasteHandler()(event);
 
 		expect(firstUploadService.addFilesWithSource).toHaveBeenCalledTimes(0);
@@ -193,6 +200,7 @@ describe('Clipboard', () => {
 
 		unmountSecond();
 
+		// @ts-expect-error - TS2722 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		lastDocumentPasteHandler()(event);
 
 		expect(firstUploadService.addFilesWithSource).toHaveBeenCalledTimes(1);
@@ -219,6 +227,7 @@ describe('Clipboard', () => {
 			},
 		};
 
+		// @ts-expect-error - TS2722 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		lastDocumentPasteHandler()(event);
 
 		expect(getLatestUploadServiceMock().addFilesWithSource).toHaveBeenCalledTimes(1);
@@ -263,6 +272,7 @@ describe('Clipboard', () => {
 			},
 		};
 
+		// @ts-expect-error - TS2722 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		lastContainerPasteHandler()(event);
 
 		expect(getLatestUploadServiceMock().addFilesWithSource).toHaveBeenCalledTimes(1);
@@ -284,6 +294,7 @@ describe('Clipboard', () => {
 			},
 		};
 
+		// @ts-expect-error - TS2722 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		lastContainerPasteHandler()(event);
 
 		expect(getLatestUploadServiceMock().addFilesWithSource).toHaveBeenCalledTimes(1);
@@ -300,6 +311,7 @@ describe('Clipboard', () => {
 			},
 		};
 
+		// @ts-expect-error - TS2722 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		lastContainerPasteHandler()(event);
 
 		expect(getLatestUploadServiceMock().addFilesWithSource).toHaveBeenCalledTimes(1);
@@ -316,6 +328,7 @@ describe('Clipboard', () => {
 			},
 		};
 
+		// @ts-expect-error - TS2722 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		lastContainerPasteHandler()(event);
 
 		expect(getLatestUploadServiceMock().addFilesWithSource).toHaveBeenCalledTimes(0);
@@ -331,6 +344,7 @@ describe('Clipboard', () => {
 			},
 		};
 
+		// @ts-expect-error - TS2722 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		lastContainerPasteHandler()(event);
 
 		expect(getLatestUploadServiceMock().addFilesWithSource).not.toHaveBeenCalled();
@@ -349,6 +363,7 @@ describe('Clipboard', () => {
 			},
 		};
 
+		// @ts-expect-error - TS2722 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		lastContainerPasteHandler()(event);
 
 		const uploadService = getLatestUploadServiceMock();
@@ -364,6 +379,7 @@ describe('Clipboard', () => {
 		render(<Clipboard mediaClient={mediaClient} config={config} />);
 
 		const event = {};
+		// @ts-expect-error - TS2722 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		lastContainerPasteHandler()(event);
 
 		expect(getLatestUploadServiceMock().addFilesWithSource).toHaveBeenCalledTimes(0);
@@ -380,6 +396,7 @@ describe('Clipboard', () => {
 			},
 		};
 
+		// @ts-expect-error - TS2722 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		lastContainerPasteHandler()(event);
 
 		const uploadService = getLatestUploadServiceMock();
@@ -407,6 +424,7 @@ describe('Clipboard', () => {
 			},
 		};
 
+		// @ts-expect-error - TS2722 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		lastContainerPasteHandler()(event);
 
 		expect(getLatestUploadServiceMock().addFilesWithSource).toHaveBeenCalledTimes(1);

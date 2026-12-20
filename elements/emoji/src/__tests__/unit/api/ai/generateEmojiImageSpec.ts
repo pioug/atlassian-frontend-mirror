@@ -35,6 +35,7 @@ describe('generateEmojiImage', () => {
 		expect(result).toEqual({ imageData: 'BASE64DATA', mediaFileId: 'file-123' });
 		expect(fetchSpy).toHaveBeenCalledTimes(1);
 
+		// @ts-expect-error - TS2488 - Value may be undefined.
 		const [url, init] = fetchSpy.mock.calls[0];
 		expect(url).toContain('/ai-feature/confluence-header-image-generation');
 		expect(init?.method).toBe('POST');
@@ -95,6 +96,7 @@ describe('generateEmojiImage', () => {
 
 		await generateEmojiImage({ contentId: 'content-1', prompt: 'rocket' });
 
+		// @ts-expect-error - TS2488 - Value may be undefined.
 		const [url, init] = fetchSpy.mock.calls[0];
 		expect(url).toBe('/gateway/api/assist/api/ai/v2/ai-feature/confluence-header-image-generation');
 		expect(new Headers(init?.headers).get('content-type')).toBe('application/json;charset=UTF-8');
@@ -114,6 +116,7 @@ describe('generateEmojiImage', () => {
 
 		await generateEmojiImage({ contentId: 'c', prompt: '\n\t a  happy   dog \n' });
 
+		// @ts-expect-error - TS2488 - Value may be undefined.
 		const [, init] = fetchSpy.mock.calls[0];
 		expect(getRequestBody(init)).toMatchObject({
 			ai_feature_input: { adfContent: 'a  happy   dog' },

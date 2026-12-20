@@ -55,8 +55,10 @@ describe('Renderer - React/Nodes/Paragraph', () => {
 	const expectEmptyParagraphsRendered = (container: HTMLElement) => {
 		const paragraphs = container.querySelectorAll('p');
 
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(paragraphs[0].innerHTML).toEqual('&nbsp;');
 		expect(paragraphs[0]).toHaveAttribute('data-renderer-start-pos', '0');
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(paragraphs[2].innerHTML).toEqual('&nbsp;');
 		expect(paragraphs[2]).toHaveAttribute('data-renderer-start-pos', '19');
 	};

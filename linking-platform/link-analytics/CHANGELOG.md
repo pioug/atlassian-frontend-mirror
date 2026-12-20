@@ -1,5 +1,13 @@
 # @atlaskit/link-analytics
 
+## 13.0.6
+
+### Patch Changes
+
+- [`3d76c691f5013`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3d76c691f5013) -
+  Enable noUncheckedIndexedAccess in 15 linking and navigation workspaces.
+- Updated dependencies
+
 ## 13.0.5
 
 ### Patch Changes

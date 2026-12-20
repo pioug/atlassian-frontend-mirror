@@ -619,6 +619,7 @@ export const AnnotationManagerProvider = ({
 			dispatch({
 				type: 'updateAnnotation',
 				data: {
+					// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 					id: annotationIds[0],
 					selected: true,
 				},

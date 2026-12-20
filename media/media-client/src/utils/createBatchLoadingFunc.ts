@@ -61,6 +61,7 @@ export function createBatchLoadingFunc(mediaStore: MediaStore): any {
 
 				try {
 					const response = await mediaStore.getItems(
+						// @ts-expect-error - TS2345 - Argument of type 'string[] | undefined' is not assignable to parameter of type 'string[]'.
 						fileIds,
 						collectionName,
 						metadataTraceContext,
@@ -75,6 +76,7 @@ export function createBatchLoadingFunc(mediaStore: MediaStore): any {
 
 					// add EmptyResponseFileItem for each file ID not included in /items response
 					const itemsIds = itemsWithMetadataTraceContext.map((item) => item.id);
+					// @ts-expect-error - TS18048 - 'fileIds' is possibly 'undefined'.
 					const fileIdsNotFound = fileIds.filter((id) => !itemsIds.includes(id));
 					fileIdsNotFound.forEach((fileId) => {
 						items.push({
@@ -85,6 +87,7 @@ export function createBatchLoadingFunc(mediaStore: MediaStore): any {
 						});
 					});
 				} catch (error) {
+					// @ts-expect-error - TS18048 - 'fileIds' is possibly 'undefined'.
 					fileIds.forEach((fileId) => {
 						items.push({
 							id: fileId,

@@ -48,6 +48,7 @@ describe(`${packageName}/schema unknownBlock node`, () => {
 				if ('text' === node) {
 					element = toHTML(schema.text('foo'), schema);
 				} else {
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					element = toHTML(schema.nodes[node].create(), schema);
 				}
 

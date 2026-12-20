@@ -36,6 +36,7 @@ export function clipCells(
 			const frag = rows[row];
 			const cells: PMNode[] = [];
 			for (let col = added[row] || 0, i = 0; col < newWidth; i++) {
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				let cell = frag.child(i % frag.childCount);
 				if (col + cell.attrs.colspan > newWidth) {
 					cell = cell.type.create(
@@ -60,7 +61,9 @@ export function clipCells(
 		for (let row = 0, i = 0; row < newHeight; row++, i++) {
 			const cells: PMNode[] = [];
 			const source = rows[i % height];
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			for (let j = 0; j < source.childCount; j++) {
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				let cell = source.child(j);
 				if (row + cell.attrs.rowspan > newHeight) {
 					cell = cell.type.create(

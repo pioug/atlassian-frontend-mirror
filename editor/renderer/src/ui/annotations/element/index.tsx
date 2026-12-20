@@ -73,6 +73,7 @@ const MarkElement = ({
 							dispatch({
 								type: 'updateAnnotation',
 								data: {
+									// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 									id: annotationIds[0],
 									selected: true,
 								},
@@ -116,6 +117,7 @@ const MarkElement = ({
 			onClick={onClick}
 			hasFocus={hasFocus}
 			isHovered={isHovered}
+			// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 			state={states[id]}
 			useBlockLevel={useBlockLevel}
 			isExtension={isExtension}

@@ -84,6 +84,7 @@ it('should validate a single node correctly', () => {
 it('should validate child nodes correctly', () => {
 	const invalidNode = createNode();
 	const nodeType = invalidNode.type;
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const childNodeType = invalidNode.content.content[0].type;
 
 	expect(nodeType).not.toBe(childNodeType);

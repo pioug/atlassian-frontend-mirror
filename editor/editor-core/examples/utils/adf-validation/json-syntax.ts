@@ -37,6 +37,7 @@ export const findJsonSyntaxError = (source: string): JsonSyntaxFailure | undefin
 	const endOfInput = () => failure(length, 'Unexpected end of JSON input');
 
 	const skipWhitespace = () => {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		while (at < length && isWhitespace(source[at])) {
 			at++;
 		}
@@ -51,10 +52,12 @@ export const findJsonSyntaxError = (source: string): JsonSyntaxFailure | undefin
 			}
 			return Math.min(end, length - 1) - offset + 1;
 		}
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		if (isBoundary(source[offset])) {
 			return 1;
 		}
 		let end = offset;
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		while (end < length && !isBoundary(source[end]) && end - offset < 40) {
 			end++;
 		}
@@ -90,11 +93,13 @@ export const findJsonSyntaxError = (source: string): JsonSyntaxFailure | undefin
 		if (source[at] === '-') {
 			at++;
 		}
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		while (at < length && source[at] >= '0' && source[at] <= '9') {
 			at++;
 		}
 		if (at < length && source[at] === '.') {
 			at++;
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			while (at < length && source[at] >= '0' && source[at] <= '9') {
 				at++;
 			}
@@ -104,6 +109,7 @@ export const findJsonSyntaxError = (source: string): JsonSyntaxFailure | undefin
 			if (at < length && (source[at] === '+' || source[at] === '-')) {
 				at++;
 			}
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			while (at < length && source[at] >= '0' && source[at] <= '9') {
 				at++;
 			}
@@ -211,6 +217,7 @@ export const findJsonSyntaxError = (source: string): JsonSyntaxFailure | undefin
 				return undefined;
 			}
 		}
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		if (char === '-' || (char >= '0' && char <= '9')) {
 			return readNumber();
 		}

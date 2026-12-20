@@ -155,6 +155,7 @@ export class Branch {
 
 					if (step && transform.maybeStep(step).doc) {
 						map = transform.mapping.maps[transform.mapping.maps.length - 1];
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						addAfter.push(new Item(map, undefined, undefined, addAfter.length + addBefore.length));
 					}
 					// To match existing behaviour of prosemirror-history
@@ -236,7 +237,9 @@ export class Branch {
 		let lastItem = !preserveItems && oldItems.length ? oldItems.get(oldItems.length - 1) : null;
 
 		for (let i = 0; i < transform.steps.length; i++) {
+			// @ts-expect-error TS2345, TS2532: current noUncheckedIndexedAccess diagnostic.
 			const step = transform.steps[i].invert(transform.docs[i]);
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			let item = new Item(transform.mapping.maps[i], step, selection, undefined, externalMetadata),
 				merged;
 			// To match existing behaviour of prosemirror-history
@@ -325,14 +328,17 @@ export class Branch {
 			const map = mapping.maps[pos];
 			if (neutered.has(index)) {
 				// FORK ADDITION: another item of this external event was dropped by collaboration.
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				rebasedItems.push(new Item(map));
 			} else if (item.step) {
+				// @ts-expect-error TS2345, TS2532: current noUncheckedIndexedAccess diagnostic.
 				const step = rebasedTransform.steps[pos].invert(rebasedTransform.docs[pos]);
 				const selection = item.selection && item.selection.map(mapping.slice(iRebased + 1, pos));
 				if (selection) {
 					eventCount++;
 				}
 				// FORK ADDITION: external metadata must survive rebasing.
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				rebasedItems.push(new Item(map, step, selection, undefined, item.externalMetadata));
 			} else {
 				// FORK ADDITION: metadata survives; so does the bookmark of an unmappable marker.
@@ -340,12 +346,14 @@ export class Branch {
 				if (selection) {
 					eventCount++;
 				}
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				rebasedItems.push(new Item(map, undefined, selection, undefined, item.externalMetadata));
 			}
 		}, start);
 
 		const newMaps: Item[] = [];
 		for (let i = rebasedCount; i < newUntil; i++) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			newMaps.push(new Item(mapping.maps[i]));
 		}
 		const items = lower.items.append(newMaps).append(rebasedItems);
@@ -485,10 +493,12 @@ export class Branch {
 						return false;
 					}
 					const map = transform.mapping.maps[transform.mapping.maps.length - 1];
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					addAfter.push(new Item(map, undefined, undefined, addAfter.length + addBefore.length));
 					// To match existing behaviour of prosemirror-history
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					mapFrom!--;
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					remap.appendMap(map, mapFrom);
 				} else if (!applyPreflightStep(transform, item.step)) {
 					reason = 'mapped-step-failed';
@@ -660,16 +670,20 @@ export class Branch {
 			if (neutered.has(index)) {
 				// Another item of this external event was dropped by collaboration, so the event can
 				// no longer be undone in full. Keep only the map so older items still remap.
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				remapped.set(pos, new Item(map));
 			} else if (item.step) {
+				// @ts-expect-error TS2345, TS2532: current noUncheckedIndexedAccess diagnostic.
 				const step = rebasedTransform.steps[pos].invert(rebasedTransform.docs[pos]);
 				const itemSelection =
 					item.selection && item.selection.map(mapping.slice(iRebased + 1, pos));
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				remapped.set(pos, new Item(map, step, itemSelection, undefined, item.externalMetadata));
 			} else {
 				const itemSelection = markerSelection(item, mapping.slice(iRebased + 1, pos));
 				remapped.set(
 					pos,
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					new Item(map, undefined, itemSelection, undefined, item.externalMetadata),
 				);
 			}
@@ -703,6 +717,7 @@ export class Branch {
 		const above: Item[] = [];
 		for (let pos = remoteTransformRange.to; pos < rebasedTransform.steps.length; pos++) {
 			const item = remapped.get(pos);
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			above.push(item ? item : new Item(mapping.maps[pos]));
 		}
 
@@ -803,6 +818,7 @@ export class Branch {
 						let merged;
 						const last = items.length - 1;
 						// To match existing behaviour of prosemirror-history
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						if ((merged = items.length && items[last].merge(newItem))) {
 							items[last] = merged;
 						} else {
@@ -946,10 +962,12 @@ function planExternalItems(
 		// Not `Math.min(...indexes)`: spreading a very large catch-up batch can overflow the stack.
 		let first = partition.transactionIndexes[0];
 		for (const transformIndex of partition.transactionIndexes) {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			if (transformIndex < first) {
 				first = transformIndex;
 			}
 		}
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		bookmarks.add(first);
 	});
 
@@ -991,13 +1009,16 @@ function buildExternalItems(
 	for (let i = start; i < end; i++) {
 		const planned = plan.selected.get(i);
 		if (!planned) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			items.push(new Item(transform.mapping.maps[i]));
 			continue;
 		}
 		const startsEvent = plan.bookmarks.has(i);
 		items.push(
 			new Item(
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				transform.mapping.maps[i],
+				// @ts-expect-error TS2345, TS2532: current noUncheckedIndexedAccess diagnostic.
 				transform.steps[i].invert(transform.docs[i]),
 				startsEvent ? selection.map(transform.mapping.slice(0, i)) : undefined,
 				undefined,

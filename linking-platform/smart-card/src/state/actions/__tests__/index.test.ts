@@ -765,6 +765,7 @@ describe('Smart Card: Actions', () => {
 				const originalState = mockContext.store.getState();
 				asMockFunction(mockContext.store.getState).mockReturnValue({
 					...originalState,
+					// @ts-expect-error - TS2418 - Type of computed property's value is 'CardState | undefined', which is not assignable to type 'CardState'.
 					[siblingUrl]: originalState[initiatingUrl],
 				});
 				let finishSibling!: () => void;
@@ -817,17 +818,22 @@ describe('Smart Card: Actions', () => {
 				const initialState = mockContext.store.getState();
 				const firstUrl = url;
 				const secondUrl = 'https://example.slack.com/archives/C123ABC/p9999999999999999';
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				const details = initialState[firstUrl].details!;
 				// Independent cards: avoid sibling refreshes obscuring completion ordering.
+				// @ts-expect-error - TS2322 - Type is not assignable.
 				initialState[firstUrl] = {
 					...initialState[firstUrl],
 					details: { ...details, meta: { ...details.meta, definitionId: undefined } },
 				};
+				// @ts-expect-error - TS2322 - Type is not assignable.
 				initialState[secondUrl] = {
 					...initialState[firstUrl],
 					details: {
+						// @ts-expect-error - TS2532 - Object is possibly undefined.
 						...initialState[firstUrl].details!,
 						meta: {
+							// @ts-expect-error - TS2532 - Object is possibly undefined.
 							...initialState[firstUrl].details!.meta,
 							auth: secondHasAuth ? details.meta.auth : [],
 						},
@@ -1070,6 +1076,7 @@ describe('Smart Card: Actions', () => {
 				expect(mockShowConnectFlag).toHaveBeenCalledTimes(1);
 				expect(wasExperimentExposed(experiment)).toBe(scenario === 'control');
 				if (scenario === 'unsupported URL') {
+					// @ts-expect-error - TS2532 - Object is possibly undefined.
 					expect(mockContext.store.getState()[url].status).toBe('resolved');
 				}
 			});
@@ -1293,6 +1300,7 @@ describe('Smart Card: Actions', () => {
 					const initialState = mockContext.store.getState()[url];
 					asMockFunction(mockContext.store.getState).mockReturnValue({
 						[url]: initialState,
+						// @ts-expect-error - TS2418 - Type of computed property's value is 'CardState | undefined', which is not assignable to type 'CardState'.
 						[siblingUrl]: initialState,
 					});
 					asMockFunction(mockContext.connections.client.fetchData).mockImplementation(

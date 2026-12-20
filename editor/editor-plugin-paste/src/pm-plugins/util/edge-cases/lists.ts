@@ -98,6 +98,7 @@ export function insertSliceInsideOfPanelNodeSelected(panelNode: PMNode) {
          If insertPosition is in MBE and current slice contains invalid content for MBE, we need to insert the slice after the MBE node
       */
 			if (schema) {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				const mbeParentOfPanel = findParentNodeOfType(schema.nodes.multiBodiedExtension)(selection);
 				if (
 					mbeParentOfPanel &&

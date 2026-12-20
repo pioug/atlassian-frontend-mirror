@@ -142,6 +142,7 @@ export default class Example extends React.Component<{}, State> {
 									},
 								])}
 							selectedItem={{
+								/* @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess. */
 								id: this.files[1].id,
 								collectionName: defaultCollectionName,
 								mediaItemType: 'file',

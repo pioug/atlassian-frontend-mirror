@@ -62,6 +62,7 @@ export function shouldShowMediaLinkToolbar(editorState: EditorState): boolean {
 
 	const { parent } = editorState.doc.resolve(mediaLinkingState.mediaPos);
 
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	return parent && parent.type.allowsMarkType(link);
 }
 

@@ -12,8 +12,10 @@ export const newGetBackendUpdateValue = (typedNewValue: DatasourceTypeWithOnlyVa
 	}
 	switch (typedNewValue.type) {
 		case 'string':
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			return typedNewValue.values[0];
 		case 'status':
+			// @ts-expect-error - TS2339 - Value may be undefined.
 			const { transitionId } = typedNewValue.values[0];
 			if (transitionId === undefined || transitionId === '') {
 				throw new Error(
@@ -22,6 +24,7 @@ export const newGetBackendUpdateValue = (typedNewValue: DatasourceTypeWithOnlyVa
 			}
 			return transitionId;
 		case 'user':
+			// @ts-expect-error - TS2339 - Value may be undefined.
 			const { atlassianUserId } = typedNewValue.values[0];
 			if (atlassianUserId === undefined || atlassianUserId === '') {
 				throw new Error(
@@ -30,6 +33,7 @@ export const newGetBackendUpdateValue = (typedNewValue: DatasourceTypeWithOnlyVa
 			}
 			return atlassianUserId;
 		case 'icon':
+			// @ts-expect-error - TS2339 - Value may be undefined.
 			const { id } = typedNewValue.values[0];
 			if (id === undefined || id === '') {
 				throw new Error(`Datasource 2 way sync: Backend update ID not supplied for type icon`);

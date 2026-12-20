@@ -24,6 +24,7 @@ export default class AbstractTree {
 			schema: this.schema,
 		});
 
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		return this.schema.nodes.doc.createChecked({}, normalizePMNodes(content, this.schema, 'doc'));
 	}
 }

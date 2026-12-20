@@ -165,6 +165,7 @@ describe('RelatedArticles', () => {
 		await waitFor(() => {
 			expect(mockOnGetRelatedArticles).toHaveBeenCalled();
 
+			// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			const firstItem = getAllByText(mockArticleItem.title)[0].closest('a');
 			expect(firstItem).not.toBeNull();
 

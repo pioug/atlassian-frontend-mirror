@@ -202,6 +202,7 @@ export function createPlugin(
 						$from.nodeAfter?.type === schema.nodes.taskList
 					) {
 						const taskList = $from.nodeAfter;
+						// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 						const firstTaskItemNode = taskList.child(0);
 						const taskItemPos = $from.pos + 1;
 						focusCheckboxAndUpdateSelection(view, {

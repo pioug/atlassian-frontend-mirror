@@ -34,11 +34,13 @@ export const processImages = (
 		// Inline the image if mock is enabled
 		if (isMockEnabled) {
 			// Ignored via go/ees005
+			// @ts-expect-error TS2538: current noUncheckedIndexedAccess diagnostic.
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			return `src="${base64Prefix}${(icons as any)[captureGroups[1]]}"`;
 		}
 
 		// Otherwise, do not do a replacement (keep the cid as the src), and add the image to the set.
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		imageSet.add(captureGroups[1]);
 		return match;
 	};

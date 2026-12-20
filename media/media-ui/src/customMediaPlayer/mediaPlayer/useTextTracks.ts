@@ -165,6 +165,7 @@ export const useTextTracks = ({
 
 						setCaptionTracks((prevCaptionTracks) => {
 							const newCaptionTracks = [...prevCaptionTracks];
+							// @ts-expect-error - TS2322 - Type '{ lang?: string | undefined; label?: string | undefined; artifactName?: `ugc_caption_${string}` | undefined; src: string; }' is not assignable to type 'VideoTextTrack'.
 							newCaptionTracks[resolvedSelectedTracksIndex] = {
 								...newCaptionTracks[resolvedSelectedTracksIndex],
 								src: objectUrl,

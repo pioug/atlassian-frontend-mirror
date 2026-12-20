@@ -1292,6 +1292,7 @@ describe('applyInitialFocus with viewportTop', () => {
 			applyInitialFocus(view, initialFocus, { mountAlignment });
 
 			expect(window.cancelAnimationFrame).toHaveBeenCalledWith(mountFrame);
+			// @ts-expect-error TS2345: the pending animation frame was created by this test.
 			expect(frames.has(mountFrame)).toBe(false);
 			view.destroy();
 		});

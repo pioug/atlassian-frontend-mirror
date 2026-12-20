@@ -83,6 +83,7 @@ const getInitialFields = (
 	}
 
 	if (dynamicFields.length === 0 && Array.isArray(fields) && fields.length > 0) {
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		dynamicFields.push(fields[0].name);
 	}
 
@@ -213,6 +214,7 @@ class FieldsetField extends React.Component<Props, State> {
 		// duplicate index eg. label:2 -> label:1
 		if (isDuplicateField(fieldName)) {
 			const [key, idx] = fieldName.split(':');
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			let currentIdx = +idx;
 			while (currentParameters[`${key}:${currentIdx + 1}`]) {
 				newParameters[`${key}:${currentIdx}`] = currentParameters[`${key}:${currentIdx + 1}`];

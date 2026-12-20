@@ -34,6 +34,7 @@ const handEmoji: EmojiDescriptionWithVariations = {
 		generateSkinVariation(baseHandEmoji, 5),
 	],
 };
+// @ts-expect-error - TS2532 - Value may be undefined.
 const mediumDarkHandEmojiLabel = `Change emoji, currently ${handEmoji.skinVariations![3].name}`;
 
 describe('<ToneSelector />', () => {
@@ -101,6 +102,7 @@ describe('<ToneSelector />', () => {
 
 		// tone index 4 is the 5th radio in DOM order (0-indexed): base, 1, 2, 3, 4, 5
 		const radios = screen.getAllByRole('radio');
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		act(() => radios[4].focus());
 		await user.keyboard('{Enter}');
 

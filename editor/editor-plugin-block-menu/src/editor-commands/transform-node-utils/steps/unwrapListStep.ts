@@ -40,6 +40,7 @@ export const unwrapListStep: TransformStep = (nodes, context) => {
 			node.forEach((listItem) => {
 				// if isTaskItem or isDecisionItem, convert to paragraph
 				if (listItem.type.name === 'taskItem' || listItem.type.name === 'decisionItem') {
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					listItems.push(context.schema.nodes.paragraph.create({}, listItem.content));
 				} else {
 					listItems.push(...listItem.children);

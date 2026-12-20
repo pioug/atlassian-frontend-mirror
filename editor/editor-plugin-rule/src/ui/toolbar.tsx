@@ -107,6 +107,7 @@ const getToolbarItems = (
 			defaultValue: dividerColorPalette.find((color) => color.value === currentColor) || {
 				label: formatMessage(ruleMessages.customDividerColor),
 				value: currentColor,
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				border: dividerColorPalette[0].border,
 			},
 			options: dividerColorPalette,

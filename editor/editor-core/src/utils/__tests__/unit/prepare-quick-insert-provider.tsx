@@ -54,6 +54,7 @@ describe('providers', () => {
 		expect(provider).toEqual(quickInsertProvider);
 		expect(combineQuickInsertProvidersSpy).toHaveBeenCalledTimes(1);
 		// Call 0, Argument 0, Array item 0
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(combineQuickInsertProvidersSpy.mock.calls[0][0][0]).toBe(quickInsertProvider);
 
 		combineQuickInsertProvidersSpy.mockReset();

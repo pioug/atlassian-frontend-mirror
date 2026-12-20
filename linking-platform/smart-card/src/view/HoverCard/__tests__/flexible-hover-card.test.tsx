@@ -293,6 +293,7 @@ describe('hover card over flexible smart links', () => {
 			});
 
 			const metadataBlock = await screen.findAllByTestId('smart-block-metadata-resolved-view');
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			await event.click(metadataBlock[0]);
 
 			const copyLinkButton = await screen.findByTestId('smart-action-copy-link-action');

@@ -25,7 +25,9 @@ export const getSelectedExtension = (
 	const { inlineExtension, extension, bodiedExtension, multiBodiedExtension } = state.schema.nodes;
 	const nodeTypes = [extension, bodiedExtension, inlineExtension, multiBodiedExtension];
 	return (
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		findSelectedNodeOfType(nodeTypes)(state.selection) ||
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		(searchParent && findParentNodeOfType(nodeTypes)(state.selection)) ||
 		undefined
 	);

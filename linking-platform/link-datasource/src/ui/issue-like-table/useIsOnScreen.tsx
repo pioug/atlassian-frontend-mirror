@@ -7,6 +7,7 @@ export const useIsOnScreen = (el: HTMLElement | null): boolean => {
 	const observer = useMemo(
 		() =>
 			new IntersectionObserver(([entry]) => {
+				// @ts-expect-error - TS18048 - Value may be undefined.
 				return setIntersecting(entry.isIntersecting);
 			}),
 		[],

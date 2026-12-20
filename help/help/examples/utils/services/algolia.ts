@@ -60,16 +60,21 @@ const fixImagesAndLinkTags = (articleContent: string): string => {
 	// Open images in a new tab/window
 	for (let q = 0; q < imgs.length; q += 1) {
 		const img = imgs[q];
+		// @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 		const imgParent = img.parentNode;
+		// @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 		const imgUrl = img.getAttribute('src');
 		const wrapper = document.createElement('a');
 		if (imgUrl != null) {
+			// @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			img.setAttribute('style', 'display: block; margin-top: 0; max-width: 100%;');
 			wrapper.setAttribute('href', imgUrl);
 			wrapper.setAttribute('target', '_blank');
 			wrapper.setAttribute('style', 'display:inline-block; max-width: 100%; margin-top: 20px;');
 			if (imgParent) {
+				// @ts-expect-error - TS2345 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 				imgParent.insertBefore(wrapper, img);
+				// @ts-expect-error - TS2345 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 				wrapper.appendChild(img);
 			}
 		}
@@ -78,6 +83,7 @@ const fixImagesAndLinkTags = (articleContent: string): string => {
 	// open links in a new tab/window
 	for (let q = 0; q < links.length; q += 1) {
 		const link = links[q];
+		// @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 		link.setAttribute('target', '_blank');
 	}
 

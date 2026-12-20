@@ -55,6 +55,7 @@ const HeadingBlockMenuItem = ({ level, api, isSuggested }: HeadingBlockMenuItemP
 		const inputMethod = INPUT_METHOD.BLOCK_MENU;
 
 		api?.core.actions.execute(({ tr }) => {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			const command = api?.blockMenu?.commands.transformNode(tr.doc.type.schema.nodes.heading, {
 				inputMethod,
 				isSuggested,
@@ -67,7 +68,9 @@ const HeadingBlockMenuItem = ({ level, api, isSuggested }: HeadingBlockMenuItemP
 	};
 
 	return (
+		// @ts-expect-error TS2604, TS2786: level-indexed headingIcons lookup may be undefined.
 		<ToolbarDropdownItem onClick={handleClick} elemBefore={<Icon label="" size="small" />}>
+			{/* @ts-expect-error TS2769: level-indexed headingMessages lookup may be undefined. */}
 			{formatMessage(message)}
 		</ToolbarDropdownItem>
 	);

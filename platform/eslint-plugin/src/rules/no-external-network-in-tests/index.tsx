@@ -153,6 +153,7 @@ const externalHost = ({ text, complete }: { text: string; complete: boolean }): 
 	if (!complete && match[0].length === text.length) {
 		return null;
 	}
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	const authority = match[1].replace(/^[^@]*@/, '');
 	const hostname = authority.startsWith('[')
 		? authority.slice(0, authority.indexOf(']') + 1)

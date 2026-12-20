@@ -414,9 +414,12 @@ describe('<UploadingEmojiPicker />', () => {
 				expect(screen.getAllByTestId(uploadEmojiNameInputTestId).length).toBeGreaterThan(0);
 			});
 
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			await user.type(screen.getAllByTestId(uploadEmojiNameInputTestId)[0], ':cheese burger:');
 
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			await user.click(screen.getAllByTestId(chooseFileButtonTestId)[0]);
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			await user.upload(screen.getAllByTestId(fileUploadInputTestId)[0], [createSvgFile()]);
 
 			await waitFor(() => {

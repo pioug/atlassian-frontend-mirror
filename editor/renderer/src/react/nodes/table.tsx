@@ -109,6 +109,7 @@ export const orderChildren = (
 
 	const tableArray = convertProsemirrorTableNodeToArrayOfRows(tableNode);
 
+	// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 	const tableArrayWithChildren: TableArrayMapped[] = tableArray.map((rowNodes, index) => ({
 		rowNodes,
 		rowReact: children[index],
@@ -1008,6 +1009,7 @@ const getCellEdgePropsByCellOffset = (
 
 		cellOffset += 1;
 		rowNode.forEach((cellNode) => {
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			while (occupiedGrid[rowIndex][columnIndex]) {
 				columnIndex += 1;
 			}
@@ -1022,6 +1024,7 @@ const getCellEdgePropsByCellOffset = (
 			for (let row = cellTop; row < cellBottom; row += 1) {
 				occupiedGrid[row] = occupiedGrid[row] ?? [];
 				for (let column = cellLeft; column < cellRight; column += 1) {
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					occupiedGrid[row][column] = true;
 				}
 			}

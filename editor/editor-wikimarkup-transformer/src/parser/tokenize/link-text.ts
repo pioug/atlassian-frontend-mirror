@@ -21,20 +21,24 @@ export const linkText: TokenParser = ({ input, position, schema }) => {
 	const textRepresentation = match[1] === 'mailto:' ? match[2] : match[0];
 	// parse and correctly encode any illegal characters, and
 	// so no longer need to be encoded when used below
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	const url = decode(unescape(match[0]));
 
 	if (!isSafeUrl(url)) {
 		return fallback(input, position);
 	}
 
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	const mark = schema.marks.link.create({
 		href: url,
 	});
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	const textNode = schema.text(textRepresentation, [mark]);
 
 	return {
 		type: 'pmnode',
 		nodes: [textNode],
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		length: match[0].length,
 	};
 };
@@ -69,8 +73,11 @@ const BAD_END_CHARS_REGEX = /[.,>)\];}"'!]*$/u;
 // removes bad characters from the end of regex match
 function trimBadEndChar(input: string[]): string[] {
 	return [
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		input[0].replace(BAD_END_CHARS_REGEX, ''),
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		input[1],
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		input[2].replace(BAD_END_CHARS_REGEX, ''),
 	];
 }

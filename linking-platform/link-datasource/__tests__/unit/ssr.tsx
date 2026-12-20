@@ -18,7 +18,9 @@ type IgnoredWarningPredicate = (call: string[]) => boolean;
 const IgnoredWarnings: IgnoredWarningPredicate[] = [
 	([_1, _2]) =>
 		_1 === 'Warning: Did not expect server HTML to contain a <%s> in <%s>.%s' && _2 === 'style',
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	([_1]) => _1.startsWith('Warning: useLayoutEffect does nothing on the server,'),
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	([_1]) => _1.startsWith('Warning: ReactDOM.hydrate is no longer supported in React 18'),
 ];
 

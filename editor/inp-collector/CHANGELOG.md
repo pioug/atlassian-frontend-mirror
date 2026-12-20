@@ -1,5 +1,12 @@
 # @atlaskit/inp-collector
 
+## 0.1.4
+
+### Patch Changes
+
+- [`4574ee7e88483`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4574ee7e88483) -
+  Enable noUncheckedIndexedAccess in 72 Editor workspaces.
+
 ## 0.1.3
 
 ### Patch Changes

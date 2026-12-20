@@ -111,6 +111,7 @@ export const createPlugin = (
 						}
 						const map = TableMap.get(tableNode);
 						const hasMergedCells = new Set(map.map).size !== map.map.length;
+						// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 						map.mapByRow[0].forEach((cell, index) => {
 							// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 							const decorationRenderKey = uuid();
@@ -243,6 +244,7 @@ export const createPlugin = (
 								}
 								const sortedOrder = [...oldOrder].sort((a, b) => a.value - b.value);
 								sortedOrder.forEach((index, i) => {
+									// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 									tbody.appendChild(rows[index.index + 1]);
 								});
 								return newtr;
@@ -265,6 +267,7 @@ export const createPlugin = (
 							const { rows, tbody } = getTableElements(tableId);
 							if (rows && newOrder) {
 								newOrder.forEach((index, i) => {
+									// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 									tbody?.appendChild(rows[index.value + 1]);
 								});
 							}

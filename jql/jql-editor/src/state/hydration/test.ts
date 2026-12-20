@@ -132,6 +132,7 @@ describe('initial editor hydration', () => {
 				dispatch: jest.fn((action) => action(api, props)),
 			};
 			actions.initialiseEditorState()(api, props);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			await onHydrate.mock.results[0].value;
 
 			expect(onHydrate).toHaveBeenCalledWith(query);
@@ -402,7 +403,9 @@ describe('ValidQueryVisitor - descendantsOfTeam', () => {
 					}
 
 					const enabledQuery = descendantsOfTeamQueriesGateOn[0];
+					// @ts-expect-error - TS18048 - 'enabledQuery' is possibly 'undefined'.
 					expect(new JastBuilder().build(enabledQuery.original).query?.accept(visitor)).toEqual(
+						// @ts-expect-error - TS18048 - 'enabledQuery' is possibly 'undefined'.
 						enabledQuery.valid,
 					);
 				});

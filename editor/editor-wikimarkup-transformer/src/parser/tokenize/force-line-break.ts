@@ -20,6 +20,7 @@ export const forceLineBreak: TokenParser = ({ input, position, schema }) => {
 	if (match) {
 		return {
 			type: 'pmnode',
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			nodes: [schema.nodes.hardBreak.createChecked()],
 			length: 2,
 		};

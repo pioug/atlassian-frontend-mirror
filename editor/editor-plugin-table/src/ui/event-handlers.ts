@@ -207,6 +207,7 @@ export const handleClick = (view: EditorView, event: Event): boolean => {
 		},
 	} = view;
 	const cellPos = map.map[cellIndex];
+	// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 	if (isNaN(cellPos) || cellPos === undefined || typeof cellPos !== 'number') {
 		return false;
 	}
@@ -214,7 +215,9 @@ export const handleClick = (view: EditorView, event: Event): boolean => {
 	const editorElement = table.node.nodeAt(cellPos) as PmNode;
 	/** Only if the last item is media group, insert a paragraph */
 	if (isLastItemMediaGroup(editorElement)) {
+		// @ts-expect-error TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
 		const posInTable = map.map[cellIndex] + editorElement.nodeSize;
+		// @ts-expect-error TS18048: indexed values may be undefined with noUncheckedIndexedAccess.
 		tr.insert(posInTable + table.pos, paragraph.create());
 		dispatch(tr);
 		setNodeSelection(view, posInTable + table.pos);
@@ -247,16 +250,19 @@ export const handleMouseOver = (view: EditorView, mouseEvent: Event): boolean =>
 		return hoverColumns([startIndex], false)(state, dispatch);
 	}
 
+	// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 	const isNestedTable = getParentOfTypeCount(state.schema.nodes.table)(state.selection.$from) > 1;
 
 	if (isNestedTable) {
 		// if the table is nested inside a table, we only call hideInsertColumnOrRowButton if the table nearest to the mouse target is NOT the parent table
 		const nearestTable = closestElement(target, 'table');
 		const nestedTable = findParentNodeOfTypeClosestToPos(state.doc.resolve(state.selection.from), [
+			// @ts-expect-error TS2322: indexed values may be undefined with noUncheckedIndexedAccess.
 			state.schema.nodes.table,
 		]);
 
 		const parentTable = findParentNodeOfTypeClosestToPos(state.doc.resolve(nestedTable?.pos || 0), [
+			// @ts-expect-error TS2322: indexed values may be undefined with noUncheckedIndexedAccess.
 			state.schema.nodes.table,
 		]);
 

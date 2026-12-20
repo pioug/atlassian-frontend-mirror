@@ -1,5 +1,13 @@
 # @atlaskit/collab-provider
 
+## 48.0.1
+
+### Patch Changes
+
+- [`9bf3b9cc35b8b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9bf3b9cc35b8b) -
+  Enable noUncheckedIndexedAccess in the Editor packages used by the leaf test workspaces.
+- Updated dependencies
+
 ## 48.0.0
 
 ### Patch Changes

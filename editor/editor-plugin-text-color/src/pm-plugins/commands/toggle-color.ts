@@ -33,6 +33,7 @@ export const toggleColor =
 				});
 			}
 
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			toggleMark(textColor, { color })({ tr });
 
 			if (tr.docChanged) {

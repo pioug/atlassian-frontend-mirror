@@ -117,6 +117,7 @@ describe('<Heading />', () => {
 		it('should call "fireAnalyticsEvent" with correct event data', async () => {
 			const screen = renderWithIntl(<HeadingWithAnchorNext />);
 			const headingAnchors = screen.getAllByTestId('anchor-button');
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			await userEvent.click(headingAnchors[0]);
 			expect(fireAnalyticsEvent).toHaveBeenCalledWith({
 				action: 'clicked',
@@ -129,6 +130,7 @@ describe('<Heading />', () => {
 		it('Should call "copyTextToClipboard" with correct param', async () => {
 			const screen = renderWithIntl(<HeadingWithAnchorNext />);
 			const headingAnchors = screen.getAllByTestId('anchor-button');
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			await userEvent.click(headingAnchors[0]);
 			expect(mockCopyTextToClipboard).toHaveBeenCalledWith('http://localhost/#This-is-a-Heading-1');
 		});
@@ -139,6 +141,7 @@ describe('<Heading />', () => {
 			});
 			const screen = renderWithIntl(<HeadingWithAnchorNext />);
 			const headingAnchors = screen.getAllByTestId('anchor-button');
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			await userEvent.click(headingAnchors[0]);
 			expect(mockCopyTextToClipboard).toHaveBeenCalledWith(
 				'http://localhost/some-path#This-is-a-Heading-1',
@@ -183,6 +186,7 @@ describe('<Heading />', () => {
 					<HeadingWithCustomLinkBuilder getHeadingLink={getHeadingLink} />,
 				);
 				const headingAnchors = screen.getAllByTestId('anchor-button');
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				await userEvent.click(headingAnchors[0]);
 				expect(getHeadingLink).toHaveBeenCalledWith('This-is-a-Heading-1');
 				expect(mockCopyTextToClipboard).toHaveBeenCalledWith(
@@ -197,6 +201,7 @@ describe('<Heading />', () => {
 					<HeadingWithCustomLinkBuilder getHeadingLink={getHeadingLink} />,
 				);
 				const headingAnchors = screen.getAllByTestId('anchor-button');
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				await userEvent.click(headingAnchors[0]);
 				expect(getHeadingLink).toHaveBeenCalledWith('This-is-a-Heading-1');
 				expect(mockCopyTextToClipboard).toHaveBeenCalledWith(
@@ -211,6 +216,7 @@ describe('<Heading />', () => {
 					<HeadingWithCustomLinkBuilder getHeadingLink={getHeadingLink} />,
 				);
 				const headingAnchors = screen.getAllByTestId('anchor-button');
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				await userEvent.click(headingAnchors[0]);
 				expect(mockCopyTextToClipboard).toHaveBeenCalledWith(
 					'http://localhost/some-path#This-is-a-Heading-1',
@@ -223,6 +229,7 @@ describe('<Heading />', () => {
 					<HeadingWithCustomLinkBuilder getHeadingLink={getHeadingLink} />,
 				);
 				const headingAnchors = screen.getAllByTestId('anchor-button');
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				await userEvent.click(headingAnchors[0]);
 				expect(fireAnalyticsEvent).toHaveBeenCalledWith({
 					action: 'clicked',
@@ -251,6 +258,7 @@ describe('<Heading />', () => {
 		const headingAnchors = screen.getAllByTestId('anchor-button');
 		expect(headingAnchors.length).toBe(1);
 		expect(headingAnchors[0]).toHaveAttribute('aria-hidden', 'false');
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		expect(screen.getByRole('heading')).not.toContainElement(headingAnchors[0]);
 		expect(screen.queryByTestId('visually-hidden-heading-anchor')).not.toBeInTheDocument();
 	});

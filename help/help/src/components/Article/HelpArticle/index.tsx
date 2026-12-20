@@ -109,8 +109,10 @@ export const HelpArticle: React.FC<Props> = ({ article, isLoading }) => {
 
 	if (article) {
 		const routeGroup =
+			// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			article.routes && article.routes?.length > 0 ? article.routes[0].routeGroup : '';
 		const routeName =
+			// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			article.routes && article.routes?.length > 0 ? article.routes[0].routeGroup : '';
 		return (
 			<>

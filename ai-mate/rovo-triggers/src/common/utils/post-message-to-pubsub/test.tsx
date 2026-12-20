@@ -287,6 +287,7 @@ describe('useRovoPostMessageToPubsub publishWithPostMessage', () => {
 				new MessageEvent('message', {
 					data: {
 						eventType: ROVO_POST_MESSAGE_ACK_EVENT_TYPE,
+						// @ts-expect-error - TS2532 - Object is possibly undefined.
 						payloadId: postMessageSpy.mock.calls[0][0].payloadId,
 					},
 					origin: 'https://pug.jira-dev.com',
@@ -333,6 +334,7 @@ describe('useRovoPostMessageToPubsub publishWithPostMessage', () => {
 		const event = new MessageEvent('message', {
 			data: {
 				eventType: ROVO_POST_MESSAGE_ACK_EVENT_TYPE,
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				payloadId: postMessageSpy.mock.calls[0][0].payloadId,
 			},
 			origin: 'https://pug.jira-dev.com',
@@ -393,6 +395,7 @@ describe('useRovoPostMessageToPubsub publishWithPostMessage', () => {
 			});
 		});
 
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		const payloadIdOne = postMessageSpy.mock.calls[0][0].payloadId;
 
 		// cancel the timeout for the first hook

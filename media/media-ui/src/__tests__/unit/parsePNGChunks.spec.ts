@@ -28,6 +28,7 @@ describe('PNG Image Metadata', () => {
 		});
 
 		it('should not find the pHYs chunk with meters unit specifier', async () => {
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			chunks[2].data = pHYsDataArrayNotInMeters;
 			const { pHYs } = await parsePNGChunks(chunks);
 			expect(pHYs).not.toHaveProperty('PixelPerUnitX');

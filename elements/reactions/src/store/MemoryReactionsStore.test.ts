@@ -990,8 +990,10 @@ describe('MemoryReactionsStore', () => {
 		});
 		store.addReaction(containerAri, ari, reaction.emojiId);
 		jest.advanceTimersByTime(699);
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(store.getState().flash[key][reaction.emojiId]).toBe(true);
 		jest.advanceTimersByTime(1);
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(store.getState().flash[key][reaction.emojiId]).toBe(false);
 		expect(fakeClient.addReaction).not.toHaveBeenCalled();
 	});
@@ -1008,8 +1010,10 @@ describe('MemoryReactionsStore', () => {
 		jest.mocked(fakeClient.addReaction).mockReturnValue(response);
 		store.addReaction(containerAri, ari, reaction.emojiId);
 		jest.advanceTimersByTime(1499);
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(store.getState().particleEffectByEmoji[key][reaction.emojiId]).toBe(true);
 		jest.advanceTimersByTime(1);
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(store.getState().particleEffectByEmoji[key][reaction.emojiId]).toBe(false);
 		await response;
 	});
@@ -1025,6 +1029,7 @@ describe('MemoryReactionsStore', () => {
 		const response = Promise.resolve([]);
 		jest.mocked(fakeClient.deleteReaction).mockReturnValue(response);
 		store.toggleReaction(containerAri, ari, reaction.emojiId);
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(store.getState().particleEffectByEmoji[key][reaction.emojiId]).toBe(false);
 		await response;
 	});

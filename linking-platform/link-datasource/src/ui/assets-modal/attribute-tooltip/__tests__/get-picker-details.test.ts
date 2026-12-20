@@ -9,6 +9,7 @@ it('lets translations order the breadcrumb and isolates each name in mixed-direc
 		messages: {
 			[messages.directLocation.id]: '{attribute} ← {objectType}',
 			[messages.nestedLocation.id]: '{attribute} ← {reference} ← {objectType}',
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			[configuredTypeMessages.text.id]: 'نص',
 		},
 	});

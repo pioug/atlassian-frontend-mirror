@@ -47,6 +47,7 @@ describe('createPluginsList ui control registry', () => {
 		const plugins = createPluginsList(preset, {}, api);
 
 		expect(plugins.map(({ name }) => name)).toEqual(['uiControlRegistry', 'registryConsumer']);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(initializedPlugins.mock.calls[0][0]).toBe(plugins[0]);
 		expect(registryAvailableAtInitialization).toEqual([true]);
 		expect(preset.has(uiControlRegistryPlugin)).toBe(false);

@@ -270,7 +270,9 @@ describe('AssetsConfigModal with the real useDatasourceTableState', () => {
 			respondWith(response, response);
 			const { insert, searchWithNewAql, onInsert } = await setup(saved, {
 				parameters,
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				wrappedColumnKeys: [saved[0]],
+				// @ts-expect-error - TS2464 - Paired type diagnostic at this site.
 				columnCustomSizes: { [saved[0]]: 180 },
 			});
 			expect(requestedFieldsFor(0)).toEqual(direct);
@@ -412,18 +414,22 @@ describe('AssetsConfigModal with the real useDatasourceTableState', () => {
 					.mockResolvedValue({ objectSchemas: schemas, totalObjectSchemas: schemas.length }),
 			});
 			getDatasourceData.mockImplementation(async (_id, { parameters }) => {
+				// @ts-expect-error - TS18048 - Value may be undefined.
 				const defaults = parameters.schemaId === other.id ? ['Model'] : ['Device'];
 				return dataResponse({
 					defaultProperties: defaults,
 					properties:
+						// @ts-expect-error - TS18048 - Value may be undefined.
 						parameters.schemaId === other.id
 							? defaults
 							: [...defaults, directKey, nestedKey, removedKey],
+					// @ts-expect-error - TS2464 - Paired type diagnostic at this site.
 					items: [{ [defaults[0]]: { data: 'Example' } }],
 				});
 			});
 			const parameters = {
 				workspaceId: 'some-workspace-id',
+				// @ts-expect-error - TS18048 - Value may be undefined.
 				schemaId: original.id,
 				aql: 'objectSchema = "Laptops"',
 				version: '2',
@@ -447,9 +453,11 @@ describe('AssetsConfigModal with the real useDatasourceTableState', () => {
 				await userEvent.keyboard('{Escape}');
 				expect(screen.queryByTestId(removedKey + '-column-heading')).not.toBeInTheDocument();
 			}
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			await chooseSchema(other.name);
 			await screen.findByTestId('Model-column-heading');
 			expect(screen.getByRole('button', { name: 'Update table' })).toBeDisabled();
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			await chooseSchema(original.name);
 			await screen.findByTestId(
 				(retainedKeys.includes(directKey) ? directKey : 'Device') + '-column-heading',

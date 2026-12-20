@@ -119,6 +119,7 @@ export const mapStateToPropsHelper = (
 	}
 	switch (reactionsState.status) {
 		case ReactionStatus.ready:
+			// @ts-expect-error - TS2322 - Type is not assignable.
 			return {
 				reactions: reactionsState.reactions,
 				status: reactionsState.status,

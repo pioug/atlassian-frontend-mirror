@@ -132,7 +132,9 @@ const extractChangedRows = ({
 				.reverse()
 				.find(
 					(row) =>
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						row[0] + tableNew.pos < change.fromB &&
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						change.fromB < row[row.length - 1] + tableNew.pos,
 				);
 			changedRows.push({
@@ -142,6 +144,7 @@ const extractChangedRows = ({
 				cellEdgeAttrs,
 				fromA: tableOld.pos + 1 + rowStart,
 				toA: tableOld.pos + 1 + rowEnd,
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				fromB: startOfRow ? startOfRow[0] + tableNew.start : change.fromB,
 			});
 		}

@@ -18,14 +18,19 @@ test('the no-invalid-feature-flag-usage recovery example fails before repair and
 		join(__dirname, '../rules/no-invalid-feature-flag-usage/README.md'),
 		'utf8',
 	);
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	const incorrect = readme.split('## Incorrect')[1].split('## Correct')[0];
 	const correct = readme.split('## Correct')[1];
 	const snippets = (section: string) =>
 		Array.from(section.matchAll(/```js\n([\s\S]*?)```/g), (match) => match[1]);
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	expect(snippets(incorrect)).toHaveLength(1);
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	expect(snippets(correct)).toHaveLength(1);
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	expect(linter.verify(snippets(incorrect)[0], config)).toEqual([
 		expect.objectContaining({ ruleId }),
 	]);
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	expect(linter.verify(snippets(correct)[0], config)).toEqual([]);
 });

@@ -59,6 +59,7 @@ describe('<LinkSearchList />', () => {
 		const image = component.getByAltText('List item 1');
 
 		expect(image.getAttribute('alt')).toMatch('List item 1');
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		expect(image.getAttribute('src')).toMatch(`${items![0].icon}`);
 	});
 
@@ -94,7 +95,9 @@ describe('<LinkSearchList />', () => {
 		});
 		const list = component.getAllByTestId('link-search-list-item');
 
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		expect(list[0].getAttribute('aria-selected')).toBe('false');
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		expect(list[1].getAttribute('aria-selected')).toBe('true');
 	});
 
@@ -102,9 +105,11 @@ describe('<LinkSearchList />', () => {
 		const { component, onChange, items } = setup();
 		const element = component.getAllByTestId('link-search-list-item');
 
+		// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 		fireEvent.focus(element[1]);
 
 		expect(onChange).toHaveBeenCalledTimes(1);
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		expect(onChange).toHaveBeenCalledWith(items![1].objectId);
 	});
 	it('should capture and report a11y violations', async () => {

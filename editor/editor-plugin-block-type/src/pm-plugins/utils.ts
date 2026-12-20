@@ -130,6 +130,7 @@ export function areBlockTypesDisabled(state: EditorState, allowFontSize = false)
 		state.schema.nodes;
 
 	const isSmallFontSizeEnabled = allowFontSize;
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	const excludedTypes: NodeType[] = isSmallFontSizeEnabled
 		? [panel, bulletList, orderedList, listItem, taskList, taskItem]
 		: [panel];
@@ -193,6 +194,7 @@ export function isSelectionInsideListNode(state: EditorState): boolean {
 	});
 
 	return (
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		insideList || listNodeTypes.some((nodeType) => hasParentNodeOfType(nodeType)(state.selection))
 	);
 }
@@ -207,6 +209,7 @@ export function isSelectionInsideBlockquote(state: EditorState): boolean {
 
 	// For collapsed selections, check if the cursor is inside a blockquote
 	if ($from.pos === $to.pos) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		return hasParentNodeOfType(blockquote)(state.selection);
 	}
 
@@ -221,6 +224,7 @@ export function isSelectionInsideBlockquote(state: EditorState): boolean {
 		return true;
 	});
 
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	return insideQuote || hasParentNodeOfType(blockquote)(state.selection);
 }
 
@@ -250,8 +254,10 @@ const marksArePresent = (state: EditorState) => {
 			const { $from, empty } = state.selection;
 			const { marks } = state.schema;
 			if (empty) {
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				return !!marks[mark].isInSet(state.storedMarks || $from.marks());
 			}
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			return anyMarkActive(state, marks[mark]);
 		}
 		return false;
@@ -345,6 +351,7 @@ export function convertTaskItemsToBlockTaskItems(tr: Transaction, from: number, 
 
 	// Replace in reverse document order so earlier positions remain valid
 	for (let i = taskItemsToConvert.length - 1; i >= 0; i--) {
+		// @ts-expect-error TS2339: current noUncheckedIndexedAccess diagnostic.
 		const { pos, node } = taskItemsToConvert[i];
 		const blockTaskNode = createBlockTaskItem({
 			attrs: node.attrs,

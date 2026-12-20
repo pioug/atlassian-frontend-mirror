@@ -24,6 +24,7 @@ export function extractAllowedContent(
 			return undefined;
 		}
 		const value = allowedContent[1];
+		// @ts-expect-error TS2345, TS18048: current noUncheckedIndexedAccess diagnostic.
 		return !isValidatorSpec(value) ? ([[value[0], value[1]]] as const) : undefined;
 	});
 	return contentArray.filter((x): x is Content => !!x);

@@ -69,6 +69,7 @@ const layoutItems = [
 ];
 
 export const getLayoutQuickInsertComponents = ({ api }: Params): RegisterMenuItem[] =>
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	layoutItems.map(({ columnCount, description, item, keyword, previewImageUrls, title }) => ({
 		key: item.key,
 		type: item.type,

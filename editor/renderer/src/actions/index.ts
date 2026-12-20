@@ -494,6 +494,7 @@ export default class RendererActions
 			return { status: 'ambiguous' };
 		}
 
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		return { status: 'resolved', context: matches[0] };
 	}
 
@@ -528,6 +529,7 @@ export default class RendererActions
 			targetNodeType = possibleNode.type.name;
 			step = new AddNodeMarkStep(
 				beforeNodePos,
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				this.schema.marks.annotation.create({
 					id: annotationId,
 					type: annotationType,

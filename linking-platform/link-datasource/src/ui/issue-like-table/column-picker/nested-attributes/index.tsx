@@ -398,8 +398,10 @@ export const NestedAttributesColumnPicker = ({
 				let insertAt = selectedValues.length;
 				if (group) {
 					insertAt = option.column.parentKey
-						? selectedColumnKeys.indexOf(group[group.length - 1]) + 1
-						: selectedColumnKeys.indexOf(group[0]);
+						? // @ts-expect-error - TS2345 - Value may be undefined.
+							selectedColumnKeys.indexOf(group[group.length - 1]) + 1
+						: // @ts-expect-error - TS2345 - Value may be undefined.
+							selectedColumnKeys.indexOf(group[0]);
 				}
 				selectedValues.splice(insertAt, 0, option.column.key);
 			} else if (action === 'deselect-option' && option) {
@@ -442,12 +444,14 @@ export const NestedAttributesColumnPicker = ({
 			const insertAfter =
 				edge === 'bottom' ||
 				(edge === null &&
+					// @ts-expect-error - TS2345 - Value may be undefined.
 					selectedColumnKeys.indexOf(members[0]) < selectedColumnKeys.indexOf(targetMembers[0]));
 			const otherGroups = [...selectedGroups.values()].filter((group) => group !== members);
 			// Each group appears at its first saved column, even when its members are interleaved.
 			const followingGroup = insertAfter
 				? otherGroups[otherGroups.indexOf(targetMembers) + 1]
 				: targetMembers;
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			const insertAt = followingGroup ? remaining.indexOf(followingGroup[0]) : remaining.length;
 			remaining.splice(insertAt, 0, ...members);
 			onSelectedColumnKeysChange(remaining);

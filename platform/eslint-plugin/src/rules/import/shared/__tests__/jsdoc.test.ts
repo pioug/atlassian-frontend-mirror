@@ -13,6 +13,7 @@ function makeFs(files: Record<string, string>): FileSystem {
 			if (!(path in files)) {
 				throw new Error(`ENOENT: ${path}`);
 			}
+			// @ts-expect-error - TS2322 - Type is not assignable.
 			return files[path];
 		},
 		realpathSync: (p: string) => p,
@@ -25,6 +26,7 @@ function makeFs(files: Record<string, string>): FileSystem {
 
 function firstStatement(source: string): { node: ts.Statement; text: string } {
 	const sourceFile = ts.createSourceFile('test.tsx', source, ts.ScriptTarget.Latest, true);
+	// @ts-expect-error - TS2322 - Type is not assignable.
 	return { node: sourceFile.statements[0], text: source };
 }
 

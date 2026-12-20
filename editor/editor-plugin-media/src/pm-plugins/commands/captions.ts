@@ -48,6 +48,7 @@ export const insertAndSelectCaptionFromMediaSinglePos =
 		if (dispatch) {
 			const schema = state.schema as Schema;
 			const media = mediaSingleNode.child(0);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const caption = schema.nodes.caption.create();
 			tr = state.tr.insert(mediaSingleNodePos + media.nodeSize + 1, caption);
 

@@ -176,29 +176,37 @@ describe(`${packageName}/schema expand node`, () => {
 		const schemaWithFontSize = makeSchemaWithFontSize();
 
 		it('paragraph with fontSize is valid inside expand node', () => {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const fontSizeMark = schemaWithFontSize.marks.fontSize.create({ fontSize: 'small' });
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const paragraph = schemaWithFontSize.nodes.paragraph.create(
 				{},
 				[schemaWithFontSize.text('Small text in expand')],
 				[fontSizeMark],
 			);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const expand = schemaWithFontSize.nodes.expand.create({ title: 'Test' }, [paragraph]);
 
 			expect(expand.type.name).toBe('expand');
 			expect(expand.firstChild).toBeTruthy();
 			expect(expand.firstChild!.type.name).toBe('paragraph');
 			expect(expand.firstChild!.marks).toHaveLength(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(expand.firstChild!.marks[0].type.name).toBe('fontSize');
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(expand.firstChild!.marks[0].attrs.fontSize).toBe('small');
 		});
 
 		it('expand with fontSize paragraph can be created and preserves mark', () => {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const fontSizeMark = schemaWithFontSize.marks.fontSize.create({ fontSize: 'small' });
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const paragraph = schemaWithFontSize.nodes.paragraph.create(
 				{},
 				[schemaWithFontSize.text('Small text')],
 				[fontSizeMark],
 			);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const expand = schemaWithFontSize.nodes.expand.create({ title: 'Test' }, [paragraph]);
 
 			// Verify the expand node and its paragraph child preserve the fontSize mark
@@ -207,7 +215,9 @@ describe(`${packageName}/schema expand node`, () => {
 			const childParagraph = expand.content.firstChild!;
 			expect(childParagraph.type.name).toBe('paragraph');
 			expect(childParagraph.marks).toHaveLength(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(childParagraph.marks[0].type.name).toBe('fontSize');
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(childParagraph.marks[0].attrs.fontSize).toBe('small');
 		});
 	});
@@ -216,12 +226,15 @@ describe(`${packageName}/schema expand node`, () => {
 		const schemaWithFontSize = makeSchemaWithFontSize();
 
 		it('paragraph with fontSize is valid inside nestedExpand node', () => {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const fontSizeMark = schemaWithFontSize.marks.fontSize.create({ fontSize: 'small' });
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const paragraph = schemaWithFontSize.nodes.paragraph.create(
 				{},
 				[schemaWithFontSize.text('Small text in nestedExpand')],
 				[fontSizeMark],
 			);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const nestedExpandNode = schemaWithFontSize.nodes.nestedExpand.create({ title: 'Nested' }, [
 				paragraph,
 			]);
@@ -230,17 +243,22 @@ describe(`${packageName}/schema expand node`, () => {
 			expect(nestedExpandNode.firstChild).toBeTruthy();
 			expect(nestedExpandNode.firstChild!.type.name).toBe('paragraph');
 			expect(nestedExpandNode.firstChild!.marks).toHaveLength(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(nestedExpandNode.firstChild!.marks[0].type.name).toBe('fontSize');
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(nestedExpandNode.firstChild!.marks[0].attrs.fontSize).toBe('small');
 		});
 
 		it('nestedExpand with fontSize paragraph can be created and preserves mark', () => {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const fontSizeMark = schemaWithFontSize.marks.fontSize.create({ fontSize: 'small' });
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const paragraph = schemaWithFontSize.nodes.paragraph.create(
 				{},
 				[schemaWithFontSize.text('Small text')],
 				[fontSizeMark],
 			);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const nestedExpandNode = schemaWithFontSize.nodes.nestedExpand.create({ title: 'Nested' }, [
 				paragraph,
 			]);
@@ -251,20 +269,26 @@ describe(`${packageName}/schema expand node`, () => {
 			const childParagraph = nestedExpandNode.content.firstChild!;
 			expect(childParagraph.type.name).toBe('paragraph');
 			expect(childParagraph.marks).toHaveLength(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(childParagraph.marks[0].type.name).toBe('fontSize');
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(childParagraph.marks[0].attrs.fontSize).toBe('small');
 		});
 
 		it('expand can contain nestedExpand with fontSize paragraph', () => {
+			// @ts-expect-error TS18048: schema registry lookup may be undefined.
 			const fontSizeMark = schemaWithFontSize.marks.fontSize.create({ fontSize: 'small' });
+			// @ts-expect-error TS18048: schema registry lookup may be undefined.
 			const paragraph = schemaWithFontSize.nodes.paragraph.create(
 				{},
 				[schemaWithFontSize.text('Small text')],
 				[fontSizeMark],
 			);
+			// @ts-expect-error TS18048: schema registry lookup may be undefined.
 			const nestedExpandNode = schemaWithFontSize.nodes.nestedExpand.create({ title: 'Nested' }, [
 				paragraph,
 			]);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const expand = schemaWithFontSize.nodes.expand.create({ title: 'Parent' }, [
 				nestedExpandNode,
 			]);
@@ -273,6 +297,7 @@ describe(`${packageName}/schema expand node`, () => {
 			expect(expand.firstChild!.type.name).toBe('nestedExpand');
 			expect(expand.firstChild!.firstChild).toBeTruthy();
 			expect(expand.firstChild!.firstChild!.marks).toHaveLength(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(expand.firstChild!.firstChild!.marks[0].type.name).toBe('fontSize');
 		});
 	});

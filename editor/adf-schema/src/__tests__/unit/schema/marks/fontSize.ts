@@ -42,7 +42,9 @@ describe(`${packageName}/schema fontSize mark`, () => {
 		);
 		const node = doc.firstChild!;
 		expect(node.marks).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(node.marks[0].type.name).toBe('fontSize');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(node.marks[0].attrs).toEqual({
 			fontSize: 'small',
 		});
@@ -52,6 +54,7 @@ describe(`${packageName}/schema fontSize mark`, () => {
 		const mark = schema.marks.fontSize.create({ fontSize: 'small' });
 		const node = schema.nodes.paragraph.create({}, [], [mark]);
 		expect(node.marks).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(node.marks[0].type.name).toBe('fontSize');
 	});
 });

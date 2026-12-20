@@ -10,6 +10,7 @@ export function mentionLinkResolver(
 ): PMNode[] | undefined {
 	// [CS-1896] Empty mention nodes should fallback to plaintext
 	if (link.notLinkBody.toLowerCase() === '~accountid:' || link.notLinkBody === '~') {
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		return [schema.nodes.paragraph.createChecked({}, [schema.nodes.text.create({})])];
 	}
 
@@ -24,6 +25,7 @@ export function mentionLinkResolver(
 				: mentionText;
 
 		return [
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			schema.nodes.mention.createChecked({
 				id,
 			}),

@@ -446,6 +446,7 @@ describe('Renderer - React/Nodes/Table', () => {
 			const colStyles = getColStyles(container);
 
 			expect(colStyles).toHaveLength(1);
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect(colStyles[0].width).toEqual(`${akEditorTableNumberColumnWidth}px`);
 		});
 	});
@@ -510,7 +511,9 @@ describe('Renderer - React/Nodes/Table', () => {
 				rerender(fourColumnTable(columnWidths, false));
 
 				checkColWidths(container, [
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					columnWidths[0] - 1,
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					columnWidths[1] - 1,
 					tableCellMinWidth,
 					tableCellMinWidth,
@@ -531,6 +534,7 @@ describe('Renderer - React/Nodes/Table', () => {
 				expect(colStyles).toHaveLength(4);
 				colStyles.forEach((style, index) => {
 					if (index < 2) {
+						// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 						expect(style.width).toEqual(`${columnWidths[index] - 1}px`);
 					} else {
 						expect(style.width).toEqual(`${tableCellMinWidth}px`);
@@ -648,6 +652,7 @@ describe('Renderer - React/Nodes/Table', () => {
 			const sortButtons = getSortButtons();
 			expect(sortButtons).toHaveLength(3);
 
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			await userEvent.click(sortButtons[0]);
 
 			const headers = container.querySelectorAll('th');
@@ -832,6 +837,7 @@ describe('Renderer - React/Nodes/Table', () => {
 					</SmartCardStorageContext.Provider>,
 				);
 
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				await userEvent.click(getSortButtons()[0]);
 
 				const sortPosition = getBodyRowsText(container).map(([cellText]) => cellText);
@@ -916,6 +922,7 @@ describe('Renderer - React/Nodes/Table', () => {
 
 		const sortColumn = async (columnIndex: number, clicks: number) => {
 			for (let click = 0; click < clicks; click++) {
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				await userEvent.click(getSortButtons()[columnIndex]);
 			}
 		};

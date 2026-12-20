@@ -80,6 +80,7 @@ describe(getAssetIndex, () => {
 describe(getAnonymousAsset, () => {
 	it.each(indicesUpToLength)('returns the name of the asset for index %s', async (index) => {
 		const assets = await getAllAnonymousAssets();
+		// @ts-expect-error - TS2339 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 		const { name: expectedName } = assets[getAssetIndex(index)];
 		const { name } = await getAnonymousAsset({ index: index });
 		expect(name).toEqual(expectedName);
@@ -89,6 +90,7 @@ describe(getAnonymousAsset, () => {
 		const index = assetsLength + 1;
 		const assets = await getAllAnonymousAssets();
 
+		// @ts-expect-error - TS2339 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 		const { name: expectedName } = assets[getAssetIndex(index)];
 		const { name } = await getAnonymousAsset({ index: index });
 		expect(name).toEqual(expectedName);

@@ -30,6 +30,7 @@ const c21Node = createTd({ colspan: 2, rowspan: 1 });
 
 describe('pastedCells', () => {
 	function test(slice: RefsNode, width: number | null, height?: number, content?: any[]) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const result = pastedCells(slice.slice(slice.refs.a, slice.refs.b));
 		if (!result || width === null) {
 			expect(result).toBeNull();
@@ -107,6 +108,7 @@ describe('pastedCells', () => {
 
 describe('clipCells', () => {
 	function test(slice: RefsNode, width: number, height: number, content: any[]) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const pasted = pastedCells(slice.slice(slice.refs.a, slice.refs.b));
 		if (pasted) {
 			const result = clipCells(pasted, width, height);
@@ -166,6 +168,7 @@ describe('clipCells', () => {
 describe('insertCells', () => {
 	function test(table: RefsNode, cells: RefsNode, result: PMNode) {
 		let state = EditorState.create({ doc: table });
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const $cell = cellAround(table.resolve(table.refs.anchor))!;
 		const map = TableMap.get(table);
 		insertCells(
@@ -173,6 +176,7 @@ describe('insertCells', () => {
 			(tr) => (state = state.apply(tr)),
 			0,
 			map.findCell($cell.pos),
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			pastedCells(cells.slice(cells.refs.a, cells.refs.b))!,
 		);
 		expect(state.doc.eq(result)).toBeTruthy();

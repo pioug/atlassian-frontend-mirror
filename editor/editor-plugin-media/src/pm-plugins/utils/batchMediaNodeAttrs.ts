@@ -108,12 +108,14 @@ export const runUpdate = (editorView: EditorView, cache: MediaAttributesCache): 
 			return false;
 		}
 		const attrs = toUpdateValues[node.attrs.id];
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		if (containsSameAttributes(node.attrs as MediaAttributes, attrs)) {
 			return false;
 		}
 		mediaSteps.push({
 			position,
 			nodeType: node.type.name,
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			attrs,
 		});
 	});

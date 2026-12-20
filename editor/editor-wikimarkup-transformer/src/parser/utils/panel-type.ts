@@ -17,6 +17,7 @@ const PANEL_TYPE_TO_RGB: RGBColors = {
 };
 
 export function getPanelType(attrs: { [key: string]: string }): string {
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	const rgb = generateRgb(attrs.bgColor);
 	if (!rgb) {
 		return 'info';
@@ -26,6 +27,7 @@ export function getPanelType(attrs: { [key: string]: string }): string {
 	let smallestDistance = Infinity;
 
 	Object.keys(PANEL_TYPE_TO_RGB).forEach((panelType: string) => {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const distance = distanceOfRgb(PANEL_TYPE_TO_RGB[panelType], rgb);
 		if (distance < smallestDistance) {
 			smallestDistance = distance;
@@ -63,8 +65,11 @@ function parseHex(hex: string): RGB | null {
 	const result = COLOR_TYPE_REGEX.hexLong.exec(hex);
 	return result
 		? {
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				r: parseInt(result[1], 16),
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				g: parseInt(result[2], 16),
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				b: parseInt(result[3], 16),
 			}
 		: null;
@@ -74,8 +79,11 @@ function parseRgb(rgb: string): RGB | null {
 	const result = rgb.match(COLOR_TYPE_REGEX.rgb);
 	return result
 		? {
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				r: parseInt(result[1], 10),
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				g: parseInt(result[2], 10),
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				b: parseInt(result[3], 10),
 			}
 		: null;
@@ -85,13 +93,17 @@ function parsePrgb(prgb: string): RGB | null {
 	const result = prgb.match(COLOR_TYPE_REGEX.prgb);
 	return result
 		? {
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				r: Math.floor((255 * parseInt(result[1], 10)) / 100),
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				g: Math.floor((255 * parseInt(result[2], 10)) / 100),
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				b: Math.floor((255 * parseInt(result[4], 10)) / 100),
 			}
 		: null;
 }
 
 function parseColorName(color: string): RGB | null {
+	// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 	return colorNameMapping[color];
 }

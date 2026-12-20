@@ -75,6 +75,7 @@ export const entry = (
  */
 const trust = (event: Event): void => {
 	const [implSymbol] = Object.getOwnPropertySymbols(event);
+	// @ts-expect-error TS2538: current noUncheckedIndexedAccess diagnostic.
 	const impl = (event as unknown as Record<symbol, object>)[implSymbol];
 	Object.defineProperty(impl, 'isTrusted', { get: () => true, set: () => {} });
 };
@@ -128,6 +129,7 @@ export const observer = (): FakePerformanceObserver => {
 		(instance) => instance.observedWith?.type === 'event',
 	);
 
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return observers[observers.length - 1];
 };
 

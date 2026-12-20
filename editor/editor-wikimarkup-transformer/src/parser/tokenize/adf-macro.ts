@@ -34,6 +34,7 @@ const rawContentProcessor = (
 		const textNode = rawContent.length ? schema.text(textContent) : undefined;
 
 		const { codeBlock } = schema.nodes;
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const node: PMNode = codeBlock.create({ language: undefined }, textNode);
 
 		return {

@@ -1,5 +1,12 @@
 # @atlaskit/jql-autocomplete
 
+## 3.1.4
+
+### Patch Changes
+
+- [`5697351b256ba`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5697351b256ba) -
+  Enable noUncheckedIndexedAccess in 20 Platform workspaces.
+
 ## 3.1.3
 
 ### Patch Changes

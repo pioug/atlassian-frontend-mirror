@@ -166,6 +166,7 @@ export const getToolbarConfig = (
 		alias: lang.alias,
 	}));
 
+	// @ts-expect-error - TS2322: noUncheckedIndexedAccess may make this indexed value undefined.
 	return (state, { formatMessage }) => {
 		const isViewMode = api?.editorViewMode?.sharedState.currentState()?.mode === 'view';
 
@@ -185,7 +186,9 @@ export const getToolbarConfig = (
 		if (node?.type !== nodeType) {
 			return;
 		}
+		// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 		const isWrapped = isCodeBlockWordWrapEnabled(node);
+		// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 		const areLineNumbersVisible = areCodeBlockLineNumbersVisible(node);
 		const language = node?.attrs?.language;
 		const localId = node?.attrs?.localId;
@@ -295,9 +298,13 @@ export const getToolbarConfig = (
 				title: formatMessage(commonMessages.delete),
 				appearance: fg('platform-dst-new-menu') ? 'danger' : undefined,
 				icon: DeleteIcon({ label: '' }),
+				// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 				onMouseEnter: hoverDecoration?.(nodeType, true),
+				// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 				onMouseLeave: hoverDecoration?.(nodeType, false),
+				// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 				onFocus: hoverDecoration?.(nodeType, true),
+				// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 				onBlur: hoverDecoration?.(nodeType, false),
 				onClick: removeCodeBlockWithAnalytics(editorAnalyticsAPI),
 			},
@@ -372,6 +379,7 @@ export const getToolbarConfig = (
 		};
 
 		const formatLanguage = formatCodeProvider?.isSupportedLanguage(language) ? language : undefined;
+		// @ts-expect-error - TS18047: noUncheckedIndexedAccess may make this indexed value undefined.
 		const canFormatCode = node.textContent.length > 0 && Boolean(formatLanguage);
 		const formatCodeButton: FloatingToolbarButton<Command> = {
 			id: 'editor.codeBlock.formatCode',

@@ -183,6 +183,7 @@ export const tasksAndDecisionsPlugin: TasksAndDecisionsPlugin = ({ config: optio
 			parent: {
 				type: 'block-menu-section' as const,
 				key: TRANSFORM_STRUCTURE_MENU_SECTION.key,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				rank: (TRANSFORM_STRUCTURE_MENU_SECTION_RANK as Record<string, number>)[
 					TRANSFORM_STRUCTURE_TASK_LIST_MENU_ITEM.key
 				],
@@ -200,6 +201,7 @@ export const tasksAndDecisionsPlugin: TasksAndDecisionsPlugin = ({ config: optio
 			parent: {
 				type: 'block-menu-section' as const,
 				key: TRANSFORM_STRUCTURE_MENU_SECTION.key,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				rank: (TRANSFORM_STRUCTURE_MENU_SECTION_RANK as Record<string, number>)[
 					TRANSFORM_STRUCTURE_DECISION_MENU_ITEM.key
 				],

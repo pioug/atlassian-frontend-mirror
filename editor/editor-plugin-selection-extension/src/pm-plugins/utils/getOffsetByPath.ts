@@ -36,7 +36,9 @@ export function getOffsetByPath(
 
 	for (let i = 1; i < len; i++) {
 		const key = parts[i];
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		if (ref instanceof Fragment && NUMERIC_KEY_REGEX.test(key)) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			let index = parseInt(key, 10);
 			if (index >= ref.childCount) {
 				throw new Error(`JSON pointer "${pointer}" points to non-existing location.`);

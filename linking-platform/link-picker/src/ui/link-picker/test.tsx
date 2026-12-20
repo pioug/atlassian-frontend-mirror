@@ -348,6 +348,7 @@ describe('<LinkPicker />', () => {
 					isSubmitting: true,
 				});
 
+				// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Element'.
 				await user.click((await screen.findAllByTestId(testIds.searchResultItem))[1]);
 
 				expect(onSubmitMock).toHaveBeenCalledTimes(0);
@@ -896,6 +897,7 @@ describe('<LinkPicker />', () => {
 			expect(screen.getByTestId(testIds.searchResultList)).toBeInTheDocument();
 			expect(screen.queryAllByTestId(testIds.searchResultItem)).toHaveLength(1);
 			expect(screen.getByTestId(testIds.searchResultItem)).toHaveTextContent(
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				mockedPluginData[1].name,
 			);
 			expect(screen.queryByTestId(testIds.searchResultLoadingIndicator)).toBeNull();
@@ -931,13 +933,16 @@ describe('<LinkPicker />', () => {
 				plugins: [plugin],
 			});
 
+			// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Element'.
 			await user.click((await screen.findAllByTestId(testIds.searchResultItem))[1]);
 
 			const secondItem = mockedPluginData[1];
 			expect(onSubmitMock).toHaveBeenCalledTimes(1);
 			expect(onSubmitMock).toHaveBeenCalledWith(
 				{
+					// @ts-expect-error - TS18048 - 'secondItem' is possibly 'undefined'.
 					url: secondItem.url,
+					// @ts-expect-error - TS18048 - 'secondItem' is possibly 'undefined'.
 					title: secondItem.name,
 					displayText: null,
 					meta: {
@@ -1031,8 +1036,10 @@ describe('<LinkPicker />', () => {
 			expect(onSubmitMock).toHaveBeenCalledTimes(1);
 			expect(onSubmitMock).toHaveBeenCalledWith(
 				{
+					// @ts-expect-error - TS18048 - 'secondItem' is possibly 'undefined'.
 					url: secondItem.url,
 					displayText: null,
+					// @ts-expect-error - TS18048 - 'secondItem' is possibly 'undefined'.
 					title: secondItem.name,
 					meta: {
 						inputMethod: 'typeAhead',
@@ -1059,6 +1066,7 @@ describe('<LinkPicker />', () => {
 				keyCode: 40,
 			});
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(screen.getByTestId(testIds.urlInputField)).toHaveValue(mockedPluginData[0].url);
 		});
 
@@ -1079,8 +1087,10 @@ describe('<LinkPicker />', () => {
 			const options = await screen.findAllByRole('option');
 			const option = options[2];
 
+			// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 			fireEvent.focus(option);
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(screen.getByTestId(testIds.urlInputField)).toHaveValue(mockedPluginData[2].url);
 		});
 
@@ -1353,38 +1363,47 @@ describe('<LinkPicker />', () => {
 			const items = screen.queryAllByTestId(testIds.searchResultItem);
 
 			// Press arrow down on first item
+			// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 			fireEvent.keyDown(items[0], {
 				keyCode: 40,
 			});
 
 			// First item should be selected
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(items[0].getAttribute('aria-selected')).toBe('true');
 
 			// Press arrow down on first item
+			// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 			fireEvent.keyDown(items[0], {
 				keyCode: 40,
 			});
 
 			// Second item should now be selected
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(items[1].getAttribute('aria-selected')).toBe('true');
 
 			// Press arrow up on second item
+			// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 			fireEvent.keyDown(items[1], {
 				keyCode: 36,
 			});
 
 			// First item should now be selected
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(items[0].getAttribute('aria-selected')).toBe('true');
 
 			// Press end key
+			// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 			fireEvent.keyDown(items[0], {
 				keyCode: 35,
 			});
 
 			// Last item should now be selected
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(items[items.length - 1].getAttribute('aria-selected')).toBe('true');
 
 			// Press enter key
+			// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Document | Element | Node | Window'.
 			fireEvent.keyDown(items[items.length - 1], {
 				keyCode: 13,
 			});
@@ -1482,6 +1501,7 @@ describe('<LinkPicker />', () => {
 
 				expect(await screen.findAllByTestId(testIds.searchResultItem)).toHaveLength(1);
 				expect(screen.getByTestId(testIds.searchResultItem)).toHaveTextContent(
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					mockedPluginData[0].name,
 				);
 			});
@@ -1508,6 +1528,7 @@ describe('<LinkPicker />', () => {
 					plugins: [plugin1, plugin2],
 				});
 
+				// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Element'.
 				await user.click(screen.getAllByTestId(testIds.tabItem)[1]);
 
 				expect(resolve1).toHaveBeenCalledTimes(1);
@@ -1519,6 +1540,7 @@ describe('<LinkPicker />', () => {
 
 				expect(await screen.findAllByTestId(testIds.searchResultItem)).toHaveLength(1);
 				expect(screen.getByTestId(testIds.searchResultItem)).toHaveTextContent(
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					mockedPluginData[1].name,
 				);
 			});
@@ -1558,15 +1580,18 @@ describe('<LinkPicker />', () => {
 				});
 
 				// Expect url field to have the first (index 0) URL in it after arrow down
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(screen.getByTestId(testIds.urlInputField)).toHaveValue(mockedPluginData[0].url);
 
 				// Click second tab
+				// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Element'.
 				await user.click(screen.getAllByTestId(testIds.tabItem)[1]);
 
 				expect(resolve1).toHaveBeenCalledTimes(1);
 				expect(resolve2).toHaveBeenCalledTimes(1);
 
 				// Check our URL is still displayed in the url field
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(screen.getByTestId(testIds.urlInputField)).toHaveValue(mockedPluginData[0].url);
 
 				// There should be one recent still displayed on the new tab
@@ -1575,6 +1600,7 @@ describe('<LinkPicker />', () => {
 				// The recent displayed in the new tab is the second (index 1) element as that's
 				// what we put in in the promise2 slice.
 				expect(screen.getByTestId(testIds.searchResultItem)).toHaveTextContent(
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					mockedPluginData[1].name,
 				);
 			});
@@ -2056,6 +2082,7 @@ describe('<LinkPicker />', () => {
 			);
 
 			// Results load on mount; click the first result to populate the URL field
+			// @ts-expect-error - TS2345 - Argument of type 'HTMLElement | undefined' is not assignable to parameter of type 'Element'.
 			await user.click((await screen.findAllByTestId(testIds.searchResultItem))[0]);
 
 			await waitFor(() => {

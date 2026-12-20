@@ -269,6 +269,7 @@ export default class SiteEmojiResource {
 			.then((response): EmojiDescription => {
 				const { emojis } = response;
 				if (emojis.length) {
+					// @ts-expect-error - TS2339 - Value may be undefined.
 					const { altRepresentations, ...emoji } = emojis[0];
 
 					const response = {

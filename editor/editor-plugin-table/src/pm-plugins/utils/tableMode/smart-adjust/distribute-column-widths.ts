@@ -44,8 +44,10 @@ export const distributeByEvenShareRatio = (
 	if (sum < usableWidth) {
 		const leftover = usableWidth - sum;
 		const growthHeadroom = capped.map((width, index) =>
+			// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 			!isCompactColumn(desiredCeil[index]) && width >= ceiling
-				? Math.max(desiredCeil[index] - width, 0)
+				? // @ts-expect-error TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
+					Math.max(desiredCeil[index] - width, 0)
 				: 0,
 		);
 		const totalHeadroom = sumWidths(growthHeadroom);
@@ -53,9 +55,11 @@ export const distributeByEvenShareRatio = (
 			const totalGrowth = Math.min(leftover, totalHeadroom);
 			return capped.map((width, index) => {
 				const headroom = growthHeadroom[index];
+				// @ts-expect-error TS18048: indexed values may be undefined with noUncheckedIndexedAccess.
 				if (headroom <= 0) {
 					return width;
 				}
+				// @ts-expect-error TS18048: indexed values may be undefined with noUncheckedIndexedAccess.
 				return width + (headroom / totalHeadroom) * totalGrowth;
 			});
 		}
@@ -69,6 +73,7 @@ export const distributeByEvenShareRatio = (
 	// Overflow: reclaim from non-protected ceiling-hitters only.
 	const overage = sum - usableWidth;
 	const slacks = capped.map((width, index) =>
+		// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 		!isCompactColumn(desiredCeil[index]) && width >= ceiling
 			? Math.max(width - tableCellMinWidth, 0)
 			: 0,
@@ -80,9 +85,11 @@ export const distributeByEvenShareRatio = (
 
 	return capped.map((width, index) => {
 		const slack = slacks[index];
+		// @ts-expect-error TS18048: indexed values may be undefined with noUncheckedIndexedAccess.
 		if (slack <= 0) {
 			return width;
 		}
+		// @ts-expect-error TS18048: indexed values may be undefined with noUncheckedIndexedAccess.
 		const share = (slack / totalSlack) * Math.min(overage, totalSlack);
 		return Math.max(width - share, tableCellMinWidth);
 	});

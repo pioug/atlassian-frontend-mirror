@@ -31,6 +31,7 @@ export const removeEmptySpaceAroundContent = (document: JSONDocNode): JSONDocNod
 
 	// Find the first and last paragraphs with content and check if they are meaningful
 	for (let i = 0; i < content.length; i++) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		if (isMeaningfulContentNode(content[i])) {
 			if (firstContentIndex === -1) {
 				firstContentIndex = i;

@@ -70,6 +70,7 @@ const updateTargetCellPosition: BuilderTablePluginState =
 
 			if (tableNode) {
 				const { tableCell, tableHeader } = tr.doc.type.schema.nodes;
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				const cell = findParentNodeOfType([tableCell, tableHeader])(tr.selection);
 				targetCellPosition = cell ? cell.pos : undefined;
 			}
@@ -112,6 +113,7 @@ const updateTargetCellPosition: BuilderTablePluginState =
 		}
 
 		const { tableCell, tableHeader } = tr.doc.type.schema.nodes;
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		const cell = findParentNodeOfType([tableCell, tableHeader])(tr.selection);
 		const targetCellPosition = cell ? cell.pos : undefined;
 

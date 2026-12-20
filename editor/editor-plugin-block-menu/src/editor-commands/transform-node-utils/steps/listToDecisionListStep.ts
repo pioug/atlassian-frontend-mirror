@@ -51,11 +51,13 @@ export const listToDecisionListStep: TransformStep = (nodes, context) => {
 				}
 			});
 
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const decisionItem = schema.nodes.decisionItem.create({}, itemContent);
 
 			decisionItems.push(decisionItem);
 		});
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const decisionList = schema.nodes.decisionList.create({}, decisionItems);
 
 		return decisionList || node;

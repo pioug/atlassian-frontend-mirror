@@ -29,6 +29,7 @@ export const getStandaloneBackgroundColorMarks = (content: Node[]): Mark[] => {
 	// and the previous node ended with a space, the previous backgroundColor mark is considered standalone.
 	// At the end, flushes any remaining node that meets the standalone criteria.
 	for (let i = 0; i < content.length; i++) {
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		const node: Node = content[i];
 		const nodeMarks = ReactSerializer.getMarks(node);
 		const isBackgroundColor = nodeMarks.some((m) => m.type.name === 'backgroundColor');

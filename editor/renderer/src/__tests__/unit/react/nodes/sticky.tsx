@@ -74,6 +74,7 @@ describe('Renderer - React/Nodes/Sticky', () => {
 		);
 
 		expect(visibleTables).toHaveLength(1);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(visibleTables[0].querySelectorAll('tr')).toHaveLength(1);
 	});
 

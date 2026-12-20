@@ -68,6 +68,7 @@ const isSameSnapshot = (current: StickyPluginState, next: StickyPluginState): bo
 	const currentSticky = current.filter((row) => row.sticky).sort((a, b) => a.pos - b.pos);
 	return (
 		currentSticky.length === next.length &&
+		// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 		currentSticky.every((row, index) => isSameRowState(row, next[index]))
 	);
 };

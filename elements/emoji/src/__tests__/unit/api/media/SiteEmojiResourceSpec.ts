@@ -150,6 +150,7 @@ describe('SiteEmojiResource', () => {
 			const testUploadStatuses = ['processing', 'processed'];
 
 			const assertEmojiUploadSucceeded = (emoji: EmojiDescription) => {
+				// @ts-expect-error - TS2339 - Value may be undefined.
 				const { altRepresentations, ...serviceEmoji } = serviceResponse.emojis[0];
 				expect(emoji).toEqual({
 					...serviceEmoji,

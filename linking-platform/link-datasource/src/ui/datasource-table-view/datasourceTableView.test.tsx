@@ -296,6 +296,7 @@ describe('DatasourceTableView', () => {
 		expect(getByTestId('datasource-table-view--row-some-id1')).toHaveTextContent('some-value');
 
 		expect(IssueLikeDataTableViewConstructorSpy).toHaveBeenCalled();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		const issueLikeDataTableViewProps = IssueLikeDataTableViewConstructorSpy.mock
 			.calls[0][0] as IssueLikeDataTableViewProps;
 
@@ -328,6 +329,7 @@ describe('DatasourceTableView', () => {
 			},
 		);
 
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		const issueLikeDataTableViewProps = IssueLikeDataTableViewConstructorSpy.mock
 			.calls[0][0] as IssueLikeDataTableViewProps;
 
@@ -411,6 +413,7 @@ describe('DatasourceTableView', () => {
 			);
 
 			expect(IssueLikeDataTableViewConstructorSpy).toHaveBeenCalled();
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			const issueLikeDataTableViewProps = IssueLikeDataTableViewConstructorSpy.mock
 				.calls[0][0] as IssueLikeDataTableViewProps;
 
@@ -437,6 +440,7 @@ describe('DatasourceTableView', () => {
 			);
 
 			expect(IssueLikeDataTableViewConstructorSpy).toHaveBeenCalled();
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			const issueLikeDataTableViewProps = IssueLikeDataTableViewConstructorSpy.mock
 				.calls[0][0] as IssueLikeDataTableViewProps;
 
@@ -466,6 +470,7 @@ describe('DatasourceTableView', () => {
 		);
 
 		expect(issueLikeDataTableViewConstructorSpy).toHaveBeenCalled();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		const issueLikeDataTableViewProps = issueLikeDataTableViewConstructorSpy.mock
 			.calls[0][0] as IssueLikeDataTableViewProps;
 
@@ -562,6 +567,7 @@ describe('DatasourceTableView', () => {
 		);
 
 		expect(IssueLikeDataTableViewConstructorSpy).toHaveBeenCalled();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		const issueLikeDataTableViewProps = IssueLikeDataTableViewConstructorSpy.mock
 			.calls[0][0] as IssueLikeDataTableViewProps;
 
@@ -867,6 +873,7 @@ describe('DatasourceTableView', () => {
 			onRequestSettled: DatasourceTableViewProps['onRequestSettled'],
 		) => {
 			asMock(useDatasourceTableState).mockReturnValue({
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				...asMock(useDatasourceTableState).mock.results[0].value,
 				...stateOverride,
 			});
@@ -1486,6 +1493,7 @@ describe('UFO metrics: DatasourceTableView', () => {
 			expect(useDatasourceTableState).toHaveBeenCalledWith(
 				expect.objectContaining({ fieldKeys: requested }),
 			);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			const props = table.mock.calls[0][0];
 			expect(props.visibleColumnKeys).toEqual(shown);
 			expect(props.columns.map(({ key }) => key)).toEqual(['myColumn', 'id']);
@@ -1513,6 +1521,7 @@ describe('UFO metrics: DatasourceTableView', () => {
 				onWrappedColumnsChange: jest.fn(),
 			};
 			setupAssetsTable({ visibleColumnKeys: keys }, callbacks);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			const props = table.mock.calls[0][0];
 			expect(props.onColumnResize).toBe(callbacks.onColumnResize);
 			expect(props.onWrappedColumnChange).toBe(callbacks.onWrappedColumnChange);
@@ -1533,6 +1542,7 @@ describe('UFO metrics: DatasourceTableView', () => {
 			passGate('astral_assets_macro_table_ui_uplift');
 			const table = jest.spyOn(issueLikeModule, 'IssueLikeDataTableView');
 			setupAssetsTable({ visibleColumnKeys: keys }, { nestedSelectionEnabled: preference });
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			const props = table.mock.calls[0][0];
 			expect(Boolean(props.onLoadNestedDatasourceDetails)).toBe(enabled);
 			expect(props.showDirectAttributeDetails).toBe(!enabled);
@@ -1575,6 +1585,7 @@ describe('UFO metrics: DatasourceTableView', () => {
 			{ visibleColumnKeys: ['myColumn'] },
 			{ datasourceId: JIRA_LIST_OF_LINKS_DATASOURCE_ID, nestedSelectionEnabled: true },
 		);
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		const props = table.mock.calls[0][0];
 		expect(props.onLoadNestedDatasourceDetails).toBeUndefined();
 		expect(props.renderColumnHeader).toBeUndefined();

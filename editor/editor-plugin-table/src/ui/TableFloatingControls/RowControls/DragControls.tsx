@@ -321,8 +321,10 @@ export const DragControls = ({
 				// `NaN / span 0` grid placement (which makes the handle disappear) when no rows are selected.
 				selectedAppearance === 'placeholder'
 				? '1 / span 1'
-				: `${selectedRowIndexes[0] + 1} / span ${selectedRowIndexes.length}`
+				: // @ts-expect-error TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
+					`${selectedRowIndexes[0] + 1} / span ${selectedRowIndexes.length}`
 			: // Old behaviour.
+				// @ts-expect-error TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
 				`${selectedRowIndexes[0] + 1} / span ${selectedRowIndexes.length}`;
 
 		handles.push(

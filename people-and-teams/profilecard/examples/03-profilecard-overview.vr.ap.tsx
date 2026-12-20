@@ -26,11 +26,15 @@ const Section = ({ children }: { children: React.ReactNode }) => {
 
 const fakeProfileData = {
 	avatarUrl: avatarImages[4],
+	// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 	fullName: profiles[4].User.fullName,
+	// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 	nickname: profiles[4].User.nickname,
+	// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 	email: profiles[4].User.email,
 	location: 'Sydney, Australia',
 	timestring: '9:00am',
+	// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 	meta: profiles[4].User.meta,
 	actions: [
 		{

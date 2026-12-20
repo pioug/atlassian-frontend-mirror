@@ -121,6 +121,7 @@ export function registerBlockMenuItems({
 				parent: {
 					type: 'block-menu-section' as const,
 					key: blockMenu.sectionKey,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					rank: BLOCK_ACTIONS_FEATURED_EXTENSION_ITEM_RANK[
 						BLOCK_ACTIONS_FEATURED_EXTENSION_SLOT_MENU_ITEM.key
 					],
@@ -135,6 +136,7 @@ export function registerBlockMenuItems({
 				parent: {
 					type: 'block-menu-section' as const,
 					key: TRANSFORM_MENU_SECTION.key,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					rank: (TRANSFORM_MENU_SECTION_RANK as Record<string, number>)[
 						BLOCK_ACTIONS_FEATURED_EXTENSION_SLOT_MENU_ITEM.key
 					],
@@ -150,6 +152,7 @@ export function registerBlockMenuItems({
 				parent: {
 					type: 'block-menu-section' as const,
 					key: TRANSFORM_STRUCTURE_MENU_SECTION.key,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					rank: (TRANSFORM_STRUCTURE_MENU_SECTION_RANK as Record<string, number>)[
 						TRANSFORM_STRUCTURE_EXTENSION_SLOT_MENU_ITEM.key
 					],
@@ -165,6 +168,7 @@ export function registerBlockMenuItems({
 				parent: {
 					type: 'block-menu-section' as const,
 					key: TRANSFORM_CREATE_MENU_SECTION.key,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					rank: (TRANSFORM_CREATE_MENU_SECTION_RANK as Record<string, number>)[
 						TRANSFORM_DEFAULT_EXTENSION_SLOT_MENU_ITEM.key
 					],

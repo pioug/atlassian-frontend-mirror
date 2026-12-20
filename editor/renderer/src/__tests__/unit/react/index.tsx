@@ -81,6 +81,7 @@ const onlyElement = (elements: React.ReactElement[], description: string) => {
 		throw new Error(`Expected the serializer to produce ${description}`);
 	}
 
+	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 	return elements[0].props as any;
 };
 
@@ -115,8 +116,11 @@ describe('Renderer - ReactSerializer', () => {
 
 				expect(dataConsumers).toHaveLength(3);
 				// block level extensions get a div wrapper, the inline extension gets a span
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				expect(dataConsumers[0].tagName).toEqual('DIV');
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				expect(dataConsumers[1].tagName).toEqual('DIV');
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				expect(dataConsumers[2].tagName).toEqual('SPAN');
 			});
 		});
@@ -257,8 +261,10 @@ describe('Renderer - ReactSerializer', () => {
 			const textNodes = [schema.text('Hello '), schema.text('World!', [strong.create()])];
 
 			const output = ReactSerializer.buildMarkStructure(textNodes);
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect(output[0].type.name).toEqual('text');
 			expect((output[0] as any).text).toEqual('Hello ');
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect(output[1].type.name).toEqual('strong');
 			expect((output[1] as any).content[0].type.name).toEqual('text');
 			expect((output[1] as any).content[0].text).toEqual('World!');
@@ -271,7 +277,9 @@ describe('Renderer - ReactSerializer', () => {
 			];
 
 			const output = ReactSerializer.buildMarkStructure(textNodes);
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect(output[0].type.name).toEqual('em');
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect(output[1].type.name).toEqual('subsup');
 		});
 
@@ -287,6 +295,7 @@ describe('Renderer - ReactSerializer', () => {
 
 			const output = ReactSerializer.buildMarkStructure(textNodes);
 			expect(output.length).toEqual(1);
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect(output[0].type.name).toEqual('link');
 
 			const { content } = output[0] as any;
@@ -307,7 +316,9 @@ describe('Renderer - ReactSerializer', () => {
 
 			const output = ReactSerializer.buildMarkStructure(textNodes);
 			expect(output.length).toEqual(2);
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect(output[0].type.name).toEqual('text');
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect(output[1].type.name).toEqual('strong');
 			expect((output[1] as any).content[0].attrs).toEqual({
 				color: '#aaeebb',
@@ -324,8 +335,11 @@ describe('Renderer - ReactSerializer', () => {
 
 			const output = ReactSerializer.buildMarkStructure(textNodes);
 			expect(output.length).toEqual(3);
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect(output[0].type.name).toEqual('text');
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect(output[1].type.name).toEqual('link');
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect(output[2].type.name).toEqual('strong');
 
 			expect((output[1] as any).content.length).toEqual(2);
@@ -338,8 +352,11 @@ describe('Renderer - ReactSerializer', () => {
 
 		it('should sort marks', () => {
 			const sortedMarks = ReactSerializer.getMarks(node);
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect(sortedMarks[0].type.name).toEqual('strong');
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect(sortedMarks[1].type.name).toEqual('strike');
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect(sortedMarks[2].type.name).toEqual('underline');
 		});
 	});
@@ -590,6 +607,7 @@ describe('Renderer - ReactSerializer', () => {
 			const output = reactSerializer.serializeFragment(linksDocFromSchema.content)!;
 			const links = elementsOfType(output, Link);
 
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect((links[links.length - 1].props as any).isMediaLink).toBeFalsy();
 		});
 
@@ -1070,6 +1088,7 @@ describe('Renderer - ReactSerializer', () => {
 			// serialized element tree before mounting the renderer output.
 			const blocks = elementsOfType(output, ExpandBodyBlock);
 			expect(blocks).toHaveLength(1);
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect((blocks[0].props as any).searchText).toBe('first second third fourth');
 		});
 

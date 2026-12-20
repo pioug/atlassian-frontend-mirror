@@ -785,6 +785,7 @@ export const actions: Actions = {
 						const prevAttr: string | null =
 							// @ts-ignore
 							editorView.props.attributes?.[key];
+						// @ts-expect-error - TS2322 - Type 'string | undefined' is not assignable to type 'string'.
 						const nextAttr: string = attributes[key];
 
 						if (nextAttr !== prevAttr) {

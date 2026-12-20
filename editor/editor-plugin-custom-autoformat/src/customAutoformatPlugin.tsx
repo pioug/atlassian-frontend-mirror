@@ -102,6 +102,7 @@ export const createPMPlugin = (
 							// Ignored via go/ees005
 							// eslint-disable-next-line require-unicode-regexp
 							matchEnter: new RegExp('(\\s+|^)' + rule + '()$'),
+							// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 							handler: buildHandler(rule, ruleset[rule]),
 						};
 

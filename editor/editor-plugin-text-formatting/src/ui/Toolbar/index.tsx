@@ -114,12 +114,14 @@ const ToolbarFormatting = ({
 	if (prevActiveItems && activeItems.length > prevActiveItems.length) {
 		comparedItems = compareItemsArrays(activeItems, prevActiveItems);
 		screenReaderMessage = intl.formatMessage(toolbarMessages.on, {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			formattingType: comparedItems[0].content as unknown as string,
 		});
 	} else {
 		comparedItems = compareItemsArrays(prevActiveItems, activeItems);
 		if (comparedItems && comparedItems.length) {
 			screenReaderMessage = intl.formatMessage(toolbarMessages.off, {
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				formattingType: comparedItems[0].content as unknown as string,
 			});
 			if (activeItems[0]?.content === 'Code') {

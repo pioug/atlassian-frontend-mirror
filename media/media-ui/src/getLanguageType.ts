@@ -6,6 +6,7 @@ const TEXTUAL_PATCH_MIME_TYPES = new Set(['text/x-diff', 'text/x-patch', 'applic
 
 const PATCH_ONLY_MIME_TYPES = new Set(['application/mbox', 'message/rfc822']);
 
+// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 const mimeTypeBase = (mimetype: string): string => mimetype.split(';')[0].trim().toLowerCase();
 
 const codeViewerMimeTypes: {

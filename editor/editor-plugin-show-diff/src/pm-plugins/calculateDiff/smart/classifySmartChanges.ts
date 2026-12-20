@@ -140,18 +140,23 @@ const groupByTopLevelBlock = (changes: Change[], docA: PMNode, docB: PMNode): Bl
 		// end of the last paired block on the opposite side.
 		const paired = Math.min(blocksA.length, blocksB.length);
 		for (let i = 0; i < paired; i++) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			const group = ensureGroup(blocksA[i], blocksB[i]);
 			group?.changes.push(change);
 		}
 		// Anchor for extras = end of the last paired block on the opposite side (or the start of
 		// the span if there were no paired blocks).
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		const anchorA = paired > 0 ? blocksA[paired - 1].to : change.fromA;
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		const anchorB = paired > 0 ? blocksB[paired - 1].to : change.fromB;
 		for (let i = paired; i < blocksB.length; i++) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			const group = ensureGroup(null, blocksB[i], { anchorA });
 			group?.changes.push(change);
 		}
 		for (let i = paired; i < blocksA.length; i++) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			const group = ensureGroup(blocksA[i], null, { anchorB });
 			group?.changes.push(change);
 		}
@@ -230,9 +235,13 @@ const wholeBlockChange = (
 	// change's A range (which spans sibling blocks that were separately replaced). Same for a
 	// pure deletion's B side. Falling back to the change coords is the last-resort path when no
 	// anchor was supplied (single-block insert/delete, where the coords are already zero-width).
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const fromA = blockA ? blockA.from : (anchors?.anchorA ?? changes[0].fromA);
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const toA = blockA ? blockA.to : (anchors?.anchorA ?? changes[changes.length - 1].toA);
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const fromB = blockB ? blockB.from : (anchors?.anchorB ?? changes[0].fromB);
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const toB = blockB ? blockB.to : (anchors?.anchorB ?? changes[changes.length - 1].toB);
 	return makePromotedChange(fromA, toA, fromB, toB, 'node');
 };
@@ -306,6 +315,7 @@ const classifyTextblock = (
 		const toOff = change.toB - contentStartB;
 		for (let s = 0; s < sentencesB.length; s++) {
 			const sentence = sentencesB[s];
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			if (rangesOverlap(fromOff, Math.max(toOff, fromOff + 1), sentence.from, sentence.to)) {
 				changedSentenceIdx.add(s);
 				let list = perSentenceChanges.get(s);
@@ -333,10 +343,12 @@ const classifyTextblock = (
 	const out: Change[] = [];
 	for (const [sIdx, sentenceChanges] of perSentenceChanges.entries()) {
 		const sentence = sentencesB[sIdx];
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const wordsNew = countWords(charsB, sentence, locale);
 		const sentA = sentencesA[sIdx];
 		const wordsOld = sentA ? countWords(charsA, sentA, locale) : 0;
 
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const wordSpans = segmentWordSpans(charsB, sentence, locale);
 		let wordsChanged = 0;
 		for (const w of wordSpans) {
@@ -358,9 +370,13 @@ const classifyTextblock = (
 			wordsChanged >= thresholds.sentence.minChanged &&
 			wordsChanged / wordDenom >= thresholds.sentence.ratio
 		) {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const fromB = contentStartB + sentence.from;
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const toB = contentStartB + sentence.to;
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const fromA = sentA ? contentStartA + sentA.from : sentenceChanges[0].fromA;
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const toA = sentA ? contentStartA + sentA.to : sentenceChanges[0].toA;
 			out.push(makePromotedChange(fromA, toA, fromB, toB, 'sentence'));
 		} else {
@@ -428,7 +444,9 @@ const alignChildren = (childrenA: ChildRef[], childrenB: ChildRef[]): ChildAlign
 	);
 	for (let i = n - 1; i >= 0; i--) {
 		for (let j = m - 1; j >= 0; j--) {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			lcs[i][j] =
+				// @ts-expect-error TS2345, TS2532: current noUncheckedIndexedAccess diagnostic.
 				keyA[i] === keyB[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
 		}
 	}
@@ -446,12 +464,15 @@ const alignChildren = (childrenA: ChildRef[], childrenB: ChildRef[]): ChildAlign
 	const flushRuns = (): void => {
 		const shared = Math.min(runA.length, runB.length);
 		for (let k = 0; k < shared; k++) {
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			out.push({ a: runA[k], b: runB[k] });
 		}
 		for (let k = shared; k < runA.length; k++) {
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			out.push({ a: runA[k], b: null });
 		}
 		for (let k = shared; k < runB.length; k++) {
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			out.push({ a: null, b: runB[k] });
 		}
 		runA = [];
@@ -460,22 +481,28 @@ const alignChildren = (childrenA: ChildRef[], childrenB: ChildRef[]): ChildAlign
 	while (i < n && j < m) {
 		if (keyA[i] === keyB[j]) {
 			flushRuns();
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			out.push({ a: childrenA[i], b: childrenB[j] });
 			i++;
 			j++;
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		} else if (lcs[i + 1][j] >= lcs[i][j + 1]) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			runA.push(childrenA[i]);
 			i++;
 		} else {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			runB.push(childrenB[j]);
 			j++;
 		}
 	}
 	while (i < n) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		runA.push(childrenA[i]);
 		i++;
 	}
 	while (j < m) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		runB.push(childrenB[j]);
 		j++;
 	}

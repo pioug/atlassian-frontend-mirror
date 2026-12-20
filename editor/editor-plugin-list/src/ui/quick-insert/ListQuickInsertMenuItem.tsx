@@ -55,8 +55,10 @@ export const ListQuickInsertMenuItem = ({ api, type }: Props): React.JSX.Element
 				? ACTION_SUBJECT_ID.FORMAT_LIST_NUMBER
 				: ACTION_SUBJECT_ID.FORMAT_LIST_BULLET;
 			const tr = insert(
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				listNode.createChecked(
 					{},
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					schema.nodes.listItem.createChecked({}, schema.nodes.paragraph.createChecked()),
 				),
 			);

@@ -60,6 +60,7 @@ interface Range {
 }
 
 export const canInsertMediaInline = (state: EditorState): boolean => {
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	const node = state.schema.nodes.mediaInline.create({});
 	return canInsert(state.selection.$to, Fragment.from(node));
 };
@@ -71,6 +72,7 @@ const getInsertMediaGroupAnalytics = (
 ): InsertEventPayload => {
 	let media = '';
 	if (mediaState.length === 1) {
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		media = mediaState[0].fileMimeType || 'unknown';
 	} else if (mediaState.length > 1) {
 		media = 'multiple';
@@ -327,6 +329,7 @@ export const insertMediaGroupNode =
 			!isSelectionMediaGroup(state) &&
 			isSupportedInParent(
 				state,
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				Fragment.from(state.schema.nodes.mediaGroup.createChecked({}, mediaNodes)),
 			);
 
@@ -334,9 +337,11 @@ export const insertMediaGroupNode =
 		let content: PMNode[] =
 			parent.type === schema.nodes.mediaGroup
 				? mediaNodes // If parent is a mediaGroup do not wrap items again.
-				: [schema.nodes.mediaGroup.createChecked({}, mediaNodes)];
+				: // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+					[schema.nodes.mediaGroup.createChecked({}, mediaNodes)];
 
 		if (shouldSplit) {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			content = withParagraph ? content.concat(paragraph.create()) : content;
 			// delete the selection or empty paragraph
 			const deleteRange = findDeleteRange(state);
@@ -357,6 +362,7 @@ export const insertMediaGroupNode =
 
 		// Don't append new paragraph when adding media to a existing mediaGroup
 		if (withParagraph && parent.type !== schema.nodes.mediaGroup) {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			content.push(paragraph.create());
 		}
 		editorAnalyticsAPI?.attachAnalyticsEvent(

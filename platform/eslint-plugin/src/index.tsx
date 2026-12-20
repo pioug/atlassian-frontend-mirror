@@ -505,6 +505,7 @@ const plugin: {
 				return [jsonPrefix + source.trim()];
 			},
 			postprocess: (messages) => {
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				return messages[0].map((message) => {
 					const { fix } = message;
 					if (!fix) {
@@ -537,6 +538,7 @@ const plugin: {
 				return [jsonPrefixForFlatConfig + source.trim()];
 			},
 			postprocess: (messages) => {
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				return messages[0].map((message) => {
 					const { fix } = message;
 					if (!fix) {

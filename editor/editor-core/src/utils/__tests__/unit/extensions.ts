@@ -80,6 +80,7 @@ describe('#extensionProviderToQuickInsertProvider', () => {
 		);
 		const items = await quickInsertProvider.getItems();
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		render(React.createElement(React.Fragment, null, items[0].icon?.()));
 
 		expect(await screen.findByText('Extension icon')).toBeVisible();
@@ -133,9 +134,12 @@ describe('#extensionProviderToQuickInsertProvider', () => {
 			expect(items).toMatchObject([{ title: 'User item' }]);
 			expect(deferred).toHaveLength(1);
 			await expect(menu.getComponents?.()).resolves.toHaveLength(1);
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			release([{ ...ordinary[0], key: 'skill', app }]);
 			const addition = await deferred[0];
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			await expect(addition.getItems()).resolves.toMatchObject([{ key: 'skill:user-item', app }]);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			await expect(addition.getComponents?.()).resolves.toMatchObject([{ key: 'skill:user-item' }]);
 		});
 
@@ -268,6 +272,7 @@ describe('#extensionProviderToQuickInsertProvider', () => {
 
 		const items = await quickInsertProvider.getItems();
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		items[0].action(jest.fn(), {} as EditorState);
 
 		expect(createAnalyticsEvent).toHaveBeenCalledWith(
@@ -315,6 +320,7 @@ describe('#extensionProviderToQuickInsertProvider', () => {
 		);
 		const items = await quickInsertProvider.getItems();
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		items[2].action(jest.fn(), {} as EditorState);
 
 		expect(mockAction).toHaveBeenCalledWith('fake extension API');
@@ -347,6 +353,7 @@ describe('#extensionProviderToQuickInsertProvider', () => {
 		);
 		const items = await quickInsertProvider.getItems();
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		items[2].action(jest.fn(), {} as EditorState);
 
 		expect(mockAction).toHaveBeenCalled();
@@ -382,6 +389,7 @@ describe('#extensionProviderToQuickInsertProvider', () => {
 		);
 		const items = await quickInsertProvider.getItems();
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		items[2].action(jest.fn(), {} as EditorState);
 
 		expect(mockAction).toHaveBeenCalled();
@@ -404,6 +412,7 @@ describe('#extensionProviderToQuickInsertProvider', () => {
 
 		const items = await quickInsertProvider.getItems();
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		items[0].action(jest.fn(), {} as EditorState, INPUT_METHOD.TOOLBAR);
 
 		expect(createAnalyticsEvent).toHaveBeenCalledWith(
@@ -463,6 +472,7 @@ describe('#extensionProviderToQuickInsertProvider', () => {
 
 			const items = await quickInsertProvider.getItems();
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			items[2].action(jest.fn(), {} as EditorState);
 
 			// We need to wait for the next tick, to resolve the external module.
@@ -500,6 +510,7 @@ describe('#extensionProviderToQuickInsertProvider', () => {
 
 			const items = await quickInsertProvider.getItems();
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			items[0].action(jest.fn(), {} as EditorState);
 
 			expect(createAnalyticsEvent).toHaveBeenCalledWith(

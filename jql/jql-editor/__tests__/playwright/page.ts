@@ -226,6 +226,7 @@ export class JQLEditorPage {
 		await this.input.evaluate(
 			(element, [text]) => {
 				const clipboardData = new DataTransfer();
+				// @ts-expect-error - TS2345 - Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
 				clipboardData.setData('text/plain', text);
 				const clipboardEvent = new ClipboardEvent('paste', {
 					clipboardData,

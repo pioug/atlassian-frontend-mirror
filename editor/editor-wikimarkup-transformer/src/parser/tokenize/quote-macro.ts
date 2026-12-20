@@ -47,7 +47,9 @@ export const rawContentProcessor = (
 };
 
 function emptyBlockquote(schema: Schema) {
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	const p = schema.nodes.paragraph.createChecked({}, []);
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	return schema.nodes.blockquote.createChecked({}, p);
 }
 
@@ -87,6 +89,7 @@ function sanitize(nodes: PMNode[], schema: Schema) {
 				 * Anything else should be lifted
 				 */
 				if (contentBuffer.length) {
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					const blockquote = schema.nodes.blockquote.createChecked({}, contentBuffer);
 					output.push(blockquote);
 					contentBuffer = [];
@@ -95,6 +98,7 @@ function sanitize(nodes: PMNode[], schema: Schema) {
 		}
 	}
 	if (contentBuffer.length) {
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const blockquote = schema.nodes.blockquote.createChecked({}, contentBuffer);
 		output.push(blockquote);
 	}
@@ -106,8 +110,11 @@ export type Writeable<T> = { -readonly [P in keyof T]: T[P] };
 function transformHeading(heading: PMNode, schema: Schema): PMNode {
 	const contentBuffer: PMNode[] = [];
 	heading.content.forEach((n) => {
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const strong = schema.marks.strong.create();
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const italic = schema.marks.em.create();
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const gray = schema.marks.textColor.create({ color: '#97a0af' });
 
 		if (n.type.name === 'text') {
@@ -129,5 +136,6 @@ function transformHeading(heading: PMNode, schema: Schema): PMNode {
 		}
 		contentBuffer.push(n);
 	});
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	return schema.nodes.paragraph.createChecked({}, contentBuffer);
 }

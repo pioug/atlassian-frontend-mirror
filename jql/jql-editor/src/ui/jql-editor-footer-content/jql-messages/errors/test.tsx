@@ -115,6 +115,7 @@ describe('ErrorMessages', () => {
 				});
 				expect(editorId).toEqual(expect.any(String));
 				expect(validationId).toContain('jql-editor-validation');
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(errorMessages?.[0].props?.children).toStrictEqual(
 					'The quoted string has not been completed. (line 1, character 2)',
 				);
@@ -172,8 +173,11 @@ describe('ErrorMessages', () => {
 		useEditorViewIsInvalidMock.mockReturnValue(true);
 		const { queryByTestId, queryByText } = renderErrorMessages();
 		expect(queryByTestId('jql-editor-validation')).toBeInTheDocument();
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		expect(queryByText(String(normalizedExternalMessages.errors[0].message))).toBeInTheDocument();
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		expect(queryByText(String(normalizedExternalMessages.errors[1].message))).toBeInTheDocument();
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		expect(queryByText(String(normalizedExternalMessages.errors[2].message))).toBeInTheDocument();
 	});
 
@@ -200,8 +204,11 @@ describe('ErrorMessages', () => {
 		useEditorViewIsInvalidMock.mockReturnValue(true);
 		const { queryByTestId, queryByText } = renderErrorMessages();
 		expect(queryByTestId('jql-editor-validation')).toBeInTheDocument();
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		expect(queryByText(String(normalizedExternalMessages.errors[0].message))).toBeInTheDocument();
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		expect(queryByText(String(normalizedExternalMessages.errors[1].message))).toBeInTheDocument();
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		expect(queryByText(String(normalizedExternalMessages.errors[2].message))).toBeInTheDocument();
 	});
 

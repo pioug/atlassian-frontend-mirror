@@ -314,6 +314,7 @@ function normalizeRowNode(
 ): PMNode {
 	const content: PMNode[] = [];
 	rowNode.forEach((node: PMNode, _offset: number, index: number) => {
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		const newTargetType: NodeType =
 			rowHeaderEnabled || (columnHeaderEnabled && index === 0) ? types.header_cell : types.cell;
 		content.push(

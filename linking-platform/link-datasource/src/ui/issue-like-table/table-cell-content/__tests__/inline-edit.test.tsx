@@ -88,7 +88,10 @@ describe('InlineEdit', () => {
 		return (
 			<StoreContainer>
 				<div data-testid={testIds.readView}>
-					{String(store.storeState.getState().items[ari].data.summary.data)}
+					{
+						// @ts-expect-error - TS2532 - Value may be undefined.
+						String(store.storeState.getState().items[ari].data.summary.data)
+					}
 				</div>
 			</StoreContainer>
 		);
@@ -176,6 +179,7 @@ describe('InlineEdit', () => {
 			datasourceTypeWithValues: dataValues,
 			readView: <MockReadView ari={ari} />,
 		});
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		expect(store.storeState.getState().items[ari].data.summary.data).toEqual('Blahblah');
 		expect(screen.getByTestId(testIds.readView)).toHaveTextContent('Blahblah');
 		await userEvent.click(screen.getByTestId(testIds.readView));
@@ -212,6 +216,7 @@ describe('InlineEdit', () => {
 			readView: <MockReadView ari={ari} />,
 		});
 
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		expect(store.storeState.getState().items[ari].data.summary.data).toEqual('Blahblah');
 		expect(screen.getByTestId(testIds.readView)).toHaveTextContent('Blahblah');
 		await userEvent.click(screen.getByTestId(testIds.readView));
@@ -223,6 +228,7 @@ describe('InlineEdit', () => {
 		await userEvent.type(screen.getByTestId(testIds.editView), '{enter}');
 
 		expect(await screen.findByTestId(testIds.readView)).toHaveTextContent('FoobarFoobar');
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		expect(store.storeState.getState().items[ari].data.summary.data).toEqual('FoobarFoobar');
 	});
 
@@ -259,6 +265,7 @@ describe('InlineEdit', () => {
 		await userEvent.type(screen.getByTestId(testIds.editView), '{enter}');
 
 		// Wait for the execute promise to settle and the error flag to appear
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		await expect(execute.mock.results[0].value).rejects.toEqual({});
 		const flag = await screen.findByRole('alert');
 		expect(flag).toBeInTheDocument();
@@ -292,6 +299,7 @@ describe('InlineEdit', () => {
 			readView: <MockReadView ari={ari} />,
 		});
 
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		expect(store.storeState.getState().items[ari].data.summary.data).toEqual('Blahblah');
 		expect(screen.getByTestId(testIds.readView)).toHaveTextContent('Blahblah');
 		await userEvent.click(screen.getByTestId(testIds.readView));
@@ -302,6 +310,7 @@ describe('InlineEdit', () => {
 
 		expect(execute).not.toHaveBeenCalled();
 		expect(screen.queryByTestId(testIds.editView)).not.toBeInTheDocument();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		expect(store.storeState.getState().items[ari].data.summary.data).toEqual('Blahblah');
 		expect(screen.getByTestId(testIds.readView)).toHaveTextContent('Blahblah');
 	});
@@ -334,6 +343,7 @@ describe('InlineEdit', () => {
 			readView: <MockReadView ari={ari} />,
 		});
 
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		expect(store.storeState.getState().items[ari].data.summary.data).toEqual('Blahblah');
 		expect(screen.getByTestId(testIds.readView)).toHaveTextContent('Blahblah');
 		await userEvent.click(screen.getByTestId(testIds.readView));
@@ -345,6 +355,7 @@ describe('InlineEdit', () => {
 
 		expect(execute).not.toHaveBeenCalled();
 		expect(screen.queryByTestId(testIds.editView)).not.toBeInTheDocument();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		expect(store.storeState.getState().items[ari].data.summary.data).toEqual('Blahblah');
 		expect(screen.getByTestId(testIds.readView)).toHaveTextContent('Blahblah');
 	});
@@ -377,6 +388,7 @@ describe('InlineEdit', () => {
 			readView: <MockReadView ari={ari} />,
 		});
 
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		expect(store.storeState.getState().items[ari].data.summary.data).toEqual('Blahblah');
 		expect(screen.getByTestId(testIds.readView)).toHaveTextContent('Blahblah');
 		await userEvent.click(screen.getByTestId(testIds.readView));
@@ -386,6 +398,7 @@ describe('InlineEdit', () => {
 
 		expect(execute).not.toHaveBeenCalled();
 		expect(screen.queryByTestId(testIds.editView)).not.toBeInTheDocument();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		expect(store.storeState.getState().items[ari].data.summary.data).toEqual('Blahblah');
 		expect(screen.getByTestId(testIds.readView)).toHaveTextContent('Blahblah');
 	});
@@ -532,6 +545,7 @@ describe('InlineEdit', () => {
 				readView: <MockReadView ari={ari} />,
 			});
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(store.storeState.getState().items[ari].data.summary.data).toEqual('Blahblah');
 			expect(screen.getByTestId(testIds.readView)).toHaveTextContent('Blahblah');
 			await userEvent.click(screen.getByTestId(testIds.readView));
@@ -588,6 +602,7 @@ describe('InlineEdit', () => {
 			await userEvent.type(screen.getByTestId(testIds.editView), '{enter}');
 
 			// Wait for the execute promise to settle before asserting on analytics events
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			await expect(execute.mock.results[0].value).rejects.toEqual({});
 			expect(onAnalyticFireEvent).toBeFiredWithAnalyticEventOnce(
 				{
@@ -630,6 +645,7 @@ describe('InlineEdit', () => {
 				readView: <MockReadView ari={ari} />,
 			});
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(store.storeState.getState().items[ari].data.summary.data).toEqual('Blahblah');
 			expect(screen.getByTestId(testIds.readView)).toHaveTextContent('Blahblah');
 			await userEvent.click(screen.getByTestId(testIds.readView));
@@ -641,6 +657,7 @@ describe('InlineEdit', () => {
 			await userEvent.type(screen.getByTestId(testIds.editView), '{enter}');
 
 			// Wait for the execute promise to resolve before asserting on analytics events
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			await expect(execute.mock.results[0].value).resolves.toEqual({});
 			expect(onAnalyticFireEvent).toBeFiredWithAnalyticEventOnce(
 				{

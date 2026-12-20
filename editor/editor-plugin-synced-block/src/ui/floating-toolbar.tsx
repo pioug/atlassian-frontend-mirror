@@ -70,6 +70,7 @@ export const getToolbarConfig = (
 			nodes: { bodiedSyncBlock },
 		},
 	} = state;
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const isBodiedSyncBlock = isBodiedSyncBlockNode(syncBlockObject.node, bodiedSyncBlock);
 	const { resourceId, localId } = syncBlockObject.node.attrs;
 

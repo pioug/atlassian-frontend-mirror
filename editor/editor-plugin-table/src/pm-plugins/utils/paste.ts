@@ -107,7 +107,9 @@ export const transformSliceToRemoveNestedTables = (
 		// two levels of nesting in nodes that support table nesting already such as layoutSection and expands
 		let allowedTableNesting = 2;
 		const isCellSelection = selection instanceof CellSelection;
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		const isPasteInTable = hasParentNodeOfType([table, tableCell, tableHeader])(selection);
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const isPasteInNestedTable = getParentOfTypeCount(schema.nodes.table)(selection.$from) > 1;
 		const isPasteFullTableInsideEmptyCellEnabled = fg(
 			'platform_editor_paste_full_table_inside_empty_cell',
@@ -182,6 +184,7 @@ export const transformSliceToFixHardBreakProblemOnCopyFromCell = (
 	schema: Schema,
 ): Slice => {
 	const { paragraph, table, hardBreak } = schema.nodes;
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	const emptyParagraphNode = paragraph.createAndFill();
 
 	const hardBreakNode = hardBreak?.createAndFill();
@@ -217,8 +220,11 @@ const isNodeSingleCellTable = (node: PMNode, schema: Schema): boolean => {
 	return (
 		node.childCount === 1 &&
 		node.firstChild?.type === schema.nodes.tableRow &&
+		// @ts-expect-error TS18047 (FUN-1770 migration; preserve existing behavior)
 		node.firstChild.childCount === 1 &&
+		// @ts-expect-error TS18047 (FUN-1770 migration; preserve existing behavior)
 		(node.firstChild.firstChild?.type === schema.nodes.tableCell ||
+			// @ts-expect-error TS18047 (FUN-1770 migration; preserve existing behavior)
 			node.firstChild.firstChild?.type === schema.nodes.tableHeader)
 	);
 };

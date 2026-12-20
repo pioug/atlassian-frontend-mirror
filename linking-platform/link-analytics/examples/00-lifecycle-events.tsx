@@ -198,6 +198,7 @@ function LifecycleAnalytics() {
 					...prev[index],
 					url: payload.url,
 				};
+				// @ts-expect-error - TS2345 - The example fixture supplies the event being cloned.
 				cloned.splice(index, 1, updated);
 				return cloned;
 			});

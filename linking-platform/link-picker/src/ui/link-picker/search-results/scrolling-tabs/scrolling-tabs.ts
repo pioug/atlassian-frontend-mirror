@@ -49,6 +49,7 @@ const moveTabsScroll = (ref: RefObject<HTMLDivElement>, findFn: FindFn): void =>
 	const container = getContainer(ref);
 	if (container) {
 		const tablist = container.children[0];
+		// @ts-expect-error - TS18048 - 'tablist' is possibly 'undefined'.
 		const tabs = Array.from(tablist.children);
 		if (tabs.length > 0) {
 			const target = findFn(container, tabs as HTMLElement[]);

@@ -122,6 +122,7 @@ export function showConfigPanel({
 			return (
 				<HeaderIcon
 					extensionProvider={extensionProvider}
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					extensionKey={extKey}
 					extensionType={extensionType}
 				/>
@@ -131,6 +132,7 @@ export function showConfigPanel({
 			return (
 				<HeaderAfterIconElement
 					extensionProvider={extensionProvider}
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					extensionKey={extKey}
 					extensionType={extensionType}
 				/>
@@ -235,7 +237,9 @@ export const getContextPanelBodyComponent = ({
 							showHeader
 							closeOnEsc
 							extensionType={extensionType}
+							// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 							extensionKey={extKey}
+							// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 							nodeKey={nodeKey}
 							extensionParameters={parameters}
 							parameters={configParams}

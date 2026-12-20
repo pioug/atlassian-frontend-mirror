@@ -71,6 +71,7 @@ export function transformToCodeBlockAction(
 	// Replace current block node
 	const startMapped = startLinePosition === start ? parentStartPosition : start;
 
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	const codeBlock: NodeType = state.schema.nodes.codeBlock;
 	const codeBlockNode = codeBlock.createChecked(attrs, codeBlockSlice.content);
 
@@ -113,5 +114,6 @@ export function isConvertableToCodeBlock(state: EditorState): boolean {
 	const parentNode = $from.node(parentDepth);
 	const index = $from.index(parentDepth);
 
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	return parentNode.canReplaceWith(index, index + 1, state.schema.nodes.codeBlock);
 }

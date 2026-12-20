@@ -46,6 +46,7 @@ const getParent = (key: string) => [
 	},
 ];
 
+// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 export const getBlockTypeQuickInsertComponents = ({ api, exclude }: Params): RegisterMenuItem[] => [
 	...headingItems
 		.filter(() => !exclude.includes('heading'))

@@ -54,6 +54,7 @@ export function usePageContent(
 		const contentRangeInd = Math.floor(pageInd / paginationSize);
 		const page = contentRanges[contentRangeInd]?.pages[pageInd % paginationSize];
 		const fonts = contentRanges[contentRangeInd]?.fonts;
+		// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 		return { page, fonts };
 	}
 

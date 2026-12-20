@@ -140,32 +140,44 @@ const scenarios: Record<string, Scenario> = {
 	// the current card's explanation text; with it off, the current card renders.
 	NoAuthFlowExperimentOn: {
 		Client: UnAuthClientWithNoAuthFlow,
+		// @ts-expect-error - TS2322 - Type is not assignable.
 		url: urls[0],
 		width: 'wide',
 		isExperimentEnabled: true,
 	},
 	NoAuthFlowExperimentOff: {
 		Client: UnAuthClientWithNoAuthFlow,
+		// @ts-expect-error - TS2322 - Type is not assignable.
 		url: urls[0],
 		width: 'wide',
 		isExperimentEnabled: false,
 	},
+	// @ts-expect-error - TS2322 - Type is not assignable.
 	GoogleDrive: { Client: UnAuthClient, url: urls[0], width: 'wide' },
+	// @ts-expect-error - TS2322 - Type is not assignable.
 	OneDrive: { Client: UnAuthClient, url: urls[1], width: 'wide' },
+	// @ts-expect-error - TS2322 - Type is not assignable.
 	Figma: { Client: UnAuthClient, url: urls[2], width: 'wide' },
+	// @ts-expect-error - TS2322 - Type is not assignable.
 	Slack: { Client: UnAuthClient, url: urls[3], width: 'wide' },
+	// @ts-expect-error - TS2322 - Type is not assignable.
 	General: { Client: UnAuthClient, url: urls[4], width: 'wide' },
+	// @ts-expect-error - TS2322 - Type is not assignable.
 	LongName: { Client: UnAuthClientWithLongName, url: urls[4], width: 'wide' },
+	// @ts-expect-error - TS2322 - Type is not assignable.
 	Narrow: { Client: UnAuthClient, url: urls[0], width: 'narrow' },
 	CompetitorPrompt: {
 		Client: UnAuthClient,
+		// @ts-expect-error - TS2322 - Type is not assignable.
 		url: urls[0],
 		width: 'wide',
 		hasCompetitorPrompt: true,
 	},
+	// @ts-expect-error - TS2322 - Type is not assignable.
 	Appify: { Client: UnAuthClientWithScopeOverrides, url: urls[0], width: 'wide' },
 	NarrowCompetitorPrompt: {
 		Client: UnAuthClient,
+		// @ts-expect-error - TS2322 - Type is not assignable.
 		url: urls[0],
 		width: 'narrow',
 		hasCompetitorPrompt: true,
@@ -175,96 +187,115 @@ const scenarios: Record<string, Scenario> = {
 export const BlockCardUnauthorisedV2GoogleDriveWithoutSocialProof: Example = createExample(
 	'BlockCardUnauthorisedV2GoogleDriveWithoutSocialProof',
 	withoutSocialProof,
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	scenarios.GoogleDrive,
 );
 export const BlockCardUnauthorisedV2GoogleDriveWithSocialProof: Example = createExample(
 	'BlockCardUnauthorisedV2GoogleDriveWithSocialProof',
 	withSocialProof,
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	scenarios.GoogleDrive,
 );
 export const BlockCardUnauthorisedV2OneDriveWithoutSocialProof: Example = createExample(
 	'BlockCardUnauthorisedV2OneDriveWithoutSocialProof',
 	withoutSocialProof,
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	scenarios.OneDrive,
 );
 export const BlockCardUnauthorisedV2OneDriveWithSocialProof: Example = createExample(
 	'BlockCardUnauthorisedV2OneDriveWithSocialProof',
 	withSocialProof,
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	scenarios.OneDrive,
 );
 export const BlockCardUnauthorisedV2FigmaWithoutSocialProof: Example = createExample(
 	'BlockCardUnauthorisedV2FigmaWithoutSocialProof',
 	withoutSocialProof,
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	scenarios.Figma,
 );
 export const BlockCardUnauthorisedV2FigmaWithSocialProof: Example = createExample(
 	'BlockCardUnauthorisedV2FigmaWithSocialProof',
 	withSocialProof,
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	scenarios.Figma,
 );
 export const BlockCardUnauthorisedV2SlackWithoutSocialProof: Example = createExample(
 	'BlockCardUnauthorisedV2SlackWithoutSocialProof',
 	withoutSocialProof,
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	scenarios.Slack,
 );
 export const BlockCardUnauthorisedV2SlackWithSocialProof: Example = createExample(
 	'BlockCardUnauthorisedV2SlackWithSocialProof',
 	withSocialProof,
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	scenarios.Slack,
 );
 export const BlockCardUnauthorisedV2GeneralWithoutSocialProof: Example = createExample(
 	'BlockCardUnauthorisedV2GeneralWithoutSocialProof',
 	withoutSocialProof,
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	scenarios.General,
 );
 export const BlockCardUnauthorisedV2GeneralWithSocialProof: Example = createExample(
 	'BlockCardUnauthorisedV2GeneralWithSocialProof',
 	withSocialProof,
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	scenarios.General,
 );
 export const BlockCardUnauthorisedV2LongNameWithoutSocialProof: Example = createExample(
 	'BlockCardUnauthorisedV2LongNameWithoutSocialProof',
 	withoutSocialProof,
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	scenarios.LongName,
 );
 export const BlockCardUnauthorisedV2LongNameWithSocialProof: Example = createExample(
 	'BlockCardUnauthorisedV2LongNameWithSocialProof',
 	withSocialProof,
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	scenarios.LongName,
 );
 export const BlockCardUnauthorisedV2NarrowWithoutSocialProof: Example = createExample(
 	'BlockCardUnauthorisedV2NarrowWithoutSocialProof',
 	withoutSocialProof,
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	scenarios.Narrow,
 );
 export const BlockCardUnauthorisedV2NarrowWithSocialProof: Example = createExample(
 	'BlockCardUnauthorisedV2NarrowWithSocialProof',
 	withSocialProof,
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	scenarios.Narrow,
 );
 
 export const BlockCardUnauthorisedV2NoAuthFlowExperimentOn: Example = createExample(
 	'BlockCardUnauthorisedV2NoAuthFlowExperimentOn',
 	withoutSocialProof,
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	scenarios.NoAuthFlowExperimentOn,
 );
 export const BlockCardUnauthorisedV2NoAuthFlowExperimentOff: Example = createExample(
 	'BlockCardUnauthorisedV2NoAuthFlowExperimentOff',
 	withoutSocialProof,
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	scenarios.NoAuthFlowExperimentOff,
 );
 export const BlockCardUnauthorisedV2CompetitorPrompt: Example = createExample(
 	'BlockCardUnauthorisedV2CompetitorPrompt',
 	withoutSocialProof,
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	scenarios.CompetitorPrompt,
 );
 export const BlockCardUnauthorisedV2NarrowCompetitorPrompt: Example = createExample(
 	'BlockCardUnauthorisedV2NarrowCompetitorPrompt',
 	withoutSocialProof,
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	scenarios.NarrowCompetitorPrompt,
 );
 export const BlockCardUnauthorisedV2Appify: Example = createExample(
 	'BlockCardUnauthorisedV2Appify',
 	withSocialProof,
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	scenarios.Appify,
 );

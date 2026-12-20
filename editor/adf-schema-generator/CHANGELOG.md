@@ -1,5 +1,12 @@
 # @atlaskit/adf-schema-generator
 
+## 4.0.5
+
+### Patch Changes
+
+- [`6eb19f753b0d3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6eb19f753b0d3) -
+  Enable noUncheckedIndexedAccess in 15 Editor workspaces.
+
 ## 4.0.4
 
 ### Patch Changes

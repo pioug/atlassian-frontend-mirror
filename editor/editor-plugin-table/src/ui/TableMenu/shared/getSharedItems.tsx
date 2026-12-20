@@ -49,18 +49,24 @@ export const getSharedItems = ({ api }: TableMenuComponentsParams): RegisterComp
 		key: BACKGROUND_COLOR_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: ROW_BACKGROUND_SECTION.type,
 				key: ROW_BACKGROUND_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: ROW_BACKGROUND_SECTION_RANK[BACKGROUND_COLOR_ITEM.key],
 			},
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: COLUMN_BACKGROUND_SECTION.type,
 				key: COLUMN_BACKGROUND_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: COLUMN_BACKGROUND_SECTION_RANK[BACKGROUND_COLOR_ITEM.key],
 			},
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: CELL_ACTION_SECTION.type,
 				key: CELL_ACTION_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: CELL_ACTION_SECTION_RANK[BACKGROUND_COLOR_ITEM.key],
 			},
 		],
@@ -71,13 +77,17 @@ export const getSharedItems = ({ api }: TableMenuComponentsParams): RegisterComp
 		key: ADD_COLUMN_RIGHT_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: COLUMN_ADD_SECTION.type,
 				key: COLUMN_ADD_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: COLUMN_ADD_SECTION_RANK[ADD_COLUMN_RIGHT_ITEM.key],
 			},
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: CELL_ADD_SECTION.type,
 				key: CELL_ADD_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: CELL_ADD_SECTION_RANK[ADD_COLUMN_RIGHT_ITEM.key],
 			},
 		],
@@ -88,13 +98,17 @@ export const getSharedItems = ({ api }: TableMenuComponentsParams): RegisterComp
 		key: ADD_ROW_BELOW_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: ROW_ADD_SECTION.type,
 				key: ROW_ADD_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: ROW_ADD_SECTION_RANK[ADD_ROW_BELOW_ITEM.key],
 			},
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: CELL_ADD_SECTION.type,
 				key: CELL_ADD_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: CELL_ADD_SECTION_RANK[ADD_ROW_BELOW_ITEM.key],
 			},
 		],
@@ -105,13 +119,17 @@ export const getSharedItems = ({ api }: TableMenuComponentsParams): RegisterComp
 		key: DISTRIBUTE_COLUMNS_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: COLUMN_ADD_SECTION.type,
 				key: COLUMN_ADD_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: COLUMN_ADD_SECTION_RANK[DISTRIBUTE_COLUMNS_ITEM.key],
 			},
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: CELL_ADD_SECTION.type,
 				key: CELL_ADD_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: CELL_ADD_SECTION_RANK[DISTRIBUTE_COLUMNS_ITEM.key],
 			},
 		],
@@ -122,18 +140,24 @@ export const getSharedItems = ({ api }: TableMenuComponentsParams): RegisterComp
 		key: CLEAR_CELLS_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: ROW_DANGER_SECTION.type,
 				key: ROW_DANGER_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: ROW_DANGER_SECTION_RANK[CLEAR_CELLS_ITEM.key],
 			},
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: COLUMN_DANGER_SECTION.type,
 				key: COLUMN_DANGER_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: COLUMN_DANGER_SECTION_RANK[CLEAR_CELLS_ITEM.key],
 			},
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: CELL_DANGER_SECTION.type,
 				key: CELL_DANGER_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: CELL_DANGER_SECTION_RANK[CLEAR_CELLS_ITEM.key],
 			},
 		],
@@ -144,13 +168,17 @@ export const getSharedItems = ({ api }: TableMenuComponentsParams): RegisterComp
 		key: DELETE_COLUMN_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: COLUMN_DANGER_SECTION.type,
 				key: COLUMN_DANGER_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: COLUMN_DANGER_SECTION_RANK[DELETE_COLUMN_ITEM.key],
 			},
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: CELL_DANGER_SECTION.type,
 				key: CELL_DANGER_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: CELL_DANGER_SECTION_RANK[DELETE_COLUMN_ITEM.key],
 			},
 		],
@@ -161,13 +189,17 @@ export const getSharedItems = ({ api }: TableMenuComponentsParams): RegisterComp
 		key: DELETE_ROW_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: ROW_DANGER_SECTION.type,
 				key: ROW_DANGER_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: ROW_DANGER_SECTION_RANK[DELETE_ROW_ITEM.key],
 			},
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: CELL_DANGER_SECTION.type,
 				key: CELL_DANGER_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: CELL_DANGER_SECTION_RANK[DELETE_ROW_ITEM.key],
 			},
 		],

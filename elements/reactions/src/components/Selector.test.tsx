@@ -78,6 +78,7 @@ describe('@atlaskit/reactions/components/selector', () => {
 		const firstButton = await screen.findByLabelText(
 			messages.reactWithEmoji.defaultMessage.replace(
 				'{emoji}',
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				TeamojiDefaultReactions[0].shortName,
 			),
 		);
@@ -122,13 +123,17 @@ describe('@atlaskit/reactions/components/selector', () => {
 		const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 		const onSelection = jest.fn();
 		const emojis = [TeamojiDefaultReactions[1], TeamojiDefaultReactions[0]];
+		// @ts-expect-error - TS2345 - Argument type is not assignable.
 		renderWithIntl(renderSelector(onSelection, false, jest.fn(), false, emojis));
 
 		const buttons = screen.getAllByRole('button');
 		expect(buttons).toHaveLength(2);
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(buttons[0]).toHaveAccessibleName(`React with ${emojis[0].shortName} emoji`);
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(buttons[1]).toHaveAccessibleName(`React with ${emojis[1].shortName} emoji`);
 
+		// @ts-expect-error - TS2345 - Argument type is not assignable.
 		await user.click(buttons[0]);
 
 		expect(onSelection).toHaveBeenCalledWith(emojis[0], undefined, expect.anything());

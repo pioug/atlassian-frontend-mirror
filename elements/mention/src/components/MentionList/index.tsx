@@ -29,6 +29,7 @@ function getIndex(key: string, mentions?: MentionDescription[]): number | undefi
 	let index: number | undefined;
 	if (mentions) {
 		index = 0;
+		// @ts-expect-error - TS2532 - TS2532: Object is possibly 'undefined'.
 		while (index < mentions.length && mentions[index].id !== key) {
 			index++;
 		}
@@ -88,6 +89,7 @@ export default class MentionList extends React.PureComponent<Props, State> {
 			}
 
 			for (let i = 0; i < mentions.length; i++) {
+				// @ts-expect-error - TS2532 - TS2532: Object is possibly 'undefined'.
 				if (selectedKey === mentions[i].id) {
 					this.setState({
 						selectedIndex: i,

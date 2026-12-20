@@ -27,6 +27,7 @@ export const getListComponents = (
 			parent: {
 				type: 'block-menu-section' as const,
 				key: parentKey,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				rank: rank[TRANSFORM_STRUCTURE_BULLETED_LIST_MENU_ITEM.key],
 			},
 			component: createBulletedListBlockMenuItem({ api }),
@@ -39,6 +40,7 @@ export const getListComponents = (
 			parent: {
 				type: 'block-menu-section' as const,
 				key: parentKey,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				rank: rank[TRANSFORM_STRUCTURE_NUMBERED_LIST_MENU_ITEM.key],
 			},
 			component: createNumberedListBlockMenuItem({ api }),

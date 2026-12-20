@@ -149,6 +149,7 @@ describe('Extension comment lifecycle', () => {
 		};
 		const result = render(ui(doc));
 		const hover = (index: number) =>
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			fireEvent.mouseEnter(screen.getAllByTestId('extension--wrapper')[index], { buttons: 0 });
 		const applyDraft = () => hoverProps.applyDraftMode({ annotationId: 'draft' });
 		const save = () => hoverProps.onCreate('saved');

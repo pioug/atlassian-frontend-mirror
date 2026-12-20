@@ -56,9 +56,11 @@ const select =
 							bottom: index + 1,
 						});
 
+						// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 						const isBackwardSelection = targetRowCells[0] < prevSelection.$head.pos - table.start;
 
 						if (isBackwardSelection && isPrevRowSelection) {
+							// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 							const head = table.start + cellsInFirstRow[0];
 							const anchor = prevSelection.$anchorCell.pos;
 
@@ -84,9 +86,11 @@ const select =
 							bottom,
 						});
 
+						// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 						const isBackwardSelection = targetRowCells[0] < prevSelection.$head.pos - table.start;
 
 						if (isBackwardSelection && isPrevRowSelection) {
+							// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 							const head = table.start + cellsInFirstRow[0];
 							const anchor = prevSelection.$anchorCell.pos;
 
@@ -114,7 +118,9 @@ const select =
 								bottom,
 							});
 
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				const head = table.start + cellsInFirstRow[0];
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				const anchor = table.start + cellsInLastRow[cellsInLastRow.length - 1];
 				const $head = tr.doc.resolve(head);
 				const $anchor = tr.doc.resolve(anchor);
@@ -166,7 +172,9 @@ const selectRowsOrColumns =
 			right: type === 'rows' ? map.width : Math.max(...indexes) + 1,
 			bottom: type === 'rows' ? Math.max(...indexes) + 1 : map.height,
 		});
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const head = table.start + startCellRect[0];
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const anchor = table.start + endCellRect[endCellRect.length - 1];
 		const $head = tr.doc.resolve(head);
 		const $anchor = tr.doc.resolve(anchor);

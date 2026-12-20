@@ -11,12 +11,14 @@ const findLayoutSectionFromSelection = (selection: Selection) => {
 	if (selection instanceof NodeSelection && selection.node.type === layoutSection) {
 		return { node: selection.node, pos: selection.from };
 	}
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	return findParentNodeOfType(layoutSection)(selection);
 };
 
 const findLayoutColumnsFromLayoutSection = (layoutSectionNode: PMNode, layoutSectionPos = 0) => {
 	return findChildrenByType(
 		layoutSectionNode,
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		layoutSectionNode.type.schema.nodes.layoutColumn,
 	).map(({ node, pos }) => ({
 		node,

@@ -11,6 +11,7 @@ export const media: TokenParser = ({ input, position, schema, context }) => {
 		 */
 		const [rawContent, rawAttrs = ''] = raw.split('|');
 
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const node = getMediaSingleNodeView(schema, rawContent, parseAttrs(rawAttrs, ','), context);
 
 		return {

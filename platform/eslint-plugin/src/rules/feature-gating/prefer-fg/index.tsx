@@ -84,6 +84,7 @@ const rule: Rule.RuleModule = {
 						importSpecifiers.add('fg');
 
 						Object.keys(changeCounts).forEach((utilName) => {
+							// @ts-expect-error - TS18048 - Value is possibly undefined.
 							if (changeCounts[utilName] === moduleScope.set.get(utilName)?.references.length) {
 								importSpecifiers.delete(utilName);
 							}

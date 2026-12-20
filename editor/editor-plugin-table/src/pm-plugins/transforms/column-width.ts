@@ -36,6 +36,7 @@ export const updateColumnWidths =
 		// calculating new attributes for each cell
 		for (let columnIndex = 0; columnIndex < map.width; columnIndex++) {
 			for (let rowIndex = 0; rowIndex < map.height; rowIndex++) {
+				// @ts-expect-error TS2339: indexed values may be undefined with noUncheckedIndexedAccess.
 				let { width } = resizeState.cols[columnIndex];
 				if (resizeState.isScaled) {
 					// Ensure that the width is an integer if the table has been scaled
@@ -43,8 +44,10 @@ export const updateColumnWidths =
 				}
 				const mapIndex = rowIndex * map.width + columnIndex;
 				const cellPos = map.map[mapIndex];
+				// @ts-expect-error TS2538: indexed values may be undefined with noUncheckedIndexedAccess.
 				const attrs = updatedCellsAttrs[cellPos] || {
 					// Ignored via go/ees005
+					// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					...table.nodeAt(cellPos)!.attrs,
 				};
@@ -58,6 +61,7 @@ export const updateColumnWidths =
 				if (rowIndex && map.map[mapIndex] === map.map[mapIndex - map.width]) {
 					continue;
 				}
+				// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 				const colspanIndex = colspan === 1 ? 0 : columnIndex - map.colCount(cellPos);
 				if (attrs.colwidth && attrs.colwidth[colspanIndex] === width) {
 					continue;
@@ -71,6 +75,7 @@ export const updateColumnWidths =
 				if (colwidths.length > colspan) {
 					colwidths = colwidths.slice(0, colspan);
 				}
+				// @ts-expect-error TS2538: indexed values may be undefined with noUncheckedIndexedAccess.
 				updatedCellsAttrs[cellPos] = {
 					...attrs,
 					colwidth: colwidths.includes(0) ? undefined : colwidths,
@@ -84,19 +89,26 @@ export const updateColumnWidths =
 			for (let columnIndex = 0; columnIndex < map.width; columnIndex++) {
 				const mapIndex = rowIndex * map.width + columnIndex;
 				const pos = map.map[mapIndex];
+				// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 				const cell = table.nodeAt(pos);
+				// @ts-expect-error TS2538: indexed values may be undefined with noUncheckedIndexedAccess.
 				if (!seen[pos] && cell) {
+					// @ts-expect-error TS2538: indexed values may be undefined with noUncheckedIndexedAccess.
 					if (updatedCellsAttrs[pos]) {
 						steps.push(
 							new AttrStep(
+								// @ts-expect-error TS18048: indexed values may be undefined with noUncheckedIndexedAccess.
 								pos + start,
 								'colwidth',
+								// @ts-expect-error TS2538: indexed values may be undefined with noUncheckedIndexedAccess.
 								updatedCellsAttrs[pos].colwidth === undefined
 									? null
-									: updatedCellsAttrs[pos].colwidth,
+									: // @ts-expect-error TS2538: indexed values may be undefined with noUncheckedIndexedAccess.
+										updatedCellsAttrs[pos].colwidth,
 							),
 						);
 					}
+					// @ts-expect-error TS2538: indexed values may be undefined with noUncheckedIndexedAccess.
 					seen[pos] = true;
 				}
 			}

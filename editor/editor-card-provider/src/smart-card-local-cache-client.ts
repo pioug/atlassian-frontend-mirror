@@ -61,6 +61,7 @@ export class SmartCardLocalCacheClient {
 		const cacheKeys = Object.keys(this.documentCache);
 		if (cacheKeys.length > this.maxItems) {
 			const sortedKeys = cacheKeys.sort(
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				(a, b) => this.documentCache[a].timestamp - this.documentCache[b].timestamp,
 			);
 			const itemsToRemove = cacheKeys.length - this.maxItems;

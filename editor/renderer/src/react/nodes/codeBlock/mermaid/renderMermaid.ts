@@ -55,6 +55,7 @@ export const encodeSvgToDataUri = (svg: string): string => {
 	const bytes = new TextEncoder().encode(trimmed);
 	let binary = '';
 	for (let i = 0; i < bytes.length; i += 1) {
+		// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 		binary += String.fromCharCode(bytes[i]);
 	}
 	return `data:image/svg+xml;base64,${btoa(binary)}`;

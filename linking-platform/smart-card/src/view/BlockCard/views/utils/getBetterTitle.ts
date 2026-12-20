@@ -25,6 +25,7 @@ export const getBetterTitle = (url: string): string => {
 	for (const pattern of titleExtractors) {
 		const match = url.match(pattern);
 		if (match) {
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			const extracted = decodeURIComponent(match[1]);
 			if (extracted) {
 				return extracted;

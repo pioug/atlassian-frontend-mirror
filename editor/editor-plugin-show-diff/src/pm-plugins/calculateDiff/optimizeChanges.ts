@@ -16,23 +16,30 @@ export function optimizeChanges(changes: Change[]): Change[] {
 		const next = changes[i];
 
 		// Check if changes are adjacent or very close (within 2 positions)
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const isAdjacent = next.fromB <= current.toB + 2;
 
 		if (isAdjacent) {
 			current = {
 				fromA: current.fromA,
+				// @ts-expect-error TS2345, TS18048: current noUncheckedIndexedAccess diagnostic.
 				toA: Math.max(current.toA, next.toA),
 				fromB: current.fromB,
+				// @ts-expect-error TS2345, TS18048: current noUncheckedIndexedAccess diagnostic.
 				toB: Math.max(current.toB, next.toB),
+				// @ts-expect-error TS2488, TS18048: current noUncheckedIndexedAccess diagnostic.
 				deleted: [...current.deleted, ...next.deleted],
+				// @ts-expect-error TS2488, TS18048: current noUncheckedIndexedAccess diagnostic.
 				inserted: [...current.inserted, ...next.inserted],
 			};
 		} else {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			optimized.push(current);
 			current = { ...next };
 		}
 	}
 
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	optimized.push(current);
 	return optimized;
 }

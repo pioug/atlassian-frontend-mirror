@@ -43,6 +43,7 @@ export const RuleQuickInsertMenuItem = ({
 	);
 	const onSelect = useCallback(
 		({ editorView, insert, source }: OnSelectContext) => {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const tr = insert(editorView.state.schema.nodes.rule.createChecked());
 			api?.analytics?.actions.attachAnalyticsEvent({
 				action: ACTION.INSERTED,

@@ -39,6 +39,7 @@
 	],
 	"exclude": [],
 	"compilerOptions": {
+		"noUncheckedIndexedAccess": true,
 		"composite": true,
 		"outDir": "../../../tsDist/@atlaskit__editor-plugin-extension/app",
 		"isolatedDeclarations": true

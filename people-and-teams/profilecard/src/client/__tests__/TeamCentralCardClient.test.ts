@@ -98,6 +98,7 @@ describe('TeamCentralCardClient', () => {
 
 				expect(fetchMock.calls().length).toBe(1);
 
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(fetchMock.calls()[0][0]).toBe(expectedExistsWithWorkspaceTypeUrl);
 				expect(await client.getIsGlobalExperienceWorkspace()).toBe(true);
 
@@ -105,6 +106,7 @@ describe('TeamCentralCardClient', () => {
 				expect(client.orgContainsAnyWorkspacePromise).toBeUndefined();
 				await client.getReportingLines('mock-user-id-successful-prefetch');
 				expect(fetchMock.calls().length).toBe(2);
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(fetchMock.calls()[1][0]).toBe(expectedContainsAnyWorkspaceUrl);
 				expect(await client.orgContainsAnyWorkspacePromise).toBe(true);
 
@@ -157,12 +159,14 @@ describe('TeamCentralCardClient', () => {
 
 				expect(fetchMock.calls().length).toBe(1);
 
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(fetchMock.calls()[0][0]).toBe(expectedExistsWithWorkspaceTypeUrl);
 
 				await client.getReportingLines('mock-user-id-reuse-prefetch');
 				await clientAgain.getReportingLines('mock-user-id-reuse-prefetch');
 
 				expect(fetchMock.calls().length).toBe(2);
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect(fetchMock.calls()[1][0]).toBe(expectedContainsAnyWorkspaceUrl);
 				expect(await client.orgContainsAnyWorkspacePromise).toBe(true);
 				expect(await clientAgain.orgContainsAnyWorkspacePromise).toBe(true);
@@ -226,6 +230,7 @@ describe('TeamCentralCardClient', () => {
 
 			expect(fetchMock.calls().length).toBe(1);
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(fetchMock.calls()[0][0]).toBe(expectedExistsWithWorkspaceTypeUrl);
 			expect(await client.getIsGlobalExperienceWorkspace()).toBe(true);
 
@@ -300,6 +305,7 @@ describe('TeamCentralCardClient', () => {
 			});
 
 			expect(fetchMock.calls().length).toBe(1);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(fetchMock.calls()[0][0]).toBe(expectedExistsWithWorkspaceTypeUrl);
 			expect(await client.getIsGlobalExperienceWorkspace()).toBe(false);
 		});
@@ -341,6 +347,7 @@ describe('TeamCentralCardClient', () => {
 			expect(await client.checkWorkspaceExists()).toBe(true);
 
 			expect(fetchMock.calls().length).toBe(1);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(fetchMock.calls()[0][0]).toBe(containsAnyWorkspaceUrl);
 		});
 

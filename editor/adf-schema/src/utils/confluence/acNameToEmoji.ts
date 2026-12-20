@@ -10,8 +10,11 @@ export function acNameToEmoji(acName: NameToEmoji): {
 	const emojiData = acNameToEmojiMap[acName];
 	return emojiData
 		? {
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				id: emojiData[0],
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				shortName: emojiData[1],
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				text: emojiData[2],
 			}
 		: {

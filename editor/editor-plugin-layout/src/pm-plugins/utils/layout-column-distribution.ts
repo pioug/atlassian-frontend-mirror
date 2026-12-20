@@ -12,11 +12,13 @@ const normaliseWidthsTotal = (widths: number[], totalWidth: number, minWidth: nu
 
 	let adjustmentIndex = 0;
 	roundedWidths.forEach((width, index) => {
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		if (width > roundedWidths[adjustmentIndex]) {
 			adjustmentIndex = index;
 		}
 	});
 
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const adjustedWidth = roundLayoutColumnWidth(roundedWidths[adjustmentIndex] + remainder);
 	if (adjustedWidth < minWidth) {
 		return roundedWidths;
@@ -70,6 +72,7 @@ const redistributeWithMinimumWidth = ({
 			widths[index] = minWidth;
 			clampedIndexes.add(index);
 			remainingWidth -= minWidth;
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			remainingWeight -= weights[index];
 		});
 	}

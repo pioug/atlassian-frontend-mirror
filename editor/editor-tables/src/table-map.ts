@@ -184,11 +184,13 @@ export class TableMap {
 			if (dir < 0 ? left === 0 : right === this.width) {
 				return null;
 			}
+			// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 			return this.map[top * this.width + (dir < 0 ? left - 1 : right)];
 		} else {
 			if (dir < 0 ? top === 0 : bottom === this.height) {
 				return null;
 			}
+			// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 			return this.map[left + this.width * (dir < 0 ? top - 1 : bottom)];
 		}
 	}
@@ -216,14 +218,17 @@ export class TableMap {
 			for (let col = rect.left; col < rect.right; col++) {
 				const index = row * this.width + col;
 				const pos = this.map[index];
+				// @ts-expect-error TS2538 (FUN-1770 migration; preserve existing behavior)
 				if (seen[pos]) {
 					continue;
 				}
+				// @ts-expect-error TS2538 (FUN-1770 migration; preserve existing behavior)
 				seen[pos] = true;
 				if (
 					(col !== rect.left || !col || this.map[index - 1] !== pos) &&
 					(row !== rect.top || !row || this.map[index - this.width] !== pos)
 				) {
+					// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 					result.push(pos);
 				}
 			}
@@ -241,9 +246,11 @@ export class TableMap {
 				let index = col + row * this.width;
 				const rowEndIndex = (row + 1) * this.width;
 				// Skip past cells from previous rows (via rowspan)
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				while (index < rowEndIndex && this.map[index] < rowStart) {
 					index++;
 				}
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				return index === rowEndIndex ? rowEnd - 1 : this.map[index];
 			}
 			rowStart = rowEnd;

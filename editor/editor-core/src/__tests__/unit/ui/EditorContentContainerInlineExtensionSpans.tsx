@@ -45,13 +45,17 @@ const getAppliedRules = (property: string): StyleRule[] => {
 	const rules: StyleRule[] = [];
 	for (const style of Array.from(document.querySelectorAll('style'))) {
 		for (const match of (style.textContent ?? '').matchAll(/([^{}]+)\{([^{}]*)\}/gu)) {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const value = match[2].match(declaration);
 			if (!value) {
 				continue;
 			}
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			for (const selector of splitSelectorList(match[1])) {
 				const scope = selector.match(/^\.([\w-]+)\s/u);
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				if (scope && container.classList.contains(scope[1])) {
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					rules.push({ order: rules.length, selector, value: value[1].trim() });
 				}
 			}
@@ -76,6 +80,7 @@ const compare = (a: StyleRule, b: StyleRule): number => {
 	const [sa, sb] = [specificity(a.selector), specificity(b.selector)];
 	for (let i = 0; i < 3; i++) {
 		if (sa[i] !== sb[i]) {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			return sa[i] - sb[i];
 		}
 	}

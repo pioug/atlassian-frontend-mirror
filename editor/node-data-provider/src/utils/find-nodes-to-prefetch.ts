@@ -73,13 +73,17 @@ export function findNodesToPrefetch(
 			const providerToFind = providersToLookup[i];
 
 			// Check if the current provider supports this node.
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			if (providerToFind.provider.isNodeSupported(currentNode)) {
 				// If provider supports the node, add it to the result map.
+				// @ts-expect-error TS2532, TS18048: current noUncheckedIndexedAccess diagnostic.
 				resultMap[providerToFind.provider.name].nodes.push(currentNode);
 				// Increment the count of found nodes for this provider.
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				providerToFind.foundNodes += 1;
 
 				// If the provider has found enough nodes, remove it from the lookup list.
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				if (providerToFind.foundNodes >= providerToFind.maxNodesToPrefetch) {
 					providersToLookup.splice(i, 1);
 				}

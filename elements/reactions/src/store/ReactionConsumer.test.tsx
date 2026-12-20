@@ -55,6 +55,7 @@ it('passes the current store state through the state mapper', async () => {
 		particleEffectByEmoji: {},
 	};
 	jest.mocked(store.getState).mockReturnValue(state);
+	// @ts-expect-error - TS18048 - Value is possibly undefined.
 	const mapStateToProps = jest.fn((current: State) => ({ active: current.flash.item.emoji }));
 	render(
 		<ReactionConsumer store={store} mapStateToProps={mapStateToProps}>
@@ -96,6 +97,7 @@ it('rerenders mapped state when the store notifies its listener', async () => {
 	const updatedState = { ...initialState, flash: { item: { emoji: true } } };
 	jest.mocked(store.getState).mockReturnValue(updatedState);
 	act(() => {
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		jest.mocked(store.onChange).mock.calls[0][0](updatedState);
 	});
 	expect(screen.getByText('Active')).toBeInTheDocument();
@@ -111,6 +113,7 @@ it('reuses the mapped actions when the store actions remain the same', async () 
 	);
 	await screen.findByText('Mapped actions');
 	act(() => {
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		jest.mocked(store.onChange).mock.calls[0][0](store.getState());
 	});
 	expect(mapActionsToProps).toHaveBeenCalledTimes(1);
@@ -123,6 +126,7 @@ it('removes the registered store listener when unmounted', async () => {
 		<ReactionConsumer store={store}>{() => 'Subscribed'}</ReactionConsumer>,
 	);
 	await waitFor(() => expect(store.onChange).toHaveBeenCalledTimes(1));
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	const listener = jest.mocked(store.onChange).mock.calls[0][0];
 	unmount();
 	expect(store.removeOnChangeListener).toHaveBeenCalledTimes(1);

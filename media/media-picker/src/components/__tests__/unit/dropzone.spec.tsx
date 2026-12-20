@@ -178,6 +178,7 @@ describe('Dropzone', () => {
 				);
 
 				expect(onCancelFnMock).toHaveBeenCalledTimes(1);
+				// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				const cancel = onCancelFnMock.mock.calls[0][0];
 				cancel('some-id');
 				expect(getLatestUploadServiceMock().cancel).toHaveBeenCalled();

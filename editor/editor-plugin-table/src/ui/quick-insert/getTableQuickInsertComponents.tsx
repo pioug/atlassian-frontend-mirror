@@ -32,6 +32,7 @@ export const getTableQuickInsertComponents = ({
 		parents: [
 			{
 				...STRUCTURE_SECTION,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: STRUCTURE_SECTION_RANK[TABLE_MENU_ITEM.key],
 			},
 		],

@@ -58,6 +58,7 @@ export default class InteractiveTrigger extends Component<Props, State> {
 	};
 
 	getPositionDisplayString(): string {
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		return positionsOrder[this.state.positionIdx]
 			.toUpperCase()
 			.split('-')

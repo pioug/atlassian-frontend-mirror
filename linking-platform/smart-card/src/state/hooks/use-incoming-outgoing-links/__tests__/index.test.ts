@@ -41,7 +41,9 @@ describe('useIncomingOutgoingLinks', () => {
 				mockTenantInfo();
 				fetchMock.mockOnce('{}');
 				await getIncomingOutgoingAris(ari, firstIncoming, firstOutgoing);
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				const url = fetchMock.mock.calls[1][0] as string;
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				const request = fetchMock.mock.calls[1][1] as Request;
 				expect(url).toEqual(`/gateway/api/graphql`);
 				const requestBodyJson = await new Response(request.body).json();

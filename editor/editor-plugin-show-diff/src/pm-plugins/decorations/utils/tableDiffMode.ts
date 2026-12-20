@@ -31,6 +31,7 @@ export const getTableDiffMode = ({
 	}
 	if (
 		topLevelNodes.length === 1 &&
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		topLevelNodes[0].type.name === 'table' &&
 		slice.openStart === 0 &&
 		slice.openEnd === 0

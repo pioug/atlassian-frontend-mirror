@@ -85,27 +85,40 @@ export const mergeOverlappingByNewDocRange = (changes: Change[]): Change[] => {
 	let current = { ...sorted[0] };
 	for (let i = 1; i < sorted.length; i++) {
 		const next = sorted[i];
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const bOverlaps = next.fromB <= current.toB;
 		// A ranges may be unioned only if they touch, or if either side contributes no A content.
 		const aMergeable =
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			isPureInsertion(current) ||
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			isPureInsertion(next) ||
+			// @ts-expect-error TS2345, TS18048: current noUncheckedIndexedAccess diagnostic.
 			rangesOverlap(current.fromA, current.toA, next.fromA, next.toA) ||
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			next.fromA <= current.toA; // adjacency (sorted by B, A usually monotonic)
 		if (bOverlaps && aMergeable) {
 			current = {
+				// @ts-expect-error TS2345, TS18048: current noUncheckedIndexedAccess diagnostic.
 				fromA: Math.min(current.fromA, next.fromA),
+				// @ts-expect-error TS2345, TS18048: current noUncheckedIndexedAccess diagnostic.
 				toA: Math.max(current.toA, next.toA),
+				// @ts-expect-error TS2345, TS18048: current noUncheckedIndexedAccess diagnostic.
 				fromB: Math.min(current.fromB, next.fromB),
+				// @ts-expect-error TS2345, TS18048: current noUncheckedIndexedAccess diagnostic.
 				toB: Math.max(current.toB, next.toB),
+				// @ts-expect-error TS2488, TS18048: current noUncheckedIndexedAccess diagnostic.
 				deleted: [...current.deleted, ...next.deleted],
+				// @ts-expect-error TS2488, TS18048: current noUncheckedIndexedAccess diagnostic.
 				inserted: [...current.inserted, ...next.inserted],
 			};
 		} else {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			merged.push(current);
 			current = { ...next };
 		}
 	}
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	merged.push(current);
 	return merged;
 };

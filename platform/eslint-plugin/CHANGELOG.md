@@ -1,5 +1,12 @@
 # @atlaskit/eslint-plugin-platform
 
+## 6.3.1
+
+### Patch Changes
+
+- [`c7912e208d81b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c7912e208d81b) -
+  Enable noUncheckedIndexedAccess and suppress newly reported TypeScript errors.
+
 ## 6.3.0
 
 ### Minor Changes

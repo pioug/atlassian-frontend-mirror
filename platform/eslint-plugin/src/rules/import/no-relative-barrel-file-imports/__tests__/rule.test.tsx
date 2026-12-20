@@ -78,6 +78,7 @@ function tabindent(strings: TemplateStringsArray, ...values: unknown[]): string 
 		.map((line) => {
 			const match = line.match(/^( +)/);
 			if (match) {
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				const spaces = match[1].length;
 				const tabs = Math.floor(spaces / 2);
 				return '\t'.repeat(tabs) + line.slice(spaces);

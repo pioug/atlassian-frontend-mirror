@@ -154,10 +154,15 @@ it('should display a list of reaction tabs', async () => {
 	const elements = queryAllByRole('tab');
 	expect(elements).toHaveLength(5);
 
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	expect(elements[0].id).toBe('reactions-dialog-tabs-0');
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	expect(elements[1].id).toBe('reactions-dialog-tabs-1');
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	expect(elements[2].id).toBe('reactions-dialog-tabs-2');
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	expect(elements[3].id).toBe('reactions-dialog-tabs-3');
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	expect(elements[4].id).toBe('reactions-dialog-tabs-4');
 });
 
@@ -171,13 +176,17 @@ it('should display an emoji and count for each tab in the reaction list', async 
 
 	// check two elements
 	expect(
+		// @ts-expect-error - TS2345 - Argument type is not assignable.
 		within(elements[0]).getByRole('img', { name: 'Change emoji, currently shower' }),
 	).toBeDefined();
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	expect(within(elements[0]).getByText('10')).toBeDefined();
 
 	expect(
+		// @ts-expect-error - TS2345 - Argument type is not assignable.
 		within(elements[1]).getByRole('img', { name: 'Change emoji, currently bathtub' }),
 	).toBeDefined();
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	expect(within(elements[1]).getByText('10')).toBeDefined();
 });
 
@@ -187,16 +196,22 @@ it('should alphabetically sort users for the selected reaction', async () => {
 	const names = queryAllByText(/\w*\s\w*-test/);
 
 	expect(names).toHaveLength(5);
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	expect(names[0].textContent).toBe('Ada Lovelace-test');
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	expect(names[1].textContent).toBe('Bette Davis-test');
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	expect(names[2].textContent).toBe('Harper Lee-test');
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	expect(names[3].textContent).toBe('Lucy Liu-test');
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	expect(names[4].textContent).toBe('Zebra Zebra-test');
 });
 
 it('shows the agent and person names in the reaction dialog', async () => {
 	await renderReactionsDialog({
 		reactions: [
+			// @ts-expect-error - TS2322 - Type is not assignable.
 			{
 				...reactionsData[0],
 				users: [
@@ -224,6 +239,7 @@ it('should fire handleSelectReaction when a reaction is selected', async () => {
 
 	const elements = queryAllByRole('tab');
 
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	await user.click(elements[1]);
 
 	expect(spy).toHaveBeenCalled();
@@ -391,6 +407,7 @@ it('fills the agent description with a skeleton while the full label loads', asy
 			{
 				...reactionsData[0],
 				users: [
+					// @ts-expect-error - TS2322/TS2532 - Multiple new diagnostics on this line: TS2322, TS2532.
 					{ ...reactionsData[0].users[0], agent: { name: 'External agent', isLoading: true } },
 				],
 			},

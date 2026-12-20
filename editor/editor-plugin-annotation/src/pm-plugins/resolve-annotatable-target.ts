@@ -25,8 +25,10 @@ export const resolveAnnotatableTargetFromLocalId = (
 
 	const annotationMarkType = state.schema.marks.annotation;
 	const nodeAcceptsAnnotation = (node: Node): boolean =>
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		node.type.allowsMarkType(annotationMarkType) || isSupportedBlockNode(node, supportedBlockNodes);
 
+	// @ts-expect-error TS2339: current noUncheckedIndexedAccess diagnostic.
 	const { node, pos } = matches[0];
 
 	if (nodeAcceptsAnnotation(node)) {

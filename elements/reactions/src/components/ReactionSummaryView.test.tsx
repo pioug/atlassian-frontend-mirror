@@ -39,9 +39,13 @@ jest.mock('../hooks/useDelayedState', () => ({
 }));
 
 const reactions: ReactionSummary[] = [
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	getReactionSummary(DefaultReactions[0].shortName, 5, false),
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	getReactionSummary(DefaultReactions[1].shortName, 4, true),
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	getReactionSummary(DefaultReactions[2].shortName, 3, false),
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	getReactionSummary(DefaultReactions[3].shortName, 10, true),
 ];
 
@@ -95,6 +99,7 @@ describe.each([
 		const reactionButtons = await screen.findAllByTestId(RENDER_REACTION_TESTID);
 		expect(reactionButtons.length).toEqual(reactions.length);
 
+		// @ts-expect-error - TS2345 - Argument type is not assignable.
 		await userEvent.click(reactionButtons[0]);
 		expect(onReactionClickMock).toHaveBeenCalled();
 
@@ -115,9 +120,11 @@ describe.each([
 		const reactionButtons = await screen.findAllByTestId(RENDER_REACTION_TESTID);
 		expect(reactionButtons.length).toEqual(reactions.length);
 
+		// @ts-expect-error - TS2345 - Argument type is not assignable.
 		await userEvent.hover(reactionButtons[0]);
 		expect(onReactionMouseEnterMock).toHaveBeenCalled();
 
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		reactionButtons[0].focus();
 		expect(onReactionFocusedMock).toHaveBeenCalled();
 
@@ -137,11 +144,13 @@ describe.each([
 
 		const reactionButtons = await screen.findAllByTestId(RENDER_REACTION_TESTID);
 		expect(reactionButtons.length).toEqual(reactions.length);
+		// @ts-expect-error - TS2345 - Argument type is not assignable.
 		await userEvent.hover(reactionButtons[3]);
 
 		const labelRegex = /and \d+ others/i;
 		const dialogEntrypoints = await screen.findAllByText(labelRegex);
 		expect(dialogEntrypoints.length).toBeGreaterThan(0);
+		// @ts-expect-error - TS2345 - Argument type is not assignable.
 		await userEvent.click(dialogEntrypoints[0]);
 
 		expect(mockHandleOpenReactionsDialog).toHaveBeenCalled();

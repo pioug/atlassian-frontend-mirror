@@ -19,6 +19,7 @@ export function batchByKey<T>(
 	return (key: string, ...args: T[]) => {
 		if (!calls[key]) {
 			window.setTimeout(() => {
+				// @ts-expect-error - TS2345 - Argument type is not assignable.
 				callback(key, calls[key]);
 				delete calls[key];
 			});

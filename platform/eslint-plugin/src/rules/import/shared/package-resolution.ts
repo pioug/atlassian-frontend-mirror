@@ -161,6 +161,7 @@ export function parsePackageExports({
 				// Handle conditional exports like { "import": "./...", "require": "./..." }
 				// Prefer "import" or "default" or first available
 				const condExports = exportValue as Record<string, string>;
+				// @ts-expect-error - TS2322 - Type is not assignable.
 				resolvedPath =
 					condExports['import'] || condExports['default'] || Object.values(condExports)[0];
 			}
@@ -226,6 +227,7 @@ function pickBestMatch(
 	exportsMap: Map<string, string>,
 ): ExportMatchResult {
 	if (candidates.length === 1) {
+		// @ts-expect-error - TS2322 - Type is not assignable.
 		return candidates[0];
 	}
 
@@ -235,10 +237,12 @@ function pickBestMatch(
 		return resolved && isInEntryPointsFolder(resolved) && isKebabCaseExportKey(c.exportPath);
 	});
 	if (entryPointKebab.length > 0) {
+		// @ts-expect-error - TS2322 - Type is not assignable.
 		return entryPointKebab[0];
 	}
 
 	// Fall back to the first candidate (preserves previous behaviour).
+	// @ts-expect-error - TS2322 - Type is not assignable.
 	return candidates[0];
 }
 
@@ -458,6 +462,7 @@ export function extractPackageNameFromImport(
 		return null;
 	}
 	return {
+		// @ts-expect-error - TS2322 - Type is not assignable.
 		packageName: match[1],
 		subPath: match[2] || '',
 	};

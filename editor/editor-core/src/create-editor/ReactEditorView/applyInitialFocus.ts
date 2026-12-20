@@ -471,6 +471,7 @@ const findNodeByLocalId = (doc: PMNode, localId: string): { node: PMNode; pos: n
 		}
 		return true;
 	});
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return matches.length === 1 ? matches[0] : null;
 };
 
@@ -520,6 +521,7 @@ const findTextInNode = (
 	const segments = getTextSegments(node, nodePos);
 	const segment =
 		segments.filter((candidate) => candidate.textStart <= nearest).pop() ?? segments[0];
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	return segment.pos + (nearest - segment.textStart);
 };
 

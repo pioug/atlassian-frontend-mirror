@@ -154,6 +154,7 @@ describe('constants', () => {
 
 		it('keeps every dense heading height below its scaled counterpart', () => {
 			denseHeights.forEach((denseHeight, index) => {
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				expect(denseHeight).toBeLessThan(scaledHeights[index]);
 			});
 		});

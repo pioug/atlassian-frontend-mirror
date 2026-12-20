@@ -8,6 +8,7 @@ import { tableNodeTypes } from './table-node-types';
 function rowIsHeader(map: TableMap, table: PMNode, row: number): boolean {
 	const headerCell = tableNodeTypes(table.type.schema).header_cell;
 	for (let col = 0; col < map.width; col++) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const cell = table.nodeAt(map.map[col + row * map.width]);
 		if (cell && cell.type !== headerCell) {
 			return false;
@@ -35,12 +36,14 @@ export function addRow(
 		// Covered by a rowspan cell
 		if (row > 0 && row < map.height && map.map[index] === map.map[index - map.width]) {
 			const pos = map.map[index];
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const node = table.nodeAt(pos);
 			if (!node) {
 				throw new Error(`addRow: node not found at pos ${pos}`);
 			}
 
 			const { attrs } = node;
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			tr.setNodeMarkup(tableStart + pos, undefined, {
 				...attrs,
 				rowspan: attrs.rowspan + 1,
@@ -51,9 +54,11 @@ export function addRow(
 			let attrs: CellAttributes = {};
 
 			if (refRow == null) {
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type = tableNodeTypes(table.type.schema).cell;
 			} else {
 				const mappedPos = map.map[index + refRow * map.width];
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				const cell = table.nodeAt(mappedPos);
 				if (!cell) {
 					throw new Error(`addRow: invalid node at mapped pos ${mappedPos}`);
@@ -69,6 +74,7 @@ export function addRow(
 		}
 	}
 	const rowType = tableNodeTypes(table.type.schema).row;
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	const rowCells = rowType.create(null, cells);
 	tr.insert(rowPos, rowCells);
 

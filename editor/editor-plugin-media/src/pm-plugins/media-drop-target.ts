@@ -52,6 +52,7 @@ export const findMediaDropPosition = (
 	const slices = Array.from(insertionTypes).flatMap((insertionType) => {
 		let node: PMNode;
 		if (insertionType === 'inline') {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			node = schema.nodes.mediaInline.create();
 		} else {
 			const container =
@@ -149,6 +150,7 @@ export const findMediaDropReplacement = (
 		!view.editable ||
 		view.dragging ||
 		fileTypes.length !== 1 ||
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		!fileTypes[0].startsWith('image/')
 	) {
 		return;

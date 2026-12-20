@@ -8,6 +8,7 @@ export function parseXMPMetaData(xmpMetaData: string): ImageMetaDataTags {
 			const match = tag.match(/<(tiff|exif):([^>]+)>([^<]+)/i);
 			if (match) {
 				const name = match[2];
+				// @ts-expect-error - TS2538 - Type 'undefined' cannot be used as an index type.
 				metadata[name] = match[3];
 			}
 		});

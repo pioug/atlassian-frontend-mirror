@@ -17,6 +17,7 @@ export const insideBlockNode = (path: Node[], schema: Schema): boolean => {
 	} = schema;
 	const blockNodeNames = [expand, nestedExpand, layoutColumn]
 		.filter((node) => Boolean(node))
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		.map((node) => node.name);
 
 	return path && path.some((n) => n.type && blockNodeNames.indexOf(n.type.name) > -1);

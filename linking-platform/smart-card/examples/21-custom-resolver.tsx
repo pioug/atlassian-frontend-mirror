@@ -38,7 +38,9 @@ export default (): React.JSX.Element => (
 				<h2>
 					These card <em>DO NOT</em> use an custom resolver.
 				</h2>
+				{/* @ts-expect-error - TS2532 - Object is possibly undefined. */}
 				{urlWithCard(urlsJSON[0].url)}
+				{/* @ts-expect-error - TS2532 - Object is possibly undefined. */}
 				{urlWithCard(urlsJSON[1].url)}
 			</Provider>
 			<Provider client={clientWithResolver}>
@@ -49,7 +51,9 @@ export default (): React.JSX.Element => (
 					Notice how the same URLs resolve to different things, since we've intercepted the requests
 					using a custom resolver.
 				</p>
+				{/* @ts-expect-error - TS2532 - Object is possibly undefined. */}
 				{urlWithCard(urlsJSON[0].url)}
+				{/* @ts-expect-error - TS2532 - Object is possibly undefined. */}
 				{urlWithCard(urlsJSON[1].url)}
 			</Provider>
 		</Stack>

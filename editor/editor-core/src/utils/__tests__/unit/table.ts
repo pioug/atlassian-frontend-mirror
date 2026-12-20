@@ -28,6 +28,7 @@ const editorFactory = (doc: DocBuilder) => {
 			.add(tablesPlugin),
 	});
 	const { state } = editor.editorView;
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const pos = state.doc.resolve(editor.refs['<>']);
 	return { schema: state.schema, pos };
 };
@@ -89,6 +90,7 @@ describe('isPositionNearTableRow()', () => {
 		});
 		it('return false when tableRow is not in the schema', () => {
 			const { state } = editor.editorView;
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			const pos = state.doc.resolve(editor.refs['<>']);
 			const actual = isPositionNearTableRow(pos, state.schema, 'before');
 			expect(actual).toBe(false);

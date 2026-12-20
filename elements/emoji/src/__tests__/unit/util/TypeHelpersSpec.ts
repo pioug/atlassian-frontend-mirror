@@ -761,13 +761,16 @@ describe('isMessagesKey', () => {
 	it('matches keys case-sensitively', () => {
 		const [key] = Object.keys(messages);
 
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		expect(isMessagesKey(key.toUpperCase())).toBe(false);
 	});
 
 	it('does not match a message id or default message in place of its key', () => {
 		const [key] = Object.keys(messages) as (keyof typeof messages)[];
 
+		// @ts-expect-error - TS2538 - Value may be undefined.
 		expect(isMessagesKey(messages[key].id)).toBe(false);
+		// @ts-expect-error - TS2538 - Value may be undefined.
 		expect(isMessagesKey(messages[key].defaultMessage)).toBe(false);
 	});
 

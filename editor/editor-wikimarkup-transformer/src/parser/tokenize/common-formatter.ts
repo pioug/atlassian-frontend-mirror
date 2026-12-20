@@ -133,6 +133,7 @@ export function commonFormatter(
 				 * If the closing symbol has an empty space before it,
 				 * it's not a valid formatter
 				 */
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				if (buffer.length > 0 && buffer[buffer.length - 1].endsWith(' ')) {
 					return fallback(input, position, openingSymbolLength);
 				}

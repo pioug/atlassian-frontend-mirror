@@ -248,6 +248,7 @@ export const getToolbarConfig =
 					const cardActions = pluginInjectionApi?.card?.actions;
 					const startingToolbarItems = cardActions?.getStartingToolbarItems(
 						intl,
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						link,
 						editInsertedLink(editorAnalyticsApi),
 						metadata,
@@ -279,6 +280,7 @@ export const getToolbarConfig =
 						title: labelOpenLink,
 						icon: LinkExternalIcon,
 						className: 'hyperlink-open-link',
+						// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 						metadata: metadata,
 						tabIndex: null,
 					};
@@ -295,6 +297,7 @@ export const getToolbarConfig =
 						tabIndex: null,
 					};
 
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					const items: Array<FloatingToolbarItem<Command>> = [
 						...startingToolbarItems,
 						unlinkButton,
@@ -315,6 +318,7 @@ export const getToolbarConfig =
 								},
 							],
 						},
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						...(cardActions?.getEndingToolbarItems(intl, link) ?? []),
 					];
 

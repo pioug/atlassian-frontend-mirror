@@ -22,12 +22,15 @@ export const isInsideTaskOrDecisionItem = (state: EditorState): boolean => {
 	if (blockTaskItem) {
 		return Boolean(
 			findParentNodeOfTypeClosestToPos(state.selection.$from, [
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				decisionItem,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				taskItem,
 				blockTaskItem,
 			]),
 		);
 	}
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return hasParentNodeOfType([decisionItem, taskItem, blockTaskItem])(state.selection);
 };
 
@@ -43,11 +46,13 @@ export const isActionOrDecisionItem = (node: Node): boolean => {
 
 export const isInsideTask = (state: EditorState): boolean => {
 	const { taskItem, blockTaskItem } = state.schema.nodes;
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return hasParentNodeOfType([taskItem, blockTaskItem])(state.selection);
 };
 
 export const isInsideDecision = (state: EditorState): boolean => {
 	const { decisionItem } = state.schema.nodes;
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return hasParentNodeOfType([decisionItem])(state.selection);
 };
 
@@ -160,6 +165,7 @@ export const getCurrentIndentLevel = (selection: Selection): number | null => {
 		return null;
 	}
 
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	if (hasParentNodeOfType([blockTaskItem])(selection)) {
 		const blockTaskItemNode = findFarthestParentNode((node) => node.type === blockTaskItem)($from);
 		if (blockTaskItemNode) {
@@ -271,6 +277,7 @@ export function getTaskItemDataAtPos(view: EditorView):
 	const { $from } = selection;
 
 	const { taskItem, blockTaskItem } = schema.nodes;
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	const maybeTask = findParentNodeOfTypeClosestToPos($from, [taskItem, blockTaskItem]);
 
 	// current selection has to be inside taskitem
@@ -328,7 +335,9 @@ export function getCurrentTaskItemIndex(
 	const $fromPos = state.selection.$from;
 	const allTaskItemNodes = allTaskItems.map((nodeData) => nodeData.node);
 	const currentTaskItem = findParentNodeOfTypeClosestToPos($fromPos, [
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		taskItem,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		blockTaskItem,
 	])?.node;
 
@@ -372,7 +381,9 @@ export function getTaskItemDataToFocus(
 	const taskItemToFocus = allTaskItems[indexOfTaskItemToFocus];
 
 	return {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		pos: taskItemToFocus.pos,
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		localId: taskItemToFocus.node.attrs.localId,
 	};
 }

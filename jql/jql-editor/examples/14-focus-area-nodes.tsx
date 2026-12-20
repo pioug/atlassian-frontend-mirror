@@ -52,6 +52,7 @@ const autocompleteProvider: AutocompleteProvider = {
 const onHydrate = async (): Promise<HydratedValues> => ({ focusArea: focusAreas });
 
 const onHydrateWithoutName = async (): Promise<HydratedValues> => ({
+	// @ts-expect-error - TS2322 - Type '{ id?: string | undefined; type?: "focusArea" | undefined; name: string; }' is not assignable to type 'HydratedValue'.
 	focusArea: [{ ...focusAreas[0], name: '' }],
 });
 
@@ -94,6 +95,7 @@ export default (): React.JSX.Element | null => {
 			<JQLEditor
 				analyticsSource="my-app"
 				autocompleteProvider={autocompleteProvider}
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				query={`focusArea = "${focusAreas[0].id}"`}
 				locale="en"
 				enableRichInlineNodes
@@ -105,6 +107,7 @@ export default (): React.JSX.Element | null => {
 			<JQLEditor
 				analyticsSource="my-app"
 				autocompleteProvider={autocompleteProvider}
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				query={`focusArea = "${focusAreas[0].id}"`}
 				locale="en"
 				enableRichInlineNodes
@@ -116,6 +119,7 @@ export default (): React.JSX.Element | null => {
 			<JQLEditor
 				analyticsSource="my-app"
 				autocompleteProvider={autocompleteProvider}
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				query={`focusArea = "${focusAreas[0].id}"`}
 				locale="en"
 				enableRichInlineNodes

@@ -60,6 +60,7 @@ function MiniEditor(props: {
 	trigger: 'click' | 'hover' | 'hover-click';
 	numActions: number;
 }) {
+	// @ts-expect-error - TS2345 - Argument of type 'OptionType | undefined' is not assignable to parameter of type 'OptionType | (() => OptionType)'.
 	const [value, setValue] = useState<OptionType>(selectOptions[0]);
 
 	const onConfirm = (value: ValueType<OptionType>) => {

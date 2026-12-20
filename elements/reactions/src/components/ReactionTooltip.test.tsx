@@ -153,12 +153,19 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 
 		const items = usersListWrapper.querySelectorAll('li');
 		expect(items.length).toEqual(TOOLTIP_USERS_LIMIT + 2);
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(items[0].textContent).toEqual('emoji name');
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(items[1].textContent).toEqual('User 1');
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(items[2].textContent).toEqual('User 2');
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(items[3].textContent).toEqual('User 3');
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(items[4].textContent).toEqual('User 4');
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(items[5].textContent).toEqual('User 5');
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(items[6].textContent).toEqual('and 2 others');
 	});
 
@@ -187,8 +194,11 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 		it('should not render an empty footer item', async () => {
 			const items = await renderWithTwoUsers();
 			expect(items.length).toEqual(3);
+			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			expect(items[0].textContent).toEqual('emoji name');
+			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			expect(items[1].textContent).toEqual('User 1');
+			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			expect(items[2].textContent).toEqual('User 2');
 		});
 	});
@@ -240,9 +250,13 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 		expect(usersListWrapper).toBeInTheDocument();
 		const items = usersListWrapper.querySelectorAll('li');
 		expect(items.length).toEqual(4);
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(items[0].textContent).toEqual('emoji name');
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(items[1].textContent).toEqual('User 1');
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(items[2].textContent).toEqual('User 2');
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(items[3].textContent).toEqual('and 5 others');
 	});
 
@@ -261,7 +275,9 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 		expect(usersListWrapper).toBeInTheDocument();
 		const items = usersListWrapper.querySelectorAll('li');
 		expect(items.length).toEqual(TOOLTIP_USERS_LIMIT + 1);
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(items[0].textContent).toEqual('User 1');
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(items[5].textContent).toEqual('and 2 others');
 	});
 
@@ -289,6 +305,7 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 		const dialogEntrypoints = screen.getAllByText('and 2 others');
 		const dialogEntrypoint = dialogEntrypoints[0];
 
+		// @ts-expect-error - TS2345 - Argument type is not assignable.
 		await userEvent.click(dialogEntrypoint);
 
 		expect(mockDismissTooltip).toHaveBeenCalled();

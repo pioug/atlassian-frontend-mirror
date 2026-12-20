@@ -649,8 +649,10 @@ export class MediaStore implements MediaApi {
 			const key = JSON.stringify(resolvedAuth);
 			const group = groups.get(key);
 			if (group) {
+				// @ts-expect-error - TS2345 - TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
 				group.ids.push(ids[index]);
 			} else {
+				// @ts-expect-error - TS2322 - TS2322: Type 'string | undefined' is not assignable to type 'string'.
 				groups.set(key, { auth: resolvedAuth, ids: [ids[index]] });
 			}
 		});

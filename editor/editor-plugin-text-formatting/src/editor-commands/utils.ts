@@ -61,8 +61,10 @@ const marksArePresent = (state: EditorState) => {
 			const { $from, empty } = state.selection;
 			const { marks } = state.schema;
 			if (empty) {
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				return !!marks[mark].isInSet(state.storedMarks || $from.marks());
 			}
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			return anyMarkActive(state, marks[mark]);
 		}
 		return false;

@@ -92,10 +92,12 @@ export function setHeading(
 				// We need to recalculate positions after the lift operation
 				const newFrom = tr.mapping.map($from.pos);
 				const newTo = tr.mapping.map($to.pos);
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				tr.setBlockType(newFrom, newTo, schema.nodes.heading, {
 					level,
 				});
 			} else {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				tr.setBlockType($from.pos, $to.pos, schema.nodes.heading, {
 					level,
 				});
@@ -110,6 +112,7 @@ export function setHeading(
 			const allowedBlocks = [schema.nodes.paragraph, schema.nodes.heading];
 			if (selection instanceof CellSelection) {
 				selection.forEachCell((cell, pos) => {
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					createToggleBlockMarkOnRangeNext(fontSize, () => false, allowedBlocks)(
 						pos,
 						pos + cell.nodeSize,
@@ -118,6 +121,7 @@ export function setHeading(
 				});
 			} else {
 				const expandedRange = getSelectionRangeExpandedToLists(tr);
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				createToggleBlockMarkOnRangeNext(fontSize, () => false, allowedBlocks)(
 					expandedRange.from,
 					expandedRange.to,
@@ -175,6 +179,7 @@ export function setSmallText(fromBlockQuote?: boolean): EditorCommand {
 		const applySmallFontSize = createToggleBlockMarkOnRangeNext(
 			fontSize,
 			() => ({ fontSize: 'small' }),
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			[paragraph],
 		);
 
@@ -191,6 +196,7 @@ export function setSmallText(fromBlockQuote?: boolean): EditorCommand {
 			}
 			const from = tr.mapping.map($from.pos);
 			const to = tr.mapping.map($to.pos);
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			tr.setBlockType(from, to, paragraph);
 			applySmallFontSize(from, to, tr);
 		} else if (selection instanceof CellSelection) {
@@ -198,11 +204,13 @@ export function setSmallText(fromBlockQuote?: boolean): EditorCommand {
 			selection.forEachCell((cell, pos) => {
 				const from = tr.mapping.slice(mapFrom).map(pos);
 				const to = from + cell.nodeSize;
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				tr.setBlockType(from, to, paragraph);
 				convertTaskItemsToBlockTaskItems(tr, from, to);
 				applySmallFontSize(from, to, tr);
 			});
 		} else {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			tr.setBlockType(selection.from, selection.to, paragraph);
 			const expandedRange = getSelectionRangeExpandedToLists(tr);
 			convertTaskItemsToBlockTaskItems(tr, expandedRange.from, expandedRange.to);
@@ -264,8 +272,10 @@ export function setNormalText(fromBlockQuote?: boolean): EditorCommand {
 
 				const newFrom = tr.mapping.map($from.pos);
 				const newTo = tr.mapping.map($to.pos);
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				tr.setBlockType(newFrom, newTo, schema.nodes.paragraph, {});
 			} else {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				tr.setBlockType($from.pos, $to.pos, schema.nodes.paragraph);
 			}
 		});
@@ -275,6 +285,7 @@ export function setNormalText(fromBlockQuote?: boolean): EditorCommand {
 		if (fontSize) {
 			if (selection instanceof CellSelection) {
 				selection.forEachCell((cell, pos) => {
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					createToggleBlockMarkOnRangeNext(fontSize, () => false, [schema.nodes.paragraph])(
 						pos,
 						pos + cell.nodeSize,
@@ -283,6 +294,7 @@ export function setNormalText(fromBlockQuote?: boolean): EditorCommand {
 				});
 			} else {
 				const expandedRange = getSelectionRangeExpandedToLists(tr);
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				createToggleBlockMarkOnRangeNext(fontSize, () => false, [schema.nodes.paragraph])(
 					expandedRange.from,
 					expandedRange.to,
@@ -321,6 +333,7 @@ export function clearFormatting(
 					}
 
 					if (tr.doc.rangeHasMark(pos, pos + node.nodeSize, markType)) {
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						formattingCleared.push(formatTypes[mark]);
 						tr.removeMark(pos, pos + node.nodeSize, markType);
 					}
@@ -328,6 +341,7 @@ export function clearFormatting(
 					return false;
 				});
 			} else if (tr.doc.rangeHasMark(from, to, markType)) {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				formattingCleared.push(formatTypes[mark]);
 				tr.removeMark(from, to, markType);
 			}
@@ -343,6 +357,7 @@ export function clearFormatting(
 					clearNodeFormattingOnSelection(
 						schema,
 						tr,
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						formattedNodeType,
 						nodeName,
 						formattingCleared,
@@ -355,6 +370,7 @@ export function clearFormatting(
 					clearNodeFormattingOnSelection(
 						schema,
 						tr,
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						formattedNodeType,
 						nodeName,
 						formattingCleared,
@@ -509,6 +525,7 @@ export function insertBlockQuoteWithAnalyticsCommand(
 			},
 		})(tr);
 
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		return wrapSelectionInBlockType(nodes.blockquote)({ tr });
 	});
 }

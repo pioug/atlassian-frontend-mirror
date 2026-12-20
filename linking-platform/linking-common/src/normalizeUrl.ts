@@ -42,9 +42,12 @@ const getLinkMatch = (str?: string): Match | null => {
 
 	return match &&
 		match.length > 0 &&
+		// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 		match[0].index === 0 &&
+		// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 		match[0].lastIndex === str.trim().length
-		? match[0]
+		? // @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
+			match[0]
 		: null;
 };
 

@@ -31,6 +31,7 @@ const parseTemplateLiteral = (templateLiteral: TemplateLiteral, context: Rule.Ru
 	let propertyValues: string[] = [];
 	for (let i = 0; i < expressions.length || i < quasis.length; i++) {
 		if (i < quasis.length) {
+			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			const cookedQuasi = quasis[i].value.cooked;
 			if (cookedQuasi) {
 				const splitQuasis = cookedQuasi.split(' ');
@@ -114,6 +115,7 @@ const expandSpacingProperties = ({
 	propertyShorthand,
 }: ExpandSpacingPropertiesType) => {
 	const [top, right = top, bottom = top, left = right] = propertyValues;
+	// @ts-expect-error - TS2322 - Type is not assignable.
 	const spacing: string[] = [top, right, bottom, left];
 
 	const fixes: Rule.Fix[] = [];

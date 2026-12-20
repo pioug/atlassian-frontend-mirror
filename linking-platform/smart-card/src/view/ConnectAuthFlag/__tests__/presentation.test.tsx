@@ -110,6 +110,7 @@ describe('Connect flag presentation', () => {
 		);
 		expect(trigger).toHaveFocus();
 
+		// @ts-expect-error - TS2488 - Value must be iterable.
 		const [[firstAttempt]] = onStart.mock.calls;
 		act(() => firstAttempt.handleAuthFailure());
 		const failed = await findReplacementFlag(flag, 'Google Drive isn’t connected yet');
@@ -118,6 +119,7 @@ describe('Connect flag presentation', () => {
 		const pending = await findReplacementFlag(failed, 'Finish connecting Google Drive');
 		expect(within(pending).getByRole('button', { name: 'Continue to Google Drive' })).toBeVisible();
 
+		// @ts-expect-error - TS2488 - Value must be iterable.
 		const [[retryAttempt]] = onRetry.mock.calls;
 		expect(retryAttempt).not.toBe(firstAttempt);
 		act(() => {
@@ -145,6 +147,7 @@ describe('Connect flag presentation', () => {
 			const connect = screen.getByRole('button', { name: 'Connect' });
 			await user.click(connect);
 			const pending = await screen.findByTestId('connect-auth-flag');
+			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			act(() => onStart.mock.calls[0][0].handleAuthFailure());
 			const failed = await findReplacementFlag(pending, 'Google Drive isn’t connected yet');
 			expect(connect).toHaveFocus();
@@ -208,6 +211,7 @@ describe('Connect flag presentation', () => {
 			};
 			return {
 				flag,
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				firstAttempt: onStart.mock.calls[0][0],
 				changeHost: (createConnectAuthFlagRegistration: typeof nativeRenderer) =>
 					rerender(card(false, { createConnectAuthFlagRegistration })),
@@ -250,6 +254,7 @@ describe('Connect flag presentation', () => {
 			act(() => firstAttempt.handleAuthFailure());
 			const failed = await findReplacementFlag(flag, 'Google Drive isn’t connected yet');
 			if (stack === 'native') {
+				// @ts-expect-error - TS2488 - Value must be iterable.
 				const [[pendingRequest]] = nativeRenderer.mock.calls;
 				expect(nativeRenderer.mock.lastCall?.[0].smartLinkFlagId).not.toBe(
 					pendingRequest.smartLinkFlagId,
@@ -259,10 +264,12 @@ describe('Connect flag presentation', () => {
 			}
 			await user.click(within(failed).getByRole('button', { name: 'Connect Google Drive' }));
 			const pending = await findReplacementFlag(failed, 'Sign in to Google Drive');
+			// @ts-expect-error - TS2488 - Value must be iterable.
 			const [[retryAttempt]] = onRetry.mock.calls;
 			act(() => expect(firstAttempt.handleAuthSuccess()).toBe(true));
 			await user.click(within(pending).getByRole('button', { name: 'Continue to Google Drive' }));
 			expect(onRetry).toHaveBeenCalledTimes(2);
+			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			const continuedAttempt = onRetry.mock.calls[1][0];
 			expect(continuedAttempt).not.toBe(retryAttempt);
 			act(() => retryAttempt.handleAuthFailure());
@@ -347,6 +354,7 @@ describe('Connect flag presentation', () => {
 			const trigger = screen.getByRole('button', { name: 'Connect' });
 			await user.click(trigger);
 			await waitFor(() => expect(register).toHaveBeenCalled());
+			// @ts-expect-error - TS2488 - Value must be iterable.
 			const [[request]] = register.mock.calls;
 			if (ended === 'dismissed') {
 				act(() => request.releasePrompt());

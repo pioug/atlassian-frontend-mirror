@@ -98,6 +98,7 @@ const headingPluginOptions = (
 			keyshortcut,
 			icon: () => <IconHeading level={level} />,
 			action(insert: QuickInsertActionInsert, state: EditorState) {
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				const tr = insert(state.schema.nodes.heading.createChecked({ level }));
 				editorAnalyticsApi?.attachAnalyticsEvent({
 					action: ACTION.FORMATTED,
@@ -136,8 +137,10 @@ const blockquotePluginOptions = (
 			icon: () => <IconQuote />,
 			action(insert, state) {
 				const tr = insert(
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					state.schema.nodes.blockquote.createChecked(
 						{},
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						state.schema.nodes.paragraph.createChecked(),
 					),
 				);

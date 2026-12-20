@@ -38,18 +38,22 @@ export const fetchAppVendorsInBatches = async (
 		while (nextBatch < batches.length) {
 			const batch = batches[nextBatch++];
 			if (!shouldContinue()) {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				onBatch(batch, { status: 'skipped' });
 				continue;
 			}
 			// Only the request is caught, so a batch is never reported twice.
 			let names: Map<string, string | null>;
 			try {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				names = await fetchAppVendors(batch);
 			} catch (error) {
 				const isBlocking = error instanceof AppVendorRequestError && error.isBlocking;
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				onBatch(batch, { error, isBlocking, status: 'rejected' });
 				continue;
 			}
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			onBatch(batch, { names, status: 'fulfilled' });
 		}
 	};

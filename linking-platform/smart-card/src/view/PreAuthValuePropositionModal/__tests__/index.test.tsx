@@ -662,6 +662,7 @@ describe('PreAuthValuePropositionModal', () => {
 			renderModalHost();
 			await waitFor(() => expect(mockRecordShow).toHaveBeenCalledTimes(1));
 			await act(async () => {
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				await host.plugin.stopMessage(start.mock.calls[0][0]);
 			});
 			expect(screen.queryByTestId('pre-auth-value-proposition-modal')).not.toBeInTheDocument();

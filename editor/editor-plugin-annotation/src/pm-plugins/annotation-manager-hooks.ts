@@ -159,11 +159,13 @@ export const startDraft =
 				};
 			}
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const from = decorations[0].from;
 			const targetElement = domRefFromPos(editorView, from);
 			const inlineNodeTypes =
 				getRangeInlineNodeNames({
 					doc: editorView.state.doc,
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					pos: { from, to: decorations[decorations.length - 1].to },
 				}) ?? [];
 			const targetNodeType = target.node.type.name;
@@ -207,11 +209,13 @@ export const startDraft =
 			};
 		}
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		const from = decorations[0].from;
 		const targetElement = domRefFromPos(editorView, from);
 		const inlineNodeTypes =
 			getRangeInlineNodeNames({
 				doc: editorView.state.doc,
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				pos: { from, to: decorations[decorations.length - 1].to },
 			}) ?? [];
 
@@ -290,6 +294,7 @@ export const applyDraft =
 			};
 		}
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		const from = decorations[0].from;
 
 		createAnnotation(options.editorAnalyticsAPI, options.api)(
@@ -346,11 +351,13 @@ export const getDraft =
 			};
 		}
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		const from = decorations[0].from;
 		const targetElement = domRefFromPos(editorView, from);
 		const inlineNodeTypes =
 			getRangeInlineNodeNames({
 				doc: editorView.state.doc,
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				pos: { from, to: decorations[decorations.length - 1].to },
 			}) ?? [];
 

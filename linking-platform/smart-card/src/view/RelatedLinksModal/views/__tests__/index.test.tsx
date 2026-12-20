@@ -140,6 +140,7 @@ describe('RelatedLinksModal views', () => {
 			});
 
 			const [incomingLink, outgoingLink] = await screen.findAllByTestId('smart-element-link');
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			await userEvent.click(incomingLink);
 			await waitFor(() =>
 				expect(onEvent).toBeFiredWithAnalyticEventOnce({
@@ -157,6 +158,7 @@ describe('RelatedLinksModal views', () => {
 			);
 
 			onEvent.mockClear();
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			await userEvent.click(outgoingLink);
 			await waitFor(() =>
 				expect(onEvent).toBeFiredWithAnalyticEventOnce({

@@ -308,14 +308,17 @@ function resolveImportContextFromModulePath({
 	}
 
 	const packageName = packageNameMatch[1];
+	// @ts-expect-error - TS18048 - Value is possibly undefined.
 	const subPath = importPath.slice(packageName.length); // e.g., "" or "/controllers/analytics"
 
 	// Stage 1 preserves deprecated shims. Enforce direct consumer imports only after Stage 2.
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	if (!migratePendingConsumers && isAwaitingConsumerMigration(packageName)) {
 		return null;
 	}
 
 	// Find the package (resolution is not constrained by applyToImportsFrom)
+	// @ts-expect-error - TS2322 - Type is not assignable.
 	const packageDir = findPackageInRegistry({ packageName, workspaceRoot, fs });
 	if (!packageDir) {
 		return null;
@@ -362,6 +365,7 @@ function resolveImportContextFromModulePath({
 
 	return {
 		importPath,
+		// @ts-expect-error - TS2322 - Type is not assignable.
 		packageName,
 		currentExportPath,
 		exportsMap,
@@ -769,16 +773,19 @@ function getJestAutomock(node: TSESTree.Node): JestAutomock | null {
 	}
 
 	const arg = expr.arguments[0];
+	// @ts-expect-error - TS18048/TS2339 - Multiple new diagnostics on this line: TS18048, TS2339.
 	if (arg.type !== 'Literal' || typeof arg.value !== 'string') {
 		return null;
 	}
 
 	// Get the quote character from the raw value
+	// @ts-expect-error - TS18048/TS2339 - Multiple new diagnostics on this line: TS18048, TS2339.
 	const raw = arg.raw || `'${arg.value}'`;
 	const quoteChar = raw[0];
 
 	return {
 		statementNode: statement,
+		// @ts-expect-error - TS18048/TS2339 - Multiple new diagnostics on this line: TS18048, TS2339.
 		path: arg.value,
 		quoteChar,
 	};
@@ -838,6 +845,7 @@ function createNodeRemovalFix({
 
 	if (leadingNewlineMatch) {
 		// Remove the leading newline plus the node
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		return fixer.removeRange([nodeStart - leadingNewlineMatch[1].length, nodeEnd]);
 	}
 
@@ -846,6 +854,7 @@ function createNodeRemovalFix({
 	const trailingNewlineMatch = textAfterNode.match(/^(\r?\n)/);
 
 	if (trailingNewlineMatch) {
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		return fixer.removeRange([nodeStart, nodeEnd + trailingNewlineMatch[1].length]);
 	}
 
@@ -934,6 +943,7 @@ function createBarrelImportFix({
 				newSpecs: specs,
 				newImportPath,
 				nodeImportKind: node.importKind,
+				// @ts-expect-error - TS2322 - Type is not assignable.
 				quoteChar: quote,
 			});
 
@@ -947,6 +957,7 @@ function createBarrelImportFix({
 			const importStatement = buildImportStatement({
 				specs,
 				path: newImportPath,
+				// @ts-expect-error - TS2322 - Type is not assignable.
 				quoteChar: quote,
 				isTypeImport,
 			});
@@ -965,6 +976,7 @@ function createBarrelImportFix({
 		const remainingImport = buildImportStatement({
 			specs: unmappedSpecs,
 			path: importPath,
+			// @ts-expect-error - TS2322 - Type is not assignable.
 			quoteChar: quote,
 			isTypeImport,
 		});
@@ -1020,6 +1032,7 @@ function isPlainRequireCall(node: TSESTree.CallExpression): boolean {
 		return false;
 	}
 	const arg = node.arguments[0];
+	// @ts-expect-error - TS18048/TS2339 - Multiple new diagnostics on this line: TS18048, TS2339.
 	return arg.type === 'Literal' && typeof arg.value === 'string';
 }
 

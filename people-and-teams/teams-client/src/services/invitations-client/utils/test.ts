@@ -3,8 +3,10 @@ import type { Recommendation, RecommendationsResponse } from '../types';
 import { removeDuplicateRecommendations } from './index';
 
 describe('utils', () => {
+	// @ts-expect-error - TS2322 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 	const recommendationJSW: Recommendation =
 		MOCK_PRODUCT_RECOMMENDATIONS_RESPONSE.capability.REQUEST_ACCESS[0];
+	// @ts-expect-error - TS2322 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 	const recommendationConnie: Recommendation =
 		MOCK_PRODUCT_RECOMMENDATIONS_RESPONSE.capability.DIRECT_ACCESS[0];
 

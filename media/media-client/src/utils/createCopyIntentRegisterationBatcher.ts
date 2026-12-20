@@ -59,12 +59,14 @@ function createBatchCopyIntentRegisterationFunc(mediaStore: MediaStore) {
 					traceId: getRandomTelemetryId(),
 					spanId: getRandomTelemetryId(),
 				};
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				const files = keysByToken[batchKey].map((key) => ({
 					id: key.id,
 					collection: key.collectionName,
 				}));
 
 				// given these are batched by the token the assumption is that they have the same details.
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				const resolvedAuth = keysByToken[batchKey][0].resolvedAuth;
 
 				try {

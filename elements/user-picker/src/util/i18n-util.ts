@@ -165,6 +165,7 @@ export const getMessagesForLocale = async (locale: string): Promise<Record<strin
 		default: {
 			const fragments = locale.split(/[_-]/);
 			if (fragments.length === 2) {
+				// @ts-expect-error - TS2345 - Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
 				return getMessagesForLocale(fragments[0]);
 			} else {
 				return import(

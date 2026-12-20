@@ -178,6 +178,7 @@ export async function prefetchNodeDataProvidersData({
 
 	const promises = nodesWithProviders.map<Promise<ProviderResult>>(
 		async ({ nodes, provider, timeout }) => {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			if (timeout <= 0) {
 				return {
 					provider,
@@ -190,6 +191,7 @@ export async function prefetchNodeDataProvidersData({
 
 			const start = performance.now();
 			function getDurationFromStart() {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				return Math.min(performance.now() - start, timeout);
 			}
 
@@ -227,6 +229,7 @@ export async function prefetchNodeDataProvidersData({
 		(acc, { provider, success, duration, nodes, data }) => {
 			const ssrData = data.reduce<SsrData>((providerSsrData, nodeData, nodeIndex) => {
 				const node = nodes[nodeIndex];
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				const nodeDataKey = provider.nodeDataKey(node);
 
 				providerSsrData[nodeDataKey] = nodeData;

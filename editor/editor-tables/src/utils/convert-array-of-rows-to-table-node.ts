@@ -40,12 +40,15 @@ export const convertArrayOfRowsToTableNode = (
 		const rowCells: PMNode[] = [];
 
 		for (let colIndex = 0; colIndex < map.width; colIndex++) {
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			if (!arrayOfNodes[rowIndex][colIndex]) {
 				continue;
 			}
 			const cellPos = map.map[rowIndex * map.width + colIndex];
 
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			const cell = arrayOfNodes[rowIndex][colIndex];
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const oldCell = tableNode.nodeAt(cellPos);
 			if (!cell || !oldCell) {
 				continue;

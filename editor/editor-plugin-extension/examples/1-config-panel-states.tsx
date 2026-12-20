@@ -99,6 +99,7 @@ const exampleManifest: ExtensionManifest = {
 			loaded: {
 				type: 'extension',
 				render: () => Promise.resolve(() => null),
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				getFieldsDefinition: () => {
 					return Promise.resolve([nativeFields[0], nativeFields[1]]);
 				},

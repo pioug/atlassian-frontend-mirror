@@ -503,6 +503,7 @@ export const MediaSingleNodeNext = (
 		// If resizing not allowed in tables, check parents for tables
 		const $pos = view.state.doc.resolve(pos);
 		const { table } = view.state.schema.nodes;
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		const disabledNode = !!findParentNodeOfTypeClosestToPos($pos, [table]);
 		return Boolean(result && !disabledNode);
 	}, [mediaOptions, pos, view, editorDisabled, editorViewMode]);
@@ -522,6 +523,7 @@ export const MediaSingleNodeNext = (
 		}
 
 		return findParentNodeOfTypeClosestToPos(view.state.doc.resolve(pos), [
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			view.state.schema.nodes.table,
 		]);
 	}, [pos, view]);

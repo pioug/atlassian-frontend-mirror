@@ -20,6 +20,7 @@ describe('UserInputForm', () => {
 	test('should render the modal', () => {
 		const userInputProps: UserInputProps = {
 			selectedRule: {
+				// @ts-expect-error - TS2322 - Type is not assignable.
 				rule: mockTransformedRules[2],
 				objects: [],
 			},
@@ -46,6 +47,7 @@ describe('UserInputForm', () => {
 		const mockInvokeRule = jest.fn();
 		const userInputProps: UserInputProps = {
 			selectedRule: {
+				// @ts-expect-error - TS2322 - Type is not assignable.
 				rule: mockTransformedRules[2],
 				objects: [],
 			},
@@ -76,6 +78,7 @@ describe('UserInputForm', () => {
 	test('should disable the button after click', async () => {
 		const userInputProps: UserInputProps = {
 			selectedRule: {
+				// @ts-expect-error - TS2322 - Type is not assignable.
 				rule: mockTransformedRules[2],
 				objects: [],
 			},
@@ -106,6 +109,7 @@ describe('UserInputForm', () => {
 	it('should capture and report a11y violations', async () => {
 		const userInputProps: UserInputProps = {
 			selectedRule: {
+				// @ts-expect-error - TS2322 - Type is not assignable.
 				rule: mockTransformedRules[2],
 				objects: [],
 			},

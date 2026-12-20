@@ -103,6 +103,7 @@ describe('ReactionServiceClient', () => {
 
 	it('should get detailed reaction', () =>
 		reactionServiceClient
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			.getDetailedReaction(containerAri, aris[0], 'smile')
 			.then((response) => {
 				expect(response).toMatchObject(getDetailedReactionResponse);
@@ -117,6 +118,7 @@ describe('ReactionServiceClient', () => {
 
 	it('should add reaction', () =>
 		reactionServiceClient
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			.addReaction(containerAri, aris[0], 'smile')
 			.then((response) => {
 				expect(response).toMatchObject(addReactionResponse.reactions);
@@ -135,6 +137,7 @@ describe('ReactionServiceClient', () => {
 
 	it('should delete reaction', () =>
 		reactionServiceClient
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			.deleteReaction(containerAri, aris[0], 'smile')
 			.then((response) => {
 				expect(response).toMatchObject(deleteReactionResponse.reactions);

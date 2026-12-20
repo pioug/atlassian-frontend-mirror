@@ -94,13 +94,17 @@ export const getListTypes = (
 	const { decisionList, decisionItem, taskList, taskItem } = schema.nodes;
 	if (listType === 'taskList') {
 		return {
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			list: taskList,
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			item: taskItem,
 		};
 	}
 
 	return {
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		list: decisionList,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		item: decisionItem,
 	};
 };
@@ -283,7 +287,9 @@ export const isSupportedSourceNode = (schema: Schema, selection: Selection): boo
 	const { paragraph, blockquote, decisionList, taskList, bulletList, numberedList } = schema.nodes;
 
 	return (
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		hasParentNodeOfType([blockquote, paragraph, decisionList, taskList])(selection) &&
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		!hasParentNodeOfType([bulletList, numberedList])(selection)
 	);
 };
@@ -330,6 +336,7 @@ export const createListAtSelection = (
 			item.create({ localId: uuid.generate() }, $from.node($from.depth).content),
 		]);
 
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const hasBlockquoteParent = findParentNodeOfType(blockquote)(selection);
 		if (hasBlockquoteParent) {
 			const liftedDepth = $from.depth - 1;
@@ -338,8 +345,10 @@ export const createListAtSelection = (
 		}
 
 		const listParent =
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			findParentNodeOfType(taskList)(selection) || findParentNodeOfType(decisionList)(selection);
 		const listItem =
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			findParentNodeOfType(taskItem)(selection) || findParentNodeOfType(decisionItem)(selection);
 
 		// For a selection inside a task/decision list, we can't just simply replace the
@@ -380,6 +389,7 @@ export const createListAtSelection = (
 			nodeTypesToReplace.push(paragraph);
 		}
 		let newTr = tr;
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		newTr = replaceParentNodeOfType(nodeTypesToReplace, newListNode)(tr);
 
 		// Adjust depth for new selection, if it has changed (e.g. paragraph to list (ol > li))

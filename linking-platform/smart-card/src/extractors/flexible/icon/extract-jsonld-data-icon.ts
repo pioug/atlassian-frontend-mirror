@@ -22,6 +22,7 @@ const extractTask = (data: JsonLd.Data.Task) => {
 
 const extractType = (jsonLd: JsonLd.Data.BaseData): JsonLd.Primitives.ObjectType => {
 	const type = jsonLd['@type'];
+	// @ts-expect-error - TS2322 - Type is not assignable.
 	return Array.isArray(type) ? type.sort((a, b) => priorityMap[b] - priorityMap[a])[0] : type;
 };
 

@@ -447,6 +447,7 @@ describe('EmbedModal', () => {
 				const previewButton = within(screen.getByTestId(testId)).getAllByRole('button', {
 					hidden: true,
 				})[0];
+				// @ts-expect-error - TS18048 - Value is possibly undefined.
 				previewButton.dispatchEvent(
 					new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
 				);
@@ -466,6 +467,7 @@ describe('EmbedModal', () => {
 				const { unmount } = renderForegroundModal(jest.fn());
 				await screen.findByRole('button', { name: 'Share' });
 				unmount();
+				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				within(screen.getByTestId(testId)).getAllByRole('button')[0].focus();
 				await user.keyboard('{Escape}');
 				await waitFor(() => expect(screen.queryByTestId(testId)).not.toBeInTheDocument());
@@ -538,6 +540,7 @@ describe('EmbedModal', () => {
 			await screen.findByTestId(testId);
 
 			const modal = screen.getByTestId(testId);
+			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			within(modal).getAllByRole('button')[0].focus();
 			(document.activeElement as HTMLElement | null)?.blur();
 			await user.keyboard('{Escape}');

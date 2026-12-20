@@ -139,6 +139,7 @@ describe('when previous node is an inline bodied extension and current node is t
 		)(schema);
 
 		const nodes = getChildNodes(document);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const extensionNodeSize = nodes[0].nodeSize;
 
 		markBlockAsInline({
@@ -197,7 +198,9 @@ describe('when previous node is an inline bodied extension and current node is t
 		)(schema);
 
 		const nodes = getChildNodes(document);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const firstParagraphSize = nodes[0].nodeSize;
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const extensionSize = nodes[1].nodeSize;
 
 		markBlockAsInline({
@@ -234,8 +237,11 @@ describe('when previous node is an inline bodied extension and current node is t
 		)(schema);
 
 		const nodes = getChildNodes(document);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const firstParagraphSize = nodes[0].nodeSize;
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const firstExtensionSize = nodes[1].nodeSize;
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const secondExtensionSize = nodes[2].nodeSize;
 
 		markBlockAsInline({

@@ -63,6 +63,7 @@ export function computeMap(table: PMNode): TableMap {
 							colWidths[widthIndex] = colW;
 							colWidths[widthIndex + 1] = 1;
 						} else if (prev === colW) {
+							// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 							colWidths[widthIndex + 1]++;
 						}
 					}
@@ -96,11 +97,13 @@ export function computeMap(table: PMNode): TableMap {
 		const columnIndex = i % width;
 
 		mapByColumn[columnIndex] = mapByColumn[columnIndex] ?? [];
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		mapByColumn[columnIndex].push(map[i]);
 
 		const rowIndex = Math.trunc(i / width);
 
 		mapByRow[rowIndex] = mapByRow[rowIndex] ?? [];
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		mapByRow[rowIndex].push(map[i]);
 	}
 
@@ -111,6 +114,7 @@ export function computeMap(table: PMNode): TableMap {
 	// between rows, fix up the cells whose width doesn't match the
 	// computed one.
 	for (let i = 0; !badWidths && i < colWidths.length; i += 2) {
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		if (colWidths[i] != null && colWidths[i + 1] < height) {
 			badWidths = true;
 		}

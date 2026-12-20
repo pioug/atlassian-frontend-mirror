@@ -24,7 +24,9 @@ export function renderHighlight(
 	if (highlights) {
 		for (let i = 0; i < highlights.length; i++) {
 			const h = highlights[i];
+			// @ts-expect-error - TS18048 - 'h' is possibly 'undefined'.
 			const start = h.start;
+			// @ts-expect-error - TS18048 - 'h' is possibly 'undefined'.
 			const end = h.end;
 			if (start > lastIndex) {
 				parts.push({

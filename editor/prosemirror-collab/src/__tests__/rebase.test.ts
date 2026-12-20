@@ -18,6 +18,7 @@ import { defaultSchema as schema } from '@atlaskit/editor-test-helpers/schema';
 import { rebaseSteps } from '../index';
 
 function runRebase(transforms: readonly Transform[], expected: Node) {
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const start = transforms[0].before,
 		full = new Transform(start);
 	transforms.forEach((transform) => {
@@ -26,6 +27,7 @@ function runRebase(transforms: readonly Transform[], expected: Node) {
 		rebaseSteps(
 			transform.steps.map((s, i) => ({
 				step: s,
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				inverted: s.invert(transform.docs[i]),
 				origin: transform,
 			})),
@@ -33,6 +35,7 @@ function runRebase(transforms: readonly Transform[], expected: Node) {
 			rebased,
 		);
 		for (let i = start; i < rebased.steps.length; i++) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			full.step(rebased.steps[i]);
 		}
 	});
@@ -68,6 +71,7 @@ function permute<T>(array: readonly T[]): readonly (readonly T[])[] {
 			result.push([array[i]].concat(others[j]));
 		}
 	}
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return result;
 }
 
@@ -92,6 +96,7 @@ function type(tr: Transform, pos: number, text: string) {
 
 function wrap(tr: Transform, pos: number, type: string) {
 	const $pos = tr.doc.resolve(pos);
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return tr.wrap($pos.blockRange($pos)!, [{ type: schema.nodes[type] }]);
 }
 

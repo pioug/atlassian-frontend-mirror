@@ -24,6 +24,7 @@ export function getMarkdownSliceViaGfm(
 	// a link mark to resolve.
 	const escapedTextInput = escapeBackslashAndLinksExceptCodeBlock(text);
 	try {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const doc = schema.nodes.doc.createAndFill(
 			{},
 			markdownToPmConverter({ markdown: escapedTextInput, schema }),

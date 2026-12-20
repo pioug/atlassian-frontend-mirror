@@ -15,6 +15,7 @@ export function markBlockAsInline({
 	parentPos: number;
 	shouldDisplayExtensionAsInline: (extensionParams: ExtensionParams<Parameters>) => boolean;
 }): void {
+	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 	if (!nodes || nodes.length === 0 || nodes[0].isInline) {
 		return;
 	}

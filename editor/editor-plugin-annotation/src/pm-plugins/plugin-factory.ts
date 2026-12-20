@@ -70,6 +70,7 @@ const createHandleDocChanged = () => {
 		const updatedAnnotations: InlineCommentMap = {};
 		annotationIdsInState.forEach((id) => {
 			if (!annotationIdsInDocument.has(id)) {
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				deletedAnnotationsCache[id] = prevPluginState.annotations[id];
 			}
 		});

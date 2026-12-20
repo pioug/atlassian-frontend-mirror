@@ -24,6 +24,7 @@ const makeCountingHook = (
 	counters[name] = 0;
 	const useCountingHook: NamedReactHookFactory = () => {
 		useEffect(() => {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			counters[name] += 1;
 		}, []);
 	};
@@ -64,6 +65,7 @@ describe('MountPluginHooks', () => {
 			const useTrackingHook: NamedReactHookFactory = () => {
 				useEffect(() => {
 					return () => {
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						cleanups[name] += 1;
 					};
 				}, []);

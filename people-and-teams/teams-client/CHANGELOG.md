@@ -1,5 +1,12 @@
 # @atlaskit/teams-client
 
+## 6.5.1
+
+### Patch Changes
+
+- [`0c73d39e9b2b2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0c73d39e9b2b2) -
+  Enable noUncheckedIndexedAccess in 125 Platform workspaces.
+
 ## 6.5.0
 
 ### Minor Changes

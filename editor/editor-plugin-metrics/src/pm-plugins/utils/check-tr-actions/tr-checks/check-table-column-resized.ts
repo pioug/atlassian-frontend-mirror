@@ -26,6 +26,7 @@ export const checkTableColumnResized = (tr: ReadonlyTransaction): AttrChangeActi
 		if (resizingColumnStep.data.length === 0) {
 			return undefined;
 		}
+		// @ts-expect-error TS2339: current noUncheckedIndexedAccess diagnostic.
 		const { attrs, nodeType, position } = resizingColumnStep.data[0];
 		if (['tableHeader', 'tableCell'].includes(nodeType) && attrs?.[COL_WIDTH_ATTR]) {
 			pos = position;

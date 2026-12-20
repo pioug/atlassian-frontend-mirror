@@ -20,10 +20,12 @@ export function setBreakoutWidth(width: number, mode: BreakoutMode, pos: number)
 			(node.type === state.schema.nodes.bodiedRule &&
 				isExperimentEnabled('platform_editor_lovability_dividers_m2'))
 		) {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const marks = state.schema.marks.breakout.create({ width, mode }).addToSet(node.marks);
 			tr = state.tr.setNodeMarkup(pos, node.type, node.attrs, marks);
 		} else {
 			tr = state.tr.setNodeMarkup(pos, node.type, node.attrs, [
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				state.schema.marks.breakout.create({ width, mode }),
 			]);
 		}

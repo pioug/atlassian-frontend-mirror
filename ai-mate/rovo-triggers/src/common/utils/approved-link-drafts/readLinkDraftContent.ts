@@ -38,6 +38,7 @@ const readQuery = (query: URLSearchParams): ApprovedLinkDraftLink | undefined =>
 			continue;
 		}
 		const isDelivery =
+			// @ts-expect-error - TS2532/TS2722 - Multiple new diagnostics on this line: TS2532, TS2722.
 			Object.prototype.hasOwnProperty.call(DELIVERY_FIELDS, key) && DELIVERY_FIELDS[key](value);
 		if (seen.has(key) || !(isContentKey(key) || isDelivery)) {
 			return undefined;

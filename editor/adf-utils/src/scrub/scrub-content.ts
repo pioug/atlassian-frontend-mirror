@@ -77,6 +77,7 @@ export const scrubStr = (val: string, offset = 0): string => {
 			} else if (PUNCT_SEP_CONTROL_REGEX.test(char)) {
 				// Punctuation, Seperators, Control
 				return char;
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			} else if (char.codePointAt(0) === 65039 && OTHER_SYMBOL_REGEX.test(chars[index - 1])) {
 				// Ingore compound emoji control char
 				return '';
@@ -89,6 +90,7 @@ export const scrubStr = (val: string, offset = 0): string => {
 					? base[(offset + correction) % base.length]
 					: base[offset + correction];
 				const isLower = char.toLowerCase() === char;
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				const result = isLower ? raw.toLowerCase() : raw.toUpperCase();
 				offset += 1 + correction;
 				return result;

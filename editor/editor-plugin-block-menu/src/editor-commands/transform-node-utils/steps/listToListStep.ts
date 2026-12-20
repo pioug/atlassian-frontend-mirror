@@ -23,6 +23,7 @@ const transformList = (
 	const taskListType = schema.nodes.taskList;
 
 	const isSourceTaskList = node.type === taskListType;
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	const isTargetTaskList = targetListType === taskListType.name;
 
 	const convertFromTaskListStructure = (
@@ -47,7 +48,9 @@ const transformList = (
 						targetItemType,
 						unsupportedContent,
 					);
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					const newContent = previousItem.content.append(Fragment.from([transformedNestedList]));
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					const updatedItem = previousItem.type.create(previousItem.attrs, newContent);
 					transformedContent[transformedContent.length - 1] = updatedItem;
 				}
@@ -60,6 +63,7 @@ const transformList = (
 			}
 		});
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		return targetListNodeType.create(node.attrs, transformedContent);
 	};
 
@@ -88,6 +92,7 @@ const transformList = (
 			});
 		});
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		return targetListNodeType.create(node.attrs, transformedContent);
 	};
 
@@ -131,12 +136,14 @@ const transformList = (
 				});
 			}
 
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			return targetItemNodeType.create({}, inlineContent);
 		}
 
 		const transformedContent: PMNode[] = [];
 
 		if (isSourceTaskItem) {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			transformedContent.push(paragraphType.create(null, itemNode.content));
 		} else {
 			itemNode.forEach((child) => {
@@ -155,9 +162,11 @@ const transformList = (
 		}
 
 		if (transformedContent.length === 0) {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			transformedContent.push(paragraphType.create());
 		}
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		return targetItemNodeType.create({}, transformedContent);
 	};
 
@@ -180,6 +189,7 @@ const transformList = (
 			}
 		});
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		return targetListNodeType.create(node.attrs, transformedContent);
 	};
 

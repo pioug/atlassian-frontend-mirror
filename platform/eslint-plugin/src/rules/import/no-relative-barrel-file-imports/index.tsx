@@ -633,6 +633,7 @@ export function createRule(fs: FileSystem): Rule.RuleModule {
 						const sourceFileArray = Array.from(importsBySource.entries());
 
 						for (let i = 0; i < sourceFileArray.length; i++) {
+							// @ts-expect-error - TS2488 - Value must be iterable.
 							const [sourceFile, specsWithOriginal] = sourceFileArray[i];
 
 							if (node.type === 'ImportDeclaration') {
@@ -698,6 +699,7 @@ export function createRule(fs: FileSystem): Rule.RuleModule {
 									const newImportStatement = buildImportStatement({
 										specs: mergedSpecs,
 										path: relativePath,
+										// @ts-expect-error - TS2322 - Type is not assignable.
 										quoteChar: quote,
 										isTypeImport: allType, // Use type import if all are types
 									});
@@ -719,6 +721,7 @@ export function createRule(fs: FileSystem): Rule.RuleModule {
 									const importStatement = buildImportStatement({
 										specs,
 										path: relativePath,
+										// @ts-expect-error - TS2322 - Type is not assignable.
 										quoteChar: quote,
 										isTypeImport,
 									});
@@ -786,6 +789,7 @@ export function createRule(fs: FileSystem): Rule.RuleModule {
 									const newExportStatement = buildExportStatement({
 										specs: mergedSpecs,
 										path: relativePath,
+										// @ts-expect-error - TS2322 - Type is not assignable.
 										quoteChar: quote,
 										isTypeExport: allType,
 									});
@@ -807,6 +811,7 @@ export function createRule(fs: FileSystem): Rule.RuleModule {
 									const exportStatement = buildExportStatement({
 										specs,
 										path: relativePath,
+										// @ts-expect-error - TS2322 - Type is not assignable.
 										quoteChar: quote,
 										isTypeExport,
 									});

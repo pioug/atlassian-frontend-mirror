@@ -4,9 +4,11 @@ import { type ResponseData } from '.';
 
 export const dataURItoBlob = (dataURI: string): Blob => {
 	// convert base64 to raw binary data held in a string
+	// @ts-expect-error - TS2769 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 	const byteString = atob(dataURI.split(',')[1]);
 
 	// separate out the mime component
+	// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 	const mimeString = dataURI.split(',')[0].split(':')[1].split(';')[0];
 
 	// write the bytes of the string to an ArrayBuffer

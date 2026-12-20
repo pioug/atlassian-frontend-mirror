@@ -501,10 +501,13 @@ export const mockedAccessibleResultWithGatewayBaseUrl: {
 } = {
 	data: {
 		products: [
+			// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 			...mockedAccessibleProductsResult.data.products,
+			// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 			{
 				...mockedAccessibleProductsResult.data.products[0],
 				workspaces: [
+					// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 					...mockedAccessibleProductsResult.data.products[0].workspaces,
 					{
 						cloudId: 'cloudid-for-custom-baseworkspaceUrl',
@@ -515,9 +518,11 @@ export const mockedAccessibleResultWithGatewayBaseUrl: {
 					},
 				],
 			},
+			// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 			{
 				...mockedAccessibleProductsResult.data.products[1],
 				workspaces: [
+					// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 					...mockedAccessibleProductsResult.data.products[1].workspaces,
 					{
 						cloudId: 'cloudid-for-custom-baseworkspaceUrl',
@@ -528,9 +533,11 @@ export const mockedAccessibleResultWithGatewayBaseUrl: {
 					},
 				],
 			},
+			// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 			{
 				...mockedAccessibleProductsResult.data.products[2],
 				workspaces: [
+					// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 					...mockedAccessibleProductsResult.data.products[2].workspaces,
 					{
 						cloudId: 'cloudid-for-custom-baseworkspaceUrl',

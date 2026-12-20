@@ -82,6 +82,7 @@ it.each(['declined', 'canceled', 'host-stopped'] as const)(
 			});
 			await screen.findByRole('dialog');
 			await act(async () => {
+				// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 				await host.plugin.stopMessage(start.mock.calls[0][0]);
 			});
 		} else if (reason === 'canceled') {

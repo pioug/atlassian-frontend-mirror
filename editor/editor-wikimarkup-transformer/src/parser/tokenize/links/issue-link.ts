@@ -19,6 +19,7 @@ export function issueLinkResolver(
 		linkTitle === 'block-link'
 	) {
 		return [
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			schema.nodes.blockCard.createChecked({
 				url: notLinkBody,
 			}),
@@ -26,6 +27,7 @@ export function issueLinkResolver(
 	}
 	if (linkTitle === 'smart-link') {
 		return [
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			schema.nodes.inlineCard.createChecked({
 				url: notLinkBody,
 			}),
@@ -33,6 +35,7 @@ export function issueLinkResolver(
 	}
 	if (linkTitle === 'smart-embed') {
 		return [
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			schema.nodes.embedCard.createChecked({
 				url: notLinkBody,
 			}),

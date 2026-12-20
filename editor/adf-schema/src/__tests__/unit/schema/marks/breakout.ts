@@ -52,7 +52,9 @@ describe(`${packageName}/schema breakout mark`, () => {
 				schema,
 			);
 			const mark = doc.firstChild!.marks[0];
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			expect(mark.type.name).toEqual('breakout');
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			expect(mark.attrs).toEqual({ mode: 'wide', width: null });
 		});
 	});
@@ -79,8 +81,11 @@ describe(`${packageName}/schema breakout mark`, () => {
 				schema,
 			);
 			const mark = doc.firstChild!.marks[0];
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			expect(mark.type.name).toEqual('breakout');
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			expect(mark.attrs.width).toEqual(1800);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			expect(mark.attrs.mode).toEqual('wide');
 		});
 	});

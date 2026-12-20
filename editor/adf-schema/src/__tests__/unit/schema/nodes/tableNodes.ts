@@ -1332,7 +1332,9 @@ describe(`${packageName}/schema table node`, () => {
 
 			expect(cell).toBeDefined();
 			expect(cell.firstChild).toBe(paragraph);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(cell.firstChild?.marks[0].type.name).toBe('fontSize');
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(cell.firstChild?.marks[0].attrs.fontSize).toBe('small');
 		});
 
@@ -1346,7 +1348,9 @@ describe(`${packageName}/schema table node`, () => {
 
 			expect(header).toBeDefined();
 			expect(header.firstChild).toBe(paragraph);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(header.firstChild?.marks[0].type.name).toBe('fontSize');
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(header.firstChild?.marks[0].attrs.fontSize).toBe('small');
 		});
 

@@ -59,6 +59,7 @@ export function createDatabase(collections: MockCollections = {}): Database<Medi
 				name: collectionName,
 				createdAt: Date.now(),
 			});
+			// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			collections[collectionName].forEach(
 				({ id, name, blob, mediaType, mimeType, processingStatus }) =>
 					database.push(

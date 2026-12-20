@@ -16,6 +16,7 @@ export const virtualItemRenderer = (
 	context: VirtualItemContext,
 ): JSX.Element => {
 	const { index, key } = context;
+	// @ts-expect-error - TS2322 - Value may be undefined.
 	const row: VirtualItem<CategoryHeadingProps | EmojiRowProps | NoResultsProps | {}> = rows[index];
 	return <div key={key}>{row && row.renderItem(context)}</div>;
 };

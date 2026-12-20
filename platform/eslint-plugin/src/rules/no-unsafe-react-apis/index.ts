@@ -132,13 +132,17 @@ const rule: Rule.RuleModule = {
 
 			const [definition] = definitions;
 			if (
+				// @ts-expect-error - TS18048 - Value is possibly undefined.
 				definition.type !== 'Variable' ||
+				// @ts-expect-error - TS18047/TS18048/TS2339 - Multiple new diagnostics on this line: TS18047, TS18048, TS2339.
 				definition.parent.kind !== 'const' ||
+				// @ts-expect-error - TS18048 - Value is possibly undefined.
 				definition.node.id.type !== 'Identifier'
 			) {
 				return false;
 			}
 
+			// @ts-expect-error - TS18048 - Value is possibly undefined.
 			const init = definition.node.init;
 			return (
 				init?.type === 'ObjectExpression' ||

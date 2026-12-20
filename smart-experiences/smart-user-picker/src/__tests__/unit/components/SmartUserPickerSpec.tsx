@@ -257,6 +257,7 @@ describe('SmartUserPicker', () => {
 
 			expect(getUsersByIdMock).toHaveBeenCalledTimes(1);
 
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			expect(await screen.findByText(userById[0].name)).toBeInTheDocument();
 		});
 
@@ -397,6 +398,7 @@ describe('SmartUserPicker', () => {
 			// wait until the deferrable for the initial request has been resolved
 			await queries.get('');
 
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			expect(await screen.findByText(mockConfluenceGuestUserOptions[0].name)).toBeInTheDocument();
 		});
 

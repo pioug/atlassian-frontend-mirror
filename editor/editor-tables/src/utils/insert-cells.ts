@@ -46,10 +46,12 @@ function growTable(
 			let add;
 			if (rowNode.lastChild == null || rowNode.lastChild.type === types.cell) {
 				// Ignored via go/ees005
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				add = empty || (empty = types.cell.createAndFill()!);
 			} else {
 				// Ignored via go/ees005
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				add = emptyHead || (emptyHead = types.header_cell.createAndFill()!);
 			}
@@ -68,6 +70,7 @@ function growTable(
 				header = false;
 			} else {
 				const mappedPos = map.map[k + i];
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				const node = table.nodeAt(mappedPos);
 				if (!node) {
 					throw new Error(`growTable: no node found at pos ${mappedPos}`);
@@ -77,14 +80,17 @@ function growTable(
 			cells.push(
 				header
 					? // Ignored via go/ees005
+						// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 						emptyHead || (emptyHead = types.header_cell.createAndFill()!)
 					: // Ignored via go/ees005
+						// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 						empty || (empty = types.cell.createAndFill()!),
 			);
 		}
 
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const emptyRow = types.row.create(null, Fragment.from(cells));
 		const rows: PMNode[] = [];
 		for (let i = map.height; i < height; i++) {
@@ -117,11 +123,14 @@ function isolateHorizontal(
 		const pos = map.map[index];
 		if (map.map[index - map.width] === pos) {
 			found = true;
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const cell = table.nodeAt(pos);
 			if (!cell) {
 				throw new Error(`isolateHorizontal: no cell found at pos ${pos}`);
 			}
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const { top: cellTop, left: cellLeft } = map.findCell(pos);
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			tr.setNodeMarkup(tr.mapping.slice(mapFrom).map(pos + start), undefined, {
 				...cell.attrs,
 				rowspan: top - cellTop,
@@ -163,11 +172,14 @@ function isolateVertical(
 		const pos = map.map[index];
 		if (map.map[index - 1] === pos) {
 			found = true;
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const cell = table.nodeAt(pos);
 			if (!cell) {
 				throw new Error(`isolateVertical: could not find cell at pos ${pos}`);
 			}
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const cellLeft = map.colCount(pos);
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			const updatePos = tr.mapping.slice(mapFrom).map(pos + start);
 			tr.setNodeMarkup(
 				updatePos,
@@ -289,6 +301,7 @@ export function insertCells(
 		tr.replace(
 			tr.mapping.slice(mapFrom).map(from + tableStart),
 			tr.mapping.slice(mapFrom).map(to + tableStart),
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			new Slice(cells.rows[row - top], 0, 0),
 		);
 	}
@@ -297,7 +310,9 @@ export function insertCells(
 
 	tr.setSelection(
 		new CellSelection(
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			tr.doc.resolve(tableStart + map.map[top * map.width + left]),
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			tr.doc.resolve(tableStart + map.map[(bottom - 1) * map.width + right - 1]),
 		),
 	);

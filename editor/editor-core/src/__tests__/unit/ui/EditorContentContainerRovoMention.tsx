@@ -17,6 +17,7 @@ const getAppliedRovoStyles = (element: HTMLElement): string =>
 			Array.from((style.textContent ?? '').matchAll(/([^{}]+)\{([^{}]*)\}/gu))
 				.filter(
 					([, selector]) =>
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						selector.includes('.mention-rovo-chat') && element.matches(selector.trim()),
 				)
 				.map(([, , body]) => body),

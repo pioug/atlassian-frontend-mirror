@@ -65,6 +65,7 @@ describe('SiteSelector', () => {
 
 		await openSiteSelector();
 		const jiraSiteDropdownItems = await getMenuOptions();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		jiraSiteDropdownItems[3].click();
 
 		expect(mockOnSiteSelection).toHaveBeenCalledWith(mockSiteData[3]);

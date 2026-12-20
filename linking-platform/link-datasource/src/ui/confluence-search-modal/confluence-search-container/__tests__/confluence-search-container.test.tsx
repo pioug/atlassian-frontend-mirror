@@ -317,6 +317,7 @@ describe('ConfluenceSearchContainer', () => {
 
 				const [firstOption] = screen.queryAllByTestId('basic-filter-popup-select-option--avatar');
 
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				await userEvent.click(firstOption);
 
 				const editedOrCreatedByTriggerButtonReRendered = await screen.findByTestId(
@@ -347,7 +348,9 @@ describe('ConfluenceSearchContainer', () => {
 					'basic-filter-popup-select-option--avatar',
 				);
 
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				await userEvent.click(firstOption);
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				await userEvent.click(secondOption);
 
 				const editedOrCreatedByTriggerButtonReRendered = await screen.findByTestId(
@@ -429,6 +432,7 @@ describe('ConfluenceSearchContainer', () => {
 					hookOverrides: {
 						status: 'resolved',
 						hydrateUsersFromAccountIds: () => {},
+						// @ts-expect-error - TS2322 - Value may be undefined.
 						users: [mockTransformedUserHydrationResponse[0]],
 						reset: () => {},
 					},

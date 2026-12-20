@@ -174,9 +174,11 @@ export class SyncedBlockProvider extends SyncBlockDataProviderInterface {
 				if (!this.writeProvider) {
 					return Promise.reject('Write provider not set');
 				}
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				if (!data[index].content) {
 					return Promise.reject('No Synced Block content to write');
 				}
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				return this.writeProvider?.writeData(data[index]);
 			}),
 		);
@@ -231,6 +233,7 @@ export class SyncedBlockProvider extends SyncBlockDataProviderInterface {
 				return this.writeProvider.deleteData(resourceId, deletionReason);
 			}),
 		);
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		return results.map((result, index) => {
 			if (result.status === 'fulfilled') {
 				return result.value;

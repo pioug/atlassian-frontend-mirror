@@ -72,6 +72,7 @@ function formatExp(exp: string, operatorStart = '', skipLists: string[] = []) {
 	const suffix = exp.substring(orEnd);
 	const matches = findStringInParentheses(exp);
 	if (matches) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const temp = sortAndFilterOrsExp(matches[0], skipLists);
 		if (temp.includes('|')) {
 			return `(${temp})${suffix}`;

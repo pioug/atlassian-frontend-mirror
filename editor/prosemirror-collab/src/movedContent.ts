@@ -33,6 +33,7 @@ export const mapStep = (
 	// This checks the local steps are a "move" sequence
 	if (
 		previousRebaseableStepIndex !== undefined &&
+		// @ts-expect-error TS2345, TS2532: current noUncheckedIndexedAccess diagnostic.
 		isMoveSequence(steps[previousRebaseableStepIndex], steps[index].step)
 	) {
 		const previousStepInverseIndex = findPreviousStepInverseIndex(transform.steps);
@@ -41,6 +42,7 @@ export const mapStep = (
 		if (previousStepInverseIndex !== undefined) {
 			return createMoveMapStep(
 				mapped,
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				transform.steps[previousStepInverseIndex],
 				transform,
 				previousStepInverseIndex,
@@ -128,6 +130,7 @@ export const createMoveMapStep = (
 	) {
 		return undefined;
 	}
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const newSlice = transform.docs[previousStepIndex].slice(previousStep?.from, previousStep?.to);
 	const diff = getDiffRange(mapped.slice.content, newSlice.content);
 	if (diff === undefined) {
@@ -151,6 +154,7 @@ export const createMoveMapStep = (
 	return new ReplaceStep(
 		start,
 		start + offset,
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		transform.docs[previousStepIndex].slice(
 			previousStep?.from + diff.start,
 			previousStep?.from + diff.end,

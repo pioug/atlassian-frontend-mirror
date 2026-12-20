@@ -61,7 +61,9 @@ describe('media drop position callbacks', () => {
 		await dispatch(container, dragEvent('dragover'));
 		await dispatch(container, dragEvent('drop'));
 		expect(onDrop).toHaveBeenCalledTimes(1);
+		// @ts-expect-error - TS18048 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		expect(service.addFiles).toHaveBeenCalledWith(files);
+		// @ts-expect-error - TS18048 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		expect(service.addFilesWithSource).not.toHaveBeenCalled();
 		await expect(document.body).toBeAccessible();
 	});
@@ -81,7 +83,9 @@ describe('media drop position callbacks', () => {
 	it('retains the default uploader without a contextual callback', async () => {
 		const { container, service } = setup();
 		await dispatch(container, dragEvent('drop'));
+		// @ts-expect-error - TS18048 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		expect(service.addFiles).toHaveBeenCalledWith(files);
+		// @ts-expect-error - TS18048 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		expect(service.addFilesWithSource).not.toHaveBeenCalled();
 	});
 
@@ -91,6 +95,7 @@ describe('media drop position callbacks', () => {
 		const onDropWithContext = jest.fn().mockReturnValue(cleanup);
 		const { container, service } = setup({ onDrop, onDropWithContext });
 		let finishPreparation = () => {};
+		// @ts-expect-error - TS18048 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		service.addFilesWithSource.mockReturnValue(
 			new Promise<void>((resolve) => {
 				finishPreparation = resolve;
@@ -100,10 +105,12 @@ describe('media drop position callbacks', () => {
 		await dispatch(container, event);
 		const traceContext = onDropWithContext.mock.calls[0][1];
 		expect(onDropWithContext).toHaveBeenCalledWith(event, { traceId: expect.any(String) });
+		// @ts-expect-error - TS18048 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		expect(service.addFilesWithSource).toHaveBeenCalledWith(
 			[{ file: files[0], source: LocalFileSource.LocalUpload }],
 			traceContext,
 		);
+		// @ts-expect-error - TS18048 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		expect(service.addFiles).not.toHaveBeenCalled();
 		expect(onDrop).toHaveBeenCalledTimes(1);
 		expect(cleanup).not.toHaveBeenCalled();
@@ -116,7 +123,9 @@ describe('media drop position callbacks', () => {
 		const { container, service } = setup({ onDropWithContext });
 		await dispatch(container, dragEvent('drop'));
 		expect(onDropWithContext).toHaveBeenCalledTimes(1);
+		// @ts-expect-error - TS18048 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		expect(service.addFiles).not.toHaveBeenCalled();
+		// @ts-expect-error - TS18048 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		expect(service.addFilesWithSource).not.toHaveBeenCalled();
 	});
 
@@ -149,6 +158,7 @@ describe('media drop position callbacks', () => {
 		const cleanup = jest.fn();
 		const { container, listeners, service } = setup({ onDropWithContext: () => cleanup });
 		const error = new Error('upload preparation failed');
+		// @ts-expect-error - TS18048 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		service.addFilesWithSource.mockRejectedValue(error);
 		const listener = listeners.mock.calls.find(([type]) => type === 'drop')?.[1];
 		expect(typeof listener).toBe('function');
@@ -164,6 +174,7 @@ describe('media drop position callbacks', () => {
 	it('assigns different identities to concurrent drops', async () => {
 		const onDropWithContext = jest.fn();
 		const { container, service } = setup({ onDropWithContext });
+		// @ts-expect-error - TS18048 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		service.addFilesWithSource.mockResolvedValue(undefined);
 		await dispatch(container, dragEvent('drop'));
 		await dispatch(container, dragEvent('drop'));
@@ -171,6 +182,7 @@ describe('media drop position callbacks', () => {
 		expect(onDropWithContext.mock.calls[0][1].traceId).not.toBe(
 			onDropWithContext.mock.calls[1][1].traceId,
 		);
+		// @ts-expect-error - TS18048 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		expect(service.addFilesWithSource).toHaveBeenCalledTimes(2);
 	});
 });

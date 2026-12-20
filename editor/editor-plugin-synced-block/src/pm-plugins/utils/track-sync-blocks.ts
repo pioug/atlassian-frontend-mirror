@@ -45,8 +45,10 @@ export const trackSyncBlocks = (
 		if (from !== to) {
 			step.getMap().forEach((oldStart, oldEnd) => {
 				if (oldStart !== oldEnd && !hasChange) {
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					const deletedSlice = docAtStep.slice(
 						Math.max(0, oldStart),
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						Math.min(docAtStep.content.size, oldEnd),
 					);
 
@@ -104,6 +106,7 @@ export const trackSyncBlocks = (
 		// Find removed sync blocks
 		for (const localId in syncBlockMapOld) {
 			if (!syncBlockMapNew[localId]) {
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				removed[localId] = syncBlockMapOld[localId];
 			}
 		}
@@ -111,6 +114,7 @@ export const trackSyncBlocks = (
 		// Find added sync blocks
 		for (const localId in syncBlockMapNew) {
 			if (!syncBlockMapOld[localId]) {
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				added[localId] = syncBlockMapNew[localId];
 			}
 		}
@@ -131,12 +135,14 @@ export const hasEditInSyncBlock = (tr: Transaction, state: EditorState): boolean
 
 	for (let i = 0; i < tr.steps.length; i++) {
 		const step = tr.steps[i];
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const map = step.getMap();
 		const docAfterStep = tr.docs[i + 1] ?? tr.doc;
 		const positions: number[] = [];
 
 		// Extract positions from steps dynamically based on applicable properties
 		if (
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			'from' in step &&
 			typeof step.from === 'number' &&
 			'to' in step &&
@@ -144,6 +150,7 @@ export const hasEditInSyncBlock = (tr: Transaction, state: EditorState): boolean
 		) {
 			const { from, to } = step as { from: number; to: number };
 			positions.push(from, to);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		} else if ('pos' in step && typeof step.pos === 'number') {
 			const { pos } = step as { pos: number };
 			positions.push(pos);
@@ -152,6 +159,7 @@ export const hasEditInSyncBlock = (tr: Transaction, state: EditorState): boolean
 		for (const pos of positions) {
 			const newPos = map.map(pos);
 			if (newPos >= 0 && newPos <= docAfterStep.content.size) {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				if (findParentNodeOfTypeClosestToPos(docAfterStep.resolve(newPos), bodiedSyncBlock)) {
 					return true;
 				}

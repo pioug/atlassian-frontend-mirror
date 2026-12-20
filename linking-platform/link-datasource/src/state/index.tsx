@@ -45,6 +45,7 @@ export const actions = {
 				return;
 			}
 			setState({
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				items: {
 					...oldItems,
 					[id]: {

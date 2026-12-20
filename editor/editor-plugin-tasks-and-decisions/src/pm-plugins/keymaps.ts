@@ -123,9 +123,13 @@ const joinTaskDecisionFollowing: Command = (state, dispatch) => {
 		listItem,
 	} = state.schema.nodes;
 	const parentList = findParentNodeOfTypeClosestToPos($next, [
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		taskList,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		taskItem,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		decisionList,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		decisionItem,
 	]);
 	if (!parentList) {
@@ -196,6 +200,7 @@ const shouldLetTabThroughInTable = (state: EditorState) => {
 	const curIndex = getTaskItemIndex(state);
 	const { tableCell, tableHeader } = state.schema.nodes;
 	// Ignored via go/ees005
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 	const cell = findParentNodeOfType([tableCell, tableHeader])(state.selection)!;
 
@@ -282,8 +287,10 @@ const backspaceFrom =
 
 				try {
 					slice = taskContent.size
-						? paragraph.createChecked(undefined, taskContent)
-						: paragraph.createChecked();
+						? // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+							paragraph.createChecked(undefined, taskContent)
+						: // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+							paragraph.createChecked();
 					// might be end of document after
 					const tr = splitListItemWith(state.tr, slice, $from, true);
 					dispatch(tr);
@@ -360,11 +367,13 @@ const unindentTaskOrUnwrapTaskDecisionFollowing: Command = (state, dispatch) => 
 	if (resultOfCurrentFindBlockTaskItem) {
 		const { blockTaskItemNode } = resultOfCurrentFindBlockTaskItem;
 
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		isCurrentEmptyBlockTaskItem =
 			blockTaskItem &&
 			blockTaskItemNode &&
 			blockTaskItemNode.childCount === 1 &&
 			blockTaskItemNode.firstChild?.type === paragraph &&
+			// @ts-expect-error TS18047: current noUncheckedIndexedAccess diagnostic.
 			blockTaskItemNode.firstChild.childCount === 0;
 	}
 
@@ -421,8 +430,10 @@ const unindentTaskOrUnwrapTaskDecisionFollowing: Command = (state, dispatch) => 
 
 			try {
 				slice = taskContent.size
-					? paragraph.createChecked(undefined, taskContent)
-					: paragraph.createChecked();
+					? // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+						paragraph.createChecked(undefined, taskContent)
+					: // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+						paragraph.createChecked();
 
 				// might be end of document after
 				const tr = splitListItemWith(state.tr, slice, $next, false);
@@ -641,6 +652,7 @@ const splitListItemWith = (
 };
 
 const creatParentListItemFragement = (state: EditorState) => {
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	return state.schema.nodes.listItem.create({}, state.schema.nodes.paragraph.create());
 };
 
@@ -678,6 +690,7 @@ const createTaskItemForCurrentTextSize = (
 		);
 	}
 
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	return taskItem.createAndFill(attrs);
 };
 
@@ -697,18 +710,21 @@ const splitListItem = (state: EditorState, dispatch?: (tr: Transaction) => void)
 				if ($from.parent.type === taskItem) {
 					const nodeSize = $from.parent.nodeSize;
 					tr.delete($from.pos - Math.floor(nodeSize / 2), $from.pos + Math.ceil(nodeSize / 2));
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					tr.insert($from.pos, paragraph.createChecked());
 					dispatch(tr);
 					return true;
 				}
 			}
 
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			if (hasParentNodeOfType(listItem)(tr.selection)) {
 				// if we're inside a list item, then we pass in a fragment containing a new list item not a paragraph
 				dispatch(splitListItemWith(tr, creatParentListItemFragement(state), $from, true));
 				return true;
 			}
 
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const splitTr = splitListItemWith(tr, paragraph.createChecked(), $from, true);
 			if (currentBlockTaskFontSizeAttrs) {
 				reconcileBlockMarkForParagraphAtPos(
@@ -747,6 +763,7 @@ const enter = (
 				// Get the parent node type if the current node type is not one of the task or decision items
 				// This is required to handle blockTaskItem
 				if (![decisionItem, taskItem, blockTaskItem].includes(nodeType)) {
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					const possibleNodeType = findParentNodeOfType([decisionItem, taskItem, blockTaskItem])(
 						selection,
 					)?.node?.type;
@@ -775,6 +792,7 @@ const enter = (
 
 								// New task items for blockTaskItem should be taskItem
 								// We want to prevent creating new blockTaskItems as much as possible
+								// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 								const newTaskItem = taskItem.createAndFill({
 									localId: itemLocalId,
 								});

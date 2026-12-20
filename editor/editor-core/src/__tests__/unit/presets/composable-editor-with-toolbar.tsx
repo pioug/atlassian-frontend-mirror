@@ -68,14 +68,18 @@ describe('composable editor with toolbar', () => {
 		});
 
 		const toolbarButtons = screen.getAllByText('Click me!');
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		fireEvent.click(toolbarButtons[1]);
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		fireEvent.click(toolbarButtons[1]);
 		const editorElements = screen.getAllByRole('textbox');
 
 		// We don't modify the first editor so it shouldn't have been modified
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(editorElements[0].textContent).toBe('');
 
 		// We bark twice on the second editor
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(editorElements[1].textContent).toBe('barkbark');
 
 		await expect(document.body).toBeAccessible();
@@ -98,12 +102,17 @@ describe('composable editor with toolbar', () => {
 		const toolbarButtons = screen.getAllByText('Click me!');
 		const statuses = screen.getAllByTestId('dog-status');
 		// Both dogs should be a good boy
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(statuses[0].textContent).toBe('Good boy');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(statuses[1].textContent).toBe('Good boy');
 
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		fireEvent.click(toolbarButtons[1]);
 		// The second dog barks and should be a bad boy now
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(statuses[0].textContent).toBe('Good boy');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(statuses[1].textContent).toBe('Bad boy');
 
 		await expect(document.body).toBeAccessible();
@@ -122,12 +131,17 @@ describe('composable editor with toolbar', () => {
 		const toolbarButtons = screen.getAllByText('Click me!');
 		const statuses = screen.getAllByTestId('dog-status');
 		// Both dogs should be a good boy
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(statuses[0].textContent).toBe('Good boy');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(statuses[1].textContent).toBe('Good boy');
 
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		fireEvent.click(toolbarButtons[1]);
 		// The second dog barks and should be a bad boy now
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(statuses[0].textContent).toBe('Good boy');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(statuses[1].textContent).toBe('Bad boy');
 
 		await expect(document.body).toBeAccessible();

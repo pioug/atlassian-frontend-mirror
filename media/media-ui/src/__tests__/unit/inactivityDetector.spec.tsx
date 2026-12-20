@@ -46,6 +46,7 @@ describe('InactivityDetector', () => {
 		);
 		render(<InactivityDetector>{childrenSpy}</InactivityDetector>);
 		expect(childrenSpy).toHaveBeenCalled();
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		expect(typeof childrenSpy.mock.calls[0][0]).toBe('function');
 	});
 

@@ -38,8 +38,11 @@ const DisabledTaskWithTooltip = <T extends keyof typeof defaultNodeComponents>({
 	const Component = defaultNodeComponents[componentKey];
 	return (
 		<Tooltip content={tooltipContent} position="auto-start">
-			{/* eslint-disable-next-line react/jsx-props-no-spreading */}
-			<Component {...props} disableOnChange={true} />
+			{
+				// @ts-expect-error TS2604, TS2786: the component registry lookup may be undefined.
+				// eslint-disable-next-line react/jsx-props-no-spreading
+				<Component {...props} disableOnChange={true} />
+			}
 		</Tooltip>
 	);
 };

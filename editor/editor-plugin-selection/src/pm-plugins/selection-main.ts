@@ -43,6 +43,7 @@ export const createPlugin = (
 			let blockSelectionChanged = false;
 
 			for (let i = transactions.length - 1; i >= 0; i--) {
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				const meta = transactions[i].getMeta(selectionPluginKey);
 
 				if (meta?.hideCursor !== undefined) {

@@ -39,6 +39,7 @@ export function urlLinkResolver(
 	});
 
 	const decoratedContent = rawContent.map((n) => {
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const mark = schema.marks.link.create({
 			href: url,
 		});
@@ -52,6 +53,7 @@ export function urlLinkResolver(
 
 	output.push(...decoratedContent);
 	if (!hasTextNode(rawContent)) {
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const mark = schema.marks.link.create({
 			href: url,
 		});

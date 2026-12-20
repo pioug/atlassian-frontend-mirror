@@ -1248,10 +1248,13 @@ export const createPlugin = (
 						// The paste transformation will regenrate the localId
 						const newAttrs = { ...node.attrs, resourceId: newResourceId };
 
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						const newMarks = schema.nodes.syncBlock.markSet
-							? node.marks.filter((mark) => schema.nodes.syncBlock.markSet?.includes(mark.type))
+							? // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+								node.marks.filter((mark) => schema.nodes.syncBlock.markSet?.includes(mark.type))
 							: node.marks;
 
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						return schema.nodes.syncBlock.create(newAttrs, null, newMarks);
 					}
 					return node;
@@ -1503,6 +1506,7 @@ export const createPlugin = (
 					// Delete in reverse document order so positions remain valid
 					for (let i = duplicates.length - 1; i >= 0; i--) {
 						const dup = duplicates[i];
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						tr.delete(dup.pos, dup.pos + dup.nodeSize);
 					}
 

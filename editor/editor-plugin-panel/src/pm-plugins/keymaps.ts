@@ -78,6 +78,7 @@ export function keymapPlugin(): SafePlugin | undefined {
 			if (
 				(isPreviousNodeAPanel && !isParentNodeAPanel && !isPreviousPosAtExtension) ||
 				panelNodeTypes.some((type) => isInsideAnEmptyNode(selection, type, state.schema)) ||
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				(hasParentNodeOfType(blockquote)(selection) &&
 					!isPreviousNodeAList &&
 					!isPreviousNodeMedia &&

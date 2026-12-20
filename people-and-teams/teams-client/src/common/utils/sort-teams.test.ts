@@ -21,11 +21,13 @@ const randomTeamMember = ({
 function shuffle<T>(a: T[]) {
 	for (let i = a.length - 1; i > 0; i--) {
 		const j = Math.floor(Math.random() * (i + 1));
+		// @ts-expect-error - TS2322 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		[a[i], a[j]] = [a[j], a[i]];
 	}
 }
 
 function choice<T>(list: T[]): T {
+	// @ts-expect-error - TS2322 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 	return list[Math.floor(Math.random() * list.length)];
 }
 
@@ -58,6 +60,7 @@ describe('#sortMembersByType', () => {
 
 		const sorted = sortMembersByType(members, currentUserId);
 
+		// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		expect(sorted[0].membershipId.memberId).toEqual(currentUserId);
 	});
 

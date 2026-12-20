@@ -46,12 +46,14 @@ export const createTable = ({
 	const headerCells: PMNode[] = [];
 
 	for (let i = 0; i < colsCount; i++) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const cell = createCell(tableCell, cellContent);
 		if (cell) {
 			cells.push(cell);
 		}
 
 		if (withHeaderRow) {
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const headerCell = createCell(tableHeader, cellContent);
 			if (headerCell) {
 				headerCells.push(headerCell);
@@ -61,9 +63,11 @@ export const createTable = ({
 
 	const rows: PMNode[] = [];
 	for (let i = 0; i < rowsCount; i++) {
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		rows.push(tableRow.createChecked(null, withHeaderRow && i === 0 ? headerCells : cells));
 	}
 
 	const width = tableWidth === 'inherit' ? undefined : tableWidth === undefined ? 760 : tableWidth;
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	return table.createChecked({ localId: uuid.generate(), width, layout }, rows);
 };

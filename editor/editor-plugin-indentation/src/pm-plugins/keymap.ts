@@ -69,6 +69,7 @@ export function keymapPlugin(
 				isTextSelection(selection) &&
 				selection.$cursor &&
 				selection.$cursor.parentOffset === 0 &&
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				!hasParentNodeOfType([blockTaskItem])(selection)
 			) {
 				return dispatch

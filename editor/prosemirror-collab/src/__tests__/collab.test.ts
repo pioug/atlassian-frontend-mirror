@@ -44,15 +44,19 @@ class DummyServer {
 
 	sync(n: number, opts: { mapSelectionBackward?: boolean } = {}) {
 		const state = this.states[n],
+			// @ts-expect-error TS2345, TS2532: current noUncheckedIndexedAccess diagnostic.
 			version = this.plugins[n].getState(state).version;
 		if (version !== this.steps.length) {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			this.states[n] = state.apply(
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				receiveTransaction(state, this.steps.slice(version), this.clientIDs.slice(version), opts),
 			);
 		}
 	}
 
 	send(n: number) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const sendable = sendableSteps(this.states[n]);
 		if (sendable && sendable.version === this.steps.length) {
 			this.steps = this.steps.concat(sendable.steps);
@@ -80,6 +84,7 @@ class DummyServer {
 		f: (state: EditorState) => Transaction,
 		opts: { mapSelectionBackward?: boolean } = {},
 	) {
+		// @ts-expect-error TS2345, TS2532: current noUncheckedIndexedAccess diagnostic.
 		this.states[n] = this.states[n].apply(f(this.states[n]));
 		this.broadcast(n, opts);
 	}
@@ -89,10 +94,12 @@ class DummyServer {
 	}
 
 	undo(n: number) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		undo(this.states[n], (tr) => this.update(n, () => tr));
 	}
 
 	redo(n: number) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		redo(this.states[n], (tr) => this.update(n, () => tr));
 	}
 
@@ -229,6 +236,7 @@ describe('collab', () => {
 		s.undo(0);
 		s.undo(0);
 		s.conv('ho');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(s.states[0].selection.head).toBe(3);
 	});
 
@@ -267,6 +275,7 @@ describe('collab', () => {
 				const s = new DummyServer(doc(p('A'))(schema), 1);
 				s.type(0, 'BC', 2);
 				s.conv(doc(p('ABC'))(schema));
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				const docBeforeUnconfirmedSteps = getDocBeforeUnconfirmedSteps(s.states[0]);
 				expect(docBeforeUnconfirmedSteps).toEqualDocument(doc(p('A')));
 			});
@@ -276,6 +285,7 @@ describe('collab', () => {
 			it('returns a transaction that updates the CollabState with the steps and version from another source', () => {
 				const s = new DummyServer(doc(p('A'))(schema), 1);
 				const steps = [new ReplaceStep(1, 1, Slice.empty)];
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				const tr = syncFromAnotherSource(s.states[0], 123, doc(p('ABC'))(schema).toJSON(), steps);
 
 				const collabKey = 'collab$';
@@ -290,6 +300,7 @@ describe('collab', () => {
 			it('preserves selection when within document bounds', () => {
 				const s = new DummyServer(doc(p('ABCDEF'))(schema), 1);
 				s.update(0, (state) => state.tr.setSelection(TextSelection.create(state.doc, 1, 3))); // Select 'BC'
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				const tr = syncFromAnotherSource(s.states[0], 123, doc(p('ABCDEF'))(schema).toJSON(), []);
 				expect(tr.selection.from).toEqual(1);
 				expect(tr.selection.to).toEqual(3);
@@ -298,6 +309,7 @@ describe('collab', () => {
 			it('maps selection to end of document when beyond bounds', () => {
 				const s = new DummyServer(doc(p('ABCDEF'))(schema), 1);
 				s.update(0, (state) => state.tr.setSelection(TextSelection.create(state.doc, 6, 8))); // Select beyond end
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				const tr = syncFromAnotherSource(s.states[0], 123, doc(p('ABC'))(schema).toJSON(), []);
 				expect(tr.selection.from).toEqual(5);
 				expect(tr.selection.to).toEqual(5);
@@ -316,10 +328,15 @@ describe('collab', () => {
 			});
 
 			// Verify User 0's initial selection
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(s.states[0].selection).toBeInstanceOf(TextSelection);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(s.states[0].selection.from).toBe(0);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(s.states[0].selection.to).toBe(10);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(s.states[0].selection.$from.pos).toBe(0);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(s.states[0].selection.$to.pos).toBe(10);
 
 			// User 1 makes a single document change
@@ -334,9 +351,13 @@ describe('collab', () => {
 			);
 
 			const user0State = s.states[0];
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			expect(user0State.selection.from).toBe(0);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			expect(user0State.selection.to).toBe(10);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			expect(user0State.selection.$from.pos).toBe(0);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			expect(user0State.selection.$to.pos).toBe(10);
 		});
 	});

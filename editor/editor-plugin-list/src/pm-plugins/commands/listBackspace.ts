@@ -410,6 +410,7 @@ export const listBackspace =
 		}
 
 		const { bulletList, orderedList } = state.schema.nodes;
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		const listParent = findParentNodeOfType([bulletList, orderedList])(tr.selection);
 
 		let actionSubjectId = ACTION_SUBJECT_ID.FORMAT_LIST_BULLET;

@@ -73,6 +73,7 @@ const filterAnnotationIds = (marks: readonly Mark[]): Array<string> => {
 		return [];
 	}
 
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const { annotation } = marks[0].type.schema.marks;
 	return marks.filter((mark) => mark.type === annotation).map((mark) => mark.attrs.id);
 };
@@ -351,9 +352,11 @@ export const findAnnotationsInSelection = (selection: Selection, doc: Node): Ann
 	const anchorAnnotationMarks = node && !isRemixExtension(node) ? node.marks : [];
 
 	let marks: readonly Mark[] = [];
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	if (annotationMark.isInSet(anchorAnnotationMarks)) {
 		marks = anchorAnnotationMarks;
 	}
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	if (nodeBefore && !isRemixExtension(nodeBefore) && annotationMark.isInSet(nodeBefore.marks)) {
 		const existingMarkIds = marks.map((m) => m.attrs.id);
 		marks = marks.concat(...nodeBefore.marks.filter((m) => !existingMarkIds.includes(m.attrs.id)));

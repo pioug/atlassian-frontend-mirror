@@ -83,7 +83,9 @@ export const expandBorderShorthand: Rule.RuleModule = {
 								separateBorderProperties(borderString, node, context);
 							}
 						} else if (node.value.type === 'TemplateLiteral') {
+							// @ts-expect-error - TS2532 - Object is possibly undefined.
 							if (node.value.quasis.length === 1 && node.value.quasis[0].value.cooked) {
+								// @ts-expect-error - TS2532 - Object is possibly undefined.
 								const borderQuasis: string = node.value.quasis[0].value.cooked;
 								separateBorderProperties(borderQuasis, node, context);
 							}

@@ -560,6 +560,7 @@ export const articlesSearchExample: ArticleItem[] = [
 
 export const getArticle: (id: string) => Promise<Article> = (id = '00') => {
 	const articleIndex = parseInt(id, 10);
+	// @ts-expect-error - TS2345 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 	return new Promise((resolve) => resolve(articleExamples[articleIndex]));
 };
 

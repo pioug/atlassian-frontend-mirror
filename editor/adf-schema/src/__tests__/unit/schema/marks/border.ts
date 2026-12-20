@@ -76,12 +76,16 @@ describe(`${packageName}/schema border mark`, () => {
 
 		expect(dataConsumerNode.marks).toHaveLength(1);
 		expect(dataConsumerNodeInline.marks).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dataConsumerNode.marks[0].type.name).toBe('border');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dataConsumerNodeInline.marks[0].type.name).toBe('border');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dataConsumerNode.marks[0].attrs).toEqual({
 			size: testAttr.size,
 			color: '#172b4d',
 		});
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dataConsumerNodeInline.marks[0].attrs).toEqual({
 			size: testAttr.size,
 			color: '#172b4d',
@@ -103,12 +107,16 @@ describe(`${packageName}/schema border mark`, () => {
 
 		expect(dataConsumerNode.marks).toHaveLength(1);
 		expect(dataConsumerNodeInline.marks).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dataConsumerNode.marks[0].type.name).toBe('border');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dataConsumerNodeInline.marks[0].type.name).toBe('border');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dataConsumerNode.marks[0].attrs).toEqual({
 			size: false,
 			color: false,
 		});
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dataConsumerNodeInline.marks[0].attrs).toEqual({
 			size: false,
 			color: false,
@@ -130,12 +138,16 @@ describe(`${packageName}/schema border mark`, () => {
 
 		expect(dataConsumerNode.marks).toHaveLength(1);
 		expect(dataConsumerNodeInline.marks).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dataConsumerNode.marks[0].type.name).toBe('border');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dataConsumerNodeInline.marks[0].type.name).toBe('border');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dataConsumerNode.marks[0].attrs).toEqual({
 			size: 3,
 			color: '#172b4d',
 		});
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dataConsumerNodeInline.marks[0].attrs).toEqual({
 			size: 3,
 			color: '#172b4d',

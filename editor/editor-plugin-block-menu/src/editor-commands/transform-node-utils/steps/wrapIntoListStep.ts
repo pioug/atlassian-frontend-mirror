@@ -21,7 +21,9 @@ const wrapIntoTaskOrDecisionList = (
 		return [];
 	});
 
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	const itemNode = itemNodeType.create({}, inlineContent);
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const outputNode = schema.nodes[targetNodeTypeName].createAndFill({}, itemNode);
 
 	return outputNode ? [outputNode] : nodes;
@@ -34,6 +36,7 @@ const wrapIntoBulletOrOrderedList = (
 ): PMNode[] => {
 	const listItemNodes = nodes
 		.map((node) =>
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			schema.nodes.listItem.createAndFill(
 				{},
 				node.isTextblock ? convertTextNodeToParagraph(node, schema) : node,
@@ -45,6 +48,7 @@ const wrapIntoBulletOrOrderedList = (
 		return nodes;
 	}
 
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const outputNode = schema.nodes[targetNodeTypeName].createAndFill({}, listItemNodes);
 	return outputNode ? [outputNode] : nodes;
 };

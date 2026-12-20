@@ -359,6 +359,7 @@ export const selectionToolbarPlugin: SelectionToolbarPlugin = ({ api, config }) 
 						for (let i = 0; i < resolved.length; i++) {
 							// add a seperator icon after each group except the last
 							if (Array.isArray(resolved[i]?.items)) {
+								// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 								items.push(...resolved[i].items);
 							}
 

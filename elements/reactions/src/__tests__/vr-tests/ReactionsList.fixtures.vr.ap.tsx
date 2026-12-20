@@ -16,6 +16,7 @@ export const ReactionsListStates = (): React.JSX.Element => (
 				<Tab>Selected reaction</Tab>
 			</TabList>
 			<ReactionsList
+				// @ts-expect-error - TS2322 - Type is not assignable.
 				reactions={[reactions[1], reactionWithLoadingAgent]}
 				selectedEmojiId={reactionWithLoadingAgent.emojiId}
 			/>

@@ -6,13 +6,17 @@ export function dataURItoFile(dataURI: string, filename: string = 'untitled'): F
 	// convert base64/URLEncoded data component to raw binary data held in a string
 	const dataURIParts = dataURI.split(',');
 	const byteString =
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		dataURIParts[0].indexOf('base64') >= 0
-			? atob(dataURIParts[1])
-			: decodeURIComponent(dataURIParts[1]);
+			? // @ts-expect-error - TS2769 - No overload matches this call.
+				atob(dataURIParts[1])
+			: // @ts-expect-error - TS2345 - Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+				decodeURIComponent(dataURIParts[1]);
 
 	// separate out the mime component
 	let mimeString;
 	try {
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		mimeString = dataURI.split(',')[0].split(':')[1].split(';')[0];
 	} catch (e) {
 		// https://stackoverflow.com/questions/1176022/unknown-file-type-mime

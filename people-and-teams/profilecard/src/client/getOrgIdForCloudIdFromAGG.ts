@@ -33,6 +33,7 @@ export async function getOrgIdForCloudIdFromAGG(
 		if (!tenantContexts || tenantContexts.length === 0 || tenantContexts[0] === null) {
 			return null;
 		}
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		return tenantContexts[0].orgId;
 	} catch (err) {
 		// don't bubble up the error, and let consumers handle it as if the cloud ID

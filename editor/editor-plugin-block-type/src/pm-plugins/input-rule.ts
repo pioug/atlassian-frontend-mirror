@@ -29,6 +29,7 @@ function getHeadingLevel(match: string[]): {
 	level: HeadingLevelsAndNormalText;
 } {
 	return {
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		level: match[1].length as HeadingLevelsAndNormalText,
 	};
 }
@@ -58,6 +59,7 @@ function getHeadingRules(
 	schema: Schema,
 ): InputRuleWrapper[] {
 	// '# ' for h1, '## ' for h2 and etc
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const hashRule = headingRule(schema.nodes.heading, MAX_HEADING_LEVEL);
 
 	const leftNodeReplacementHashRule = createRule(
@@ -65,7 +67,9 @@ function getHeadingRules(
 		// eslint-disable-next-line require-unicode-regexp
 		new RegExp(`${leafNodeReplacementCharacter}(#{1,6})\\s$`),
 		(state, match, start, end) => {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const level = match[1].length;
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			return insertBlock(state, schema.nodes.heading, start, end, { level });
 		},
 	);
@@ -102,6 +106,7 @@ function getBlockQuoteRules(
 	schema: Schema,
 ): InputRuleWrapper[] {
 	// '> ' for blockquote
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const greatherThanRule = blockQuoteRule(schema.nodes.blockquote);
 
 	const leftNodeReplacementGreatherRule = createRule(
@@ -109,6 +114,7 @@ function getBlockQuoteRules(
 		// eslint-disable-next-line require-unicode-regexp
 		new RegExp(`${leafNodeReplacementCharacter}\\s*>\\s$`),
 		(state, _match, start, end) => {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			return insertBlock(state, schema.nodes.blockquote, start, end);
 		},
 	);

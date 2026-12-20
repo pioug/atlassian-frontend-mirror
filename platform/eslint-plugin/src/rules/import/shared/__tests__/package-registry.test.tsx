@@ -24,6 +24,7 @@ function createMockFileSystem(files: Record<string, string>): FileSystem {
 			if (!(path in files)) {
 				throw new Error(`ENOENT: no such file or directory, open '${path}'`);
 			}
+			// @ts-expect-error - TS2322 - Type is not assignable.
 			return files[path];
 		},
 		realpathSync(path: string): string {

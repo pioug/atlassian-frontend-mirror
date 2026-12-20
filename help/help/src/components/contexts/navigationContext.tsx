@@ -97,6 +97,7 @@ const getHistoryData = (history: HistoryItem[]) =>
 /**
  * Get the last article in the history
  */
+// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 const getCurrentArticle = (history: HistoryItem[]): HistoryItem => history[history.length - 1];
 
 /**

@@ -92,6 +92,7 @@ export const isEmbedSupportedAtPosition = (
 	isAppearanceSupportedInParent(
 		currentNodePosition,
 		editorState,
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		Fragment.from(editorState.schema.nodes.embedCard.createChecked({})),
 		currentAppearance,
 	);
@@ -104,6 +105,7 @@ export const isBlockSupportedAtPosition = (
 	isAppearanceSupportedInParent(
 		currentNodePosition,
 		editorState,
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		Fragment.from(editorState.schema.nodes.blockCard.createChecked({})),
 		currentAppearance,
 	);

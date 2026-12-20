@@ -17,6 +17,7 @@ export default function SingleValueRendererExample(): React.JSX.Element {
 		value: option.id,
 		data: option,
 	}));
+	// @ts-expect-error - TS2345 - Argument of type 'Option | undefined' is not assignable to parameter of type 'Option | (() => Option | null) | null'.
 	const [value, setValue] = React.useState<Option | null>(selectOptions[0]);
 
 	return (

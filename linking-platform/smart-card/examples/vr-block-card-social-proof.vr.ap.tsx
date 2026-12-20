@@ -127,6 +127,7 @@ const VRBlockCardSocialProof: {
 	displayName: string;
 } = (): JSX.Element => {
 	const [activeIndex, setActiveIndex] = useState(0);
+	// @ts-expect-error - TS2339 - Property does not exist on this type.
 	const { label, mock } = scenarios[activeIndex];
 
 	return (

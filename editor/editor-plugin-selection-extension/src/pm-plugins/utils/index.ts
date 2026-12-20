@@ -122,6 +122,7 @@ export const getFragmentInfoFromSelection = (
 
 		newDoc = transform.replaceRange(0, 2, slice).doc;
 	} catch (error) {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		newDoc = schema.nodes.doc.createChecked({}, Fragment.empty);
 		logException(error as Error, { location: 'editor-plugin-selection-extension' });
 	}
@@ -147,6 +148,7 @@ export const getFragmentInfoFromSelectionNew = (
 
 		newDoc = transform.replaceRange(0, 2, slice).doc;
 	} catch (error) {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		newDoc = schema.nodes.doc.createChecked({}, Fragment.empty);
 		logException(error as Error, { location: 'editor-plugin-selection-extension' });
 	}

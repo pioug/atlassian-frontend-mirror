@@ -61,6 +61,7 @@ export function handlePaste(
 		if (cellRes) {
 			const canInsertNestedTable = cellRes.node
 				.contentMatchAt(0)
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				.matchType(schema.nodes.table)?.validEnd;
 
 			if (canInsertNestedTable) {
@@ -75,6 +76,7 @@ export function handlePaste(
 			cells = {
 				width: 1,
 				height: 1,
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				rows: [Fragment.from(fitSlice(tableNodeTypes(view.state.schema).cell, slice))],
 			};
 		}

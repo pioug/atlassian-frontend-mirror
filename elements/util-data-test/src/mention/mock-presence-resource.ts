@@ -45,6 +45,7 @@ export class MockPresenceResource extends AbstractPresenceResource {
 			const time = this.getTime();
 
 			if (status || time) {
+				// @ts-expect-error - TS2538 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 				presences[id] = {
 					status,
 					time,

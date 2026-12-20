@@ -122,6 +122,7 @@ describe('Renderer - React/Nodes/TaskList', () => {
 			);
 
 			const checkboxes = screen.getAllByRole('checkbox');
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			await userEvent.click(checkboxes[1]);
 
 			expect(analyticsWebClientMock.sendUIEvent).toHaveBeenCalledTimes(1);

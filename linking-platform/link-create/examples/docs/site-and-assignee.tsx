@@ -26,6 +26,7 @@ function AssignmentForm(): React.JSX.Element {
 	const { onCreate, onCancel } = useLinkCreateCallback();
 	return (
 		<CreateForm<AssignmentFormValues>
+			/* @ts-expect-error - TS2322 - The documentation example can run without a first site. */
 			initialValues={{ site: sites[0], assignee: undefined }}
 			onCancel={onCancel}
 			onSubmit={async ({ site, assignee }: AssignmentFormValues) => {

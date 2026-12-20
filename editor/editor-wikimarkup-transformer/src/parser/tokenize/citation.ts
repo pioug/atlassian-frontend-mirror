@@ -20,6 +20,7 @@ export const citation: TokenParser = ({ input, position, schema, context }) => {
 	];
 	// Add code mark to each text
 	const contentDecorator = (n: PMNode, index: number) => {
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const mark = schema.marks.em.create();
 		// We don't want to mix `code` mark with others
 		if (n.type.name === 'text' && !hasAnyOfMarks(n, ['em', 'code'])) {
@@ -54,7 +55,9 @@ export const citation: TokenParser = ({ input, position, schema, context }) => {
 	);
 
 	return commonFormatter(input, position, schema, {
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		opening: openingSymbol,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		closing: closingSymbol,
 		context,
 		rawContentProcessor,

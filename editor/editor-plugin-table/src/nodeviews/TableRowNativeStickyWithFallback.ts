@@ -154,6 +154,7 @@ export default class TableRowNativeStickyWithFallback
 			// E.g. when AI streaming brings in new content, this position brings back incorrect values that cannot be resolved
 			if (pos) {
 				this.isInNestedTable =
+					// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 					getParentOfTypeCount(view.state.schema.nodes.table)(view.state.doc.resolve(pos)) > 1;
 			}
 		} catch {

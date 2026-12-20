@@ -81,6 +81,7 @@ describe('ExtensionRenderer - resolved extension provider', () => {
 		});
 		const defaultNode = manifest.modules.nodes!['default'];
 		if (withRenderSync) {
+			// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 			const resolvedNode: PreloadableExtensionModuleNode = {
 				...defaultNode,
 				render: createFakeModule(Component),
@@ -89,6 +90,7 @@ describe('ExtensionRenderer - resolved extension provider', () => {
 			};
 			manifest.modules.nodes!['default'] = resolvedNode;
 		} else {
+			// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 			manifest.modules.nodes!['default'] = { ...defaultNode, render: createFakeModule(Component) };
 		}
 		return manifest;
@@ -193,6 +195,7 @@ describe('ExtensionRenderer - resolved extension provider', () => {
 		render(renderExtension({ providers, type: 'multiBodiedExtension', actions }));
 
 		expect(screen.getByTestId('extension')).toHaveTextContent('Multi-bodied macro');
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(macroSpy.mock.calls[0][0].actions).toBe(actions);
 	});
 

@@ -75,6 +75,7 @@ export const changeToPlainText = (): Command => {
 export const changeToPlainTextWithAnalytics =
 	(editorAnalyticsAPI: EditorAnalyticsAPI | undefined, sliceSize: number, invokedFrom?: string) =>
 	(): Command => {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		return withAnalytics(editorAnalyticsAPI, {
 			action: ACTION.PASTED,
 			actionSubject: ACTION_SUBJECT.DOCUMENT,
@@ -124,6 +125,7 @@ export const changeToRichTextWithAnalytics =
 				eventType: EVENT_TYPE.TRACK,
 				attributes: {
 					inputMethod: INPUT_METHOD.TOOLBAR,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					type: PasteTypes.richText,
 					content: PasteContents.text,
 					pasteSize: pastePluginState.richTextSlice?.size || 0,
@@ -164,6 +166,7 @@ export const changeToMarkdownWithAnalytics =
 		markdownToPmConverter?: MarkdownToPmConverter,
 	) =>
 	(): Command => {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		return withAnalytics(editorAnalyticsAPI, {
 			action: ACTION.PASTED,
 			actionSubject: ACTION_SUBJECT.DOCUMENT,

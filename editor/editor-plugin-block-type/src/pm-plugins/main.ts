@@ -163,6 +163,7 @@ export const createPlugin = (
 						lastNode.isBlock &&
 						![paragraph, unsupportedBlock, confluenceUnsupportedBlock].includes(lastNode.type)
 					) {
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						const tr = newState.tr.insert(newState.doc.content.size, paragraph.create());
 
 						return tr.setMeta(INSERTED_TRAILING_PARAGRAPH_TO_LAST_NODE_META, true);
@@ -171,6 +172,7 @@ export const createPlugin = (
 					const pos = newState.doc.resolve(newState.doc.content.size - 1);
 					const lastNode = pos.node(1);
 					if (lastNode && lastNode.isBlock && lastNode.type !== paragraph) {
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						const tr = newState.tr.insert(newState.doc.content.size, paragraph.create());
 
 						return tr.setMeta(INSERTED_TRAILING_PARAGRAPH_TO_LAST_NODE_META, true);

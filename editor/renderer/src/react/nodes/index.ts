@@ -407,6 +407,7 @@ export const toReact = (
 	}
 
 	nodes['multiBodiedExtension'] = MultiBodiedExtension;
+	// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 	return nodes[node.type.name];
 };
 
@@ -482,6 +483,7 @@ export const mergeTextNodes = (
 		}
 
 		// Append node to previous node, if it was a text wrapper
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		if (acc.length > 0 && isTextWrapper(acc[acc.length - 1])) {
 			const textWrapper = acc[acc.length - 1] as TextWrapper;
 			// Ignored via go/ees005
@@ -529,6 +531,7 @@ export const isEmojiDoc = (doc: Fragment): boolean => {
 	const parentNodes: Node[] = [];
 	doc.forEach((child) => parentNodes.push(child));
 	const node = parentNodes[0];
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	return node.type.name === 'paragraph' && isEmojiBlock(node.content);
 };
 
@@ -542,8 +545,10 @@ const isEmojiBlock = (pnode: Fragment): boolean => {
 	let emojiCount = 0;
 	for (let i = 0; i < content.length; ++i) {
 		const node = content[i];
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		switch (node.type.name) {
 			case 'text':
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				if (node.text && !node.text.match(whitespaceRegex)) {
 					return false;
 				}

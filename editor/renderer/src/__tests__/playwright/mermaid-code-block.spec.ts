@@ -48,22 +48,35 @@ test.describe('MermaidCodeBlock', () => {
 
 		expect(metrics).toHaveLength(3);
 		// Horizontal flowchart must not collapse to ~300px
+		// @ts-expect-error - TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 		expect(metrics[0].complete).toBe(true);
+		// @ts-expect-error - TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 		expect(metrics[0].naturalWidth).toBeGreaterThan(400);
+		// @ts-expect-error - TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 		expect(metrics[0].naturalHeight).toBeGreaterThan(40);
+		// @ts-expect-error - TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 		expect(metrics[0].decodedText).toContain('Markdown in DB');
+		// @ts-expect-error - TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 		expect(metrics[0].decodedText).toContain('MermaidCodeBlock');
 
 		// Sequence diagram
+		// @ts-expect-error - TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 		expect(metrics[1].complete).toBe(true);
+		// @ts-expect-error - TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 		expect(metrics[1].naturalWidth).toBeGreaterThan(200);
+		// @ts-expect-error - TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 		expect(metrics[1].naturalHeight).toBeGreaterThan(100);
+		// @ts-expect-error - TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 		expect(metrics[1].decodedText).toContain('Isolated SVG img');
 
 		// State diagram
+		// @ts-expect-error - TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 		expect(metrics[2].complete).toBe(true);
+		// @ts-expect-error - TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 		expect(metrics[2].naturalWidth).toBeGreaterThan(80);
+		// @ts-expect-error - TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 		expect(metrics[2].naturalHeight).toBeGreaterThan(80);
+		// @ts-expect-error - TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 		expect(metrics[2].decodedText).toContain('InReview');
 
 		// Confirm zero raw inline SVGs are injected into the host DOM inside diagram viewports

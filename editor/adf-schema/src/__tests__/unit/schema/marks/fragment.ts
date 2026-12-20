@@ -58,7 +58,9 @@ describe(`${packageName}/schema fragment mark`, () => {
 		);
 		const node = doc.firstChild!;
 		expect(node.marks).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(node.marks[0].type.name).toBe('fragment');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(node.marks[0].attrs).toEqual({
 			localId: 'fragment-local-id',
 			name: 'test-fragment-name',

@@ -61,6 +61,7 @@ export const maybeEscapeKeymap = ({
 
 const createParagraphIfEndOfDoc = (view: EditorView, targetPos: number) => {
 	if (targetPos === view.state.doc.content.size) {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const paragraph = view.state.schema.nodes.paragraph.createChecked({});
 		const tr = view.state.tr.insert(targetPos, paragraph);
 		// Note: we purposefully do a multi-dispatch here, otherwise we get stuck in codemirror

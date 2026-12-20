@@ -82,7 +82,9 @@ describe(`${packageName}/schema inlineCard node`, () => {
 
 				const node = doc.firstChild!.firstChild!;
 				expect(node.attrs.url).toEqual(url);
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				expect(node.marks[0].type.name).toEqual('annotation');
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				expect(node.marks[0].attrs).toEqual({
 					id: 'comment-id',
 					annotationType: 'inlineComment',

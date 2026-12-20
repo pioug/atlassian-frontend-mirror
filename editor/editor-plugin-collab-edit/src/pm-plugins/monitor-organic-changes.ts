@@ -152,6 +152,7 @@ export const monitorOrganic = ({
 		// due to the postTask we could have a potential 5 grouped organic changes listed.
 		const shouldCompact =
 			organicReportingCache.length > 0 &&
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			now - organicReportingCache[organicReportingCache.length - 1].startedAt < 2000;
 
 		if (shouldCompact) {

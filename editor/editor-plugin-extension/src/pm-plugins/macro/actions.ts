@@ -66,21 +66,26 @@ export const insertMacroFromMacroBrowser =
 				TARGET_SELECTION_SOURCE.CURRENT_SELECTION;
 			let { tr } = state;
 
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			const isBodiedExtensionSelected = !!findSelectedNodeOfType([bodiedExtension])(selection);
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			const isMultiBodiedExtensionSelected = !!findSelectedNodeOfType([multiBodiedExtension])(
 				selection,
 			);
 
 			// When it's a bodiedExtension but not selected
 			if (macroNode.type === bodiedExtension && !isBodiedExtensionSelected) {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				updateSelectionsByNodeType(state.schema.nodes.bodiedExtension);
 			}
 			// When it's a multiBodiedExtension but not selected
 			else if (macroNode.type === multiBodiedExtension && !isMultiBodiedExtensionSelected) {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				updateSelectionsByNodeType(state.schema.nodes.multiBodiedExtension);
 			}
 			// If any extension is currently selected
 			else if (
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				findSelectedNodeOfType([extension, bodiedExtension, inlineExtension, multiBodiedExtension])(
 					selection,
 				)
@@ -142,15 +147,19 @@ export const resolveMacro = (
 	let node = null;
 
 	if (type === 'extension') {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		node = schema.nodes.extension.create({ ...attrs, ...optionalAttrs });
 	} else if (type === 'bodiedExtension') {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		node = schema.nodes.bodiedExtension.create(
 			{ ...attrs, ...optionalAttrs },
 			schema.nodeFromJSON(macro).content,
 		);
 	} else if (type === 'inlineExtension') {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		node = schema.nodes.inlineExtension.create(attrs);
 	} else if (type === 'multiBodiedExtension') {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		node = schema.nodes.multiBodiedExtension.create(
 			{ ...attrs, ...optionalAttrs },
 			schema.nodeFromJSON(macro).content,

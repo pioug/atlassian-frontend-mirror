@@ -48,13 +48,19 @@ describe('untilAll helper', () => {
 				performanceType: ExperiencePerformanceTypes.PageSegmentLoad,
 			}),
 		];
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[0].start();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[1].start();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[0].success();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[1].success();
 
 		const until = untilAll(experiences.map((experience) => ({ experience })))();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		const data1 = await experiences[0].exportData();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		const data2 = await experiences[1].exportData();
 		const res1 = until(data1);
 		const res2 = until(data2);
@@ -75,13 +81,19 @@ describe('untilAll helper', () => {
 				performanceType: ExperiencePerformanceTypes.PageSegmentLoad,
 			}),
 		];
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[0].start();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[1].start();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[0].success();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[1].failure();
 
 		const until = untilAll(experiences.map((experience) => ({ experience })))();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		const data1 = await experiences[0].exportData();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		const data2 = await experiences[1].exportData();
 		const res1 = until(data1);
 		const res2 = until(data2);
@@ -102,13 +114,19 @@ describe('untilAll helper', () => {
 				performanceType: ExperiencePerformanceTypes.PageSegmentLoad,
 			}),
 		];
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[0].start();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[1].start();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[0].failure();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[1].success();
 
 		const until = untilAll(experiences.map((experience) => ({ experience })))();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		const data1 = await experiences[0].exportData();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		const data2 = await experiences[1].exportData();
 		const res1 = until(data1);
 		const res2 = until(data2);
@@ -129,13 +147,19 @@ describe('untilAll helper', () => {
 				performanceType: ExperiencePerformanceTypes.PageSegmentLoad,
 			}),
 		];
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[0].start();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[1].start();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[0].failure();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[1].success();
 
 		const until = untilAll(experiences.map((experience) => ({ experience })))();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		const data1 = await experiences[0].exportData();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		const data2 = await experiences[1].exportData();
 		const res1 = until(data1);
 		const res2 = until(data2);
@@ -161,7 +185,9 @@ describe('untilAll helper', () => {
 			performanceType: ExperiencePerformanceTypes.PageSegmentLoad,
 		});
 
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[0].start();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[1].start();
 		unrelated.start();
 		unrelated.failure();
@@ -186,11 +212,15 @@ describe('untilAll helper', () => {
 			}),
 		];
 
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[0].start();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[1].start();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		experiences[0].failure();
 
 		const until = untilAll(experiences.map((experience) => ({ experience })))();
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		const dep1Data = await experiences[0].exportData();
 
 		// A dependency failing SHOULD still cause untilAll to complete with FAILED

@@ -15,6 +15,7 @@ export const getWeekday = (): {
 
 	return {
 		index,
+		// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 		string: array[index],
 	};
 };

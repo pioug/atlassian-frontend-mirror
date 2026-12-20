@@ -70,9 +70,12 @@ class Example extends Component<ComponentProps, ComponentState> {
 	uploadFile = async (event: SyntheticEvent<HTMLInputElement>) => {
 		const file = event.currentTarget.files![0];
 		const stream = mediaClient.file.upload({
+			// @ts-expect-error - TS2322 - Type 'File | undefined' is not assignable to type 'ChunkinatorFile'.
 			content: file,
+			// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 			name: file.name,
 			collection: defaultCollectionName,
+			// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 			size: file.size,
 		});
 		this.addStream(stream);
@@ -100,17 +103,24 @@ class Example extends Component<ComponentProps, ComponentState> {
 			const file = files[fileId];
 			let name, progress;
 
+			// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 			if (file.status !== 'error') {
+				// @ts-expect-error - TS18048 TS2339 - TS18048: 'file' is possibly 'undefined'.; TS2339: Property 'name' does not exist on type 'FileState'.
 				name = <div>name: {file.name}</div>;
 			}
 
+			// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 			if (file.status === 'uploading') {
+				// @ts-expect-error - TS18048 TS2339 - TS18048: 'file' is possibly 'undefined'.; TS2339: Property 'progress' does not exist on type 'FileState'.
 				progress = <div>progress: {file.progress}</div>;
 			}
 
 			return (
+				// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 				<FileWrapper status={file.status} key={key}>
+					{/* @ts-expect-error - TS18048 - 'file' is possibly 'undefined'. */}
 					<div>Id: {file.id}</div>
+					{/* @ts-expect-error - TS18048 - 'file' is possibly 'undefined'. */}
 					<div>Status: {file.status}</div>
 					<div>
 						{name}

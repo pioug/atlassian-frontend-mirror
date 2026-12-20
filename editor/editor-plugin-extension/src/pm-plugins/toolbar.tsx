@@ -87,6 +87,7 @@ const isNestedNBM = (state: EditorState, selectedExtNode: { node: PMNode; pos: n
 
 	return (
 		selectedExtNode.node.type === extension &&
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		hasParentNodeOfType(parentNodeTypes.filter(Boolean))(selection)
 	);
 };
@@ -112,9 +113,11 @@ const isLayoutSupported = (state: EditorState, selectedExtNode: { node: PMNode; 
 	const isMultiBodiedExtension = selectedExtNode.node.type === multiBodiedExtension;
 	const isNonEmbeddedBodiedExtension =
 		selectedExtNode.node.type === bodiedExtension &&
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		!hasParentNodeOfType([multiBodiedExtension].filter(Boolean))(selection);
 	const isNonEmbeddedExtension =
 		selectedExtNode.node.type === extension &&
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		!hasParentNodeOfType([bodiedExtension, table, expand, multiBodiedExtension].filter(Boolean))(
 			selection,
 		);
@@ -123,6 +126,7 @@ const isLayoutSupported = (state: EditorState, selectedExtNode: { node: PMNode; 
 	// and not inside a layoutSection
 	return !!(
 		(isMultiBodiedExtension || isNonEmbeddedBodiedExtension || isNonEmbeddedExtension) &&
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		!hasParentNodeOfType([layoutSection])(selection)
 	);
 };
@@ -306,6 +310,7 @@ const calculateToolbarPosition = (
 		state: { schema, selection },
 	} = editorView;
 
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const possibleMbeParent = findParentNodeOfType(schema.nodes.extensionFrame)(selection);
 	// We only want to use calculated position in case of a bodiedExtension present inside an MBE node
 	const isBodiedExtensionInsideMBE =
@@ -576,9 +581,13 @@ export const getToolbarConfig =
 					iconFallback: DeleteIcon,
 					appearance: 'danger',
 					onClick: removeExtension(editorAnalyticsAPI, INPUT_METHOD.FLOATING_TB),
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					onMouseEnter: hoverDecoration?.(nodeType, true),
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					onMouseLeave: hoverDecoration?.(nodeType, false),
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					onFocus: hoverDecoration?.(nodeType, true),
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					onBlur: hoverDecoration?.(nodeType, false),
 					focusEditoronEnter: true,
 					title: formatMessage(commonMessages.remove),

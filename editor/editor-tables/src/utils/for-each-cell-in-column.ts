@@ -17,9 +17,11 @@ export const forEachCellInColumn =
 		const cells = getCellsInColumn(columnIndex)(tr.selection);
 		if (cells) {
 			for (let i = cells.length - 1; i >= 0; i--) {
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				tr = cellTransform(cells[i], tr);
 			}
 			if (setCursorToLastCell) {
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				const $pos = tr.doc.resolve(tr.mapping.map(cells[cells.length - 1].pos));
 				tr.setSelection(Selection.near($pos));
 			}

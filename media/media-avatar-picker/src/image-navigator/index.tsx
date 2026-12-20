@@ -357,11 +357,13 @@ export class ImageNavigator extends Component<Props & WrappedComponentProps, Sta
 		e.stopPropagation();
 		if (e.currentTarget.files && e.currentTarget.files.length) {
 			const file = e.currentTarget.files[0];
+			// @ts-expect-error - TS2345 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			const validationError = this.validateFile(file);
 
 			if (validationError) {
 				this.props.onImageError(validationError);
 			} else {
+				// @ts-expect-error - TS2345 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 				const fileRead = this.readFile(file);
 
 				if (fg('platform_media_a11y_avatar_picker_focus_return')) {
@@ -407,6 +409,7 @@ export class ImageNavigator extends Component<Props & WrappedComponentProps, Sta
 		e.preventDefault();
 		const dt = e.dataTransfer;
 		const file = dt.files[0];
+		// @ts-expect-error - TS2345 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 		const validationError = this.validateFile(file);
 
 		this.setState({ isDroppingFile: false });
@@ -414,6 +417,7 @@ export class ImageNavigator extends Component<Props & WrappedComponentProps, Sta
 		if (validationError) {
 			this.props.onImageError(validationError);
 		} else {
+			// @ts-expect-error - TS2345 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			this.readFile(file);
 		}
 	};

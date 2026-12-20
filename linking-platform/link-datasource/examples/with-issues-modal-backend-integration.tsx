@@ -44,6 +44,7 @@ export default (): JSX.Element => {
 	const onInsert = (adf: InlineCardAdf | JiraIssuesDatasourceAdf | DatasourceAdf) => {
 		if (adf.type === 'blockCard') {
 			setParameters(adf.attrs.datasource.parameters as JiraIssueDatasourceParameters);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			setVisibleColumnKeys(adf.attrs.datasource.views[0].properties?.columns.map((c) => c.key));
 		}
 		setGeneratedAdf(adf);

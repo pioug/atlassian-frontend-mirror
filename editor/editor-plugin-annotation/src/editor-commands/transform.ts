@@ -42,6 +42,7 @@ const addAnnotationMark =
 	(transaction: Transaction, state: EditorState): Transaction => {
 		const inlineCommentState = getPluginState(state);
 		const { bookmark } = inlineCommentState || {};
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const annotationMark = state.schema.marks.annotation.create({
 			id,
 			type: AnnotationTypes.INLINE_COMMENT,

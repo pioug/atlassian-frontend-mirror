@@ -141,6 +141,7 @@ function groupTouchingDecorations(
 		return host === undefined;
 	});
 
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return stops.map(({ decorations: group, from, to }) => {
 		const representative =
 			group.find(isInlineDecoration) ??

@@ -54,6 +54,7 @@ function findInsertedLocation(
 	} = schema;
 
 	if (oldSelection instanceof CellSelection) {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		return table.name;
 	}
 
@@ -102,6 +103,7 @@ export function getStateContext<Payload extends BaseEventPayload = AnalyticsEven
 		payload.attributes.insertLocation = insertLocation;
 		const { bodiedSyncBlock } = selection.$from.doc.type.schema.nodes;
 		payload.attributes.isInsideSyncedBlock = Boolean(
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			findParentNodeOfType(bodiedSyncBlock)(selection),
 		);
 	} else {

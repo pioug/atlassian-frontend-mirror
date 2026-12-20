@@ -77,6 +77,7 @@ const applyBlankSpaceGapCursor = (view: EditorView, event: MouseEvent): boolean 
 
 const isWholeSelectionInsideLayoutColumn = (state: EditorState): boolean => {
 	// Since findParentNodeOfType doesn't check if selection.to shares the parent, we do this check ourselves
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const fromParent = findParentNodeOfType(state.schema.nodes.layoutColumn)(state.selection);
 	if (fromParent) {
 		const isToPosInsideSameLayoutColumn =
@@ -94,9 +95,11 @@ const moveCursorToNextColumn: Command = (state, dispatch) => {
 		},
 	} = state;
 	// Ignored via go/ees005
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 	const section = findParentNodeOfType(layoutSection)(selection)!;
 	// Ignored via go/ees005
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 	const column = findParentNodeOfType(layoutColumn)(selection)!;
 
@@ -536,12 +539,17 @@ export default (
 				// otherwise we replace the single column layout with its content
 				if (
 					!isSingleColumnLayoutEnabled(newState) &&
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					change.slice.content.childCount === 1 &&
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					change.slice.content.firstChild?.type.name === 'layoutColumn' &&
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					change.slice.content.firstChild?.attrs.width === EVEN_DISTRIBUTED_COL_WIDTHS[1]
 				) {
 					const tr = newState.tr;
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					const { content } = change.slice.content.firstChild;
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					tr.replaceWith(change.from - 1, change.to, content);
 					return tr;
 				}

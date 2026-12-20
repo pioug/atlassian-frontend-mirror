@@ -1,5 +1,12 @@
 # @atlaskit/prosemirror-history
 
+## 1.5.1
+
+### Patch Changes
+
+- [`4574ee7e88483`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4574ee7e88483) -
+  Enable noUncheckedIndexedAccess in 72 Editor workspaces.
+
 ## 1.5.0
 
 ### Minor Changes

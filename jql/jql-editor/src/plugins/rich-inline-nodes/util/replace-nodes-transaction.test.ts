@@ -160,12 +160,14 @@ describe('replaceRichInlineNodes - team function arguments', () => {
 			const teamNodes = hydrateTeamNodes(`"${TEAM_FIELD}" in descendantsOfTeam(${TEAM_ID})`);
 
 			expect(teamNodes).toHaveLength(1);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(teamNodes[0].attrs).toMatchObject({
 				id: TEAM_ID,
 				name: TEAM_NAME,
 				fieldName: TEAM_FIELD,
 			});
 			// The rendered text keeps the raw JQL argument, including the id: prefix
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(teamNodes[0].textContent).toBe(TEAM_ID);
 		});
 	});
@@ -190,6 +192,7 @@ describe('replaceRichInlineNodes - team function arguments', () => {
 			const teamNodes = hydrateTeamNodes(`assignee in membersOf("${TEAM_ID}")`, 'assignee');
 
 			expect(teamNodes).toHaveLength(1);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(teamNodes[0].attrs).toMatchObject({ id: TEAM_ID, name: TEAM_NAME });
 		});
 	});
@@ -203,6 +206,7 @@ describe('replaceRichInlineNodes - team function arguments', () => {
 			const teamNodes = hydrateTeamNodes(`"${TEAM_FIELD}" = "${TEAM_ID}"`);
 
 			expect(teamNodes).toHaveLength(1);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(teamNodes[0].attrs).toMatchObject({ id: TEAM_ID, name: TEAM_NAME });
 		});
 	});

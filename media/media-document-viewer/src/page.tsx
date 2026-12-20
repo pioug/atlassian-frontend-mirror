@@ -60,12 +60,14 @@ const Line = (
 	<text
 		opacity="0.5"
 		css={textStyles}
+		/* @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess. */
 		// eslint-disable-next-line react/no-unknown-property
 		transform-origin={`${spans[0].x} -${spans[0].y}`}
 		style={{ transform: `rotate(${rotation}rad)` }}
 		data-testid={dataTestId}
 	>
 		{spans.map((span, i) => (
+			/* @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess. */
 			<Span span={span} font={fonts[span.fi]} key={i} />
 		))}
 	</text>

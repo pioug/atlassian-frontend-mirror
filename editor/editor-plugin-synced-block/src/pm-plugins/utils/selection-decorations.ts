@@ -10,6 +10,7 @@ export const calculateDecorations = (
 	schema: Schema,
 ): DecorationSet => {
 	const { bodiedSyncBlock } = schema.nodes;
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const syncBlockParent = findParentNodeOfType(bodiedSyncBlock)(selection);
 
 	if (syncBlockParent) {

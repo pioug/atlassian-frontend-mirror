@@ -24,13 +24,16 @@ export function rebaseSteps(
 	transform: ProseMirrorTransform,
 ): Rebaseable[] {
 	for (let i = steps.length - 1; i >= 0; i--) {
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		transform.step(steps[i].inverted);
 	}
 	for (let i = 0; i < over.length; i++) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		transform.step(over[i]);
 	}
 	const result = [];
 	for (let i = 0, mapFrom = steps.length; i < steps.length; i++) {
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		const mapped = steps[i].step.map(transform.mapping.slice(mapFrom));
 
 		const movedStep = mapStep(steps, transform, i, mapped);
@@ -45,7 +48,9 @@ export function rebaseSteps(
 			result.push(
 				new Rebaseable(
 					mapped,
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					mapped.invert(transform.docs[transform.docs.length - 1]),
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					steps[i].origin,
 				),
 			);
@@ -56,6 +61,7 @@ export function rebaseSteps(
 			result.push(
 				new Rebaseable(
 					movedStep,
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					movedStep.invert(transform.docs[transform.docs.length - 1]),
 					transform,
 				),
@@ -87,6 +93,7 @@ function unconfirmedFrom(transform: ProseMirrorTransform) {
 	const result = [];
 	for (let i = 0; i < transform.steps.length; i++) {
 		result.push(
+			// @ts-expect-error TS2345, TS2532: current noUncheckedIndexedAccess diagnostic.
 			new Rebaseable(transform.steps[i], transform.steps[i].invert(transform.docs[i]), transform),
 		);
 	}
@@ -183,6 +190,7 @@ export function getDocBeforeUnconfirmedSteps(state: EditorState): Node {
 
 	// undo unconfirmed steps
 	for (let i = unconfirmed.length - 1; i >= 0; i--) {
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		tr.step(unconfirmed[i].inverted);
 	}
 
@@ -215,6 +223,7 @@ export function syncFromAnotherSource(
 
 	// apply new unconfirmed steps to doc
 	for (let i = 0; i < unconfirmedSteps.length; i++) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		tr.step(unconfirmedSteps[i]);
 	}
 
@@ -222,6 +231,7 @@ export function syncFromAnotherSource(
 	const newUnconfirmed = tr.steps.slice(offset).map((step, i) => {
 		const index = i + offset;
 		const doc = tr.docs[index];
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		return new Rebaseable(step, step.invert(doc), tr);
 	});
 
@@ -286,6 +296,7 @@ export function receiveTransaction(
 		unconfirmed = rebaseSteps(unconfirmed, steps, tr);
 	} else {
 		for (let i = 0; i < steps.length; i++) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			tr.step(steps[i]);
 		}
 		unconfirmed = [];

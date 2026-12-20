@@ -33,7 +33,8 @@ function stripHeaderType(schema: Schema, cells: Fragment): Fragment {
 		const tableCell =
 			cell.type === cellNodeType
 				? cell
-				: (cellNodeType.createAndFill(cell.attrs, cell.content, cell.marks) ?? cell);
+				: // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+					(cellNodeType.createAndFill(cell.attrs, cell.content, cell.marks) ?? cell);
 
 		newCells.push(tableCell);
 	});
@@ -48,7 +49,9 @@ function ensureRectangular(schema: Schema, rowsFragment: Fragment[]): CellSelect
 	const widths: number[] = [];
 	for (let i = 0; i < rows.length; i++) {
 		const row = rows[i];
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		for (let j = row.childCount - 1; j >= 0; j--) {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const { rowspan, colspan } = row.child(j).attrs;
 			for (let r = i; r < i + rowspan; r++) {
 				widths[r] = (widths[r] || 0) + colspan;
@@ -57,20 +60,25 @@ function ensureRectangular(schema: Schema, rowsFragment: Fragment[]): CellSelect
 	}
 	let width = 0;
 	for (let r = 0; r < widths.length; r++) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		width = Math.max(width, widths[r]);
 	}
 	for (let r = 0; r < widths.length; r++) {
 		if (r >= rows.length) {
 			rows.push(Fragment.empty);
 		}
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		if (widths[r] < width) {
 			// Ignored via go/ees005
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 			const empty = tableNodeTypes(schema).cell.createAndFill()!;
 			const cells: PMNode[] = [];
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			for (let i = widths[r]; i < width; i++) {
 				cells.push(empty);
 			}
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			rows[r] = rows[r].append(Fragment.from(cells));
 		}
 	}
@@ -109,6 +117,7 @@ export function pastedCells(slice: Slice): CellSelectionRect | null {
 			const left = i ? 0 : Math.max(0, openStart - 1);
 			const right = i < content.childCount - 1 ? 0 : Math.max(0, openEnd - 1);
 			if (left || right) {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				cells = fitSlice(tableNodeTypes(schema).row, new Slice(cells, left, right)).content;
 			}
 			rows.push(cells);
@@ -116,7 +125,8 @@ export function pastedCells(slice: Slice): CellSelectionRect | null {
 	} else if (role === 'cell' || role === 'header_cell') {
 		rows.push(
 			openStart || openEnd
-				? fitSlice(tableNodeTypes(schema).row, new Slice(content, openStart, openEnd)).content
+				? // @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
+					fitSlice(tableNodeTypes(schema).row, new Slice(content, openStart, openEnd)).content
 				: content,
 		);
 	} else {

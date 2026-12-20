@@ -146,8 +146,10 @@ export const BlockTypeQuickInsertMenuItem = ({ api, item }: Props): React.JSX.El
 		({ editorView, insert }: OnSelectContext) => {
 			const { schema } = editorView.state;
 			const tr = isBlockquote
-				? insert(schema.nodes.blockquote.createChecked({}, schema.nodes.paragraph.createChecked()))
-				: insert(schema.nodes.heading.createChecked({ level: item }));
+				? // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+					insert(schema.nodes.blockquote.createChecked({}, schema.nodes.paragraph.createChecked()))
+				: // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+					insert(schema.nodes.heading.createChecked({ level: item }));
 
 			if (item === 'blockquote') {
 				api?.analytics?.actions.attachAnalyticsEvent({

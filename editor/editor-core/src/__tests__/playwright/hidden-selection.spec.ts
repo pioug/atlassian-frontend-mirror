@@ -72,10 +72,12 @@ test.describe('hidden native selection', () => {
 				});
 				const json =
 					kind === 'cell'
-						? { type: 'cell', anchor: positions.tableCell[0], head: positions.tableCell[1] }
+						? // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+							{ type: 'cell', anchor: positions.tableCell[0], head: positions.tableCell[1] }
 						: kind === 'gapcursor'
 							? { type: 'gapcursor', pos: 0, side: 'left' }
-							: { type: 'node', anchor: positions[kind][0] };
+							: // @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
+								{ type: 'node', anchor: positions[kind][0] };
 				view.dispatch(view.state.tr.setSelection(SelectionClass.fromJSON(view.state.doc, json)));
 				view.focus();
 				return view.state.selection.toJSON();

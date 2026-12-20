@@ -19,6 +19,7 @@ export const mapLocaleToPrsLocale = (locale: string): string => {
 		case 'en':
 			return 'en-US';
 		default:
+			// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			return standardizedLocale.split('-')[0];
 	}
 };

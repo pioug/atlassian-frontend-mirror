@@ -47,6 +47,7 @@ export const monospace: TokenParser = ({ input, position, schema, context }) => 
 	];
 	// Add code mark to each text
 	const contentDecorator = (n: PMNode) => {
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const mark = schema.marks.code.create();
 		// We don't want to mix `code` mark with others
 		if (n.type.name === 'text' && n.marks.length) {
@@ -78,7 +79,9 @@ export const monospace: TokenParser = ({ input, position, schema, context }) => 
 	);
 
 	return commonFormatter(input, position, schema, {
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		opening: openingSymbol,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		closing: closingSymbol,
 		context,
 		rawContentProcessor,

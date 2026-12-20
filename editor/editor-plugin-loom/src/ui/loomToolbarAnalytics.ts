@@ -48,6 +48,7 @@ export const observeLoomToolbarButton = (
 	const observer = new IntersectionObserver(([entry]) => {
 		// display:none container queries have no intersection, even though the button stays mounted.
 		intersects =
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			entry.isIntersecting && entry.intersectionRect.width > 0 && entry.intersectionRect.height > 0;
 		notifyVisible();
 	});

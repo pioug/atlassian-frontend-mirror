@@ -223,6 +223,7 @@ export const floatingToolbar = (
 	pluginInjectionApi?: ExtractInjectionAPI<typeof cardPlugin>,
 	disableFloatingToolbar?: boolean,
 ): FloatingToolbarHandler => {
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return (state, intl, providerFactory) => {
 		if (disableFloatingToolbar) {
 			return;
@@ -384,6 +385,7 @@ const buildAlignmentOptions = (
 	const layoutItems = buildLayoutDropdown(
 		state,
 		intl,
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		state.schema.nodes.embedCard,
 		widthPluginDependencyApi,
 		analyticsApi,
@@ -640,6 +642,7 @@ const generateToolbarItems =
 					) : null,
 			};
 
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			const toolbarItems: Array<FloatingToolbarItem<Command>> = [
 				...editButtonItems,
 				...([
@@ -647,6 +650,7 @@ const generateToolbarItems =
 						state,
 						intl,
 						node,
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						inlineCard,
 						editorAnalyticsApi,
 						pluginInjectionApi,

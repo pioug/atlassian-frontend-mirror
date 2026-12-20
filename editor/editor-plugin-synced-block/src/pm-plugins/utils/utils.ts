@@ -31,6 +31,7 @@ export const findSyncBlock = (
 	selection: Selection,
 ): ContentNodeWithPos | undefined => {
 	const { syncBlock } = schema.nodes;
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	return findSelectedNodeOfType(syncBlock)(selection);
 };
 
@@ -39,7 +40,9 @@ export const findBodiedSyncBlock = (
 	selection: Selection,
 ): ContentNodeWithPos | undefined => {
 	return (
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		findSelectedNodeOfType(schema.nodes.bodiedSyncBlock)(selection) ||
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		findParentNodeOfType(schema.nodes.bodiedSyncBlock)(selection)
 	);
 };

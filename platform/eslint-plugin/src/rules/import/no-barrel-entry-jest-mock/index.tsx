@@ -405,6 +405,7 @@ function getNeededPreamble({
 		const identifierPattern = /\b([a-zA-Z_$][a-zA-Z0-9_$]*)\b/g;
 		let match;
 		while ((match = identifierPattern.exec(text)) !== null) {
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			neededIdentifiers.add(match[1]);
 		}
 	}
@@ -674,7 +675,9 @@ function extractObjectFromAssign({
 	// We want the last ObjectExpression that contains the actual mock properties
 	for (let i = callExpr.arguments.length - 1; i >= 0; i--) {
 		const arg = callExpr.arguments[i];
+		// @ts-expect-error - TS18048/TS2339 - Multiple new diagnostics on this line: TS18048, TS2339.
 		if (arg.type === 'ObjectExpression' && arg.properties.length > 0) {
+			// @ts-expect-error - TS2322 - Type is not assignable.
 			return arg;
 		}
 	}
@@ -953,10 +956,12 @@ function rewritePreambleLineBarrelRequireActual({
 	}
 	const binding = bindingMatch[1];
 
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	const propAccessRe = new RegExp(`\\b${escapeRegExp(binding)}\\.(\\w+)`, 'g');
 	const accessedProps = new Set<string>();
 	let propMatch: RegExpExecArray | null;
 	while ((propMatch = propAccessRe.exec(mockImplementationTextForGroup)) !== null) {
+		// @ts-expect-error - TS2345 - Argument type is not assignable.
 		accessedProps.add(propMatch[1]);
 	}
 	if (accessedProps.size === 0) {
@@ -1143,9 +1148,11 @@ function resolveJestMockContext({
 	}
 
 	const packageName = packageNameMatch[1];
+	// @ts-expect-error - TS18048 - Value is possibly undefined.
 	const subPath = importPath.slice(packageName.length);
 
 	// Find the package (resolution is not constrained by applyToImportsFrom)
+	// @ts-expect-error - TS2322 - Type is not assignable.
 	const packageDir = findPackageInRegistry({ packageName, workspaceRoot, fs });
 	if (!packageDir) {
 		return null;
@@ -1174,6 +1181,7 @@ function resolveJestMockContext({
 
 	return {
 		importPath,
+		// @ts-expect-error - TS2322 - Type is not assignable.
 		packageName,
 		packageDir,
 		currentExportPath,
@@ -1360,9 +1368,11 @@ export function createRule(fs: FileSystem): Rule.RuleModule {
 						let newPath: string | null = null;
 						if (groupedByExport.size === 1 && crossPackageGroups.size === 0) {
 							const [exportPath] = groupedByExport.keys();
+							// @ts-expect-error - TS18048 - Value is possibly undefined.
 							newPath = `${raContext.packageName}${exportPath.slice(1)}`;
 						} else if (crossPackageGroups.size === 1 && groupedByExport.size === 0) {
 							const [cpImportPath] = crossPackageGroups.keys();
+							// @ts-expect-error - TS2322 - Type is not assignable.
 							newPath = cpImportPath;
 						}
 
@@ -1507,7 +1517,9 @@ export function createRule(fs: FileSystem): Rule.RuleModule {
 						const hasDefaultExport = symbols.some((s) => s.originalName === 'default');
 
 						// Get cross-package source info from the first symbol (all symbols in same group have same source)
+						// @ts-expect-error - TS2532 - Object is possibly undefined.
 						const crossPackageSource = symbols[0].crossPackageSource!;
+						// @ts-expect-error - TS2532 - Object is possibly undefined.
 						const bridgeExportPath = symbols[0].barrelBridgeExportPath;
 
 						crossPackageMockGroups.push({
@@ -1616,6 +1628,7 @@ export function createRule(fs: FileSystem): Rule.RuleModule {
 								crossPackageGroups: crossPackageMockGroups,
 								packageName: mockContext.packageName,
 								mockProperties,
+								// @ts-expect-error - TS2322 - Type is not assignable.
 								quote,
 								preambleStatements,
 								propagateEsModuleFromOriginalMock: originalMockHadEsModule,
@@ -1659,7 +1672,9 @@ export function createRule(fs: FileSystem): Rule.RuleModule {
 									const nodeToRemove = sortedNodesToRemove[i];
 									const tokenAfter = sourceCode.getTokenAfter(nodeToRemove as Rule.Node);
 
+									// @ts-expect-error - TS18048 - Value is possibly undefined.
 									let startPos = nodeToRemove.range![0];
+									// @ts-expect-error - TS18048 - Value is possibly undefined.
 									let endPos = nodeToRemove.range![1];
 
 									// Include trailing semicolon if present
@@ -1669,6 +1684,7 @@ export function createRule(fs: FileSystem): Rule.RuleModule {
 
 									// Include trailing whitespace and newlines
 									const text = sourceCode.getText();
+									// @ts-expect-error - TS2345 - Argument type is not assignable.
 									while (endPos < text.length && /[\s\n]/.test(text[endPos])) {
 										endPos++;
 									}

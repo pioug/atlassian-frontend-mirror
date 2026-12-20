@@ -552,6 +552,7 @@ export const getTableDomRef = (
 	state: EditorState = editorView.state,
 ): HTMLElement | undefined => {
 	const domAtPos = editorView.domAtPos.bind(editorView);
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	const parent = findParentDomRefOfType(state.schema.nodes.table, domAtPos)(state.selection);
 	return isExperimentEnabled('platform_editor_table_toolbar_position_fix')
 		? getCachedTableWrapperFromParent(parent, editorView)
@@ -575,6 +576,7 @@ export const getToolbarConfig =
 		isElementToolbarEnabled = false,
 	) =>
 	(config: PluginConfig): FloatingToolbarHandler =>
+	// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 	(state, intl) => {
 		const tableObject = findTable(state.selection);
 		const pluginState = getPluginState(state);

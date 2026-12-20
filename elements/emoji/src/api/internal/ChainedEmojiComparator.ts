@@ -17,6 +17,7 @@ export class ChainedEmojiComparator implements EmojiComparator {
 
 	compare(e1: EmojiDescription, e2: EmojiDescription): number {
 		for (let i = 0; i < this.chain.length; i++) {
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			const result = this.chain[i].compare(e1, e2);
 			if (result !== 0) {
 				return result;

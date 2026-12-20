@@ -40,6 +40,7 @@ const _default_1: React.ComponentType<object> = withWaitForItem(
 		const items = document.body.querySelectorAll('[data-testid="smart-block-title-resolved-view"]');
 		const last = items[resolvedBlockTitleCount - 1];
 		if (!last && items.length) {
+			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			items[items.length - 1].scrollIntoView();
 		}
 		return last;

@@ -84,6 +84,7 @@ describe('Connect auth prompt state', () => {
 			failure?.onRetry?.();
 		});
 		expect(retry).toHaveBeenCalledTimes(1);
+		// @ts-expect-error - TS2488 - Value must be iterable.
 		const [[nextAttempt]] = retry.mock.calls;
 		expect(nextAttempt).not.toBe(attempt);
 		const pending = setup.result.current.prompt;

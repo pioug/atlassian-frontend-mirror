@@ -33,6 +33,7 @@ const rawContentProcessor = (
 		output.push(title(parsedAttrs.title, schema));
 	}
 
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	output.push(codeBlock.createChecked({}, textNode));
 
 	return {

@@ -22,15 +22,18 @@ export const heading: TokenParser = ({ input, position, schema, context }) => {
 		return fallback(input, position);
 	}
 
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	const level = parseInt(match[1], 10);
 	const content = parseString({
 		schema,
 		ignoreTokenTypes,
 		context,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		input: match[2],
 	});
 
 	try {
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const headingNode = schema.nodes.heading.createChecked(
 			{
 				level,

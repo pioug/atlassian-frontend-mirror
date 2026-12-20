@@ -130,7 +130,9 @@ export function rebuildTaskList(
 			depth: -1,
 			children: [],
 			hasSelectedItems: false,
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			listAttrs: items[0].parentListAttrs,
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			sourceParentAttrs: items[0].parentListAttrs,
 		},
 	];
@@ -139,13 +141,16 @@ export function rebuildTaskList(
 		const targetDepth = item.depth;
 
 		// Pop stack entries strictly deeper than target, wrapping them into taskLists
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		while (stack.length > 1 && stack[stack.length - 1].depth > targetDepth) {
 			const popped = stack.pop();
 			if (!popped) {
 				break;
 			}
 			const attrs = popped.listAttrs ?? { localId: uuid.generate() };
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const wrappedList = taskList.create(attrs, popped.children);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			stack[stack.length - 1].children.push(wrappedList);
 		}
 
@@ -158,15 +163,19 @@ export function rebuildTaskList(
 		// However, if the current entry already contains selected (moved) items,
 		// we do NOT split — the unselected sibling should join the same wrapper
 		// because the selected item established the new structural context.
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		if (stack.length > 1 && stack[stack.length - 1].depth === targetDepth && !item.isSelected) {
 			const top = stack[stack.length - 1];
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			if (top.sourceParentAttrs !== item.parentListAttrs && !top.hasSelectedItems) {
 				const popped = stack.pop();
 				if (!popped) {
 					break;
 				}
 				const attrs = popped.listAttrs ?? { localId: uuid.generate() };
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				const wrappedList = taskList.create(attrs, popped.children);
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				stack[stack.length - 1].children.push(wrappedList);
 			}
 		}
@@ -175,7 +184,9 @@ export function rebuildTaskList(
 		// Skip intermediate entries at depth 0 — depth-0 items belong
 		// directly in the root entry (depth -1), so we only need
 		// intermediates for depths > 1.
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		while (stack[stack.length - 1].depth < targetDepth - 1) {
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const nextDepth = Math.max(stack[stack.length - 1].depth + 1, 1);
 			stack.push({
 				depth: nextDepth,
@@ -189,12 +200,15 @@ export function rebuildTaskList(
 		// Add the item at the target depth
 		if (targetDepth === 0) {
 			// Depth 0 items go directly into the root taskList
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			stack[0].children.push(item.node);
 			if (item.isSelected) {
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				stack[0].hasSelectedItems = true;
 			}
 		} else {
 			// Ensure there's a stack entry at depth targetDepth to hold this item
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			if (stack[stack.length - 1].depth < targetDepth) {
 				stack.push({
 					depth: targetDepth,
@@ -204,8 +218,10 @@ export function rebuildTaskList(
 					sourceParentAttrs: item.parentListAttrs,
 				});
 			}
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			stack[stack.length - 1].children.push(item.node);
 			if (item.isSelected) {
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				stack[stack.length - 1].hasSelectedItems = true;
 			}
 		}
@@ -218,14 +234,19 @@ export function rebuildTaskList(
 			break;
 		}
 		const attrs = popped.listAttrs ?? { localId: uuid.generate() };
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const wrappedList = taskList.create(attrs, popped.children);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		stack[stack.length - 1].children.push(wrappedList);
 	}
 
 	// The root entry's children form the root taskList.
 	// Preserve the root's original attrs when available.
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const rootChildren = stack[0].children;
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const rootAttrs = stack[0].listAttrs ?? { localId: uuid.generate() };
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	const rootList = taskList.create(rootAttrs, rootChildren);
 
 	// Compute contentStartOffsets by walking the rebuilt tree.

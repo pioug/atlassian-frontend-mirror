@@ -18,6 +18,7 @@ export default function AccessibilityExample(): React.JSX.Element {
 				emojiName="Grinning face"
 				handleOpenReactionsDialog={() => setOpened(true)}
 				maxReactions={1}
+				// @ts-expect-error - TS2322 - Type is not assignable.
 				reaction={reactions[0]}
 				wideTooltip
 			>

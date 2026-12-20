@@ -47,7 +47,9 @@ export const getSelectionRangeInColumn =
 				indexes.push(i);
 			}
 		}
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		startIndex = indexes[0];
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		endIndex = indexes[indexes.length - 1];
 
 		const firstSelectedColumnCells = getCellsInColumn(startIndex)(tr.selection);
@@ -57,6 +59,7 @@ export const getSelectionRangeInColumn =
 		}
 
 		const $anchor = tr.doc.resolve(
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			firstSelectedColumnCells[firstSelectedColumnCells.length - 1].pos,
 		);
 
@@ -65,6 +68,7 @@ export const getSelectionRangeInColumn =
 			const columnCells = getCellsInColumn(i)(tr.selection);
 			if (columnCells && columnCells.length) {
 				for (let j = firstRowCells.length - 1; j >= 0; j--) {
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					if (firstRowCells[j].pos === columnCells[0].pos) {
 						headCell = columnCells[0];
 						break;

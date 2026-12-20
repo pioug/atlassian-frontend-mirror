@@ -30,6 +30,7 @@ const TabGroupImpl = (props: Props) => {
 	const { fields } = field;
 
 	const [activeTab, setActiveTab] = useState<number>(() => {
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		const activeTabName = field.defaultTab || fields[0].name;
 		const index = fields.findIndex((f) => f.name === activeTabName);
 		return Math.max(index, 0);

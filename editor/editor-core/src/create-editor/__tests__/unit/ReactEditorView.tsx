@@ -492,6 +492,7 @@ describe('@atlaskit/editor-core', () => {
 			// eslint-disable-next-line react/jsx-props-no-spreading
 			rerender(<ReactEditorView {...props(false)} />);
 
+			// @ts-expect-error TS2488: current noUncheckedIndexedAccess diagnostic.
 			const [[, , atMount], [, , onEnable]] = applyInitialFocus.mock.calls;
 			expect(applyInitialFocus.mock.calls).toEqual([
 				[createdView, initialFocus, { placeCaret: false, mountAlignment: expect.any(Object) }],
@@ -595,6 +596,7 @@ describe('@atlaskit/editor-core', () => {
 			rerender(<ReactEditorView {...props('Edit description')} />);
 
 			expect(views).toHaveLength(2);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(views[1].state.selection.head).not.toBe(IN_SECOND_LINE);
 		});
 
@@ -926,6 +928,7 @@ describe('@atlaskit/editor-core', () => {
 				/>,
 			);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const state = onEditorCreated.mock.results[0].value as EditorState;
 			expect(state.selection.$from.parent.type.name).toBe('paragraph');
 			expect(state.selection.from).toBe(state.doc.content.size - 1);
@@ -1025,6 +1028,7 @@ describe('@atlaskit/editor-core', () => {
 
 		it('does not abort when the event was not triggered by the user', () => {
 			const listeners = renderAndCaptureListeners();
+			// @ts-expect-error TS2722: current noUncheckedIndexedAccess diagnostic.
 			listeners[event]({ isTrusted: false } as Event);
 
 			expect(abortAll).not.toHaveBeenCalled();
@@ -1032,6 +1036,7 @@ describe('@atlaskit/editor-core', () => {
 
 		it('still aborts when the event was triggered by the user', () => {
 			const listeners = renderAndCaptureListeners();
+			// @ts-expect-error TS2722: current noUncheckedIndexedAccess diagnostic.
 			listeners[event]({ isTrusted: true } as Event);
 
 			expect(abortAll).toHaveBeenCalledWith('new_interaction', `${event}-on-editor-element`);
@@ -1980,7 +1985,9 @@ describe('@atlaskit/editor-core', () => {
 
 					for (let i = 0; i < el.attributes.length; i++) {
 						const attr = el.attributes[i];
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						if (!SSR_ONLY_ATTRIBUTES.includes(attr.name.toLowerCase())) {
+							// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 							map[attr.name.toLowerCase()] = attr.value;
 						}
 					}
@@ -2002,6 +2009,7 @@ describe('@atlaskit/editor-core', () => {
 				renderWithIntl(<ReactEditorView {...props} editorProps={labelledProps} />);
 				const browserEditor = screen.getAllByRole('textbox')[0];
 				const browserTagName = ssrEditor.tagName.toLowerCase();
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				const browserAttributes = getAttributesMap(browserEditor);
 
 				expect(ssrTagName).toBe(browserTagName);

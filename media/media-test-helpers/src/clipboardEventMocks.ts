@@ -51,6 +51,7 @@ export class ClipboardMockFile implements Omit<File, 'constructor'> {
 // see https://github.com/tmpvar/jsdom/issues/1568
 export class MockFileList extends Array<File> {
 	item(index: number): File {
+		// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 		return this[index];
 	}
 

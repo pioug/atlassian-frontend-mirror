@@ -401,6 +401,7 @@ export const runCommonHoverCardTests = (
 				jest.advanceTimersByTime(100);
 			});
 			const titleAndIcon = await screen.findAllByTestId(secondaryChildTestId);
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			await event.hover(titleAndIcon[0]);
 			act(() => {
 				jest.advanceTimersByTime(199);
@@ -427,8 +428,10 @@ export const runCommonHoverCardTests = (
 
 			const titleAndIcon = await screen.findAllByTestId(secondaryChildTestId);
 
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			fireEvent.mouseOver(titleAndIcon[0]);
 			fireEvent(
+				// @ts-expect-error - TS2345 - Argument type is not assignable.
 				titleAndIcon[0],
 				new MouseEvent('mouseleave', {
 					bubbles: false,
@@ -440,8 +443,10 @@ export const runCommonHoverCardTests = (
 				jest.advanceTimersByTime(100);
 			});
 
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			fireEvent.mouseOver(titleAndIcon[0]);
 			fireEvent(
+				// @ts-expect-error - TS2345 - Argument type is not assignable.
 				titleAndIcon[0],
 				new MouseEvent('mouseleave', {
 					bubbles: false,

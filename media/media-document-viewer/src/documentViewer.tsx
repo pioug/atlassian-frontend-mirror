@@ -170,6 +170,7 @@ const LazyAppendPages = ({
 		const hash = window.location.hash;
 		const match = hash.match(/^#page-(\d+)$/);
 		if (match) {
+			// @ts-expect-error - TS2345 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 			const targetPage = parseInt(match[1], 10);
 			if (targetPage >= 1 && targetPage <= total) {
 				// Update dedup ref BEFORE setLazyPageCount so handleAppend does not

@@ -201,7 +201,9 @@ describe(`${packageName}/schema link mark`, () => {
 			};
 
 			const text = Node.fromJSON(makeSchema(), doc);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(text.marks[0].attrs).toHaveProperty('__confluenceMetadata');
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(text.marks[0].attrs.__confluenceMetadata).toHaveProperty('linkType', 'value');
 		});
 	});

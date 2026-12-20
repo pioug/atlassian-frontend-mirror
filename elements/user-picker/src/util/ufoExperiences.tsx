@@ -44,6 +44,7 @@ export class UfoErrorBoundary extends React.Component<Props, State> {
 
 	componentDidCatch(): void {
 		const instance = userPickerRenderedUfoExperience.getInstance(this.props.id);
+		// @ts-expect-error - TS18048 - 'UFOExperienceState.FAILED' is possibly 'undefined'.
 		if (instance.state.id !== UFOExperienceState.FAILED.id) {
 			instance.failure();
 		}

@@ -24,6 +24,7 @@ const FooterPreviews = ({ emailSearch }: { emailSearch: boolean }): React.JSX.El
 						const emoji: EmojiDescription = {
 							id: `footer-emoji-${index}`,
 							name,
+							// @ts-expect-error - TS2322 - Value may be undefined.
 							shortName: [':smile:', ':custom-long-name:', ':custom:'][index],
 							type: 'STANDARD',
 							category: 'PEOPLE',

@@ -323,6 +323,7 @@ describe('Extension comment hover targeting', () => {
 				);
 
 				if (interaction === 'mouse hover') {
+					// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 					fireEvent.mouseEnter(screen.getAllByTestId('extension--wrapper')[targetIndex], {
 						buttons: 0,
 					});
@@ -333,9 +334,12 @@ describe('Extension comment hover targeting', () => {
 					const secondControl = screen.getAllByRole('button', {
 						name: 'Another chart interaction',
 					})[targetIndex];
+					// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 					fireEvent.focus(firstControl);
 					const initialRange = hoverRange;
+					// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 					fireEvent.blur(firstControl, { relatedTarget: secondControl });
+					// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 					fireEvent.focus(secondControl, { relatedTarget: firstControl });
 					expect(hoverRange).toBe(initialRange);
 				}

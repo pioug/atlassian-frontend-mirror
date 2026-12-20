@@ -116,6 +116,7 @@ const describeAcceptedAttr = (spec: ValidatorSpec | undefined, attrName: string)
 		attrsAlternatives(spec)
 			.map((alternative) => alternative.props[attrName])
 			.filter(Boolean)
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			.map((attrSpec) => describeAttr(attrName, attrSpec)),
 	);
 

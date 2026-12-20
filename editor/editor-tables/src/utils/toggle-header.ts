@@ -38,10 +38,13 @@ export function toggleHeader(type: ToggleType): Command {
 			let newType: NodeType;
 
 			if (type === 'column') {
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				newType = isHeaderColumnEnabled ? types.cell : types.header_cell;
 			} else if (type === 'row') {
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				newType = isHeaderRowEnabled ? types.cell : types.header_cell;
 			} else {
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				newType = types.cell;
 			}
 

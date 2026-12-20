@@ -1,5 +1,13 @@
 # @atlaskit/prosemirror-collab
 
+## 1.1.85
+
+### Patch Changes
+
+- [`4574ee7e88483`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4574ee7e88483) -
+  Enable noUncheckedIndexedAccess in 72 Editor workspaces.
+- Updated dependencies
+
 ## 1.1.84
 
 ### Patch Changes

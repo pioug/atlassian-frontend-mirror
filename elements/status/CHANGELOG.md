@@ -1,5 +1,12 @@
 # @atlaskit/status
 
+## 5.23.3
+
+### Patch Changes
+
+- [`f79cb64f4bc8a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f79cb64f4bc8a) -
+  Enable noUncheckedIndexedAccess for the fourth category 7 recovery group.
+
 ## 5.23.2
 
 ### Patch Changes

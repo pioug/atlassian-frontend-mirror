@@ -55,6 +55,7 @@ export const useAnnotationStateByTypeEvent = ({
 				return;
 			}
 			const nextStates = Object.values(payload).reduce(
+				// @ts-expect-error TS2769 (FUN-1770 migration; preserve existing behavior)
 				(acc, curr) => {
 					if (curr.id && curr.annotationType === type) {
 						// Check for empty state to prevent additional renders
@@ -71,6 +72,7 @@ export const useAnnotationStateByTypeEvent = ({
 				{} as Record<AnnotationId, AnnotationMarkStates | null>,
 			);
 
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			setStates({
 				...states,
 				...nextStates,

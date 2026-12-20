@@ -79,6 +79,7 @@ export const toggleTaskList =
 					const context: TransformContext = {
 						sourceNode: node,
 						sourcePos: pos,
+						// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 						targetNodeType: nodes.taskList,
 						tr,
 					};
@@ -107,6 +108,7 @@ export const toggleTaskList =
 					const context: TransformContext = {
 						sourceNode: node,
 						sourcePos: pos,
+						// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 						targetNodeType: nodes[targetType],
 						tr,
 					};
@@ -141,6 +143,7 @@ export const toggleTaskList =
 				const { $from, $to } = selection;
 				const range = $from.blockRange($to);
 				if (range) {
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					const resultTr = transformToTaskList(tr, range, nodes.taskList, undefined, nodes);
 
 					// Fire INSERT analytics event when creating task list from selection

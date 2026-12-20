@@ -53,6 +53,7 @@ describe('prefetchAppVendors', () => {
 		await flushPromises();
 
 		expect(fetchAppVendorsMock).toHaveBeenCalledTimes(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(fetchAppVendorsMock.mock.calls[0][0]).toEqual([
 			{ attempts: 1, id: 'connect:dedupe', kind: 'connect', value: 'dedupe' },
 		]);
@@ -122,6 +123,7 @@ describe('prefetchAppVendors', () => {
 		await flushPromises();
 
 		expect(fetchAppVendorsMock).toHaveBeenCalledTimes(2);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(fetchAppVendorsMock.mock.calls[1][0]).toEqual([
 			{ attempts: 2, id: 'connect:errored', kind: 'connect', value: 'errored' },
 		]);

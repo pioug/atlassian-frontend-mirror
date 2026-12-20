@@ -34,6 +34,7 @@ export const splitCell: Command = (state, dispatch) => {
 	const tableState: TablePluginState = getPluginState(state);
 	const { tableHeader, tableCell } = state.schema.nodes;
 	if (dispatch) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		return splitCellWithType(({ row, col }: { col: number; row: number }) => {
 			if (
 				(row === 0 && tableState.isHeaderRowEnabled) ||

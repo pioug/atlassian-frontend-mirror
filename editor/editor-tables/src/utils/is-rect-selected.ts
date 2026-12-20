@@ -20,6 +20,7 @@ export const isRectSelected =
 		);
 
 		for (let i = 0, count = cells.length; i < count; i++) {
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			if (selectedCells.indexOf(cells[i]) === -1) {
 				return false;
 			}

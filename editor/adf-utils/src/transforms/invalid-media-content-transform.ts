@@ -20,6 +20,7 @@ const getChildrenTypeCounts: (
 			return;
 		}
 
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		childrenTypes[childNode.type]++;
 	});
 
@@ -34,6 +35,7 @@ const removeDuplicatedNodes = (
 	let maxIterations = 10;
 	let childrenTypeCounts = getChildrenTypeCounts(content, [type])[type];
 	let firstPredicateNodeIndex = content.findIndex(predicate);
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	while (childrenTypeCounts > 1 && firstPredicateNodeIndex > -1 && maxIterations-- > 0) {
 		content.splice(firstPredicateNodeIndex, 1);
 		firstPredicateNodeIndex = content.findIndex(predicate);

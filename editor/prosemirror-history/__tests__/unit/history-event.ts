@@ -38,8 +38,10 @@ it('preserves identity when collaboration rebases local steps', () => {
 		.setMeta(HISTORY_EVENT_META, { editorInstanceId: 'tab-1', invocationId: 'acceptance' });
 	h.dispatch(local);
 	const rebase = h.state().tr;
+	// @ts-expect-error - TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 	rebase.step(local.steps[0].invert(base));
 	rebase.insertText('R', 1);
+	// @ts-expect-error - TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 	rebase.step(local.steps[0].map(rebase.mapping.slice(1))!);
 	// @ts-expect-error Internal ProseMirror types
 	rebase.mapping.setMirror(0, rebase.steps.length - 1);

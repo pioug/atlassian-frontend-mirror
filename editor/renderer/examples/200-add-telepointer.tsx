@@ -29,6 +29,7 @@ export default function AddTelepointerExample(): React.JSX.Element {
 		return <p>Reached final step</p>;
 	}
 
+	// @ts-expect-error TS2488 (FUN-1770 migration; preserve existing behavior)
 	const [stepTitle, stepDoc] = docAdfUpdateSteps[updateStep];
 
 	return (

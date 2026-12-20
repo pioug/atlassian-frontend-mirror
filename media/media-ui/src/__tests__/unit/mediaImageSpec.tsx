@@ -46,10 +46,12 @@ const getRenderedStyle = (el: HTMLElement): Record<string, string> => {
 	const out: Record<string, string> = {};
 	for (let i = 0; i < el.style.length; i++) {
 		const prop = el.style[i];
+		// @ts-expect-error - TS18048 - 'prop' is possibly 'undefined'.
 		const camel = prop.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 		if (baseImgStyleKeys.has(camel)) {
 			continue;
 		}
+		// @ts-expect-error - TS2345 - Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
 		out[camel] = el.style.getPropertyValue(prop);
 	}
 	return out;
@@ -124,6 +126,7 @@ const setup = (params: SetupParams, onImageLoad?: jest.Mock, onImageError?: jest
 			altText,
 			forceSyncDisplay,
 		},
+		// @ts-expect-error - TS2345 - Argument of type 'number[] | undefined' is not assignable to parameter of type 'number[]'.
 		imageDimensions,
 		containerDimensions,
 		loadImageImmediately,

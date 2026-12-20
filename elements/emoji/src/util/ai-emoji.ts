@@ -33,6 +33,7 @@ export const slugifyPrompt = (prompt: string): string => {
 	let words = prompt.trim().toLowerCase().split(/\s+/);
 
 	// Strip a single leading article only (e.g. "a cat" -> "cat").
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	if (words.length > 1 && LEADING_ARTICLES.includes(words[0])) {
 		words = words.slice(1);
 	}

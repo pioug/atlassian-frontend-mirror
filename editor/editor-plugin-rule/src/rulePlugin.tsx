@@ -99,6 +99,7 @@ export const rulePlugin: RulePlugin = ({ api }) => {
 							keyshortcut: '---',
 							icon: () => <IconDivider />,
 							action(insert, state, source) {
+								// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 								const tr: Transaction | null = insert(state.schema.nodes.rule.createChecked());
 
 								api?.analytics?.actions.attachAnalyticsEvent({

@@ -3,9 +3,11 @@ import type { Node as PMNode, Slice } from '@atlaskit/editor-prosemirror/model';
 import { isNotSingleLink } from './paste-menu-rules/isNotSingleLink';
 
 const getUrlFromTextLinkNode = (node: PMNode): string | undefined => {
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	if (!node.isText || node.marks.length !== 1 || node.marks[0].type.name !== 'link') {
 		return undefined;
 	}
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const href = node.marks[0].attrs?.href;
 	return typeof href === 'string' && node.text === href ? href : undefined;
 };
@@ -57,5 +59,6 @@ export const getSingleSmartLinkUrlFromSlice = (slice: Slice | undefined): string
 		return undefined;
 	}
 
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	return getUrlFromTextLinkNode(children[0]) ?? getUrlFromCardNode(children[0]);
 };

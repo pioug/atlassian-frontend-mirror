@@ -20,6 +20,7 @@ export const superscript: TokenParser = ({ input, position, schema, context }) =
 	];
 	// Adding subsup mark to all text
 	const contentDecorator = (n: PMNode) => {
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const mark = schema.marks.subsup.create({ type: 'sup' });
 		// We don't want to mix `code` mark with others
 		if (n.type.name === 'text' && !hasAnyOfMarks(n, ['subsup', 'code'])) {
@@ -51,7 +52,9 @@ export const superscript: TokenParser = ({ input, position, schema, context }) =
 	);
 
 	return commonFormatter(input, position, schema, {
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		opening: openingSymbol,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		closing: closingSymbol,
 		context,
 		rawContentProcessor,

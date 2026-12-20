@@ -62,10 +62,13 @@ export const insertTableFromQuickInsert = ({
 	let { tr } = state;
 
 	if (
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		hasParentNodeOfType(state.schema.nodes.table)(state.selection) &&
 		options.tableOptions.allowNestedTables
 	) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		if (getParentOfTypeCount(state.schema.nodes.table)(state.selection.$from) > 1) {
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const positionAfterTopTable = getPositionAfterTopParentNodeOfType(state.schema.nodes.table)(
 				state.selection.$from,
 			);

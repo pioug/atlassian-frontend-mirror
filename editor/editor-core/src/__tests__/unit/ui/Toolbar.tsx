@@ -156,6 +156,7 @@ it('should set reduced spacing for toolbar buttons if size is < ToolbarSize.XXL'
 	);
 
 	// First call
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	expect(toolbarItem.mock.calls[0][0]).toMatchObject({
 		isToolbarReducedSpacing: true,
 	});
@@ -177,6 +178,7 @@ it('should set normal spacing for toolbar buttons if size is >= ToolbarSize.XXL'
 	);
 
 	// First call
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	expect(toolbarItem.mock.calls[0][0]).toMatchObject({
 		isToolbarReducedSpacing: false,
 	});

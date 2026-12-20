@@ -234,11 +234,13 @@ describe('ProfileCardTrigger', () => {
 
 		it('should hide conversation starters when hideConversationStarters is true', () => {
 			renderWithIntl({ hideConversationStarters: true });
+			// @ts-expect-error - TS2769 - No overload matches this call.
 			expect(screen.queryByText(conversationStarterText)).not.toBeInTheDocument();
 		});
 
 		it('should show conversation starters by default', () => {
 			renderWithIntl({});
+			// @ts-expect-error - TS2769 - No overload matches this call.
 			expect(screen.getByText(conversationStarterText)).toBeInTheDocument();
 		});
 	});
@@ -281,18 +283,21 @@ describe('ProfileCardTrigger', () => {
 
 		it('should hide conversation starters and agent actions for the Jira Coding Agent', () => {
 			renderWithIntl({ agentOverride: jiraCodingAgent });
+			// @ts-expect-error - TS2769 - No overload matches this call.
 			expect(screen.queryByText(conversationStarterText)).not.toBeInTheDocument();
 			expect(screen.queryByRole('button', { name: /chat with agent/i })).not.toBeInTheDocument();
 		});
 
 		it('should hide conversation starters and agent actions for Rovo Dev', () => {
 			renderWithIntl({ agentOverride: rovoDevAgent });
+			// @ts-expect-error - TS2769 - No overload matches this call.
 			expect(screen.queryByText(conversationStarterText)).not.toBeInTheDocument();
 			expect(screen.queryByRole('button', { name: /chat with agent/i })).not.toBeInTheDocument();
 		});
 
 		it('should still show conversation starters and agent actions for a regular agent', () => {
 			renderWithIntl({});
+			// @ts-expect-error - TS2769 - No overload matches this call.
 			expect(screen.getByText(conversationStarterText)).toBeInTheDocument();
 			expect(screen.getByRole('button', { name: /chat with agent/i })).toBeInTheDocument();
 		});

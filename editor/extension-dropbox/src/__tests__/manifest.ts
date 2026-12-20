@@ -22,7 +22,7 @@ const fakeDropboxFile: DropboxFile = {
 };
 
 const callAction = (appKey: string, canMountinIframe: boolean = false) =>
-	(
+	/* @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic. */ (
 		getManifest({ appKey, canMountinIframe }).modules.quickInsert![0].action as () => Promise<any>
 	)();
 

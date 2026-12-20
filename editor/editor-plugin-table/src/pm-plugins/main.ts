@@ -258,6 +258,7 @@ export const createPlugin = (
 					const { selection } = state;
 					const pluginState = getPluginState(state);
 					let tableRef: HTMLTableElement | undefined;
+					// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 					const parent = findParentDomRefOfType(state.schema.nodes.table, domAtPos)(selection);
 					const shouldSetTableRef =
 						parent &&
@@ -310,6 +311,7 @@ export const createPlugin = (
 						const { $cursor } = state.selection as TextSelection;
 						if ($cursor) {
 							// Only update bold when it's a cursor
+							// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 							const tableCellHeader = findParentNodeOfType(state.schema.nodes.tableHeader)(
 								state.selection,
 							);
@@ -446,6 +448,7 @@ export const createPlugin = (
 				// back to the top of the table if the user has already scrolled down
 				const { tableHeader } = view.state.schema.nodes;
 				const domRef = findParentDomRefOfType(
+					// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 					tableHeader,
 					view.domAtPos.bind(view),
 				)(view.state.selection);

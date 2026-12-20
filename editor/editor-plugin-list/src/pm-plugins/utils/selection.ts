@@ -46,11 +46,13 @@ export const isInsideListItem = (tr: Transaction): boolean => {
 		return isListItemNode(parent);
 	}
 
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	return hasParentNodeOfType(listItem)(tr.selection) && isParagraphNode(parent);
 };
 
 export const isInsideTableCell = (tr: Transaction): boolean => {
 	const { tableCell, tableHeader } = tr.doc.type.schema.nodes;
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return !!findParentNodeOfType([tableCell, tableHeader])(tr.selection);
 };
 

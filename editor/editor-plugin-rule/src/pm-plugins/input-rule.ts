@@ -43,12 +43,14 @@ export const createHorizontalRule = (
 	 **/
 	tr = state.tr.replaceWith(start, end, Fragment.empty);
 
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	tr = safeInsert(rule.createChecked(), tr.selection.from)(tr);
 
 	if (!tr) {
 		tr = state.tr.replaceRange(
 			start,
 			end,
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			new Slice(Fragment.from(state.schema.nodes.rule.createChecked()), 0, 0),
 		);
 	}
@@ -72,6 +74,7 @@ const createHorizontalRuleAutoformat = (
 ) => {
 	const { listItem } = state.schema.nodes;
 
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	if (hasParentNodeOfType(listItem)(state.selection)) {
 		return null;
 	}

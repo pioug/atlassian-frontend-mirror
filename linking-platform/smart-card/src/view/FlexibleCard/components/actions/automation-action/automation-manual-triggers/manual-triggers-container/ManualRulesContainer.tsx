@@ -81,6 +81,7 @@ export const ManualRulesContainer = (props: ManualRulesContainerProps): React.JS
 			),
 		[rules],
 	);
+	// @ts-expect-error - TS2322 - Type is not assignable.
 	const getRule = (id: number): ManualRule => rulesById[id];
 
 	const ruleHasInputs = (rule: ManualRule): boolean => rule?.userInputPrompts?.length > 0;

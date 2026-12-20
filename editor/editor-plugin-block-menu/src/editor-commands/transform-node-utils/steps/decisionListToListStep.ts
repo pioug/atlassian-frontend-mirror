@@ -73,7 +73,8 @@ export const decisionListToListStep: TransformStep = (nodes, context) => {
 		node.forEach((decisionItem) => {
 			const newItem = targetItemType.inlineContent
 				? targetItemType.create({}, decisionItem.children)
-				: targetItemType.create({}, paragraphType.create({}, decisionItem.children));
+				: // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+					targetItemType.create({}, paragraphType.create({}, decisionItem.children));
 
 			if (newItem) {
 				newItems.push(newItem);

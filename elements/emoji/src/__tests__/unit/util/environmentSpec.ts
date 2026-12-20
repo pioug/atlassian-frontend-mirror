@@ -427,6 +427,7 @@ describe('storageAvailable', () => {
 			expect(localStorage.setItem).toHaveBeenCalledWith(storageTestKey, storageTestKey);
 			expect(localStorage.removeItem).toHaveBeenCalledWith(storageTestKey);
 			expect(jest.mocked(localStorage.setItem).mock.invocationCallOrder[0]).toBeLessThan(
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				jest.mocked(localStorage.removeItem).mock.invocationCallOrder[0],
 			);
 		});

@@ -126,7 +126,9 @@ describe(`${packageName}/schema layout-column node`, () => {
 
 			expect(layoutCol).toBeDefined();
 			expect(layoutCol.firstChild).toBe(paragraph);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(layoutCol.firstChild?.marks[0].type.name).toBe('fontSize');
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(layoutCol.firstChild?.marks[0].attrs.fontSize).toBe('small');
 		});
 

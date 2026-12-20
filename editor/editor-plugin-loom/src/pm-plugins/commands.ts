@@ -273,6 +273,7 @@ const insertLoomEmbedCard = (
 
 	// Later transaction steps can move the card before we set the final selection.
 	const laterStepsMapping = tr.mapping.slice(firstInsertionStepIndex + 1);
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	tr.mapping.maps[firstInsertionStepIndex].forEach((_oldFrom, _oldTo, insertedFrom, insertedTo) => {
 		const cardStart = laterStepsMapping.map(insertedFrom);
 		const insertedNode = tr.doc.nodeAt(cardStart);

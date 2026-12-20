@@ -362,7 +362,9 @@ const selectFullTable =
 	(state, dispatch) => {
 		const { doc } = state;
 		const { map } = TableMap.get(node);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const $firstCell = doc.resolve(startPos + map[0]);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const $lastCell = doc.resolve(startPos + map[map.length - 1]);
 
 		let fullTableSelection: Selection;

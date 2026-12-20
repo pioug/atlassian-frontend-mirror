@@ -2,6 +2,7 @@ export const convertBase64ToBlob = (base64: string): Blob => {
 	const sliceSize = 512;
 	const base64Data = base64.split(',')[1];
 
+	// @ts-expect-error - TS2769 - No overload matches this call.
 	const byteCharacters = atob(base64Data);
 	const byteArrays: Uint8Array[] = [];
 

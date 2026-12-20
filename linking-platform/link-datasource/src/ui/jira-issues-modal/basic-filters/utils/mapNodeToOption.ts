@@ -50,6 +50,7 @@ export function mapNodeToOption({
 			return {
 				...baseProps,
 				optionType: 'iconLabel',
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				icon: checkAndConvertToAbsoluteUrl(issueTypes[0]?.avatar.small, siteUrl),
 			};
 		}

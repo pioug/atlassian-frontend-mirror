@@ -23,6 +23,7 @@ describe('typeahead compatibility classes', () => {
 			getSelectedTone: jest.fn(),
 		});
 		renderWithIntl(<EmojiTypeAheadComponent emojiProvider={provider} />);
+		// @ts-expect-error - TS2488 - Value may be undefined.
 		const [listener] = subscribe.mock.calls[0];
 
 		act(() => listener.result?.({ emojis: [teamWaveEmoji], query: 'wave' }));

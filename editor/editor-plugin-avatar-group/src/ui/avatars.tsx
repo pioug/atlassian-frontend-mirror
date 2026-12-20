@@ -68,6 +68,7 @@ const scrollToCollabCursor = (
 	editorAnalyticsAPI: EditorAnalyticsAPI | undefined,
 ) => {
 	const selectedUser = participants[index];
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	const cursorPos = selectedUser.cursorPos;
 	if (selectedUser && cursorPos !== undefined && selectedUser.sessionId !== sessionId) {
 		const analyticsPayload: AnalyticsEventPayload = {

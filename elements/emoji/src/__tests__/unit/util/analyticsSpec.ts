@@ -888,6 +888,7 @@ describe('recordSelectionFailedSli', () => {
 			error,
 		);
 
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		expect(createAnalyticsEvent.mock.calls[0][0].attributes).toMatchObject({
 			source: 'typeahead',
 			emojiId: undefined,
@@ -952,6 +953,7 @@ describe('recordSelectionSucceededSli', () => {
 
 		recordSelectionSucceededSli(undefined, { createAnalyticsEvent })();
 
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		expect(createAnalyticsEvent.mock.calls[0][0].attributes).toMatchObject({
 			source: 'typeahead',
 			emojiId: undefined,

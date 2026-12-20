@@ -23,6 +23,7 @@ export const shouldIgnoreDomEvent = (
 		return;
 	}
 	const $pos = view.state.doc.resolve(pos);
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const maybeNode = findParentNodeOfTypeClosestToPos($pos, bodiedSyncBlock);
 
 	if (maybeNode) {

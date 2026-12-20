@@ -17,5 +17,6 @@ const getOrientationFromTags = (tags: ImageMetaDataTags | null) => {
 
 export async function getOrientation(file: File): Promise<number> {
 	const tags = await readImageMetaTags(file);
+	// @ts-expect-error - TS2322 - Type 'number | undefined' is not assignable to type 'number'.
 	return getOrientationFromTags(tags);
 }

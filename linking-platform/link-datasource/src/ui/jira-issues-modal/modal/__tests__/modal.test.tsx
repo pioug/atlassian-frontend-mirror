@@ -259,12 +259,14 @@ describe('JiraIssuesConfigModal', () => {
 			'basic-filter-popup-select-option--lozenge',
 		);
 
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		await user.click(firstStatus); // select the first status
 
 		act(() => {
 			jest.runAllTimers();
 		});
 
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		await user.click(secondStatus); // select the second status
 
 		act(() => {

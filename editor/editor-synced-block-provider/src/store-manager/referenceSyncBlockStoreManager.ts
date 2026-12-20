@@ -1210,6 +1210,7 @@ export class ReferenceSyncBlockStoreManager {
 						resourceId,
 						localId,
 					});
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					syncedBlocksToFlush[resourceId][localId] = true;
 				});
 			}

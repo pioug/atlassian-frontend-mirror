@@ -55,6 +55,7 @@ class LayoutColumnView implements NodeView {
 
 		// Fallback: create a plain div so PM always has a valid DOM node to work with.
 		// This path should never be reached in practice — layoutColumn always has a toDOM.
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		if (!nodeType.spec.toDOM) {
 			const fallbackDiv = document.createElement('div');
 			this.dom = fallbackDiv;
@@ -62,6 +63,7 @@ class LayoutColumnView implements NodeView {
 			return;
 		}
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const { dom, contentDOM } = DOMSerializer.renderSpec(document, nodeType.spec.toDOM(node));
 
 		if (!isLayoutElementLike(dom) || !isLayoutElementLike(contentDOM)) {

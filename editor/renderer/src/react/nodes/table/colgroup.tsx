@@ -107,7 +107,9 @@ const scaleColumnsToWidth = (columnWidths: number[], availableWidth: number): CS
 	const diff = availableWidth - totalScaled;
 	if (diff !== 0 && Math.abs(diff) < tableCellMinWidth) {
 		for (let i = 0; i < scaledWidths.length; i++) {
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			if (scaledWidths[i] + diff > tableCellMinWidth) {
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				scaledWidths[i] += diff;
 				break;
 			}

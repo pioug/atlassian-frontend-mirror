@@ -138,6 +138,7 @@ export const mediaInsertPlugin: MediaInsertPlugin = ({ api, config }) => {
 					width: undefined,
 				};
 				const scaledWidth = width && Math.round(width / scaleFactor);
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				const node = editorView.state.schema.nodes.media.create({
 					id,
 					type: 'file',
@@ -160,6 +161,7 @@ export const mediaInsertPlugin: MediaInsertPlugin = ({ api, config }) => {
 			};
 
 			const insertExternalMediaSingle: InsertExternalMediaSingle = ({ url, alt, inputMethod }) => {
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				const node = editorView.state.schema.nodes.media.create({
 					type: 'external',
 					url,

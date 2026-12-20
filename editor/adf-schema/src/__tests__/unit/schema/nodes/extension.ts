@@ -65,6 +65,7 @@ describe(`${packageName}/schema extension node`, () => {
 			const doc = fromHTML(withDataConsumerMark, schema);
 			const extensionNode = doc.firstChild!;
 			const dataConsumerMark = doc.firstChild!.marks[0];
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			expect(dataConsumerMark.type.spec).toEqual(dataConsumer);
 			expect(extensionNode.type.spec).toEqual(extension);
 		});
@@ -110,6 +111,7 @@ describe(`${packageName}/schema extension node`, () => {
 				parameters: { macroparams: { width: '100px' } },
 			};
 			// extension node can contain no content
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const node = schema.nodes.extension.create(attrs);
 			// eslint-disable-next-line @atlaskit/editor/no-as-casting
 			const dom = toDOM(node, schema).firstChild as HTMLElement;
@@ -126,6 +128,7 @@ describe(`${packageName}/schema extension node`, () => {
 				extensionKey: 'gallery',
 				parameters: { macroparams: { width: '100px' } },
 			};
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const node = schema.nodes.extension.create(attrs);
 			// eslint-disable-next-line @atlaskit/editor/no-as-casting
 			const dom = toDOM(node, schema).firstChild as HTMLElement;

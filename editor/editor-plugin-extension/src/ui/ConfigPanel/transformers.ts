@@ -224,12 +224,15 @@ const serializeTabGroupField = async (
 
 		const tabFieldParameters = await resolveTabValues(
 			manifest,
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			tabField,
 			field.hasGroupedValues ? data[field.name] || {} : data,
 		);
 
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		if (tabField.hasGroupedValues) {
 			// Keep namespaced by tab
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			value[tabField.name] = tabFieldParameters;
 		} else {
 			// Copy into tabGroup value
@@ -322,6 +325,7 @@ function injectDefaultValues(
 
 	for (const field of fields) {
 		const { name } = field;
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		const fieldIndex = copy.findIndex((item: Parameters) => Object.entries(item)[0][0] === name);
 
 		if (fieldIndex >= 0 && !isFieldset(field)) {
@@ -331,6 +335,7 @@ function injectDefaultValues(
 		if (isFieldset(field)) {
 			const { fields: fieldsetFields } = field;
 			if (fieldIndex >= 0) {
+				// @ts-expect-error TS2532, TS2769: current noUncheckedIndexedAccess diagnostic.
 				const fieldValue = Object.entries(copy[fieldIndex])[0][1];
 				copy[fieldIndex] = {
 					[name]: injectDefaultValues(fieldValue, fieldsetFields),
@@ -401,6 +406,7 @@ export const deserialize = async (
 	const flattenedFields = flattenFields(fields);
 
 	for (const item of dataArray) {
+		// @ts-expect-error TS2488: current noUncheckedIndexedAccess diagnostic.
 		const [name, originalValue] = Object.entries(item)[0];
 
 		const field = flattenedFields.find((field) => field.name === getNameFromDuplicateField(name));

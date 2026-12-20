@@ -142,7 +142,9 @@ export const createSyncedBlock = ({
 	// If the selection is empty, we want to insert the sync block on a new line
 	if (tr.selection.empty) {
 		const attrs = syncBlockStore.sourceManager.generateBodiedSyncBlockAttrs();
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const paragraphNode = paragraph.createAndFill({});
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const newBodiedSyncBlockNode = bodiedSyncBlock.createAndFill(
 			attrs,
 			paragraphNode ? [paragraphNode] : [],
@@ -190,6 +192,7 @@ export const createSyncedBlock = ({
 		].sort();
 
 		const attrs = syncBlockStore.sourceManager.generateBodiedSyncBlockAttrs();
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const newBodiedSyncBlockNode = bodiedSyncBlock.createAndFill(
 			attrs,
 			conversionInfo.contentToInclude,
@@ -299,6 +302,7 @@ const copySyncedBlockReferenceToClipboardInternal = (
 
 	const isBodiedSyncBlock = isBodiedSyncBlockNode(
 		syncBlockFindResult.node,
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		schema.nodes.bodiedSyncBlock,
 	);
 	let referenceSyncBlockNode: PMNode | null = null;
@@ -309,6 +313,7 @@ const copySyncedBlockReferenceToClipboardInternal = (
 		} = schema;
 
 		// create sync block reference node
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		referenceSyncBlockNode = syncBlock.createAndFill({
 			resourceId: syncBlockStore.referenceManager.generateResourceIdForReference(
 				syncBlockFindResult.node.attrs.resourceId,
@@ -471,11 +476,14 @@ export const removeSyncedBlock =
 
 		let removeTr = tr;
 		if (
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			findSelectedNodeOfType(nodes.syncBlock)(tr.selection) ||
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			findSelectedNodeOfType(nodes.bodiedSyncBlock)(tr.selection)
 		) {
 			removeTr = removeSelectedNode(tr);
 		} else {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			removeTr = removeParentNodeOfType(nodes.bodiedSyncBlock)(tr);
 		}
 

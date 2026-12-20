@@ -40,6 +40,7 @@ describe('FocusAreaNode', () => {
 			JQLEditorSchema.text('"focus-area-1"'),
 		);
 		const serialized = DOMSerializer.fromSchema(JQLEditorSchema).serializeNode(node);
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		const getAttrs = JQLEditorSchema.nodes.focusArea.spec.parseDOM![0].getAttrs!;
 		const parsedAttrs = getAttrs(serialized as HTMLElement);
 		const pastedNode = JQLEditorSchema.nodes.focusArea.create(parsedAttrs || undefined);

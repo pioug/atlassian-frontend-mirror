@@ -36,6 +36,7 @@ export const checkTrActionType = (tr: ReadonlyTransaction): TrActionType => {
 	const isReplaceAroundStep = firstStep instanceof ReplaceAroundStep;
 
 	// Check if mark is added or removed, this is for text formatting changes
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const marksChanged = checkMarkChanged(firstStep);
 	if (marksChanged) {
 		return marksChanged;

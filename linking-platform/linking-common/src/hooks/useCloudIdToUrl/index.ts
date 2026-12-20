@@ -21,6 +21,7 @@ export const useCloudIdToUrl = (
 
 	if (filterData.length > 0) {
 		return {
+			// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 			data: filterData[0].url,
 			loading,
 			error,

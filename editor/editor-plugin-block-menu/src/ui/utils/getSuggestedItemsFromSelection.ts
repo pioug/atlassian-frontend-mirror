@@ -25,6 +25,7 @@ export const getSuggestedItemsFromSelection = (
 		return [];
 	}
 
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const firstNodeType = blockNodes[0].type.name;
 	const allSameType = blockNodes.every((node) => node.type.name === firstNodeType);
 

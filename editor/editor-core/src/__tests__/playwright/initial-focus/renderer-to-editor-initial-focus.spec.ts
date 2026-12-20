@@ -130,7 +130,9 @@ const editorCaretOverTime = (page: Page, prefix: string) =>
 					const finalTop = lineTops[lineTops.length - 1];
 					const caretOnScreen = Boolean(
 						scrollContainer &&
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						finalTop >= scrollContainer.top &&
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						finalTop <= scrollContainer.bottom,
 					);
 					const selection = window.getSelection();

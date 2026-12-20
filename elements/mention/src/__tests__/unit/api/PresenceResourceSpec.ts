@@ -36,9 +36,13 @@ describe('PresenceParser', () => {
 	});
 	it('should parse presences into correct states', () => {
 		const parsedPresences = parser.parse(validPresenceData);
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		expect(parsedPresences['0'].status).toEqual('offline');
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		expect(parsedPresences['1'].status).toEqual('online');
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		expect(parsedPresences['5'].status).toEqual('busy');
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		expect(parsedPresences['6'].status).toEqual('focus');
 	});
 
@@ -49,6 +53,7 @@ describe('PresenceParser', () => {
 
 	it('should ignore presence stateMetadata if not valid JSON', () => {
 		const parsedPresences = parser.parse(invalidPresenceData);
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		expect(parsedPresences['42563'].status).toEqual('busy');
 	});
 });
@@ -79,6 +84,7 @@ describe('PresenceCache', () => {
 	it('should know whether it contains a user by ID', () => {
 		cache.update(testPresenceMap);
 		const userId = Object.keys(testPresenceMap)[0];
+		// @ts-expect-error - TS2345 - Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
 		expect(cache.contains(userId)).toBe(true);
 	});
 
@@ -90,7 +96,9 @@ describe('PresenceCache', () => {
 	it('should retrieve a user given their ID', () => {
 		cache.update(testPresenceMap);
 		const userId = Object.keys(testPresenceMap)[0];
+		// @ts-expect-error - TS2538 - Type 'undefined' cannot be used as an index type.
 		const expectedPresence = testPresenceMap[userId];
+		// @ts-expect-error - TS2345 - Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
 		expect(cache.get(userId)).toEqual(expectedPresence);
 	});
 
@@ -126,6 +134,7 @@ describe('PresenceCache', () => {
 
 	it('should insert and store user ids on demand', () => {
 		// Check cache only adds entries when hit by presence service
+		// @ts-expect-error - TS2345 - Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
 		expect(cache.contains(testIds[0])).toBe(false);
 		cache.update(testPresenceMap);
 		let cacheHits = testIds.filter((id) => cache.contains(id));
@@ -136,6 +145,7 @@ describe('PresenceCache', () => {
 		cache.update(testPresenceMap);
 		// Check cache stores correct mapping
 		for (let userId in testPresenceMap) {
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(cache.get(userId).status).toEqual(testPresenceMap[userId].status);
 		}
 	});
@@ -143,7 +153,9 @@ describe('PresenceCache', () => {
 	it('should delete the entry if the user presence it gets has expired', () => {
 		const expiredCache = new DefaultPresenceCache(-1);
 		expiredCache.update(testPresenceMap);
+		// @ts-expect-error - TS2345 - Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
 		expiredCache.get(testIds[0]);
+		// @ts-expect-error - TS2345 - Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
 		expect(expiredCache.contains(testIds[0])).toBe(false);
 	});
 
@@ -260,6 +272,7 @@ describe('PresenceResource', () => {
 		expect(calls.length).toBeGreaterThan(0);
 		const lastCall = calls[calls.length - 1];
 		const headers = lastCall[1]?.headers as Record<string, string>;
+		// @ts-expect-error - TS2345 - Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
 		const atlAttribution = JSON.parse(headers['atl-attribution']);
 		expect(atlAttribution).toEqual({
 			tenantId: dummyId,

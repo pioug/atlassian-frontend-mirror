@@ -146,7 +146,9 @@ export class UploadServiceImpl implements UploadService {
 		} else {
 			Object.keys(this.cancellableFilesUploads).forEach((key) => {
 				const cancellableFileUpload = this.cancellableFilesUploads[key];
+				// @ts-expect-error - TS18048 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				if (cancellableFileUpload.cancel) {
+					// @ts-expect-error - TS18048 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 					cancellableFileUpload.cancel();
 				}
 			});
@@ -193,6 +195,7 @@ export class UploadServiceImpl implements UploadService {
 			occurrenceKey: string;
 		})[] = [];
 		for (let i = 0; i < files.length; i++) {
+			// @ts-expect-error - TS2339 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			const { replaceFileId, file } = files[i];
 			touchFileDescriptors.push({
 				// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
@@ -221,6 +224,7 @@ export class UploadServiceImpl implements UploadService {
 
 		const cancellableFileUploads: (null | CancellableFileUpload)[] = files.map(
 			({ file, source }, i) => {
+				// @ts-expect-error - TS2339 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				const { fileId: id, occurrenceKey } = touchFileDescriptors[i];
 
 				// exclude rejected files from being uploaded
@@ -262,6 +266,7 @@ export class UploadServiceImpl implements UploadService {
 					deferredUploadId = mediaClient.mediaStore
 						.createUpload(1, collection, traceContext)
 						.then((res) => {
+							// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 							return res.data[0].id;
 						});
 				} else {

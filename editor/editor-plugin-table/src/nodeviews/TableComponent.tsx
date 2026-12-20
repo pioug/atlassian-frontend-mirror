@@ -179,7 +179,8 @@ class TableComponent extends React.Component<ComponentProps, TableState> {
 		const tablePos = props.getPos();
 
 		this.isNestedInTable = tablePos
-			? getParentOfTypeCount(props.view.state.schema.nodes.table)(
+			? // @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
+				getParentOfTypeCount(props.view.state.schema.nodes.table)(
 					props.view.state.doc.resolve(tablePos),
 				) > 0
 			: false;

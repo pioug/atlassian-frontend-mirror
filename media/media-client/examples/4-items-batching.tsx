@@ -76,7 +76,9 @@ class Example extends Component<{}, ExampleState> {
 		const states = Object.keys(fileStates).map((id) => {
 			let name = '';
 			const fileState = fileStates[id];
+			// @ts-expect-error - TS18048 - 'fileState' is possibly 'undefined'.
 			if (fileState.status !== 'error') {
+				// @ts-expect-error - TS18048 TS2339 - TS18048: 'fileState' is possibly 'undefined'.; TS2339: Property 'name' does not exist on type 'FileState'.
 				name = fileState.name;
 			}
 

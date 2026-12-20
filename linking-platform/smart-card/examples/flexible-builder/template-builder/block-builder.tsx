@@ -47,6 +47,7 @@ const remove = <T,>(list: T[], index: number) => {
 const reorder = <T,>(list: T[], startIndex: number, endIndex: number) => {
 	const result = Array.from(list);
 	const [removed] = result.splice(startIndex, 1);
+	// @ts-expect-error - TS2345 - Argument type is not assignable.
 	result.splice(endIndex, 0, removed);
 
 	return result;

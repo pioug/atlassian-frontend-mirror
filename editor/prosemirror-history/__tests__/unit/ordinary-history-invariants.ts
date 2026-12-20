@@ -71,8 +71,10 @@ describe('ordinary history stays free of external-event state', () => {
 		// Receive a remote insert and rebase the one unconfirmed local step above it, the same shape
 		// the collab plugin produces: invert local, apply remote, reapply the remapped local step.
 		const rebase = state.tr;
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		rebase.step(local.steps[0].invert(base));
 		rebase.insert(1, schema.text('R'));
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		const remapped = local.steps[0].map(rebase.mapping.slice(1));
 		expect(remapped).not.toBeNull();
 		rebase.step(remapped!);

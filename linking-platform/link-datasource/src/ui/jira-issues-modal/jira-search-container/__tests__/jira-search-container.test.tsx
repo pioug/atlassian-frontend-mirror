@@ -669,6 +669,7 @@ describe('JiraSearchContainer', () => {
 		const secondOption = initialLozengeOptions[1];
 
 		// Select second option ('Awaiting approval' lozenge)
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		await userEvent.click(secondOption);
 
 		// Close menu
@@ -726,6 +727,7 @@ describe('JiraSearchContainer', () => {
 		const [firstStatus] = within(statusSelectMenu).queryAllByTestId(
 			'basic-filter-popup-select-option--lozenge',
 		);
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		await userEvent.click(firstStatus);
 
 		// Close menu
@@ -750,6 +752,7 @@ describe('JiraSearchContainer', () => {
 		const [firstProject] = within(projectSelectMenu).queryAllByTestId(
 			'basic-filter-popup-select-option--lozenge',
 		);
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		await userEvent.click(firstProject);
 		// Close menu
 		await userEvent.click(projectTriggerButton);
@@ -777,6 +780,7 @@ describe('JiraSearchContainer', () => {
 		const [firstStatus] = within(statusSelectMenu).queryAllByTestId(
 			'basic-filter-popup-select-option--lozenge',
 		);
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		await userEvent.click(firstStatus);
 
 		// Close menu
@@ -1027,6 +1031,7 @@ describe('JiraSearchContainer', () => {
 			'basic-filter-popup-select-option--lozenge',
 		);
 
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		await userEvent.click(firstOption);
 
 		// Close menu
@@ -1090,6 +1095,7 @@ describe('JiraSearchContainer', () => {
 			'basic-filter-popup-select-option--lozenge',
 		);
 
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		await userEvent.click(firstOption);
 
 		// Close menu

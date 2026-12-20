@@ -254,6 +254,7 @@ export class FloatingInsertButton extends React.Component<Props & WrappedCompone
 	private findRowWithUnmergedColumn(tableMap: TableMap, columnIndex: number): number | null {
 		for (let row = 0; row < tableMap.height; row++) {
 			const pos = tableMap.map[row * tableMap.width + columnIndex];
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const rect = tableMap.findCell(pos);
 			if (rect.left === columnIndex && rect.right === columnIndex + 1) {
 				return row;

@@ -20,6 +20,7 @@ const getEpicLinkDeprecationTerm = (
 			warning.deprecatedSearcherKey === 'com.pyxis.greenhopper.jira:gh-epic-link-searcher',
 	);
 
+	// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 	return epicLinkWarning.length > 0 ? epicLinkWarning[0].id : null;
 };
 
@@ -31,6 +32,7 @@ const getParentLinkDeprecationTerm = (
 			warning.deprecatedSearcherKey === 'com.atlassian.jpo:jpo-custom-field-parent-searcher',
 	);
 
+	// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 	return parentLinkWarning.length > 0 ? parentLinkWarning[0].id : null;
 };
 

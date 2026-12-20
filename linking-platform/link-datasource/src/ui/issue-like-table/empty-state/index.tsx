@@ -182,6 +182,7 @@ const EmptyState = ({ isCompact, testId }: Props): JSX.Element => {
 	// if it is compact (non-modal), there is room for 14 rows
 	// if it is modal (not compact), there is only room for 10 rows
 	const rowsNumber = isCompact ? 14 : 10;
+	// @ts-expect-error - TS2322 - Value may be undefined.
 	const rows: Row[] = new Array(rowsNumber).fill(null).map((_, index) => ({
 		id: index,
 		longWidth: longColumnWidths[index],

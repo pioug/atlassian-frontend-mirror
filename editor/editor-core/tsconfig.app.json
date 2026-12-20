@@ -34,6 +34,7 @@
 	],
 	"exclude": ["**/*.docs.tsx"],
 	"compilerOptions": {
+		"noUncheckedIndexedAccess": true,
 		"composite": true,
 		"outDir": "../../../tsDist/@atlaskit__editor-core/app",
 		"types": ["@types/testing-library__jest-dom"],

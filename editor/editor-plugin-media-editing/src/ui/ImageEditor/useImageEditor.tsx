@@ -74,6 +74,7 @@ export const useImageEditor = (): UseImageEditorReturn => {
 			}
 
 			const entry = entries[0];
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const { width, height } = entry.contentRect;
 
 			// If canvas size changes, switch to custom aspect ratio mode

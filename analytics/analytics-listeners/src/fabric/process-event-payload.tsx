@@ -92,6 +92,7 @@ export const processEventPayload = (
 	const primaryTag = getPrimaryTag(tags);
 	const tagsArray = typeof tags === 'string' ? [tags] : tags;
 	return {
+		// @ts-expect-error - TS2345 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 		...updatePayloadWithContext(primaryTag, event),
 		tags: addTags(tagsArray, event.payload.tags),
 	};

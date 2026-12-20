@@ -124,6 +124,7 @@ export const LinkAppearanceMenu = ({
 	const isBlockCardLinkSupportedInParent = allowBlockCards
 		? isSupportedInParent(
 				editorState,
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				Fragment.from(editorState.schema.nodes.blockCard.createChecked({})),
 				currentAppearance,
 			)
@@ -132,6 +133,7 @@ export const LinkAppearanceMenu = ({
 	const isEmbedCardLinkSupportedInParent = allowEmbeds
 		? isSupportedInParent(
 				editorState,
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				Fragment.from(editorState.schema.nodes.embedCard.createChecked({})),
 				currentAppearance,
 			) || isTransformedEmbedSupportedInParent(editorState, currentAppearance)

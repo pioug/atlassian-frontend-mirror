@@ -171,6 +171,7 @@ export default (): JSX.Element => {
 				generatedAdf.attrs.datasource.parameters as ConfluenceSearchDatasourceParameters,
 			);
 			setVisibleColumnKeys(
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				generatedAdf.attrs.datasource.views[0].properties?.columns.map((c) => c.key),
 			);
 		}

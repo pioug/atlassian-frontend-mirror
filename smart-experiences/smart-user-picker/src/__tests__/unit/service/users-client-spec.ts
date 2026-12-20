@@ -149,6 +149,7 @@ describe('users-client', () => {
 			90, 1,
 		]);
 		expect(users).toHaveLength(91);
+		// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		expect(users[90].appType).toBe('agent');
 	});
 

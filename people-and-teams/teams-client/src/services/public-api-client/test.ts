@@ -62,7 +62,9 @@ describe('publicApiClient', () => {
 				`/teams/v1/org/${contextMock.orgId}/teams/${testTeamId}/members/add`,
 				{
 					members: [
+						// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 						{ accountId: selectedUsers[0].accountId },
+						// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 						{ accountId: selectedUsers[1].accountId },
 					],
 				},
@@ -84,6 +86,7 @@ describe('publicApiClient', () => {
 			expect(mockPostResource).toHaveBeenCalledWith(
 				`/teams/v1/org/${contextMock.orgId}/teams/${testTeamId}/members/add`,
 				{
+					// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 					members: [{ accountId: selectedUsersWithNull[0].accountId }],
 				},
 			);
@@ -135,7 +138,9 @@ describe('publicApiClient', () => {
 				`/teams/v1/org/${contextMock.orgId}/teams/${testTeamId}/members/remove`,
 				{
 					members: [
+						// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 						{ accountId: selectedUsers[0].accountId },
+						// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 						{ accountId: selectedUsers[1].accountId },
 					],
 				},
@@ -172,6 +177,7 @@ describe('publicApiClient', () => {
 			expect(mockPostResource).toHaveBeenCalledWith(
 				`/teams/v1/org/${contextMock.orgId}/teams/${testTeamId}/members/remove`,
 				{
+					// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 					members: [{ accountId: selectedUsersWithNull[0].accountId }],
 				},
 			);

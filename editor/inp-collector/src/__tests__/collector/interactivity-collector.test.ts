@@ -77,6 +77,7 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(1, 24)]);
 			jest.advanceTimersByTime(10_000);
 			expect(emit).toHaveBeenCalledTimes(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0]).toMatchObject({ seq: 1, reason: 'timer' });
 
 			await deliver([entry(2, 24)]);
@@ -90,6 +91,7 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(4, 24)]);
 			jest.advanceTimersByTime(60_000);
 			expect(emit).toHaveBeenCalledTimes(4);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[3][0]).toMatchObject({ seq: 4 });
 		});
 
@@ -116,6 +118,7 @@ describe('InteractivityCollector', () => {
 			setVisibility('hidden');
 
 			expect(emit).toHaveBeenCalledTimes(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0]).toMatchObject({ reason: 'hidden', seq: 1 });
 		});
 
@@ -126,6 +129,7 @@ describe('InteractivityCollector', () => {
 			setVisibility('hidden');
 
 			expect(emit).toHaveBeenCalledTimes(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].page).toMatchObject({ observedCount: 1, maxMs: 120 });
 		});
 
@@ -144,6 +148,7 @@ describe('InteractivityCollector', () => {
 			// So they are still there for the next snapshot rather than dropped with it.
 			stop();
 			expect(emit).toHaveBeenCalledTimes(2);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[1][0].page).toMatchObject({ observedCount: 2, maxMs: 120 });
 		});
 
@@ -159,6 +164,7 @@ describe('InteractivityCollector', () => {
 			window.dispatchEvent(new Event('pagehide'));
 
 			expect(emit).toHaveBeenCalledTimes(2);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[1][0]).toMatchObject({ reason: 'pagehide', seq: 2 });
 		});
 
@@ -182,6 +188,7 @@ describe('InteractivityCollector', () => {
 			setVisibility('hidden');
 
 			expect(emit).toHaveBeenCalledTimes(2);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[1][0]).toMatchObject({ reason: 'hidden', seq: 2 });
 		});
 
@@ -192,6 +199,7 @@ describe('InteractivityCollector', () => {
 			stop();
 
 			expect(emit).toHaveBeenCalledTimes(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0]).toMatchObject({ reason: 'close' });
 			expect(observer().disconnected).toBe(true);
 
@@ -220,6 +228,7 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(1, 24)]);
 			jest.advanceTimersByTime(20_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0]).toMatchObject({ activeMs: 24_000, hiddenMs: 6_000 });
 		});
 	});
@@ -234,6 +243,7 @@ describe('InteractivityCollector', () => {
 			jest.advanceTimersByTime(10_000);
 
 			// Four interactions since mount, one of them slow enough to observe.
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].page).toMatchObject({ totalCount: 4, observedCount: 1 });
 		});
 
@@ -243,6 +253,7 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(1, 24)]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0]).toMatchObject({
 				schema: 1,
 				sessionKeys: { objectId: 'page-1', mode: 'editing' },
@@ -255,6 +266,7 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(1, 24), entry(1, 120)]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].page).toMatchObject({
 				observedCount: 1,
 				maxMs: 120,
@@ -269,6 +281,7 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(1, 24), entry(2, 120), entry(3, 600)]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].page).toMatchObject({
 				percentilesMs: { '90': 600, '98': 600 },
 			});
@@ -283,6 +296,7 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(1, 24)]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].sessionKeys).toEqual({ objectId: 'page-1', mode: undefined });
 		});
 
@@ -298,7 +312,9 @@ describe('InteractivityCollector', () => {
 			jest.advanceTimersByTime(10_000);
 
 			expect(emit.mock.calls.map(([snapshot]) => snapshot.reason)).toEqual(['navigation', 'timer']);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].sessionKeys).toEqual({ objectId: 'page-1', mode: 'editing' });
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[1][0].sessionKeys).toEqual({ objectId: 'page-2', mode: 'reading' });
 		});
 
@@ -314,7 +330,9 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(2, 24)]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].sessionKeys).toEqual({ objectId: 'page-1', mode: 'editing' });
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[1][0].sessionKeys).toEqual({ objectId: 'page-2', mode: undefined });
 		});
 
@@ -331,6 +349,7 @@ describe('InteractivityCollector', () => {
 			jest.advanceTimersByTime(10_000);
 
 			expect(emit.mock.calls.map(([snapshot]) => snapshot.reason)).toEqual(['timer']);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].sessionKeys).toEqual({ objectId: 'page-2', mode: 'reading' });
 		});
 
@@ -346,6 +365,7 @@ describe('InteractivityCollector', () => {
 			jest.advanceTimersByTime(10_000);
 
 			expect(emit.mock.calls.map(([snapshot]) => snapshot.reason)).toEqual(['timer']);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].sessionKeys).toEqual({ objectId: 'page-1', mode: 'editing' });
 		});
 
@@ -360,6 +380,7 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(1, 24)]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].sessionKeys).toEqual({ objectId: 'page-2', mode: 'reading' });
 		});
 
@@ -380,6 +401,7 @@ describe('InteractivityCollector', () => {
 			expect(onError.mock.calls).toEqual([
 				[new Error('Undeclared interactivity session key: other')],
 			]);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].sessionKeys).toEqual({ objectId: 'page-3', mode: 'editing' });
 		});
 
@@ -389,6 +411,7 @@ describe('InteractivityCollector', () => {
 
 			collector.setSessionKeys({ values: { mode: 'reading' }, endReason: 'navigation' });
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0]).toMatchObject({ reason: 'navigation' });
 		});
 
@@ -430,7 +453,9 @@ describe('InteractivityCollector', () => {
 			jest.advanceTimersByTime(10_000);
 
 			expect(emit).toHaveBeenCalledTimes(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0]).toMatchObject({ reason: 'timer' });
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].sessionKeys).toEqual({ objectId: 'page-1', mode: 'editing' });
 		});
 
@@ -441,6 +466,7 @@ describe('InteractivityCollector', () => {
 			// @ts-expect-error what an untyped owner could pass
 			collector.setSessionKeys({ values: { objectId: 'page-2' }, endReason: 'redirect' });
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0]).toMatchObject({ reason: 'redirect' });
 		});
 	});
@@ -453,6 +479,7 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(1, 24)]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0]).toMatchObject({ sessionKeys: { mode: 'reading' } });
 		});
 
@@ -465,6 +492,7 @@ describe('InteractivityCollector', () => {
 			changeMode();
 
 			expect(emit).toHaveBeenCalledTimes(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const editing = emit.mock.calls[0][0];
 			expect(editing).toMatchObject({
 				reason: 'modeChange',
@@ -475,6 +503,7 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(2, 120)]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const reading = emit.mock.calls[1][0];
 			expect(reading).toMatchObject({ seq: 1, sessionKeys: { mode: 'reading' }, reason: 'timer' });
 			expect(reading.interactivitySessionId).not.toBe(editing.interactivitySessionId);
@@ -508,6 +537,7 @@ describe('InteractivityCollector', () => {
 			jest.advanceTimersByTime(10_000);
 
 			expect(emit).toHaveBeenCalledTimes(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0]).toMatchObject({
 				reason: 'timer',
 				sessionKeys: { mode: 'editing' },
@@ -524,6 +554,7 @@ describe('InteractivityCollector', () => {
 			navigate();
 
 			expect(emit).toHaveBeenCalledTimes(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const navigation = emit.mock.calls[0][0];
 			expect(navigation).toMatchObject({
 				reason: 'navigation',
@@ -534,6 +565,7 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(2, 24)]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const next = emit.mock.calls[1][0];
 			// The new session carries every key, not only the one that changed.
 			expect(next).toMatchObject({
@@ -550,6 +582,7 @@ describe('InteractivityCollector', () => {
 			start();
 			await deliver([entry(1, 24)]);
 			jest.advanceTimersByTime(10_000);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const previous = emit.mock.calls[0][0];
 
 			objectId = 'page-2';
@@ -563,6 +596,7 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(2, 120, { startTime: 10_000 })]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const next = emit.mock.calls[1][0];
 			expect(next).toMatchObject({ seq: 1, sessionKeys: { objectId: 'page-2' } });
 			expect(next.interactivitySessionId).not.toBe(previous.interactivitySessionId);
@@ -583,6 +617,7 @@ describe('InteractivityCollector', () => {
 			jest.advanceTimersByTime(10_000);
 
 			expect(emit).toHaveBeenCalledTimes(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0]).toMatchObject({
 				reason: 'timer',
 				sessionKeys: { objectId: 'page-1' },
@@ -601,6 +636,7 @@ describe('InteractivityCollector', () => {
 			jest.advanceTimersByTime(10_000);
 
 			expect(emit).toHaveBeenCalledTimes(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0]).toMatchObject({
 				reason: 'timer',
 				seq: 1,
@@ -617,6 +653,7 @@ describe('InteractivityCollector', () => {
 			expect(collector.start()).toBe(true);
 
 			expect(FakePerformanceObserver.instances).toHaveLength(1);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			expect(firstObserver.disconnected).toBe(false);
 
 			// Still one collector collecting, so one snapshot rather than two.
@@ -636,6 +673,7 @@ describe('InteractivityCollector', () => {
 			jest.advanceTimersByTime(10_000);
 
 			expect(emit).toHaveBeenCalledTimes(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0]).toMatchObject({ reason: 'redirect' });
 			expect(onError.mock.calls).toEqual([
 				[new Error('Undeclared interactivity end reason: redirect')],
@@ -725,6 +763,7 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(2, 120)]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2488: current noUncheckedIndexedAccess diagnostic.
 			const [[stopped], [next]] = emit.mock.calls;
 			expect(next).toMatchObject({ reason: 'timer', seq: 1 });
 			expect(next.interactivitySessionId).not.toBe(stopped.interactivitySessionId);
@@ -763,6 +802,7 @@ describe('InteractivityCollector', () => {
 			dispatchInteraction(main, 'keydown', 100);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].regions.main.typing).toMatchObject({ totalCount: 1 });
 		});
 
@@ -777,6 +817,7 @@ describe('InteractivityCollector', () => {
 			jest.advanceTimersByTime(10_000);
 
 			expect(emit.mock.calls.map(([snapshot]) => snapshot.reason)).toEqual(['timer']);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].sessionKeys).toEqual({ objectId: 'page-2', mode: 'editing' });
 		});
 	});
@@ -793,6 +834,7 @@ describe('InteractivityCollector', () => {
 
 			end();
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][1]).toEqual({ immediate: true });
 		});
 
@@ -806,6 +848,7 @@ describe('InteractivityCollector', () => {
 			mode = 'reading';
 			take();
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][1]).toEqual({ immediate: false });
 		});
 	});
@@ -817,6 +860,7 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(1, 24)]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].regions).toMatchObject({
 				main: {
 					all: { totalCount: 0, observedCount: 0, buckets: {} },
@@ -834,6 +878,7 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(1, 120, { name: 'keydown', startTime: 100 })]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const snapshot = emit.mock.calls[0][0];
 			expect(snapshot.page).toMatchObject({ observedCount: 1, maxMs: 120, buckets: { '120': 1 } });
 			expect(snapshot.regions.main.all).toMatchObject({
@@ -864,6 +909,7 @@ describe('InteractivityCollector', () => {
 			]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const snapshot = emit.mock.calls[0][0];
 			// The counts are the groups' sums; the percentiles are the union's own.
 			expect(snapshot.regions.main.all).toEqual({
@@ -896,6 +942,7 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(1, 120, { name: 'click', startTime: 160 })]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].regions.main.all).toMatchObject({
 				totalCount: 1,
 				observedCount: 1,
@@ -914,10 +961,12 @@ describe('InteractivityCollector', () => {
 			// Nothing was observed, but the region saw an interaction, so there is something to
 			// report: `totalCount - observedCount` is what those interactions are counted as.
 			expect(emit).toHaveBeenCalledTimes(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].regions.main.all).toMatchObject({
 				totalCount: 1,
 				observedCount: 0,
 			});
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].regions.main.pointer).toMatchObject({
 				totalCount: 1,
 				observedCount: 0,
@@ -932,11 +981,14 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(1, 120, { name: 'keydown', startTime: 100 })]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].page).toMatchObject({ observedCount: 1, maxMs: 120 });
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].regions.main.all).toMatchObject({
 				totalCount: 0,
 				observedCount: 0,
 			});
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].regions.main.typing).toMatchObject({
 				totalCount: 0,
 				observedCount: 0,
@@ -954,6 +1006,7 @@ describe('InteractivityCollector', () => {
 			dispatchInteraction(main, 'keydown', 200);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].regions.main.typing).toMatchObject({ totalCount: 1 });
 		});
 
@@ -970,6 +1023,7 @@ describe('InteractivityCollector', () => {
 			dispatchInteraction(nested, 'keydown', 200);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].regions.main.typing).toMatchObject({ totalCount: 2 });
 		});
 
@@ -982,7 +1036,9 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(1, 120, { name: 'keydown', startTime: 100 })]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].page).toMatchObject({ observedCount: 1 });
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].regions.main.typing).toMatchObject({
 				totalCount: 0,
 				observedCount: 0,
@@ -995,12 +1051,14 @@ describe('InteractivityCollector', () => {
 
 			objectId = 'page-2';
 			navigate();
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].regions.main.typing).toMatchObject({ totalCount: 1 });
 
 			dispatchInteraction(main, 'pointerdown', 200);
 			dispatchInteraction(main, 'pointerup', 250);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const next = emit.mock.calls[1][0];
 			expect(next.regions.main.typing).toMatchObject({ totalCount: 0 });
 			expect(next.regions.main.pointer).toMatchObject({ totalCount: 1 });
@@ -1044,6 +1102,7 @@ describe('InteractivityCollector', () => {
 			]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const { page, regions } = emit.mock.calls[0][0];
 			expect(page).toMatchObject({ observedCount: 2 });
 			expect(regions.main.all).toMatchObject({ totalCount: 1, observedCount: 1, maxMs: 120 });
@@ -1060,6 +1119,7 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(1, 120, { name: 'keydown', startTime: 100 })]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const { page, regions } = emit.mock.calls[0][0];
 			expect(page).toMatchObject({ observedCount: 1 });
 			expect(regions.main.typing).toMatchObject({ totalCount: 1, observedCount: 1 });
@@ -1076,6 +1136,7 @@ describe('InteractivityCollector', () => {
 			jest.advanceTimersByTime(10_000);
 			main.remove();
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].regions.main.typing).toMatchObject({ totalCount: 1 });
 		});
 
@@ -1100,6 +1161,7 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(1, 120, { name: 'keydown', startTime: 100 })]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const { page, regions } = emit.mock.calls[0][0];
 			expect(page).toMatchObject({ observedCount: 1 });
 			expect(Object.keys(regions)).toEqual(['main', 'side']);
@@ -1141,6 +1203,7 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(1, 120, { name: 'keydown', startTime: 100 })]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const { regions } = emit.mock.calls[0][0];
 			expect(Object.keys(regions)).toEqual(['main']);
 			expect(regions.main.typing).toMatchObject({ totalCount: 1, observedCount: 1 });
@@ -1184,7 +1247,9 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(1, 120, { name: 'keydown', startTime: 100 })]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].page).toMatchObject({ observedCount: 1, maxMs: 120 });
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].regions.main.typing).toMatchObject({
 				totalCount: 0,
 				observedCount: 0,
@@ -1199,7 +1264,9 @@ describe('InteractivityCollector', () => {
 			await deliver([entry(1, 120, { name: 'pointerup', startTime: 150 })]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].page).toMatchObject({ observedCount: 1, maxMs: 120 });
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].regions.main.pointer).toMatchObject({
 				totalCount: 0,
 				observedCount: 0,
@@ -1217,7 +1284,9 @@ describe('InteractivityCollector', () => {
 			dispatchInteraction(main, 'pointerup', 450);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].regions.main.typing).toMatchObject({ totalCount: 1 });
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].regions.main.pointer).toMatchObject({ totalCount: 1 });
 		});
 	});
@@ -1230,6 +1299,7 @@ describe('InteractivityCollector', () => {
 
 			objectId = 'page-2';
 			navigate();
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[0][0].page).toMatchObject({ observedCount: 1 });
 
 			// The browser reports the rest of that interaction after the rotation.
@@ -1238,6 +1308,7 @@ describe('InteractivityCollector', () => {
 			jest.advanceTimersByTime(10_000);
 
 			// Only the interaction that started after the rotation is in the new session.
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(emit.mock.calls[1][0].page).toMatchObject({
 				observedCount: 1,
 				maxMs: 24,
@@ -1256,6 +1327,7 @@ describe('InteractivityCollector', () => {
 
 		const nextSessionSnapshot = () => {
 			jest.advanceTimersByTime(10_000);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			return emit.mock.calls[0][0];
 		};
 
@@ -1335,6 +1407,7 @@ describe('InteractivityCollector', () => {
 	describe('presses that started before collecting did', () => {
 		const firstSnapshot = () => {
 			jest.advanceTimersByTime(10_000);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			return emit.mock.calls[0][0];
 		};
 
@@ -1406,6 +1479,7 @@ describe('InteractivityCollector', () => {
 			await deliver([clickIntoTheEditor(), entry(2, 400, { name: 'keydown', startTime: 6_000 })]);
 			jest.advanceTimersByTime(10_000);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const snapshot = emit.mock.calls[0][0];
 			expect(snapshot.page).toMatchObject({ observedCount: 1, maxMs: 400 });
 			expect(snapshot.regions.main.typing).toMatchObject({ observedCount: 1, maxMs: 400 });

@@ -60,7 +60,9 @@ async function selectTextToAnnotate(locator: Locator) {
 	return await locator.evaluate((element: HTMLElement) => {
 		const selection = window.getSelection();
 		const range = document.createRange();
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		range.setStart(element.childNodes[0], 0);
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		range.setEnd(element.childNodes[0], element?.innerText?.length);
 		selection?.removeAllRanges();
 		selection?.addRange(range);

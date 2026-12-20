@@ -111,6 +111,7 @@ describe(`${packageName}/schema mediaInline node`, () => {
 			const mediaInlineNode = media.firstChild!;
 			expect(mediaInlineNode.type).toEqual(schema.nodes.mediaInline);
 			expect(mediaInlineNode.attrs.type).toEqual('image');
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(mediaInlineNode.marks[0].type.name).toEqual('border');
 		});
 
@@ -132,6 +133,7 @@ describe(`${packageName}/schema mediaInline node`, () => {
 			const mediaInlineNode = doc.firstChild!.firstChild!;
 			expect(mediaInlineNode.type).toEqual(schema.nodes.mediaInline);
 			expect(mediaInlineNode.attrs.type).toEqual('image');
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(mediaInlineNode.marks[0].type.name).toEqual('annotation');
 		});
 	});

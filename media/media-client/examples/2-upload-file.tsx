@@ -50,11 +50,14 @@ class Example extends Component<ComponentProps, ComponentState> {
 		const file = event.currentTarget.files[0];
 		const uplodableFile = {
 			content: file,
+			// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 			name: file.name,
 			collection: defaultCollectionName,
+			// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 			size: file.size,
 		};
 		const uploadController = new UploadController();
+		// @ts-expect-error - TS2345 - Argument of type '{ content: File | undefined; name: string; collection: string; size: number; }' is not assignable to parameter of type 'UploadableFile'.
 		const stream = mediaClient.file.upload(uplodableFile, uploadController);
 
 		this.uploadController = uploadController;
@@ -73,6 +76,7 @@ class Example extends Component<ComponentProps, ComponentState> {
 				console.log('stream error', error);
 				if (error === 'canceled') {
 					const stream: FileState = {
+						// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 						id: this.state.files[streamId].id,
 						status: 'error',
 						message: 'upload canceled',
@@ -94,21 +98,30 @@ class Example extends Component<ComponentProps, ComponentState> {
 			const file = files[fileId];
 			let name, progress, message;
 
+			// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 			if (file.status !== 'error') {
+				// @ts-expect-error - TS18048 TS2339 - TS18048: 'file' is possibly 'undefined'.; TS2339: Property 'name' does not exist on type 'FileState'.
 				name = <div>name: {file.name}</div>;
 			}
 
+			// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 			if (file.status === 'uploading') {
+				// @ts-expect-error - TS18048 TS2339 - TS18048: 'file' is possibly 'undefined'.; TS2339: Property 'progress' does not exist on type 'FileState'.
 				progress = <div>progress: {file.progress}</div>;
 			}
 
+			// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 			if (file.status === 'error') {
+				// @ts-expect-error - TS18048 TS2339 - TS18048: 'file' is possibly 'undefined'.; TS2339: Property 'message' does not exist on type 'FileState'.
 				message = <div>message: {file.message}</div>;
 			}
 
 			return (
+				// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 				<FileWrapper status={file.status} key={key}>
+					{/* @ts-expect-error - TS18048 - 'file' is possibly 'undefined'. */}
 					<div>Id: {file.id}</div>
+					{/* @ts-expect-error - TS18048 - 'file' is possibly 'undefined'. */}
 					<div>Status: {file.status}</div>
 					<div>
 						{name}

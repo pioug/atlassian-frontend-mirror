@@ -62,6 +62,7 @@ export class ImagePlacerContainer extends React.Component<ImagePlacerContainerPr
 	onTouchStart = (e: React.TouchEvent<HTMLDivElement>): void => {
 		if (e.touches && e.touches.length >= 1) {
 			const touch = e.touches[0];
+			// @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			this.dragClientStart = new Vector2(touch.clientX, touch.clientY);
 			this.props.onDragStart();
 		}

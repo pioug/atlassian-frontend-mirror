@@ -155,6 +155,7 @@ export const toolbarBlockTypesWithRank = ({
 	normal: {
 		...NORMAL_TEXT,
 		icon: <TextNormalIcon size="small" label="" />,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		toolbarRank: TEXT_STYLES_MENU_SECTION_RANK[NORMAL_TEXT_MENU_ITEM.key],
 		toolbarKey: NORMAL_TEXT_MENU_ITEM.key,
 	},
@@ -169,42 +170,49 @@ export const toolbarBlockTypesWithRank = ({
 	heading1: {
 		...HEADING_1,
 		icon: <HeadingOneIcon size="small" label="" />,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		toolbarRank: TEXT_STYLES_MENU_SECTION_RANK[HEADING_1_MENU_ITEM.key],
 		toolbarKey: HEADING_1_MENU_ITEM.key,
 	},
 	heading2: {
 		...HEADING_2,
 		icon: <HeadingTwoIcon size="small" label="" />,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		toolbarRank: TEXT_STYLES_MENU_SECTION_RANK[HEADING_2_MENU_ITEM.key],
 		toolbarKey: HEADING_2_MENU_ITEM.key,
 	},
 	heading3: {
 		...HEADING_3,
 		icon: <HeadingThreeIcon size="small" label="" />,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		toolbarRank: TEXT_STYLES_MENU_SECTION_RANK[HEADING_3_MENU_ITEM.key],
 		toolbarKey: HEADING_3_MENU_ITEM.key,
 	},
 	heading4: {
 		...HEADING_4,
 		icon: <HeadingFourIcon size="small" label="" />,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		toolbarRank: TEXT_STYLES_MENU_SECTION_RANK[HEADING_4_MENU_ITEM.key],
 		toolbarKey: HEADING_4_MENU_ITEM.key,
 	},
 	heading5: {
 		...HEADING_5,
 		icon: <HeadingFiveIcon size="small" label="" />,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		toolbarRank: TEXT_STYLES_MENU_SECTION_RANK[HEADING_5_MENU_ITEM.key],
 		toolbarKey: HEADING_5_MENU_ITEM.key,
 	},
 	heading6: {
 		...HEADING_6,
 		icon: <HeadingSixIcon size="small" label="" />,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		toolbarRank: TEXT_STYLES_MENU_SECTION_RANK[HEADING_6_MENU_ITEM.key],
 		toolbarKey: HEADING_6_MENU_ITEM.key,
 	},
 	blockquote: {
 		...BLOCK_QUOTE,
 		icon: <QuoteIcon size="small" label="" />,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		toolbarRank: TEXT_STYLES_MENU_SECTION_RANK[BLOCK_QUOTE_MENU_ITEM.key],
 		toolbarKey: BLOCK_QUOTE_MENU_ITEM.key,
 	},

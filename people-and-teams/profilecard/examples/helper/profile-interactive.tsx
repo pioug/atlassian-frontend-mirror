@@ -105,6 +105,7 @@ type State = {
 
 export default class ProfilecardInteractive extends Component<Props, State> {
 	state: State = {
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		avatarUrl: profiles[4].User.avatarUrl,
 		email: 'nlindsey@example.com',
 		fullName: 'Natalie Lindsey',
@@ -262,8 +263,11 @@ export default class ProfilecardInteractive extends Component<Props, State> {
 			this.state.showCustomLozenge3
 		) {
 			customLozenges = [];
+			// @ts-expect-error - TS2345 - Argument of type 'LozengeProps | undefined' is not assignable to parameter of type 'LozengeProps'.
 			this.state.showCustomLozenge1 && customLozenges.push(exampleLozenges[0]);
+			// @ts-expect-error - TS2345 - Argument of type 'LozengeProps | undefined' is not assignable to parameter of type 'LozengeProps'.
 			this.state.showCustomLozenge2 && customLozenges.push(exampleLozenges[1]);
+			// @ts-expect-error - TS2345 - Argument of type 'LozengeProps | undefined' is not assignable to parameter of type 'LozengeProps'.
 			this.state.showCustomLozenge3 && customLozenges.push(exampleLozenges[2]);
 		}
 		return customLozenges;

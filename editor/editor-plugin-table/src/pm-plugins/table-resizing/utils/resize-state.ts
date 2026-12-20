@@ -238,10 +238,12 @@ export const bulkColumnsResize = (
 	const widthsDiffs: number[] = [];
 	const cols = resizeState.cols.map((col) => {
 		if (columnsIndexes.indexOf(col.index) > -1) {
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			const diff = col.width - sourceCol.width;
 			if (diff !== 0) {
 				widthsDiffs.push(diff);
 			}
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			return { ...col, width: sourceCol.width };
 		}
 		return col;
@@ -288,11 +290,13 @@ export const bulkColumnsResize = (
 		// to recover from overflow state
 		else {
 			const columnWidth = Math.floor(
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				(minTableWidth - sourceCol.width) / (newState.cols.length - 1),
 			);
 			newState = {
 				...resizeState,
 				cols: newState.cols.map((col) => {
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					if (col.index === sourceCol.index) {
 						return col;
 					}

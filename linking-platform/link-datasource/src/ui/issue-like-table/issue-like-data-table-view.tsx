@@ -683,15 +683,18 @@ export const IssueLikeDataTableView = ({
 					}
 
 					const target = location.current.dropTargets[0];
+					// @ts-expect-error - TS18048 - Value may be undefined.
 					if (source.data.id === target.data.id) {
 						return;
 					}
 
 					if (source.data.type === 'table-header' && source.data.tableId === tableId) {
+						// @ts-expect-error - TS18048 - Value may be undefined.
 						const closestEdgeOfTarget = extractClosestEdge(target.data);
 						invariant(closestEdgeOfTarget === 'left' || closestEdgeOfTarget === 'right');
 
 						const startIndex = extractIndex(source.data);
+						// @ts-expect-error - TS18048 - Value may be undefined.
 						const indexOfTarget = extractIndex(target.data);
 
 						const newColumnKeyOrder = reorderWithEdge({

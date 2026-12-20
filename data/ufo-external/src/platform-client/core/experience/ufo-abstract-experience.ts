@@ -38,6 +38,7 @@ const getPageVisibleState = () => {
 };
 
 export class UFOAbstractExperience {
+	// @ts-expect-error - TS2322 - Value may be undefined.
 	state: UFOExperienceStateType = UFOExperienceState.NOT_STARTED;
 
 	id: string;
@@ -148,6 +149,7 @@ export class UFOAbstractExperience {
 	}
 
 	async start(startTime?: number): Promise<void> {
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		const transitionSuccessful = await this.transition(UFOExperienceState.STARTED, startTime);
 		if (transitionSuccessful) {
 			this.pageVisibleState = getPageVisibleState();
@@ -169,6 +171,7 @@ export class UFOAbstractExperience {
 
 	private _mark(name: string, timestamp?: number) {
 		this.metrics.marks.push({ name, time: perfNowOrTimestamp(timestamp) });
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		this.transition(UFOExperienceState.IN_PROGRESS);
 	}
 
@@ -209,14 +212,17 @@ export class UFOAbstractExperience {
 	}
 
 	async success(config?: EndStateConfig): Promise<boolean | null> {
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		return this.switchToEndState(UFOExperienceState.SUCCEEDED, config);
 	}
 
 	async failure(config?: EndStateConfig): Promise<boolean | null> {
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		return this.switchToEndState(UFOExperienceState.FAILED, config);
 	}
 
 	async abort(config?: EndStateConfig): Promise<boolean | null> {
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		return this.switchToEndState(UFOExperienceState.ABORTED, config);
 	}
 

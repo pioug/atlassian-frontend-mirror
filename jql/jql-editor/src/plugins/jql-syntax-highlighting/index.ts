@@ -51,6 +51,7 @@ const jqlSyntaxHighlightingPlugin = (): Plugin<Highlight[]> =>
 					if (node.isText) {
 						const from = Math.max(pos, documentFrom);
 						const to = Math.min(pos + node.nodeSize, documentTo);
+						// @ts-expect-error - TS18048 - TS18048: 'newState.schema.marks.token' is possibly 'undefined'.
 						const mark = newState.schema.marks.token.create({ tokenType });
 						transaction.addMark(from, to, mark);
 					}

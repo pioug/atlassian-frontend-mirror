@@ -204,6 +204,7 @@ describe(useSmartLinkActions.name, () => {
 
 		const result = renderHook(() => useSmartLinkActions({ url, appearance }));
 
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		await result.current?.[0].invoke();
 
 		expect(actionHandler).toHaveBeenCalledTimes(1);
@@ -218,6 +219,7 @@ describe(useSmartLinkActions.name, () => {
 
 		const result = renderHook(() => useSmartLinkActions({ url, appearance }));
 
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		await result.current?.[1].invoke();
 		expect(actionHandler).toHaveBeenCalledTimes(1);
 	});

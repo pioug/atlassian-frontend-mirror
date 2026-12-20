@@ -822,6 +822,7 @@ describe('embedded Flexible Card destinations', () => {
 		expect(links[index]).toHaveAttribute('href', destination);
 		expect(links[index]).toHaveAttribute('target', '_top');
 		expect(useSmartLink).toHaveBeenCalledWith('embedded', original, 'block');
+		// @ts-expect-error - TS2345 - Argument type is not assignable.
 		fireEvent.click(links[index]);
 		expect(policy).toHaveBeenCalledWith(original);
 		expect(onClick).toHaveBeenCalledTimes(1);
@@ -848,6 +849,7 @@ describe('embedded Flexible Card destinations', () => {
 				mode === 'no callback' ? null : policy,
 			);
 			links.forEach((link) => expect(link).toHaveAttribute('href', original));
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			fireEvent.click(links[0]);
 			expect(open).toHaveBeenCalledWith(original, '_self');
 			expect(policy).not.toHaveBeenCalled();
@@ -859,6 +861,7 @@ describe('embedded Flexible Card destinations', () => {
 		(target) => {
 			const { links } = setup({ children: <TitleBlock anchorTarget={target} /> });
 			links.forEach((link) => expect(link.getAttribute('target') || '_self').toBe(target));
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			fireEvent.click(links[0]);
 			expect(open).toHaveBeenCalledWith(destination, target);
 		},
@@ -877,6 +880,7 @@ describe('embedded Flexible Card destinations', () => {
 
 		it('overrides the navigation policy target', () => {
 			const { links } = setup();
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			fireEvent.click(links[0]);
 
 			expect(open).toHaveBeenCalledWith(destination, '_blank');
@@ -887,6 +891,7 @@ describe('embedded Flexible Card destinations', () => {
 		policy.mockReturnValue({ url: '#heading', target: '_self' });
 		const { links } = setup();
 		links.forEach((link) => expect(link).toHaveAttribute('href', '#heading'));
+		// @ts-expect-error - TS2345 - Argument type is not assignable.
 		fireEvent.click(links[0]);
 		expect(open).toHaveBeenCalledWith('#heading', '_self');
 	});
@@ -909,6 +914,7 @@ describe('embedded Flexible Card destinations', () => {
 
 	it.each([0, 1])('honors cancellation for link %s', (index) => {
 		const { links } = setup({ onClick: (event) => event.preventDefault() });
+		// @ts-expect-error - TS2345 - Argument type is not assignable.
 		fireEvent.click(links[index]);
 		expect(open).not.toHaveBeenCalled();
 	});
@@ -917,6 +923,7 @@ describe('embedded Flexible Card destinations', () => {
 		'preserves modified clicks: %j',
 		(keys) => {
 			const { links } = setup();
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			fireEvent.click(links[0], keys);
 			expect(open).toHaveBeenCalledTimes(1);
 			expect(open).toHaveBeenCalledWith(destination, '_blank');
@@ -928,6 +935,7 @@ describe('embedded Flexible Card destinations', () => {
 		const updated = `${destination}?updated`;
 		policy.mockReturnValue({ url: updated, target: '_top' });
 		fireEvent(
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			links[0],
 			new MouseEvent(type, { button: type === 'auxclick' ? 1 : 2, bubbles: true }),
 		);
@@ -954,6 +962,7 @@ describe('embedded Flexible Card destinations', () => {
 			refresh();
 			const expected = `https://portal.example.com${suffix}?tracking=retained`;
 			getAllByRole('link').forEach((link) => expect(link).toHaveAttribute('href', expected));
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			fireEvent.click(getAllByRole('link')[0]);
 			expect(open).toHaveBeenLastCalledWith(expected, '_top');
 		}

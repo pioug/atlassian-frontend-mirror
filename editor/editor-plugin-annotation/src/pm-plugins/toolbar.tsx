@@ -54,7 +54,9 @@ const getValidNodes = (state: EditorState): NodeType[] => {
 	const { annotation } = schema.marks;
 	return Object.keys(schema.nodes).reduce<NodeType[]>((acc, current) => {
 		const type = schema.nodes[current];
+		// @ts-expect-error TS2345, TS18048: current noUncheckedIndexedAccess diagnostic.
 		if (type.allowsMarkType(annotation)) {
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			acc.push(type);
 		}
 		return acc;

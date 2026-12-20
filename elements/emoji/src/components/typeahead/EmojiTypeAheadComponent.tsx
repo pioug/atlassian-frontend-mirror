@@ -273,7 +273,9 @@ export default class EmojiTypeAheadComponent extends PureComponent<Props, State>
 					this.props.onSelection,
 					(analytic) => this.fireAnalyticsEvent(analytic(SearchSourceTypes.TYPEAHEAD)),
 				);
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				this.fireSelectionEvent(result.emojis[matchIndex], true);
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				onSelect(toEmojiId(result.emojis[matchIndex]), result.emojis[matchIndex]);
 			}
 		}

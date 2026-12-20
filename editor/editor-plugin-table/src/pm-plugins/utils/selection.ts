@@ -40,6 +40,7 @@ export const isColumnSelectionWithMergedFirstRow = (selection: CellSelection): b
 		return false;
 	}
 	for (let col = rect.left; col < rect.right; col++) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const topCellRect = map.findCell(map.map[col]);
 		const isHorizontallyMerged = topCellRect.right - topCellRect.left > 1;
 		const bridgesGapAboveSelection = topCellRect.bottom >= rect.top;
@@ -69,6 +70,7 @@ export const isColumnSelectionWithMergedLastRow = (selection: CellSelection): bo
 		return false;
 	}
 	for (let col = rect.left; col < rect.right; col++) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const bottomCellRect = map.findCell(map.map[(map.height - 1) * map.width + col]);
 		const isHorizontallyMerged = bottomCellRect.right - bottomCellRect.left > 1;
 		const bridgesGapBelowSelection = bottomCellRect.top <= rect.bottom;
@@ -98,6 +100,7 @@ export const isRowSelectionWithMergedFirstColumn = (selection: CellSelection): b
 		return false;
 	}
 	for (let row = rect.top; row < rect.bottom; row++) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const leftCellRect = map.findCell(map.map[row * map.width]);
 		const isVerticallyMerged = leftCellRect.bottom - leftCellRect.top > 1;
 		const bridgesGapLeftOfSelection = leftCellRect.right >= rect.left;

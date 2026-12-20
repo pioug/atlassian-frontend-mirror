@@ -39,6 +39,7 @@ export function keymapPlugin(schema: Schema): SafePlugin | undefined {
 
 			if (
 				$cursor.pos === 1 ||
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				(hasParentNodeOfType(listItem)(state.selection) && $cursor.parentOffset === 0)
 			) {
 				const node = findParentNodeOfTypeClosestToPos($cursor, codeBlock);
@@ -50,6 +51,7 @@ export function keymapPlugin(schema: Schema): SafePlugin | undefined {
 				dispatch(
 					state.tr
 						.setNodeMarkup(node.pos, node.node.type, node.node.attrs, [])
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						.setBlockType($cursor.pos, $cursor.pos, paragraph),
 				);
 
@@ -58,7 +60,9 @@ export function keymapPlugin(schema: Schema): SafePlugin | undefined {
 			if (
 				$cursor.node &&
 				isEmptyNode(schema)($cursor.node()) &&
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				(hasParentNodeOfType(layoutColumn)(state.selection) ||
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					hasParentNodeOfType(table)(state.selection))
 			) {
 				const { tr } = state;

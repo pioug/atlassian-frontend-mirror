@@ -110,6 +110,7 @@ export const formatPlainText = (
 	const schema = tr.doc.type.schema;
 	const plainTextNode = schema.text(plaintext);
 	const plainTextFragment = Fragment.from(
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		schema.nodes.paragraph.createAndFill(null, plainTextNode),
 	);
 
@@ -230,6 +231,7 @@ export function getMarkdownSlice(
 		for (let i = 0; i < textSplitByCodeBlock.length; i++) {
 			if (i % 2 === 0) {
 				// Ignored via go/ees005
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				// eslint-disable-next-line require-unicode-regexp, @atlassian/perf-linting/no-expensive-split-replace -- Ignored via go/ees017 (to be fixed)
 				textSplitByCodeBlock[i] = textSplitByCodeBlock[i].replace(/\\/g, '\\\\');
 			}
@@ -238,7 +240,8 @@ export function getMarkdownSlice(
 		textInput = textSplitByCodeBlock.join('```');
 
 		const doc = markdownToPmConverter
-			? schema.nodes.doc.createAndFill({}, markdownToPmConverter({ markdown: textInput, schema }))
+			? // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+				schema.nodes.doc.createAndFill({}, markdownToPmConverter({ markdown: textInput, schema }))
 			: new MarkdownTransformer(schema, md).parse(escapeLinks(textInput));
 
 		if (!doc || !doc.content) {

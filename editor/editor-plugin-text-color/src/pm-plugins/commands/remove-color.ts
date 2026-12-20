@@ -10,6 +10,7 @@ export const removeColor = (): Command => (state, dispatch) => {
 
 	const tr = state.tr;
 
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	removeMark(textColor)({ tr });
 
 	if (dispatch) {

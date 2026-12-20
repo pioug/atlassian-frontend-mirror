@@ -2071,6 +2071,7 @@ describe('IssueLikeDataTableView', () => {
 				const { queryByTestId, queryAllByTestId } = setup({
 					items,
 					itemIds,
+					// @ts-expect-error - TS2322 - Value may be undefined.
 					columns: [columns.summary, columns.status],
 					visibleColumnKeys: ['summary', 'status'],
 					hasNextPage: false,
@@ -2094,6 +2095,7 @@ describe('IssueLikeDataTableView', () => {
 				const { queryByTestId } = setup({
 					items,
 					itemIds,
+					// @ts-expect-error - TS2322 - Value may be undefined.
 					columns: [columns.name, columns.dob, columns.priority],
 					visibleColumnKeys: ['name', 'dob', 'priority'],
 					hasNextPage: false,
@@ -2118,6 +2120,7 @@ describe('IssueLikeDataTableView', () => {
 				const { queryByTestId, queryAllByTestId } = setup({
 					items,
 					itemIds,
+					// @ts-expect-error - TS2322 - Value may be undefined.
 					columns: [columns.name, columns.dob],
 					columnCustomSizes: { name: 100, dob: 200 },
 					visibleColumnKeys: ['name', 'dob'],
@@ -2144,6 +2147,7 @@ describe('IssueLikeDataTableView', () => {
 				const { queryByTestId } = setup({
 					items,
 					itemIds,
+					// @ts-expect-error - TS2322 - Value may be undefined.
 					columns: [columns.name, columns.dob],
 					columnCustomSizes: { name: 100, dob: 200 },
 					visibleColumnKeys: ['name', 'dob'],
@@ -2169,6 +2173,7 @@ describe('IssueLikeDataTableView', () => {
 				const { queryByTestId } = setup({
 					items,
 					itemIds,
+					// @ts-expect-error - TS2322 - Value may be undefined.
 					columns: [columns.summary, columns.status],
 					visibleColumnKeys: ['summary', 'status'],
 					hasNextPage: false,
@@ -2197,6 +2202,7 @@ describe('IssueLikeDataTableView', () => {
 				const { queryByTestId } = setup({
 					items,
 					itemIds,
+					// @ts-expect-error - TS2322 - Value may be undefined.
 					columns: [columns.summary, columns.key],
 					visibleColumnKeys: ['summary', 'key'],
 					hasNextPage: false,

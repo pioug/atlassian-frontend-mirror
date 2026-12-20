@@ -48,6 +48,7 @@ export const checkNodeAttributeChanged = (
 ): AttrChangeAction | undefined => {
 	const { slice, from, to } = step as DetailedReplaceStep;
 
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	const oldNode = tr.docs[0].nodeAt(from);
 	const newNode = slice.content.firstChild;
 	if (!oldNode || !newNode) {

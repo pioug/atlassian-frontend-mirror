@@ -9,6 +9,7 @@ import type { Schema } from '@atlaskit/editor-prosemirror/model';
  */
 export const isListWithIndentation = (nodeTypeName: string, schema: Schema): boolean => {
 	const lists = [schema.nodes.taskList, schema.nodes.bulletList, schema.nodes.orderedList];
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	return lists.some((list) => list.name === nodeTypeName);
 };
 
@@ -21,5 +22,6 @@ export const isListWithIndentation = (nodeTypeName: string, schema: Schema): boo
  */
 export const isListWithTextContentOnly = (nodeTypeName: string, schema: Schema): boolean => {
 	const lists = [schema.nodes.taskList, schema.nodes.decisionList];
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	return lists.some((list) => list.name === nodeTypeName);
 };

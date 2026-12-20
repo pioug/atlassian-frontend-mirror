@@ -124,6 +124,7 @@ describe('<EmojiActions />', () => {
 			expect(within(toneSelectorToneOption1!).getByRole('radio')).toHaveFocus();
 
 			const toneSelectorToneOption2 = within(toneSelector).getByLabelText(
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				changeEmojiLabel(toneEmoji.skinVariations![1]),
 			);
 			await user.click(toneSelectorToneOption2);
@@ -144,6 +145,7 @@ describe('<EmojiActions />', () => {
 
 			expect(
 				await within(tonePreviewButton).findByLabelText(
+					// @ts-expect-error - TS2345 - Value may be undefined.
 					changeEmojiLabel(toneEmoji.skinVariations![2]),
 				),
 			).toBeInTheDocument();
@@ -172,6 +174,7 @@ describe('<EmojiActions />', () => {
 
 			// Click a Different Tone
 			const toneSelectorToneOption = await screen.findByLabelText(
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				changeEmojiLabel(toneEmoji.skinVariations![1]),
 			);
 			await user.click(toneSelectorToneOption);
@@ -199,6 +202,7 @@ describe('<EmojiActions />', () => {
 				expect(await screen.findByTestId(toneSelectorTestId)).toBeInTheDocument();
 
 				const toneSelectorToneOption = await screen.findByLabelText(
+					// @ts-expect-error - TS2345 - Value may be undefined.
 					changeEmojiLabel(toneEmoji.skinVariations![1]),
 				);
 				await user.click(toneSelectorToneOption);
@@ -225,6 +229,7 @@ describe('<EmojiActions />', () => {
 			expect(await screen.findByTestId(toneSelectorTestId)).toBeInTheDocument();
 
 			const toneSelectorToneOption = await screen.findByLabelText(
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				changeEmojiLabel(toneEmoji.skinVariations![1]),
 			);
 
@@ -1034,6 +1039,7 @@ describe('<EmojiActions />', () => {
 			);
 			const trigger = screen.getByTestId(tonePreviewTestId);
 			await userEvent.click(trigger);
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			await userEvent.click(screen.getByLabelText(changeEmojiLabel(toneEmoji.skinVariations![0])));
 
 			expect(props.onToneSelected).toHaveBeenCalledWith(1);

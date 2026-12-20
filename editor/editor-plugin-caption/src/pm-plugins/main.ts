@@ -53,6 +53,7 @@ export default (
 			}
 
 			const newSelection = !newState.selection.eq(oldState.selection);
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			const findCaption = findParentNodeOfType(oldState.schema.nodes.caption);
 			const oldSelectionCaption = findCaption(oldState.selection);
 

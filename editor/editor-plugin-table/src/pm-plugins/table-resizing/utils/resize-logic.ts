@@ -126,6 +126,7 @@ function moveSpaceFrom(
 	const destCol = state.cols[destIdx];
 
 	if (useFreeSpace) {
+		// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 		const freeSpace = getFreeSpace(srcCol);
 		// if taking more than source column's free space, only take that much
 		if (amountFor(ColType.DEST)(amount) > freeSpace) {
@@ -136,28 +137,34 @@ function moveSpaceFrom(
 	// if the source column shrinks past its min size, don't give the space away
 	if (
 		amountFor(ColType.SOURCE)(amount) < 0 &&
+		// @ts-expect-error TS18048, TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 		widthFor(ColType.SOURCE)(amount, srcCol, destCol) < srcCol.minWidth
 	) {
+		// @ts-expect-error TS18048: indexed values may be undefined with noUncheckedIndexedAccess.
 		amount = srcCol.width - srcCol.minWidth;
 	}
 
 	const newDest = destCol
-		? { ...destCol, width: widthFor(ColType.DEST)(amount, srcCol, destCol) }
+		? // @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
+			{ ...destCol, width: widthFor(ColType.DEST)(amount, srcCol, destCol) }
 		: undefined;
 	if (!newDest && amountFor(ColType.SOURCE)(amount) < 0) {
 		// non-zero-sum game, ensure that we're not removing more than the total table width either
 		const totalWidth = getTotalWidth(state);
 		if (
+			// @ts-expect-error TS18048, TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 			totalWidth - srcCol.width + widthFor(ColType.SOURCE)(amount, srcCol, destCol) <
 			state.maxSize
 		) {
 			// would shrink table below max width, stop it
+			// @ts-expect-error TS18048: indexed values may be undefined with noUncheckedIndexedAccess.
 			amount = state.maxSize - (totalWidth - srcCol.width) - srcCol.width - 1;
 		}
 	}
 
 	const newSrc = {
 		...srcCol,
+		// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 		width: widthFor(ColType.SOURCE)(amount, srcCol, destCol),
 	};
 
@@ -184,10 +191,12 @@ function stackSpace(
 				return {
 					state: {
 						...state,
+						// @ts-expect-error TS2322: indexed values may be undefined with noUncheckedIndexedAccess.
 						cols: [
 							...state.cols.slice(0, destIdx),
 							{
 								...state.cols[destIdx],
+								// @ts-expect-error TS2532: indexed values may be undefined with noUncheckedIndexedAccess.
 								width: state.cols[destIdx].width + amount,
 							},
 							...state.cols.slice(destIdx + 1),

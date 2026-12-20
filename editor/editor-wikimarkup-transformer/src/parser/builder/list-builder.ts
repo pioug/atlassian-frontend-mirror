@@ -87,11 +87,14 @@ export class ListBuilder {
 		let listItemsBuffer: PMNode[] = [];
 
 		for (let i = 0; i < list.children.length; i++) {
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const parsedContent = this.parseListItem(list.children[i]);
 
 			for (let j = 0; j < parsedContent.length; j++) {
 				const parsedNode = parsedContent[j];
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				if (parsedNode.type.name === 'listItem') {
+					// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 					listItemsBuffer.push(parsedNode);
 					continue;
 				}
@@ -100,15 +103,18 @@ export class ListBuilder {
 				 * wrap exisintg list and break out
 				 */
 				if (listItemsBuffer.length) {
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					const list = listNode.createChecked({}, listItemsBuffer);
 					output.push(list);
 				}
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				output.push(parsedNode); // This is the break out node
 				listItemsBuffer = [];
 			}
 		}
 
 		if (listItemsBuffer.length) {
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			const list = listNode.createChecked({}, listItemsBuffer);
 			output.push(list);
 		}
@@ -191,14 +197,17 @@ export class ListBuilder {
 	}
 
 	private createListItem(content: PMNode[], schema: Schema): PMNode {
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		if (content.length === 0 || ['paragraph', 'mediaSingle'].indexOf(content[0].type.name) === -1) {
 			// If the first element is a list node, try to create a wrapper listItem
 			// (list as first child, no paragraph) for flexible list indentation.
 			// If the schema doesn't support this variant, fall back to prepending
 			// an empty paragraph.
 			const listTypes = ['bulletList', 'orderedList', 'taskList'];
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			if (content.length > 0 && listTypes.indexOf(content[0].type.name) !== -1) {
 				try {
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					return schema.nodes.listItem.createChecked({}, content);
 				} catch {
 					// Schema doesn't support list as first child of listItem,
@@ -210,9 +219,11 @@ export class ListBuilder {
 			// this is likely a nested list where the top-level list item has no text content.
 			// For example: *# item 1
 			// In this case we create an empty paragraph for the top level listNode.
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			content.unshift(this.schema.nodes.paragraph.createChecked());
 		}
 
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		return schema.nodes.listItem.createChecked({}, content);
 	}
 
@@ -253,6 +264,7 @@ export class ListBuilder {
 		const { children } = this.lastList;
 		const lastItem = children[children.length - 1];
 
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		// Ignored via go/ees005
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 		lastItem.content!.push(...content);
@@ -272,6 +284,7 @@ export class ListBuilder {
 
 			const nextItem = this.lastList.children[this.lastList.children.length - 1];
 
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			nextItem.children = [
 				{
 					children: [],
@@ -280,6 +293,7 @@ export class ListBuilder {
 				},
 			];
 
+			// @ts-expect-error TS18048,TS2322 (FUN-1770 migration; preserve existing behavior)
 			this.lastList = nextItem.children[0];
 		}
 	}

@@ -124,42 +124,48 @@ describe('MediaImageLoader', () => {
 				mediaImageLoader.loadMediaImage(`${mediaEmojiImagePath}2`),
 			];
 
-			return waitFor(() => {
-				expect(mediaImageLoader.getActiveDownloads()).toBe(2);
-				expect(mediaImageLoader.getQueueSize()).toBe(1);
-				expect(fetchMock.calls('media-emoji').length).toBe(2);
-			})
-				.then(() => {
-					expect(fetchMock.calls('media-emoji').length).toEqual(2);
-					expect(mediaImageLoader.getActiveDownloads()).toEqual(2);
-					expect(mediaImageLoader.getQueueSize()).toEqual(1);
-					// Complete first download
-					resolvers[0](blobResponse(blob));
-					return waitFor(() => {
-						expect(mediaImageLoader.getQueueSize()).toBe(0);
-						expect(fetchMock.calls('media-emoji').length).toBe(3);
-					});
+			return (
+				waitFor(() => {
+					expect(mediaImageLoader.getActiveDownloads()).toBe(2);
+					expect(mediaImageLoader.getQueueSize()).toBe(1);
+					expect(fetchMock.calls('media-emoji').length).toBe(2);
 				})
-				.then(() => p[0])
-				.then((dataURL0: string) => {
-					expect(isDataURL(dataURL0)).toEqual(true);
-					expect(dataURL0.indexOf('data:')).toEqual(0);
+					.then(() => {
+						expect(fetchMock.calls('media-emoji').length).toEqual(2);
+						expect(mediaImageLoader.getActiveDownloads()).toEqual(2);
+						expect(mediaImageLoader.getQueueSize()).toEqual(1);
+						// Complete first download
+						// @ts-expect-error - TS2722 - Value may be undefined.
+						resolvers[0](blobResponse(blob));
+						return waitFor(() => {
+							expect(mediaImageLoader.getQueueSize()).toBe(0);
+							expect(fetchMock.calls('media-emoji').length).toBe(3);
+						});
+					})
+					.then(() => p[0])
+					// @ts-expect-error - TS2345 - Value may be undefined.
+					.then((dataURL0: string) => {
+						expect(isDataURL(dataURL0)).toEqual(true);
+						expect(dataURL0.indexOf('data:')).toEqual(0);
 
-					expect(fetchMock.calls('media-emoji').length).toEqual(3);
-					expect(mediaImageLoader.getActiveDownloads()).toEqual(2);
-					expect(mediaImageLoader.getQueueSize()).toEqual(0);
+						expect(fetchMock.calls('media-emoji').length).toEqual(3);
+						expect(mediaImageLoader.getActiveDownloads()).toEqual(2);
+						expect(mediaImageLoader.getQueueSize()).toEqual(0);
 
-					resolvers[1](blobResponse(blob));
-					resolvers[2](blobResponse(blob));
-					return Promise.all(p);
-				})
-				.then((dataURLs: string[]) => {
-					dataURLs.forEach((dataURL) => {
-						expect(isDataURL(dataURL)).toEqual(true);
-					});
-					expect(mediaImageLoader.getActiveDownloads()).toEqual(0);
-					expect(mediaImageLoader.getQueueSize()).toEqual(0);
-				});
+						// @ts-expect-error - TS2722 - Value may be undefined.
+						resolvers[1](blobResponse(blob));
+						// @ts-expect-error - TS2722 - Value may be undefined.
+						resolvers[2](blobResponse(blob));
+						return Promise.all(p);
+					})
+					.then((dataURLs: string[]) => {
+						dataURLs.forEach((dataURL) => {
+							expect(isDataURL(dataURL)).toEqual(true);
+						});
+						expect(mediaImageLoader.getActiveDownloads()).toEqual(0);
+						expect(mediaImageLoader.getQueueSize()).toEqual(0);
+					})
+			);
 		});
 
 		it('image Promise rejection when image load fails', async () => {
@@ -363,6 +369,7 @@ describe('MediaImageLoader', () => {
 			});
 			expect(mediaImageLoader.getQueueSize()).toEqual(1);
 
+			// @ts-expect-error - TS2722 - Value may be undefined.
 			resolvers[0](500);
 
 			await expect(p0).rejects.toBeDefined();
@@ -372,7 +379,9 @@ describe('MediaImageLoader', () => {
 			expect(mediaImageLoader.getQueueSize()).toEqual(0);
 			expect(mediaImageLoader.getActiveDownloads()).toEqual(2);
 
+			// @ts-expect-error - TS2722 - Value may be undefined.
 			resolvers[1](blobResponse(blob));
+			// @ts-expect-error - TS2722 - Value may be undefined.
 			resolvers[2](blobResponse(blob));
 			const dataURLs = await Promise.all([p1, p2]);
 			dataURLs.forEach((dataURL) => expect(isDataURL(dataURL)).toEqual(true));

@@ -116,6 +116,7 @@ function replaceLinksToCards(
 	if (annotationMarksForPos && annotationMarksForPos.length > 0) {
 		annotationMarksForPos.forEach((annotationMark) => {
 			// Add the annotation mark on to the inlineCard node and the trailing space node.
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			tr.addMark(pos, pos + nodes[0].nodeSize + nodes[1].nodeSize, annotationMark);
 		});
 	}
@@ -207,6 +208,7 @@ export const replaceQueuedUrlWithCard =
 				const [, , domainName] = url.split('/');
 
 				if (state.smartLinkEvents) {
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					state.smartLinkEvents.insertSmartLink(domainName, 'inline', createAnalyticsEvent);
 				}
 
@@ -216,7 +218,9 @@ export const replaceQueuedUrlWithCard =
 				 * Unlikely, but need to define behaviour.
 				 * Ignore analytics event? take first? provide 'mixed' as well?
 				 */
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				const inputMethod = requests[0].source;
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				const sourceEvent = requests[0].sourceEvent;
 
 				editorAnalyticsApi?.attachAnalyticsEvent({
@@ -232,6 +236,7 @@ export const replaceQueuedUrlWithCard =
 						fromCurrentDomain: isFromCurrentDomain(url),
 					},
 					nonPrivacySafeAttributes: {
+						// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 						domainName,
 					},
 				})(tr);
@@ -350,6 +355,7 @@ export const queueCardsFromChangedTr = (
 	const options: CollectLinkRequestsOptions = {
 		analyticsAction,
 		appearance,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		linkMarkType: link,
 		normalizeLinkText,
 		source,
@@ -393,6 +399,7 @@ export const queueCardsFromRange = (
 	const options: CollectLinkRequestsOptions = {
 		analyticsAction,
 		appearance,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		linkMarkType: link,
 		normalizeLinkText,
 		source,
@@ -624,6 +631,7 @@ function cardToLinkWithTransaction(
 	const { link } = state.schema.marks;
 	const url = selectedNode.attrs.url || selectedNode.attrs.data.url;
 	const tr = state.tr.replaceSelectionWith(
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		state.schema.text(text || url, [link.create({ href: href || url })]),
 		false,
 	);
@@ -642,6 +650,7 @@ function cardNodeToLinkWithTransaction(
 	return state.tr.replaceWith(
 		pos,
 		pos + node.nodeSize,
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		state.schema.text(text || url, [link.create({ href: href || url })]),
 	);
 }
@@ -843,6 +852,7 @@ export const updateCardViaDatasource = (args: UpdateCardArgs): void => {
 			});
 
 			if (link) {
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				const newNode = schemaNodes.blockCard.createChecked(newAdf.attrs);
 				tr.replaceWith(link.pos, link.pos + (link.text || link.url).length, [newNode]);
 			}
@@ -886,6 +896,7 @@ export const insertDatasource = (
 	const { attrs, type } = adf;
 
 	const schemaNode = type === 'inlineCard' ? schemaNodes.inlineCard : schemaNodes.blockCard;
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	const newNode = schemaNode.createChecked(attrs);
 	// in future, if we decide to do datasource insertion from the main toolbar, we should probably consider editor-plugin-content-insertion instead of tr.insert
 	// this will allow us to deal with insertions from multiple paths in a more consistent way

@@ -488,7 +488,8 @@ export const insertMediaSingleNode = (
 		tr = safeInsert(node, state.selection.from)(state.tr);
 		if (!tr) {
 			const content = shouldAddParagraph(view.state)
-				? Fragment.fromArray([node, state.schema.nodes.paragraph.create()])
+				? // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+					Fragment.fromArray([node, state.schema.nodes.paragraph.create()])
 				: node;
 			tr = pmSafeInsert(content, undefined, true)(state.tr);
 		}
@@ -560,7 +561,8 @@ export const changeFromMediaInlineToMediaSingleNode = (
 		tr = safeInsert(node, nodePos)(tr);
 		if (!tr) {
 			const content = shouldAddParagraph(view.state)
-				? Fragment.fromArray([node, state.schema.nodes.paragraph.create()])
+				? // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+					Fragment.fromArray([node, state.schema.nodes.paragraph.create()])
 				: node;
 			tr = pmSafeInsert(content, undefined, true)(state.tr);
 		}
@@ -594,6 +596,7 @@ const createMediaSingleNode =
 		const { media, mediaSingle } = schema.nodes;
 
 		const scaledWidth = width && Math.round(width / scaleFactor);
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const mediaNode = media.create({
 			id,
 			type: 'file',
@@ -616,6 +619,7 @@ const createMediaSingleNode =
 			: mediaSingleAttrs;
 
 		copyOptionalAttrsFromMediaState(mediaState, mediaNode);
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		return mediaSingle.createChecked(extendedMediaSingleAttrs, mediaNode);
 	};
 
@@ -624,6 +628,7 @@ const replaceWithMediaSingleNode =
 	(mediaNode: PMNode) => {
 		const { width } = mediaNode.attrs;
 		const { media, mediaSingle } = schema.nodes;
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const copiedMediaNode = media.create(
 			{
 				...mediaNode.attrs,
@@ -639,6 +644,7 @@ const replaceWithMediaSingleNode =
 					widthType: 'pixel',
 				}
 			: {};
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		return mediaSingle.createChecked(extendedMediaSingleAttrs, copiedMediaNode);
 	};
 

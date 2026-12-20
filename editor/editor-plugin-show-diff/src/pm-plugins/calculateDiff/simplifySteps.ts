@@ -47,6 +47,7 @@ export function simplifySteps(steps: ProseMirrorStep[], originalDoc: PMNode): Pr
 			// Merge consecutive steps where possible
 			.reduce<ProseMirrorStep[]>((acc, step) => {
 				const lastStep = acc[acc.length - 1];
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				const merged = lastStep?.merge?.(step) ?? mergeReplaceSteps(lastStep, step);
 				if (merged) {
 					acc[acc.length - 1] = merged;
@@ -108,6 +109,7 @@ export function simplifyStepsWithAttribution(
 			if (merged) {
 				acc[acc.length - 1] = {
 					step: merged,
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					stepAttribution: mergeAttributions(previous.stepAttribution, current.stepAttribution),
 				};
 			} else {

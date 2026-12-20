@@ -123,6 +123,7 @@ import {
 export const isInsideBlockQuote = (state: EditorState): boolean => {
 	const { blockquote } = state.schema.nodes;
 
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	return hasParentNodeOfType(blockquote)(state.selection);
 };
 
@@ -361,6 +362,7 @@ export function createPlugin(
 					// Don't add closeHistory if we're pasting over layout columns, as we will appendTransaction
 					// to cleanup the layout's structure and we want to keep the paste and re-structuring as
 					// one event.
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					const isPastingOverLayoutColumns = hasParentNodeOfType(state.schema.nodes.layoutColumn)(
 						state.selection,
 					);
@@ -502,6 +504,7 @@ export function createPlugin(
 						view,
 						event,
 						slice,
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						PasteTypes.richText,
 					)(state, dispatch)
 				) {
@@ -521,6 +524,7 @@ export function createPlugin(
 				let markdownSlice: Slice | undefined;
 				if (isPlainText) {
 					if (
+						// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 						handleBodiedRuleWithAnalytics(editorAnalyticsAPI)(event, slice, PasteTypes.plain)(
 							state,
 							dispatch,
@@ -545,6 +549,7 @@ export function createPlugin(
 								view,
 								event,
 								markdownSlice,
+								// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 								PasteTypes.markdown,
 							)(state, dispatch)
 						) {
@@ -565,6 +570,7 @@ export function createPlugin(
 						) {
 							// TODO: ED-26959 - handleMacroAutoConvert dispatch twice, so we can't use the helper
 							sendPasteAnalyticsEvent(editorAnalyticsAPI)(view, event, markdownSlice, {
+								// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 								type: PasteTypes.markdown,
 							});
 							return true;
@@ -622,6 +628,7 @@ export function createPlugin(
 						view,
 						event,
 						slice,
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						isPastedFile ? PasteTypes.binary : PasteTypes.richText,
 						pluginInjectionApi?.media?.actions.insertMediaAsMediaSingle,
 					)(state, dispatch, view)
@@ -646,6 +653,7 @@ export function createPlugin(
 					markdownSlice &&
 					isPlainText &&
 					isParentNodeTdOrTh &&
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					getContentNodeTypes(markdownSlice.content).includes(schema.nodes.table?.name)
 				);
 
@@ -659,6 +667,7 @@ export function createPlugin(
 					})
 				) {
 					sendPasteAnalyticsEvent(editorAnalyticsAPI)(view, event, slice, {
+						// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 						type: PasteTypes.richText,
 					});
 					return true;
@@ -683,6 +692,7 @@ export function createPlugin(
 						view,
 						event,
 						slice,
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						isPlainText ? PasteTypes.plain : PasteTypes.richText,
 						pluginInjectionApi,
 					)(state, dispatch)
@@ -697,6 +707,7 @@ export function createPlugin(
 							view,
 							event,
 							markdownSlice,
+							// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 							PasteTypes.markdown,
 							pluginInjectionApi,
 						)(state, dispatch)
@@ -720,6 +731,7 @@ export function createPlugin(
 					const children = [] as PMNode[];
 
 					mapChildren(slice.content, (node: PMNode) => {
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						if (node.type === blockquote && !contains(node, state.schema.nodes.listItem)) {
 							for (let i = 0; i < node.childCount; i++) {
 								children.push(node.child(i));
@@ -742,6 +754,7 @@ export function createPlugin(
 							view,
 							event,
 							slice,
+							// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 							PasteTypes.richText,
 						)(state, dispatch)
 					) {
@@ -762,6 +775,7 @@ export function createPlugin(
 					) {
 						// TODO: ED-26959 - handleMacroAutoConvert dispatch twice, so we can't use the helper
 						sendPasteAnalyticsEvent(editorAnalyticsAPI)(view, event, slice, {
+							// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 							type: PasteTypes.richText,
 						});
 						return true;
@@ -774,6 +788,7 @@ export function createPlugin(
 							fg('platform_editor_sharepoint_url_smart_card_jira'))
 					) {
 						// Create an inline card directly for SharePoint URLs to show the "Connect" button
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						const inlineCardNode = schema.nodes.inlineCard.create({
 							url: text,
 						});
@@ -799,6 +814,7 @@ export function createPlugin(
 						handleBodiedRuleWithAnalytics(editorAnalyticsAPI)(
 							event,
 							slice,
+							// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 							isPastedFile ? PasteTypes.binary : PasteTypes.richText,
 						)(state, dispatch)
 					) {
@@ -810,6 +826,7 @@ export function createPlugin(
 							view,
 							event,
 							slice,
+							// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 							PasteTypes.richText,
 							pluginInjectionApi,
 						)(state, dispatch)

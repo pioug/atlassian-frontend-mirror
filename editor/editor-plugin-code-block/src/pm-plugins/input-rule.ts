@@ -70,6 +70,7 @@ function getCodeBlockRules(
 
 		const tr = state.tr;
 		tr.delete(start, end);
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const codeBlock = tr.doc.type.schema.nodes.codeBlock.createChecked(attributes);
 		safeInsert(codeBlock)(tr);
 
@@ -87,6 +88,7 @@ function getCodeBlockRules(
 
 			const attributes = getDefaultCodeBlockAttrs(match[4] ? { language: match[4] } : {});
 			const inlineStart = Math.max(match.index + state.selection.$from.start(), 1);
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			return insertBlock(state, schema.nodes.codeBlock, inlineStart, end, attributes);
 		},
 	);

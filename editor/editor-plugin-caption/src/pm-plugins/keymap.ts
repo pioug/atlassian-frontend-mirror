@@ -53,6 +53,7 @@ export function captionKeymap(): SafePlugin {
 }
 
 const createNewParagraphBelowCaption: Command = (state, dispatch) => {
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const caption = findParentNodeOfType(state.schema.nodes.caption)(state.selection);
 	if (caption) {
 		return createNewParagraphBelow(state, dispatch);
@@ -61,6 +62,7 @@ const createNewParagraphBelowCaption: Command = (state, dispatch) => {
 };
 
 const getOutOfCaption: Command = (state, dispatch) => {
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const caption = findParentNodeOfType(state.schema.nodes.caption)(state.selection);
 	if (caption) {
 		if (dispatch) {
@@ -75,7 +77,9 @@ const getOutOfCaption: Command = (state, dispatch) => {
 };
 
 const selectParentMediaSingle: Command = (state, dispatch) => {
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	if (findParentNodeOfType(state.schema.nodes.caption)(state.selection)) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const mediaSingleParent = findParentNodeOfType(state.schema.nodes.mediaSingle)(state.selection);
 		if (mediaSingleParent) {
 			if (dispatch) {
@@ -91,8 +95,10 @@ const selectParentMediaSingle: Command = (state, dispatch) => {
 };
 
 const gapCursorSelectLeftParentMediaSingle: Command = (state, dispatch) => {
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const caption = findParentNodeOfType(state.schema.nodes.caption)(state.selection);
 	if (caption) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const mediaSingleParent = findParentNodeOfType(state.schema.nodes.mediaSingle)(state.selection);
 
 		if (

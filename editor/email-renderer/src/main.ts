@@ -29,6 +29,7 @@ const serializeNode = (
 
 	const parentAttrs = getAttrsFromParent(index, parent);
 
+	// @ts-expect-error TS2722: current noUncheckedIndexedAccess diagnostic.
 	return nodeSerializers[node.type.name]({
 		node,
 		attrs: {

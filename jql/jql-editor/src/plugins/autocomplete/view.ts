@@ -125,6 +125,7 @@ export default class AutocompletePluginView extends ReactPluginView<Autocomplete
 						name: nameOnRichInlineNode ?? name,
 						fieldName: context?.field,
 					};
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					nodes.push(this.view.state.schema.nodes.user.create(attributes, textContent));
 					break;
 				}
@@ -135,6 +136,7 @@ export default class AutocompletePluginView extends ReactPluginView<Autocomplete
 						name: nameOnRichInlineNode ?? name,
 						fieldName: context?.field,
 					};
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					nodes.push(this.view.state.schema.nodes.team.create(attributes, textContent));
 					break;
 				}
@@ -152,6 +154,7 @@ export default class AutocompletePluginView extends ReactPluginView<Autocomplete
 							name: nameOnRichInlineNode ?? name,
 							fieldName: context?.field,
 						};
+						// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 						nodes.push(this.view.state.schema.nodes.project.create(attributes, textContent));
 					} else {
 						nodes.push(textContent);
@@ -166,6 +169,7 @@ export default class AutocompletePluginView extends ReactPluginView<Autocomplete
 							name: nameOnRichInlineNode ?? name,
 							fieldName: context?.field,
 						};
+						// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 						nodes.push(this.view.state.schema.nodes.focusArea.create(attributes, textContent));
 					} else {
 						nodes.push(textContent);
@@ -186,6 +190,7 @@ export default class AutocompletePluginView extends ReactPluginView<Autocomplete
 							name: nameOnRichInlineNode ?? name,
 							fieldName: context?.field,
 						};
+						// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 						nodes.push(this.view.state.schema.nodes.goal.create(attributes, textContent));
 					} else {
 						nodes.push(textContent);
@@ -199,6 +204,7 @@ export default class AutocompletePluginView extends ReactPluginView<Autocomplete
 						name: nameOnRichInlineNode ?? name,
 						fieldName: context?.field,
 					};
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					nodes.push(this.view.state.schema.nodes.assets.create(attributes, textContent));
 					break;
 				}
@@ -209,6 +215,7 @@ export default class AutocompletePluginView extends ReactPluginView<Autocomplete
 						name: nameOnRichInlineNode ?? name,
 						fieldName: context?.field,
 					};
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					nodes.push(this.view.state.schema.nodes.unit.create(attributes, textContent));
 					break;
 				}
@@ -219,6 +226,7 @@ export default class AutocompletePluginView extends ReactPluginView<Autocomplete
 						name: nameOnRichInlineNode ?? name,
 						fieldName: context?.field,
 					};
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					nodes.push(this.view.state.schema.nodes.site.create(attributes, textContent));
 					break;
 				}

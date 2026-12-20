@@ -13,6 +13,7 @@ const isSelectedNodeSoleDecisionItem = (state: EditorState): boolean => {
 		return false;
 	}
 
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	const decisionList = findParentNodeOfType([state.schema.nodes.decisionList])(
 		state.selection,
 	)?.node;
@@ -64,9 +65,11 @@ export function deleteBlockContent(
 			return false;
 		}
 
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		const isParentNodeOfTypePanel = hasParentNodeOfType([state.schema.nodes.panel])(
 			state.selection,
 		);
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		const isParentNodeOfTypeBlockQuote = hasParentNodeOfType([state.schema.nodes.blockquote])(
 			state.selection,
 		);

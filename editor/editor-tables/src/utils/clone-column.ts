@@ -57,6 +57,7 @@ export const cloneColumn =
 		const max = indexesOriginColumn[indexesOriginColumn.length - 1];
 
 		if (!options.tryToFit && indexesTargetColumn.length > 1) {
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			isValidReorder(originColumnIndex[0], targetColumnIndex, indexesTargetColumn, 'column');
 		}
 
@@ -77,11 +78,15 @@ export const cloneColumn =
 		for (let y = 0; y < tableMap.height; y++) {
 			origins.push([]);
 
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			for (let x = min; x <= max; x++) {
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				if (tableMap.isCellMergedTopLeft(y, x)) {
 					continue;
 				}
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				const nodePos = tableMap.map[y * tableMap.width + x];
+				// @ts-expect-error TS2345 and TS2532 (FUN-1770 migration; preserve existing behavior)
 				origins[y].push(createContentNode(nodePos));
 			}
 
@@ -91,8 +96,10 @@ export const cloneColumn =
 				// When a col is moved out, the col will be converted to a normal col and the col to the right will become the header.
 				// When a col is moved in, the old col header needs to be made normal, and the incoming col needs to be made a header.
 				// This section only manages what happens to the other col, not the one being moved.
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				const nearHeaderCol = min === 0 ? max + 1 : actualTargetIndex;
 				const nodePos = tableMap.map[y * tableMap.width + nearHeaderCol];
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				const { pos, node } = createContentNode(nodePos);
 				newTr.setNodeMarkup(
 					pos,
@@ -113,8 +120,10 @@ export const cloneColumn =
 			// cells each row contains.
 			const rowTargetPosition = translateTargetPosition(y, actualTargetIndex, tableMap);
 			// Ignored via go/ees005
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 			const node = table.node.nodeAt(rowTargetPosition)!;
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			const pos = table.start + rowTargetPosition;
 
 			const insertPos =
@@ -156,6 +165,7 @@ function normalizeCellNode(
 	columnHeaderEnabled: boolean,
 	types: TableNodeCache,
 ): PMNode {
+	// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 	const newTargetType: NodeType =
 		rowHeaderEnabled || columnHeaderEnabled ? types.header_cell : types.cell;
 	return cellNode.type !== newTargetType

@@ -338,6 +338,7 @@ const generateMediaSingleFloatingToolbar = (
 		const layoutButtons = buildLayoutButtons(
 			state,
 			intl,
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			state.schema.nodes.mediaSingle,
 			widthPlugin,
 			pluginInjectionApi?.analytics?.actions,
@@ -353,6 +354,7 @@ const generateMediaSingleFloatingToolbar = (
 			const layoutDropdown = buildLayoutDropdown(
 				state,
 				intl,
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				state.schema.nodes.mediaSingle,
 				widthPlugin,
 				pluginInjectionApi?.analytics?.actions,
@@ -376,6 +378,7 @@ const generateMediaSingleFloatingToolbar = (
 		if (pluginState.allowInlineImages && selectedNode && canShowSwitchButtons(selectedNode.node)) {
 			// mediaInlne doesn't suppprt external images, so hiding buttons to prevent conversion from mediaSingle to mediaInline
 			if (selectedNode.node.firstChild?.attrs.type !== 'external') {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				const hasCaption = contains(selectedNode.node, state.schema.nodes.caption);
 				const switchFromBlockToInline = getMediaSingleAndMediaInlineSwitcherDropdown(
 					'block',
@@ -403,6 +406,7 @@ const generateMediaSingleFloatingToolbar = (
 
 		// Pixel Entry Toolbar Support
 		const { selection } = state;
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		const isWithinTable = hasParentNodeOfType([state.schema.nodes.table])(selection);
 		if (allowResizing && (!isWithinTable || allowResizingInTables === true) && allowPixelResizing) {
 			const selectedMediaSingleNode = getSelectedMediaSingle(state);
@@ -562,6 +566,7 @@ const generateMediaSingleFloatingToolbar = (
 					{
 						state,
 						formatMessage: intl.formatMessage,
+						// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 						nodeType: mediaSingle,
 					},
 				],
@@ -637,12 +642,14 @@ export const floatingToolbar = (
 	const isSelectedNodeMediaSingle =
 		state.selection instanceof NodeSelection && state.selection.node.type === mediaSingle;
 
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	if (!isMediaSelection(state.selection, nodeType)) {
 		return;
 	}
 
 	const baseToolbar: MediaToolbarBaseConfig = {
 		title: 'Media floating controls',
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		nodeType,
 		getDomRef: () => {
 			const element = isSelectedNodeMediaSingle
@@ -688,6 +695,7 @@ export const floatingToolbar = (
 	}
 
 	const { selection } = state;
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	const isWithinTable = hasParentNodeOfType([state.schema.nodes.table])(selection);
 	if (
 		allowAdvancedToolBarOptions &&
@@ -709,6 +717,7 @@ export const floatingToolbar = (
 	}
 
 	let items: FloatingToolbarItem<Command>[] = [];
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const parentMediaGroupNode = findParentNodeOfType(mediaGroup)(state.selection);
 	let selectedNodeType;
 	if (state.selection instanceof NodeSelection) {
@@ -820,6 +829,7 @@ export const floatingToolbar = (
 					onClick: () => {
 						pluginInjectionApi?.core?.actions.execute(
 							pluginInjectionApi?.floatingToolbar?.commands.copyNode(
+								// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 								nodeType,
 								INPUT_METHOD.FLOATING_TB,
 							),
@@ -827,6 +837,7 @@ export const floatingToolbar = (
 						return true;
 					},
 					icon: <CopyIcon label="" />,
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					...hoverDecorationProps(nodeType, akEditorSelectedNodeClassName),
 				},
 				{
@@ -837,6 +848,7 @@ export const floatingToolbar = (
 							? handleRemoveMediaGroupWithAnalytics(pluginInjectionApi?.analytics?.actions)
 							: removeWithAnalytics(pluginInjectionApi?.analytics?.actions, selectedNodeType),
 					icon: <DeleteIcon label="" />,
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					...hoverDecorationProps(nodeType),
 				},
 			],

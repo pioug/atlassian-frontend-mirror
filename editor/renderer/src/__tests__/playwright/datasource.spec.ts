@@ -77,12 +77,18 @@ test.describe('datasource PDF export', () => {
 				}),
 			),
 		);
+		// @ts-expect-error - TS18048: noUncheckedIndexedAccess may make this indexed value undefined.
 		expect(areaBounds.width).toBe(printableWidth);
 		// The saved widths total 960px, so every column fits without shrinking.
+		// @ts-expect-error - TS18048: noUncheckedIndexedAccess may make this indexed value undefined.
 		expect(tableBounds.width).toBeGreaterThanOrEqual(4 * savedColumnWidth - 1);
+		// @ts-expect-error - TS18048: noUncheckedIndexedAccess may make this indexed value undefined.
 		expect(tableBounds.width).toBeLessThanOrEqual(areaBounds.width + 1);
+		// @ts-expect-error - TS18048: noUncheckedIndexedAccess may make this indexed value undefined.
 		expect(cardBounds.width).toBeLessThanOrEqual(areaBounds.width + 1);
+		// @ts-expect-error - TS18048: noUncheckedIndexedAccess may make this indexed value undefined.
 		expect(headerBounds.right).toBeLessThanOrEqual(
+			// @ts-expect-error - TS18048: noUncheckedIndexedAccess may make this indexed value undefined.
 			Math.min(cardBounds.right, areaBounds.right) + 1,
 		);
 	});

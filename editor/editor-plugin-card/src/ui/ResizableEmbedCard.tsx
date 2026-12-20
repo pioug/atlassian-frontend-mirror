@@ -111,6 +111,7 @@ export default class ResizableEmbedCard extends React.Component<Props, State> {
 		const newPct = calcPctFromPx(newWidth, this.props.lineLength) * 100;
 		this.setState({ resizedPctWidth: newPct });
 
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		let newLayout: RichMediaLayout = hasParentNodeOfType(state.schema.nodes.table)(state.selection)
 			? layout
 			: this.calcUnwrappedLayout(newPct, newWidth);
@@ -196,6 +197,7 @@ export default class ResizableEmbedCard extends React.Component<Props, State> {
 		if (!this.$pos) {
 			return false;
 		}
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		return !!findParentNodeOfTypeClosestToPos(this.$pos, table);
 	}
 
@@ -267,6 +269,7 @@ export default class ResizableEmbedCard extends React.Component<Props, State> {
 		}
 
 		const { listItem } = this.props.view.state.schema.nodes;
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		return !!findParentNodeOfTypeClosestToPos($pos, [listItem]);
 	}
 
@@ -291,10 +294,15 @@ export default class ResizableEmbedCard extends React.Component<Props, State> {
 		if (
 			this.$pos &&
 			!!findParentNodeOfTypeClosestToPos(this.$pos, [
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				layoutColumn,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				table,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				expand,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				nestedExpand,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				bodiedSyncBlock,
 			])
 		) {

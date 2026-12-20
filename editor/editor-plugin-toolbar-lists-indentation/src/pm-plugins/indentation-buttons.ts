@@ -64,6 +64,7 @@ export function getIndentationButtonsState(
 
 	const isTopLevelParagraphOrHeading = selection.$from.depth === 1;
 	const isInLayoutNode =
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		hasParentNodeOfType(editorState.schema.nodes.layoutColumn)(selection) &&
 		// depth of non-nested paragraphs and headings in layouts will always be 3
 		selection.$from.depth === 3;

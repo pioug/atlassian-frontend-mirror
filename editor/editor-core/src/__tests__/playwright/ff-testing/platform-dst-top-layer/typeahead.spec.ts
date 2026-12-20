@@ -27,10 +27,13 @@ for (const [context, openEditor] of Object.entries(contexts)) {
 			const editor = scope.locator('.ProseMirror[contenteditable=true]');
 			const list = scope.locator(':popover-open').getByRole('listbox');
 			const search = async () => {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				await page.keyboard.type(trigger);
 				await expect(editor.getByRole('combobox')).toBeFocused();
 				await expect(list.getByRole('option').first()).toBeVisible();
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				await page.keyboard.type(query);
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				await expect(list.getByText(result, { exact: true }).first()).toBeVisible();
 			};
 			await editor.click();
@@ -43,6 +46,7 @@ for (const [context, openEditor] of Object.entries(contexts)) {
 			await search();
 			await page.keyboard.press('Enter');
 			await expect(list).toBeHidden();
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			await expect(editor.locator(insertedNode).first()).toBeVisible();
 		});
 	}

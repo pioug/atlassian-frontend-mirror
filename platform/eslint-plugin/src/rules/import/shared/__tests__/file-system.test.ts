@@ -23,6 +23,7 @@ function createFileSystemWithCounters(files: Record<string, string>) {
 			if (!(path in files)) {
 				throw new Error(`ENOENT: ${path}`);
 			}
+			// @ts-expect-error - TS2322 - Type is not assignable.
 			return files[path];
 		},
 		realpathSync(path: string): string {

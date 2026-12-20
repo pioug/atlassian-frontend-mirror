@@ -13,7 +13,9 @@ const palette: ColorPaletteMenuProps['palette'] = [
 ];
 
 export default function ColorPaletteMenuControlled(): React.JSX.Element {
+	// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 	const [color, setColor] = React.useState(palette[0].value);
+	// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 	const [plainColor, setPlainColor] = React.useState(palette[1].value);
 
 	return (

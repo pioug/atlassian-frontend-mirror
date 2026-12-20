@@ -182,6 +182,7 @@ export class MockReactionsClient implements Client {
 				},
 			];
 		}
+		// @ts-expect-error - TS2322 - Type is not assignable.
 		return this.mockData[reactionKey];
 	}
 
@@ -192,6 +193,7 @@ export class MockReactionsClient implements Client {
 	): Promise<ReactionSummary[]> {
 		await this.delayPromise();
 		const reactionKey = getReactionKey(containerAri, ari);
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		this.mockData[reactionKey] = this.mockData[reactionKey]
 			.map((reaction) => {
 				if (reaction.emojiId === emojiId) {

@@ -143,6 +143,7 @@ export function clearFormatting(
 					}
 
 					if (tr.doc.rangeHasMark(pos, pos + node.nodeSize, markType)) {
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						formattingCleared.push(formatTypes[mark]);
 						tr.removeMark(pos, pos + node.nodeSize, markType);
 					}
@@ -150,6 +151,7 @@ export function clearFormatting(
 					return false;
 				});
 			} else if (tr.doc.rangeHasMark(from, to, markType)) {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				formattingCleared.push(formatTypes[mark]);
 				tr.removeMark(from, to, markType);
 			}
@@ -162,12 +164,14 @@ export function clearFormatting(
 				cellSelectionNodesBetween(
 					tr.selection,
 					tr.doc,
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					clearNodeFormattingOnSelection(state, tr, formattedNodeType, nodeName, formattingCleared),
 				);
 			} else {
 				tr.doc.nodesBetween(
 					$from.pos,
 					$to.pos,
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					clearNodeFormattingOnSelection(state, tr, formattedNodeType, nodeName, formattingCleared),
 				);
 			}
@@ -225,6 +229,7 @@ export const clearFormattingWithAnalyticsNext: ClearFormattingWithAnalyticsEdito
 					}
 
 					if (tr.doc.rangeHasMark(pos, pos + node.nodeSize, markType)) {
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						formattingCleared.push(formatTypes[mark]);
 						tr.removeMark(pos, pos + node.nodeSize, markType);
 					}
@@ -232,6 +237,7 @@ export const clearFormattingWithAnalyticsNext: ClearFormattingWithAnalyticsEdito
 					return false;
 				});
 			} else if (tr.doc.rangeHasMark(from, to, markType)) {
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				formattingCleared.push(formatTypes[mark]);
 				tr.removeMark(from, to, markType);
 			}
@@ -247,6 +253,7 @@ export const clearFormattingWithAnalyticsNext: ClearFormattingWithAnalyticsEdito
 					clearNodeFormattingOnSelectionNext(
 						schema,
 						tr,
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						formattedNodeType,
 						nodeName,
 						formattingCleared,
@@ -259,6 +266,7 @@ export const clearFormattingWithAnalyticsNext: ClearFormattingWithAnalyticsEdito
 					clearNodeFormattingOnSelectionNext(
 						schema,
 						tr,
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 						formattedNodeType,
 						nodeName,
 						formattingCleared,

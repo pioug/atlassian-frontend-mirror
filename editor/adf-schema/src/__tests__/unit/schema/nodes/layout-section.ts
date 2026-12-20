@@ -85,6 +85,7 @@ describe(`${packageName}/schema layout-section node`, () => {
 
 		it('serializes to <div data-layout-section="true" data-column-rule-style="solid" />', () => {
 			const html = toHTML(
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				stage0Schema.nodes.layoutSection.create({ columnRuleStyle: 'solid' }),
 				stage0Schema,
 			);

@@ -309,6 +309,7 @@ class StatusPickerWithIntl extends React.Component<Props, State> {
 			if (event?.shiftKey) {
 				/* shift + tab */
 				if (isInputFocussed) {
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					colorButtons[0].focus();
 					event.preventDefault();
 				}
@@ -349,6 +350,7 @@ class StatusPickerWithIntl extends React.Component<Props, State> {
 			/* shift + tab */
 			if (isInputFocussed) {
 				if (suggestedStatusButtons.length > 0) {
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					suggestedStatusButtons[suggestedStatusButtons.length - 1].focus();
 				} else {
 					colorButtons[0]?.focus();
@@ -370,6 +372,7 @@ class StatusPickerWithIntl extends React.Component<Props, State> {
 			/* tab */
 			if (isButtonFocussed) {
 				if (suggestedStatusButtons.length > 0) {
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					suggestedStatusButtons[0].focus();
 				} else {
 					inputField?.focus();

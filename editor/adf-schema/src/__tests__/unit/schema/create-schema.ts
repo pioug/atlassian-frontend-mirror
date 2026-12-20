@@ -36,6 +36,7 @@ describe(`${packageName}/schema createSchema helper`, () => {
 		});
 		const nodes = Object.keys(schema.nodes);
 		expect(nodes).toEqual(['doc', 'paragraph', 'text', 'listItem']);
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		expect(schema.nodes.listItem.spec).toEqual(listItem);
 	});
 
@@ -64,6 +65,7 @@ describe(`${packageName}/schema createSchema helper`, () => {
 		});
 		const marks = filterGroupDecMark(Object.keys(schema.marks));
 		expect(marks).toEqual(['em', 'code']);
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		expect(schema.marks.code.spec).toEqual(code);
 	});
 
@@ -78,6 +80,7 @@ describe(`${packageName}/schema createSchema helper`, () => {
 		});
 		const marks = filterGroupDecMark(Object.keys(schema.marks));
 		expect(marks).toEqual(['em', 'monospace']);
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		expect(schema.marks.monospace.spec).toEqual(monospace);
 	});
 
@@ -88,6 +91,7 @@ describe(`${packageName}/schema createSchema helper`, () => {
 			nodes: nodesConfig,
 			customMarkSpecs: { code },
 		});
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		expect(schema.marks.code.spec).toEqual(code);
 	});
 

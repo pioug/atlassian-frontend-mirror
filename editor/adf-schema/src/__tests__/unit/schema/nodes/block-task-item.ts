@@ -36,6 +36,7 @@ describe(`${packageName}/schema blockTaskItem node`, () => {
 	});
 
 	it('serializes to <div> with proper data-attributes', () => {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const html = toHTML(schema.nodes.blockTaskItem.create(), schema);
 		expect(html).toContain('<div');
 		expect(html).toContain('data-task-local-id');
@@ -50,6 +51,7 @@ describe(`${packageName}/schema blockTaskItem node`, () => {
 	});
 
 	it('blockTaskItem requires defining to be true', () => {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		expect(schema.nodes.blockTaskItem.spec.defining).toBe(true);
 	});
 
@@ -57,12 +59,15 @@ describe(`${packageName}/schema blockTaskItem node`, () => {
 		const schemaWithFontSize = makeSchemaWithFontSize();
 
 		it('paragraph with fontSize is valid inside blockTaskItem', () => {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const fontSizeMark = schemaWithFontSize.marks.fontSize.create({ fontSize: 'small' });
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const paragraph = schemaWithFontSize.nodes.paragraph.create(
 				{},
 				[schemaWithFontSize.text('Small task text')],
 				[fontSizeMark],
 			);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const taskItem = schemaWithFontSize.nodes.blockTaskItem.create(
 				{ localId: 'test-id', state: 'TODO' },
 				[paragraph],
@@ -71,20 +76,26 @@ describe(`${packageName}/schema blockTaskItem node`, () => {
 			expect(taskItem.type.name).toBe('blockTaskItem');
 			expect(taskItem.firstChild!.type.name).toBe('paragraph');
 			expect(taskItem.firstChild!.marks).toHaveLength(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(taskItem.firstChild!.marks[0].type.name).toBe('fontSize');
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(taskItem.firstChild!.marks[0].attrs.fontSize).toBe('small');
 		});
 
 		it('blockTaskItem can contain paragraphs with and without fontSize', () => {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const fontSizeMark = schemaWithFontSize.marks.fontSize.create({ fontSize: 'small' });
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const smallParagraph = schemaWithFontSize.nodes.paragraph.create(
 				{},
 				[schemaWithFontSize.text('Small text')],
 				[fontSizeMark],
 			);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const normalParagraph = schemaWithFontSize.nodes.paragraph.create({}, [
 				schemaWithFontSize.text('Normal text'),
 			]);
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const taskItem = schemaWithFontSize.nodes.blockTaskItem.create(
 				{ localId: 'test-id', state: 'TODO' },
 				[smallParagraph, normalParagraph],
@@ -92,17 +103,21 @@ describe(`${packageName}/schema blockTaskItem node`, () => {
 
 			expect(taskItem.childCount).toBe(2);
 			expect(taskItem.firstChild!.marks).toHaveLength(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(taskItem.firstChild!.marks[0].type.name).toBe('fontSize');
 			expect(taskItem.lastChild!.marks).toHaveLength(0);
 		});
 
 		it('blockTaskItem with fontSize paragraph serializes correctly', () => {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const fontSizeMark = schemaWithFontSize.marks.fontSize.create({ fontSize: 'small' });
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const paragraph = schemaWithFontSize.nodes.paragraph.create(
 				{},
 				[schemaWithFontSize.text('Small text')],
 				[fontSizeMark],
 			);
+			// @ts-expect-error TS18048: schema registry lookup may be undefined.
 			const taskItem = schemaWithFontSize.nodes.blockTaskItem.create(
 				{ localId: 'test-id', state: 'TODO' },
 				[paragraph],

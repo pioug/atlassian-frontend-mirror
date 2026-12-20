@@ -38,10 +38,12 @@ export default class MentionListError extends React.PureComponent<Props, {}> {
 	private static getAdvisedActionMessage(error: Error | undefined): Formatter {
 		if (error && error.hasOwnProperty('statusCode')) {
 			const httpError = error as HttpError;
+			// @ts-expect-error - TS2322 - Type 'Formatter | undefined' is not assignable to type 'Formatter'.
 			return (
 				advisedActionMessages[httpError.statusCode.toString()] || advisedActionMessages.default
 			);
 		}
+		// @ts-expect-error - TS2322 - Type 'Formatter | undefined' is not assignable to type 'Formatter'.
 		return advisedActionMessages.default;
 	}
 

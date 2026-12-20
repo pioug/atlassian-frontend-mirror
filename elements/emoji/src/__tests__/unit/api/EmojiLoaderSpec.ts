@@ -40,6 +40,7 @@ const getSecurityHeader = (call: MockFetchResponse) => {
 	if (typeof data === 'string') {
 		return undefined;
 	}
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	return data.headers[defaultSecurityHeader];
 };
 

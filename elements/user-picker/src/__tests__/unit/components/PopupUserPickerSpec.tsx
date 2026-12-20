@@ -66,6 +66,7 @@ describe('PopupUserPicker', () => {
 	const getConfig = () => screen.getByTestId('popup-picker-config');
 	const getPickerComponents = () => {
 		const calls = jest.mocked(BaseUserPickerWithoutAnalytics).mock.calls;
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		return calls[calls.length - 1][0].components;
 	};
 

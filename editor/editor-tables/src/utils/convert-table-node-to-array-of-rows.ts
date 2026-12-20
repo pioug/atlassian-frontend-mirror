@@ -38,12 +38,16 @@ export const convertTableNodeToArrayOfRows = (tableNode: PMNode): ArrayOfRows =>
 
 		for (let colIndex = 0; colIndex < map.width; colIndex++) {
 			const cellPos = map.map[rowIndex * map.width + colIndex];
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const cell = tableNode.nodeAt(cellPos);
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const rect = map.findCell(cellPos);
+			// @ts-expect-error TS2538 (FUN-1770 migration; preserve existing behavior)
 			if (!cell || seen[cellPos] || rect.top !== rowIndex) {
 				rowCells.push(null);
 				continue;
 			}
+			// @ts-expect-error TS2538 (FUN-1770 migration; preserve existing behavior)
 			seen[cellPos] = true;
 
 			rowCells.push(cell);

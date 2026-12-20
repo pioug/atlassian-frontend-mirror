@@ -22,9 +22,11 @@ export const getColumnsWidths = (view: EditorView): Array<number | undefined> =>
 		widths = Array.from({ length: map.width });
 		for (let i = 0; i < map.width; i++) {
 			if (!map.isCellMergedTopLeft(0, i)) {
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				// Ignored via go/ees005
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				const node = table.node.nodeAt(map.map[i])!;
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				const pos = map.map[i] + table.start;
 				// Ignored via go/ees005
 				// eslint-disable-next-line @atlaskit/editor/no-as-casting
@@ -81,9 +83,11 @@ export const getColumnsWidthsWithMergedCells = (view: EditorView): Array<number 
 			continue;
 		}
 
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		// Ignored via go/ees005
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 		const node = table.node.nodeAt(map.map[i])!;
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const pos = map.map[i] + table.start;
 		// Ignored via go/ees005
 		// eslint-disable-next-line @atlaskit/editor/no-as-casting
@@ -293,6 +297,7 @@ export const getColumnIndexByMousePosition = (
 	const offsetFromLeft = mouseEvent.clientX - cellRect.left;
 	let cumulativeWidth = 0;
 	for (let column = 0; column < columnCount; column++) {
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		cumulativeWidth += perColumnWidths[column];
 		if (offsetFromLeft < cumulativeWidth) {
 			return startIndex + column;
@@ -380,5 +385,6 @@ export const getColumnIndexMappedToColumnIndexInFirstRow = (
 		mapColIndexToFistRowColIndex[colIndex] = htmlColCounFirstRow - 1;
 	}
 
+	// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 	return mapColIndexToFistRowColIndex[convertedColIndex];
 };

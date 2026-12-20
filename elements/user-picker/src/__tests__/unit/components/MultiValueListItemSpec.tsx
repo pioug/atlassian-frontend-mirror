@@ -95,6 +95,7 @@ describe('MultiValue scrolling with list semantics (A11Y-30826)', () => {
 			// The `ul` and `li` have no layout box under `display: contents`, so the
 			// scroll container must be the tagged value container, not either wrapper.
 			expect(mockScrollToValue).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(mockScrollToValue.mock.calls[0][1]).toBe(screen.getByTestId('value-container'));
 		});
 

@@ -20,6 +20,7 @@ export function removeColumn(
 	for (let row = 0; row < map.height;) {
 		const index = row * map.width + columnIndex;
 		const pos = map.map[index];
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const cell = table.nodeAt(pos);
 		if (!cell) {
 			continue;
@@ -31,11 +32,14 @@ export function removeColumn(
 			(columnIndex < map.width - 1 && map.map[index + 1] === pos)
 		) {
 			tr.setNodeMarkup(
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				tr.mapping.slice(mapStart).map(tableStart + pos),
 				undefined,
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				removeColSpan(cell.attrs, columnIndex - map.colCount(pos)),
 			);
 		} else {
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			const start = tr.mapping.slice(mapStart).map(tableStart + pos);
 			tr.delete(start, start + cell.nodeSize);
 		}

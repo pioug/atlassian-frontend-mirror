@@ -14,6 +14,7 @@ const Example = (): React.JSX.Element => {
 					onChange={console.log}
 					onInputChange={onInputChange}
 					isMulti
+					/* @ts-expect-error - TS2322 - Type 'OptionData | undefined' is not assignable to type 'OptionData'. */
 					defaultValue={[exampleOptions[0], exampleOptions[1]]}
 				/>
 			)}

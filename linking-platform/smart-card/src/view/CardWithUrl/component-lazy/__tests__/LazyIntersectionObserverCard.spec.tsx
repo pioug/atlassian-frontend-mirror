@@ -172,6 +172,7 @@ describe('LazyIntersectionObserverCard', () => {
 					const wrapper = content.parentElement;
 					const callback = (window.IntersectionObserver as jest.Mock).mock
 						.calls[0][0] as IntersectionObserverCallback;
+					// @ts-expect-error - TS2532 - Object is possibly undefined.
 					const observer = (window.IntersectionObserver as jest.Mock).mock.results[0]
 						.value as IntersectionObserver;
 
@@ -227,6 +228,7 @@ describe('LazyIntersectionObserverCard', () => {
 						const wrapper = placeholderWrapper?.parentElement;
 						const callback = (window.IntersectionObserver as jest.Mock).mock
 							.calls[0][0] as IntersectionObserverCallback;
+						// @ts-expect-error - TS2532 - Object is possibly undefined.
 						const observer = (window.IntersectionObserver as jest.Mock).mock.results[0]
 							.value as IntersectionObserver;
 
@@ -253,6 +255,7 @@ describe('LazyIntersectionObserverCard', () => {
 						expect(onSeenIntersecting).toHaveBeenCalledTimes(1);
 						expect(startUfoExperience).toHaveBeenCalledTimes(1);
 						expect((startUfoExperience as jest.Mock).mock.invocationCallOrder[0]).toBeLessThan(
+							// @ts-expect-error - TS2345 - Argument type is not assignable.
 							(componentModule.CardWithUrlContent as unknown as jest.Mock).mock
 								.invocationCallOrder[0],
 						);
@@ -270,6 +273,7 @@ describe('LazyIntersectionObserverCard', () => {
 
 				expect(startUfoExperience).toHaveBeenCalledWith('smart-link-rendered', '123');
 				expect((startUfoExperience as jest.Mock).mock.invocationCallOrder[0]).toBeLessThan(
+					// @ts-expect-error - TS2345 - Argument type is not assignable.
 					(componentModule.CardWithUrlContent as unknown as jest.Mock).mock.invocationCallOrder[0],
 				);
 			});

@@ -127,6 +127,7 @@ const useOnValues = (
 
 			const isCacheHit = Object.prototype.hasOwnProperty.call(fieldValuesCache, cacheKey);
 
+			// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 			return field$.pipe(
 				filter((matchingField) => matchingField.auto === 'true'),
 				concatMap((matchingField) => {
@@ -194,6 +195,7 @@ const useOnValues = (
 					);
 				}),
 				// We can filter out empty arrays as there is nothing to consume
+				// @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 				filter((operands) => operands.length > 0),
 			);
 		},

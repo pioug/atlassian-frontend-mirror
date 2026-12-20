@@ -128,10 +128,12 @@ const looksLikeHtmlTagPair = (code: string): boolean => {
 		}
 
 		if (tag.startsWith('</')) {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			if (openTags.has(tagName.toLowerCase())) {
 				return true;
 			}
 		} else {
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			openTags.add(tagName.toLowerCase());
 		}
 	}

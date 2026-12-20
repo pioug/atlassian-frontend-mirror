@@ -49,6 +49,7 @@ export const list: TokenParser = ({ input, position, schema, context }) => {
 					const [, symbols] = listMatch;
 
 					// Handle ruler in list
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					const rulerMatch = symbols.match(RULER_SYMBOL_REGEXP);
 					if (rulerMatch) {
 						const remainingAfterSymbol = input.substring(index + rulerMatch[0].length);
@@ -63,7 +64,9 @@ export const list: TokenParser = ({ input, position, schema, context }) => {
 
 					if (!builder) {
 						// It happens because this is the first item of the list
+						// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 						builder = new ListBuilder(schema, symbols);
+						// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 						lastListSymbols = symbols;
 					} else {
 						/**
@@ -91,11 +94,15 @@ export const list: TokenParser = ({ input, position, schema, context }) => {
 						}
 
 						// We finished last list item here, going to the new one
+						// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 						lastListSymbols = symbols;
+						// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 						const type = getListType(symbols);
 						// If it's top level and doesn't match, create a new list
+						// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 						if (type !== builder.type && symbols.length === 1) {
 							output.push(...builder.buildPMNode());
+							// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 							builder = new ListBuilder(schema, symbols);
 						}
 					}
@@ -229,6 +236,7 @@ function sanitize(nodes: PMNode[], schema: Schema) {
 				 */
 				const contentBuffer: PMNode[] = [];
 				curr.content.forEach((n) => {
+					// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 					const mark = schema.marks.strong.create();
 					if (n.type.name === 'text') {
 						if (n.text) {
@@ -243,6 +251,7 @@ function sanitize(nodes: PMNode[], schema: Schema) {
 						contentBuffer.push(n);
 					}
 				});
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				const p = schema.nodes.paragraph.createChecked({}, contentBuffer);
 				result.push(p);
 				break;

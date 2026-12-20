@@ -135,6 +135,7 @@ const createInlineCodeFromTextInput = (from: number, to: number, text: string): 
 				let tr = state.tr.replaceRangeWith(from - 1, to + 1, state.schema.text(text));
 
 				if (dispatch) {
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					const codeMark = state.schema.marks.code.create();
 					tr = applyMarkOnRange(
 						tr.mapping.map(from - 1),

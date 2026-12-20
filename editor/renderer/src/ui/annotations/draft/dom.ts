@@ -40,7 +40,9 @@ export const updateWindowSelectionAroundDraft = (pos: Position): boolean => {
 	sel.removeAllRanges();
 
 	const range = document.createRange();
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	range.setStart(draftNodes[0], 0);
+	// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 	range.setEndAfter(draftNodes[draftNodes.length - 1]);
 	sel.addRange(range);
 	return true;

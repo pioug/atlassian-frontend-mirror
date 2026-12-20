@@ -17,5 +17,6 @@ const AVATAR_CONTAINER_COLORS = [
 export const pickContainerColor = (spaceName: string): SpaceColors => {
 	const avatarHash = hash(spaceName);
 
+	// @ts-expect-error - TS2322 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 	return AVATAR_CONTAINER_COLORS[avatarHash % AVATAR_CONTAINER_COLORS.length];
 };

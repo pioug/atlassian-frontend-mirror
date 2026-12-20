@@ -70,11 +70,13 @@ export class TableBuilder implements Builder {
 
 	private emptyTableCell = (): PMNode => {
 		const { tableCell, paragraph } = this.schema.nodes;
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		return tableCell.createChecked({}, paragraph.createChecked());
 	};
 
 	private emptyTableRow = (): PMNode => {
 		const { tableRow } = this.schema.nodes;
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		return tableRow.createChecked({}, this.emptyTableCell());
 	};
 
@@ -89,6 +91,7 @@ export class TableBuilder implements Builder {
 		if (content.length === 0) {
 			content.push(this.emptyTableRow());
 		}
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		return table.createChecked({}, content);
 	};
 
@@ -98,6 +101,7 @@ export class TableBuilder implements Builder {
 	 */
 	private buildTableRowNode = (row: TableRow): PMNode => {
 		const { tableRow } = this.schema.nodes;
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		return tableRow.createChecked({}, row.cells.map(this.buildTableCellNode));
 	};
 
@@ -109,9 +113,11 @@ export class TableBuilder implements Builder {
 	private buildTableCellNode = (cell: TableCell): PMNode => {
 		const { type, content } = cell;
 		if (content.length === 0) {
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			content.push(this.schema.nodes.paragraph.createChecked());
 		}
 		const cellNode = this.schema.nodes[type];
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		return cellNode.createChecked({}, content);
 	};
 

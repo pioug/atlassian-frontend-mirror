@@ -12,6 +12,7 @@ const getIsFormatMenuHidden = (selection: Selection, schema: Schema) => {
 		return false;
 	}
 
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	const disabledNode = findSelectedNodeOfType([nodes.rule])(selection);
 
 	return !!disabledNode;

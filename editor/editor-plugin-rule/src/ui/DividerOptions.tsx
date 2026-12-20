@@ -177,6 +177,7 @@ export const DividerOptions = ({
 			case 'ArrowDown':
 			case 'ArrowUp': {
 				const nextRow = (row + (event.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length;
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				nextIndex = nextRow * columns + Math.min(column, rows[nextRow].length - 1);
 				break;
 			}

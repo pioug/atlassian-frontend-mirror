@@ -226,8 +226,11 @@ describe('getTeamFromAGG', () => {
 			} catch (e) {
 				expect(e).toBeInstanceOf(AGGErrors);
 				expect((e as AGGErrors).errors.length).toEqual(1);
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect((e as AGGErrors).errors[0].message).toEqual(message);
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect((e as AGGErrors).errors[0].statusCode).toEqual(status);
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				expect((e as AGGErrors).errors[0].classification).toEqual(reason);
 				expect((e as AGGErrors).traceId).toEqual(traceId);
 			}

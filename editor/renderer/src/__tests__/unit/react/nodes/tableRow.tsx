@@ -174,6 +174,7 @@ describe('Renderer - React/Nodes/TableRow', () => {
 		const { rerender } = render(row(initialSort, 0));
 		rerender(row(nextSort, 1));
 		expect(cellAttributes('data-sort-ordered')).toEqual([SortOrder.NO_ORDER, SortOrder.DESC]);
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		await userEvent.click(screen.getAllByRole('button', { name: 'sort' })[1]);
 		expect(nextSort).toHaveBeenCalledWith(1);
 		expect(initialSort).not.toHaveBeenCalled();

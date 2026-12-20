@@ -117,8 +117,11 @@ describe('ExtensionContextBridgeHost', () => {
 
 		expect(sent).toHaveLength(1);
 		const [message] = sent as BridgeMessage[];
+		// @ts-expect-error - TS18048 - Value is possibly undefined.
 		expect(message[BRIDGE_MESSAGE_MARKER]).toBe(true);
+		// @ts-expect-error - TS18048 - Value is possibly undefined.
 		expect(message.direction).toBe(BRIDGE_TO_EXTENSION);
+		// @ts-expect-error - TS18048 - Value is possibly undefined.
 		expect(message.payload.type).toBe('editor-context-payload');
 	});
 
@@ -215,6 +218,7 @@ describe('ExtensionContextBridgeHost', () => {
 		);
 
 		const [message] = sent as BridgeMessage[];
+		// @ts-expect-error - TS18048 - Value is possibly undefined.
 		const data = message.payload.data as { contentMauiId?: string };
 		expect(data.contentMauiId).toBe('999888');
 	});
@@ -230,6 +234,7 @@ describe('ExtensionContextBridgeHost', () => {
 		);
 
 		const [message] = sent as BridgeMessage[];
+		// @ts-expect-error - TS18048 - Value is possibly undefined.
 		const data = message.payload.data as { contentMauiId?: string };
 		expect(data.contentMauiId).toBe('real-maui-id');
 	});
@@ -274,6 +279,7 @@ describe('ExtensionContextBridgeHost', () => {
 		);
 
 		const [message] = sent as BridgeMessage[];
+		// @ts-expect-error - TS18048 - Value is possibly undefined.
 		const data = message.payload.data as { contentMauiId?: string };
 		expect(data.contentMauiId).toBeUndefined();
 	});
@@ -302,7 +308,9 @@ describe('ExtensionContextBridgeClient', () => {
 		deliver(inbound({ document: { type: 'text/adf', content: '{}' } }));
 
 		expect(seen).toHaveLength(1);
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(seen[0].type).toBe('editor-context-payload');
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(seen[0].interactionSource).toBe(BRIDGE_SOURCE);
 	});
 
@@ -450,6 +458,7 @@ describe('ExtensionContextBridgeClient', () => {
 			.filter((m) => 'payload' in m)
 			.filter((m) => m.direction === BRIDGE_TO_PRODUCT);
 		expect(outbound).toHaveLength(1);
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(outbound[0].payload.type).toBe('editor-suggestion');
 	});
 
@@ -532,6 +541,7 @@ describe('ExtensionContextBridgeClient', () => {
 			deliverFrom(SIDE_PANEL_ORIGIN, inbound({ document: { type: 'text/adf', content: '{}' } }));
 
 			expect(seen).toHaveLength(1);
+			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			expect(seen[0].type).toBe('editor-context-payload');
 		});
 
@@ -691,7 +701,9 @@ describe('context handshake', () => {
 
 		const relayed = payloadSends(sent);
 		expect(relayed).toHaveLength(2);
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(relayed[1].payload.type).toBe('set-message-context');
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(relayed[1].payload.data).toEqual({
 			contextKey: 'jira_view_context',
 			value: { viewType: 'board', jqlStrings: ['project = KAN'] },
@@ -719,6 +731,7 @@ describe('context handshake', () => {
 		// One replay, carrying the later JQL — not one per publish.
 		const relayed = payloadSends(sent);
 		expect(relayed).toHaveLength(beforeRequest + 1);
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(relayed[relayed.length - 1].payload.data).toEqual({
 			contextKey: 'jira_view_context',
 			value: { viewType: 'board', jqlStrings: ['assignee = currentUser()'] },
@@ -746,6 +759,7 @@ describe('context handshake', () => {
 
 		const relayed = payloadSends(sent);
 		const replay = relayed[relayed.length - 1];
+		// @ts-expect-error - TS18048 - Value is possibly undefined.
 		expect(replay.payload.data).toEqual({ contextKey: 'jira_view_context' });
 		expect(JSON.stringify(replay)).not.toContain('project = KAN');
 	});

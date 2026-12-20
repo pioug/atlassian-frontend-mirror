@@ -51,6 +51,7 @@ export const SmartLinksShowcase = (): React.JSX.Element => {
 			if (!urlsByCategory[example.category]) {
 				urlsByCategory[example.category] = [];
 			}
+			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			urlsByCategory[example.category].push(example);
 			for (const resourceType of example.examples) {
 				entitiesMap[resourceType.displayName] = true;

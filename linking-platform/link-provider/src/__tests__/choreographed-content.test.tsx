@@ -105,6 +105,7 @@ it('keeps callbacks and the active request stable while using the latest unavail
 	expect(screen.getByRole('dialog')).toBeInTheDocument();
 
 	await act(async () => {
+		// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 		await host.plugin.stopMessage(start.mock.calls[0][0]);
 	});
 	expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -176,6 +177,7 @@ it('keeps permission for the visible popup until closed, and responds to a host 
 		expect(screen.getByRole('dialog')).toBeInTheDocument();
 		expect(await other.plugin.startMessage('other-message')).toBe('blocked');
 		await act(async () => {
+			// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 			await host.plugin.stopMessage(start.mock.calls[0][0]);
 		});
 		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

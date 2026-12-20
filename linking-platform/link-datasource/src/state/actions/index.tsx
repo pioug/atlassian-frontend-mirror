@@ -231,6 +231,7 @@ const getFieldUpdateActionByAri = (
 /**
  * Retrieves the action schema for a given ARI + fieldKey + integrationKey
  */
+// @ts-expect-error - TS2322 - Value may be undefined.
 export const useAtomicUpdateActionSchema: HookFunction<
 	| {
 			fetchSchema?: undefined;

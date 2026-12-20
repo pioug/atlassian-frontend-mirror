@@ -39,14 +39,18 @@ const createEventPayload = <K extends EventKey>(
 	if (eventType === 'screen') {
 		return {
 			eventType,
+			// @ts-expect-error - TS2322 - This helper accepts optional event fields before building the analytics payload.
 			name: actionSubject,
 			action: 'viewed',
 			attributes: attributes,
 		};
 	}
 	return {
+		// @ts-expect-error - TS2322 - This helper accepts optional event fields before building the analytics payload.
 		eventType,
+		// @ts-expect-error - TS2322 - This helper accepts optional event fields before building the analytics payload.
 		actionSubject,
+		// @ts-expect-error - TS2322 - This helper accepts optional event fields before building the analytics payload.
 		action,
 		actionSubjectId,
 		attributes: attributes,

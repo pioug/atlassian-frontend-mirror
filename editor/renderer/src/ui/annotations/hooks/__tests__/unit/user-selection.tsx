@@ -66,7 +66,9 @@ describe('Annotations: SelectionInlineCommentMounter', () => {
 			const range = document.createRange();
 			const start = screen.getByTestId('renderer-start');
 			const end = screen.getByTestId('renderer-end');
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			range.setStart(start.childNodes[0], 1);
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			range.setEnd(end.childNodes[0], 3);
 			expect(
 				isRangeInsideOfRendererContainer(screen.getByTestId('renderer-container'), range),
@@ -78,7 +80,9 @@ describe('Annotations: SelectionInlineCommentMounter', () => {
 			const range = document.createRange();
 			const start = screen.getByTestId('before-start');
 			const end = screen.getByTestId('after-end');
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			range.setStart(start.childNodes[0], 1);
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			range.setEnd(end.childNodes[0], 3);
 			expect(
 				isRangeInsideOfRendererContainer(screen.getByTestId('renderer-container'), range),
@@ -90,7 +94,9 @@ describe('Annotations: SelectionInlineCommentMounter', () => {
 			const range = document.createRange();
 			const start = screen.getByTestId('before-start');
 			const end = screen.getByTestId('renderer-end');
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			range.setStart(start.childNodes[0], 1);
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			range.setEnd(end.childNodes[0], 3);
 			expect(
 				isRangeInsideOfRendererContainer(screen.getByTestId('renderer-container'), range),
@@ -102,7 +108,9 @@ describe('Annotations: SelectionInlineCommentMounter', () => {
 			const range = document.createRange();
 			const start = screen.getByTestId('renderer-start');
 			const end = screen.getByTestId('after-end');
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			range.setStart(start.childNodes[0], 1);
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			range.setEnd(end.childNodes[0], 3);
 			expect(
 				isRangeInsideOfRendererContainer(screen.getByTestId('renderer-container'), range),
@@ -117,9 +125,13 @@ describe('Annotations: SelectionInlineCommentMounter', () => {
 			const endBefore = screen.getByTestId('before-end');
 			const startAfter = screen.getByTestId('after-start');
 			const endAfter = screen.getByTestId('after-end');
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			rangeBefore.setStart(startBefore.childNodes[0], 1);
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			rangeBefore.setEnd(endBefore.childNodes[0], 3);
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			rangeAfter.setStart(startAfter.childNodes[0], 1);
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			rangeAfter.setEnd(endAfter.childNodes[0], 3);
 			expect(
 				isRangeInsideOfRendererContainer(screen.getByTestId('renderer-container'), rangeBefore),
@@ -330,6 +342,7 @@ describe('Annotations: SelectionInlineCommentMounter', () => {
 
 				const myFakeValidRangeUpdated: Range = {
 					...myFakeValidRange,
+					// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 					startContainer: firstListItem.childNodes[0],
 					startOffset: 0,
 					endContainer: rendererDOM as Node,

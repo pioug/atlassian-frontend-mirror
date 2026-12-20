@@ -284,6 +284,7 @@ export const ResizableTableContainer: React.MemoExoticComponent<
 				return typeof height === 'number' ? `${height + 40.5}px` : 'auto';
 			} else {
 				const stickyHeaderHeight =
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					containerRef.current?.getElementsByTagName('th')[0].getBoundingClientRect().height || 0;
 
 				return typeof height === 'number' ? `${height + stickyHeaderHeight + 39.5}px` : 'auto';

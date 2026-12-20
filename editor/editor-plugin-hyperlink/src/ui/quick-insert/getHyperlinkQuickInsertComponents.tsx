@@ -23,6 +23,7 @@ export const getHyperlinkQuickInsertComponents = ({
 			{
 				key: MEDIA_SECTION.key,
 				type: MEDIA_SECTION.type,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				rank: MEDIA_SECTION_RANK[HYPERLINK_MENU_ITEM.key],
 			},
 		],

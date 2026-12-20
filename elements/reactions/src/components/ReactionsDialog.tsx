@@ -125,6 +125,7 @@ export const ReactionsDialog = ({
 			if (index === selectedIndex) {
 				return;
 			}
+			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			const emojiId = currentReactions[index].emojiId;
 			handleSelectReaction(emojiId);
 		},

@@ -27,6 +27,7 @@ export const getStatusQuickInsertComponents = ({
 			{
 				key: STRUCTURE_SECTION.key,
 				type: STRUCTURE_SECTION.type,
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				rank: STRUCTURE_SECTION_RANK[STATUS_MENU_ITEM.key],
 			},
 		],

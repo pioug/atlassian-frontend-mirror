@@ -34,6 +34,7 @@ export const getSelectedNode = (selection: Selection): ContentNodeWithPos | unde
 	}
 
 	if (selection instanceof CellSelection) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const tableSelected = findParentNodeOfType(selection.$from.doc.type.schema.nodes.table)(
 			selection,
 		);
@@ -44,18 +45,22 @@ export const getSelectedNode = (selection: Selection): ContentNodeWithPos | unde
 		const { blockquote, bulletList, orderedList, taskList, codeBlock, paragraph, heading } =
 			selection.$from.doc.type.schema.nodes;
 
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		const quoteSelected = findParentNodeOfType([blockquote])(selection);
 		if (quoteSelected) {
 			return quoteSelected;
 		}
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		const codeBlockSelected = findParentNodeOfType([codeBlock])(selection);
 		if (codeBlockSelected) {
 			return codeBlockSelected;
 		}
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		const listSelected = findParentNodeOfType([bulletList, taskList, orderedList])(selection);
 		if (listSelected) {
 			return listSelected;
 		}
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		const paragraphOrHeading = findParentNodeOfType([paragraph, heading])(selection);
 		if (paragraphOrHeading) {
 			return paragraphOrHeading;
@@ -141,6 +146,7 @@ export const convertTextNodeToParagraph = (node: PMNode, schema: Schema): PMNode
 		return node;
 	}
 	// Convert heading (or other text node) to paragraph with same inline content
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	return schema.nodes.paragraph.createAndFill({}, node.content) ?? null;
 };
 

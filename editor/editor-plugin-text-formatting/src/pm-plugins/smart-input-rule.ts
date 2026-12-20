@@ -116,6 +116,7 @@ function createReplacementRules(
 ): Array<InputRuleWrapper> {
 	return Object.keys(replMap).map((replacement) => {
 		const regex = replMap[replacement];
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const rule = createReplacementRule(replacement, regex);
 
 		if (replacementRuleWithAnalytics) {
@@ -142,6 +143,7 @@ function createSingleQuotesRules(): Array<InputRuleWrapper> {
 			// End is not always where the closed quote is, edge case exists
 			// when there is spacing after the closed quote. We need to
 			// determine position of closed quote from the start position.
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const positionOfClosedQuote = start + openQuoteReplacement.length + innerContent.length;
 			return state.tr
 				.insertText(CLOSED_SMART_QUOTE_CHAR, positionOfClosedQuote, end)
@@ -161,6 +163,7 @@ function getProductRules(
 ): Array<InputRuleWrapper> {
 	const productRuleWithAnalytics = (product: string) =>
 		inputRuleWithAnalytics(
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			(_, match) => ({
 				action: ACTION.SUBSTITUTED,
 				actionSubject: ACTION_SUBJECT.TEXT,
@@ -200,6 +203,7 @@ function getSymbolRules(editorAnalyticsAPI: EditorAnalyticsAPI | undefined) {
 
 	const symbolRuleWithAnalytics = (symbol: string) =>
 		inputRuleWithAnalytics(
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			{
 				action: ACTION.SUBSTITUTED,
 				actionSubject: ACTION_SUBJECT.TEXT,
@@ -238,6 +242,7 @@ function getPunctuationRules(editorAnalyticsAPI: EditorAnalyticsAPI | undefined)
 
 	const punctuationRuleWithAnalytics = (punctuation: string) =>
 		inputRuleWithAnalytics(
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			{
 				action: ACTION.SUBSTITUTED,
 				actionSubject: ACTION_SUBJECT.TEXT,

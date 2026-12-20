@@ -41,6 +41,7 @@ function createIndentationCommand(
 		const { indentation } = state.schema.marks;
 
 		return toggleBlockMark<IndentationMarkAttributes>(
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			indentation,
 			getNewIndentationAttrs,
 			isIndentationAllowed,
@@ -150,4 +151,5 @@ export const getOutdentCommand =
 		});
 
 export const removeIndentation: Command = (state, dispatch) =>
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	toggleBlockMark(state.schema.marks.indentation, () => false)(state, dispatch);

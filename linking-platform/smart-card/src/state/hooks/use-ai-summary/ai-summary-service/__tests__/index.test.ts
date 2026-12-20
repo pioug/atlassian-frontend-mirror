@@ -270,12 +270,14 @@ describe('AI Summary Service', () => {
 		// After initial TRACE and first ANSWER_PART
 		expect(subscriber).toHaveBeenCalledWith({
 			status: 'loading',
+			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			content: streamAnswerParts[0].message.content,
 		});
 
 		// After second ANSWER_PART
 		expect(subscriber).toHaveBeenCalledWith({
 			status: 'loading',
+			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			content: streamAnswerParts[0].message.content + streamAnswerParts[1].message.content,
 		});
 	});

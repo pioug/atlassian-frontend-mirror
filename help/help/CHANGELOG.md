@@ -1,5 +1,12 @@
 # @atlaskit/help
 
+## 12.2.13
+
+### Patch Changes
+
+- [`d137497cb91f6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d137497cb91f6) -
+  Enable noUncheckedIndexedAccess in 72 Platform follow-up workspaces.
+
 ## 12.2.12
 
 ### Patch Changes

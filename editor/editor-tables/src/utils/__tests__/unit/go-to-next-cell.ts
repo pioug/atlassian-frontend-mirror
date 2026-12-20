@@ -40,6 +40,7 @@ describe('goToNextCell', () => {
 			tr(td({})(p('{cursor}')), td({})(p('{newPos}'))),
 		);
 
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const newSelection = TextSelection.create(document, document.refs.newPos);
 
 		testCommandSelection(document, goToNextCell(1), newSelection);
@@ -51,6 +52,7 @@ describe('goToNextCell', () => {
 			tr(td({})(p('{cursor}')), td({})(p())),
 		);
 
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const newSelection = TextSelection.create(document, document.refs.newPos);
 
 		testCommandSelection(document, goToNextCell(-1), newSelection);
@@ -72,6 +74,7 @@ describe('goToNextCell', () => {
 			tr(th({})(p('{newPos}')), th({})(p())),
 		);
 
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const newSelection = TextSelection.create(document, document.refs.newPos);
 
 		testCommandSelection(document, goToNextCell(1), newSelection);
@@ -86,6 +89,7 @@ describe('goToNextCell', () => {
 
 		const { newPos } = document.refs;
 
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const newSelection = TextSelection.create(document, newPos);
 
 		testCommandSelection(document, goToNextCell(1), newSelection);
@@ -100,6 +104,7 @@ describe('goToNextCell', () => {
 
 		const { newPos } = document.refs;
 
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const newSelection = TextSelection.create(document, newPos - 1, newPos);
 
 		testCommandSelection(document, goToNextCell(-1), newSelection);

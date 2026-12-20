@@ -75,12 +75,14 @@ export default function Example(): React.JSX.Element {
 					<p>First renders a static image url before rendering the hydrated component</p>
 					<EmojiWrapper>
 						<ResourcedEmoji
+							// @ts-expect-error - TS2322 - Value may be undefined.
 							emojiId={emojiIds[0]}
 							emojiProvider={emojiProvider}
 							optimistic
 							optimisticImageURL="https://pf-emoji-service--cdn.us-east-1.staging.public.atl-paas.net/standard/caa27a19-fc09-4452-b2b4-a301552fd69c/64x64/1f603.png"
 						/>
 						<ResourcedEmoji
+							// @ts-expect-error - TS2322 - Value may be undefined.
 							emojiId={emojiIds[3]}
 							emojiProvider={emojiProvider}
 							optimistic

@@ -72,6 +72,7 @@ const generateMediaTypeDetails = (mediaType: MediaType) => {
 
 export const createFileDetails = (
 	id: string,
+	// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 	mediaType: MediaType = getRandomElem(mediaTypes),
 ): FileDetails => {
 	const { mimeType, name } = generateMediaTypeDetails(mediaType);

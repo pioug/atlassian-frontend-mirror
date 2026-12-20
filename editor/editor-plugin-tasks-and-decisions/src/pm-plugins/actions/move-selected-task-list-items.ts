@@ -62,6 +62,7 @@ export function moveSelectedTaskListItems(
 				return children;
 			}
 			// Regular taskItem — wrap inline content in a paragraph
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			return [s.nodes.paragraph.create(null, item.node.content)];
 		},
 	});

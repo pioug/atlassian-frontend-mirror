@@ -144,10 +144,12 @@ export default class CardClient implements CardClientInterface {
 		for (let i = 0; i < deDuplicatedResources.length; ++i) {
 			const resource = deDuplicatedResources[i];
 			const data = resolvedResources[i];
+			// @ts-expect-error - TS2322/TS2345 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 			map[keyGetter(resource)] = data;
 		}
 
 		// Reconvert list back into the original order in which it was given to us.
+		// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 		return resources.map((originalResource) => map[keyGetter(originalResource)]);
 	};
 
@@ -213,10 +215,12 @@ export default class CardClient implements CardClientInterface {
 		for (let i = 0; i < deDuplicatedResources.length; ++i) {
 			const resource = deDuplicatedResources[i];
 			const data = resolvedResources[i];
+			// @ts-expect-error - TS2538 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 			map[resource] = data;
 		}
 
 		// Reconvert list back into the original order in which it was given to us.
+		// @ts-expect-error - TS2322 - FUN-1770: indexed values may be undefined under noUncheckedIndexedAccess.
 		return resources.map((originalResource) => map[originalResource]);
 	};
 

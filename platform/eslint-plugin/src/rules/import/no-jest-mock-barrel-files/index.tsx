@@ -869,6 +869,7 @@ function generateMockCallText({
 		// All props are from default export
 		if (defaultExportProps.length === 1) {
 			// Single default export - use __esModule pattern
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			const mockText = properties.get(defaultExportProps[0])?.valueText || '';
 			mockCall = `jest.mock(${quote}${relativePath}${quote}, () => ({\n\t__esModule: true,\n\tdefault: ${mockText}\n}))`;
 		} else {
@@ -888,6 +889,7 @@ function generateMockCallText({
 		}
 		mockContentLines.push(...mockObjectProps);
 
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		if (mockContentLines.length === 1 && mockContentLines[0].length < 60) {
 			mockCall = `jest.mock(${quote}${relativePath}${quote}, () => ({ ${mockContentLines[0]} }))`;
 		} else {
@@ -1067,6 +1069,7 @@ function generateMockImplementationFix({
 		// Replace the first node with all the merged mocks
 		const firstNode = sortedNodesToRemove[0];
 		fixes.push({
+			// @ts-expect-error - TS18048 - Value is possibly undefined.
 			range: firstNode.range as [number, number],
 			text: replacementText,
 		});
@@ -1080,7 +1083,9 @@ function generateMockImplementationFix({
 			const tokenAfter = sourceCode.getTokenAfter(nodeToRemove as Rule.Node);
 
 			// Try to remove the entire statement including semicolon and newline
+			// @ts-expect-error - TS18048 - Value is possibly undefined.
 			let startPos = nodeToRemove.range![0];
+			// @ts-expect-error - TS18048 - Value is possibly undefined.
 			let endPos = nodeToRemove.range![1];
 
 			// Include trailing semicolon if present
@@ -1090,6 +1095,7 @@ function generateMockImplementationFix({
 
 			// Include trailing/leading whitespace and newlines
 			const text = sourceCode.getText();
+			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			while (endPos < text.length && /[\s\n]/.test(text[endPos])) {
 				endPos++;
 			}
@@ -1219,6 +1225,7 @@ export function createRule(fs: FileSystem): Rule.RuleModule {
 									exportMap,
 									basedir,
 									importPath,
+									// @ts-expect-error - TS2322 - Type is not assignable.
 									quote,
 									workspaceRoot,
 									fs,
@@ -1267,6 +1274,7 @@ export function createRule(fs: FileSystem): Rule.RuleModule {
 								hasRequireActual,
 								basedir,
 								importPath,
+								// @ts-expect-error - TS2322 - Type is not assignable.
 								quote,
 								exportMap,
 								context,

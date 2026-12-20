@@ -459,9 +459,11 @@ describe('smart-card: card states, flexible block withUrl', () => {
 			expect(unauthorizedTitle).toBeTruthy();
 
 			const titleAnchor = unauthorizedTitle.querySelectorAll('a')[0];
+			// @ts-expect-error - TS18048 - Value is possibly undefined.
 			expect(titleAnchor.getAttribute('href')).toEqual(
 				'https://drive.google.com/drive/folders/test',
 			);
+			// @ts-expect-error - TS18048 - Value is possibly undefined.
 			expect(titleAnchor.innerHTML).toContain('drive/folders/test');
 
 			const unauthorizedContent = screen.getByTestId('smart-block-unauthorized-view-content');

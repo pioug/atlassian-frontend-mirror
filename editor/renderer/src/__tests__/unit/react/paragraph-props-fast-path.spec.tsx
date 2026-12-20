@@ -239,9 +239,11 @@ describe('paragraph props fast path', () => {
 				const renderedParagraphs = within(result.container).getAllByRole('paragraph');
 				expect(renderedParagraphs).toHaveLength(4);
 				renderedParagraphs.forEach((paragraph, index) => {
+					// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 					expect(paragraph).toHaveAttribute('data-local-id', expected[index].localId);
 					expect(paragraph).toHaveAttribute(
 						'data-renderer-start-pos',
+						// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 						String(expected[index].startPos),
 					);
 				});
@@ -316,6 +318,7 @@ describe('paragraph props fast path', () => {
 				expect(mark).toHaveAttribute('data-draft-start-at', '4');
 				expect(mark).toHaveAttribute('data-draft-end-at', '10');
 			}
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			expect(marks[1].parentElement?.tagName).toBe('STRONG');
 			expect(treatment.container).toHaveTextContent('Hello world');
 			control.rerender(withDraft(controlTree, null));
@@ -343,6 +346,7 @@ describe('paragraph props fast path', () => {
 			expect(element.props.serializer).toBeInstanceOf(ReactSerializer);
 			expect(element.props.getContent).toEqual(expect.any(Function));
 		}
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		const getContent = custom[1].props.getContent as () => unknown;
 		expect(getContent()).toEqual(document.child(1).content.toJSON());
 		expect(getContent()).toBe(getContent());
@@ -351,6 +355,7 @@ describe('paragraph props fast path', () => {
 
 	it('uses the fast path when the override is the built-in Paragraph', () => {
 		const output = serialize({ nodeComponents: { paragraph: Paragraph } });
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(paragraphs(output)[0].props).not.toHaveProperty('getContent');
 	});
 
@@ -359,11 +364,13 @@ describe('paragraph props fast path', () => {
 		const output = new ReactSerializer({ nodeComponents: nodes }).serializeFragment(
 			document.content,
 		);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(paragraphs(output)[0].props.getContent).toEqual(expect.any(Function));
 	});
 
 	it('allows unrelated node overrides without disabling the fast path', () => {
 		const output = serialize({ nodeComponents: { heading: () => null } });
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(paragraphs(output)[0].props).not.toHaveProperty('getContent');
 	});
 

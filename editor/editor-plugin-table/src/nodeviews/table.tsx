@@ -307,6 +307,7 @@ export default class TableView extends ReactNodeView<Props> {
 
 		(Object.keys(attrs) as Array<keyof typeof attrs>).forEach((attr) => {
 			// Ignored via go/ees005
+			// @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
 			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 			this.table!.setAttribute(attr, attrs[attr]);
 		});

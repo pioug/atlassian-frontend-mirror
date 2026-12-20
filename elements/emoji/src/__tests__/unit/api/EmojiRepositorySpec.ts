@@ -419,6 +419,7 @@ describe('EmojiRepository', () => {
 			]);
 			const emojis = repository.search(':想').emojis;
 			expect(emojis.length).toEqual(1);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(emojis[0].shortName).toEqual(':我想你:');
 		});
 
@@ -433,7 +434,9 @@ describe('EmojiRepository', () => {
 			const emojis = repository.search(':字').emojis;
 			expect(emojis.length).toEqual(2);
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(emojis[0].shortName).toEqual(':我字:');
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(emojis[1].shortName).toEqual(':象形字:');
 		});
 
@@ -448,6 +451,7 @@ describe('EmojiRepository', () => {
 			]);
 			const emojis = repository.search(':ϪϮϼ').emojis;
 			expect(emojis.length).toEqual(1);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(emojis[0].id).toEqual('greek2');
 		});
 
@@ -462,7 +466,9 @@ describe('EmojiRepository', () => {
 			]);
 			const emojis = repository.search(':ϪϮ').emojis;
 			expect(emojis.length).toEqual(2);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(emojis[0].id).toEqual('greek3');
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(emojis[1].id).toEqual('greek2');
 		});
 	});
@@ -545,6 +551,7 @@ describe('EmojiRepository', () => {
 
 		it('returns exact matches first', () => {
 			const firstEmoji = emojiRepository.search(':grin').emojis[0];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(firstEmoji.shortName).toEqual(':grin:');
 		});
 
@@ -597,6 +604,7 @@ describe('EmojiRepository', () => {
 		it('minus not indexed', () => {
 			const emojis = emojiRepository.search(':congo').emojis;
 			expect(emojis.length).toEqual(1);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(emojis[0].name).toEqual('Congo - Brazzaville');
 			const noEmojis = emojiRepository.search(':-').emojis;
 			expect(noEmojis.length).toEqual(0);
@@ -607,6 +615,7 @@ describe('EmojiRepository', () => {
 			const repository = new EmojiRepository(expectedEmojis);
 			const emojis = repository.search(':4').emojis;
 			expect(emojis.length).toEqual(1);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(emojis[0].name).toEqual('panda face');
 		});
 
@@ -615,6 +624,7 @@ describe('EmojiRepository', () => {
 			const repository = new EmojiRepository(expectedEmojis);
 			const emojis = repository.search(':test1').emojis;
 			expect(emojis.length).toEqual(1);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(emojis[0].name).toEqual('BOOM');
 		});
 
@@ -698,12 +708,16 @@ describe('EmojiRepository', () => {
 			const standardTest = allEmojis[0];
 			const repository = new EmojiRepository(allEmojis.slice(1));
 			const numSearchable = repository.search('').emojis.length;
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			repository.addUnknownEmoji(standardTest);
 			const searchEmojis = repository.search('').emojis;
 			expect(searchEmojis.length).toEqual(numSearchable + 1);
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			expect(containsEmojiId(searchEmojis, toEmojiId(standardTest))).toEqual(true);
 
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(repository.findById(standardTest.id as string)).toEqual(standardTest);
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(repository.findByShortName(standardTest.shortName)).toEqual(standardTest);
 		});
 	});
@@ -1116,6 +1130,7 @@ describe('EmojiRepository', () => {
 				const result = repository.search('', { sort: SearchSort.UsageFrequency });
 
 				expect(result.emojis).toHaveLength(3);
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				expect(result.emojis[0].id).toEqual('ordered');
 			});
 
@@ -1163,7 +1178,9 @@ describe('EmojiRepository', () => {
 				expect(result.emojis[0]).toEqual(thumbsupEmoji.skinVariations[2]);
 
 				const noVariations = emojiRepository.search(':smiley', { skinTone: 3 });
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				expect(noVariations.emojis[0].id).toEqual(smileyEmoji.id);
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				expect(noVariations.emojis[0].shortName).toEqual(smileyEmoji.shortName);
 			});
 		});
@@ -1785,6 +1802,7 @@ describe('getEmojiVariation', () => {
 	it('returns the base emoji when the selected slot in the variations is empty', () => {
 		const emoji: EmojiDescriptionWithVariations = {
 			...buildEmoji('1f44d', ':thumbsup:'),
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			skinVariations: [undefined as unknown as EmojiDescription, skinVariations[1]],
 		};
 

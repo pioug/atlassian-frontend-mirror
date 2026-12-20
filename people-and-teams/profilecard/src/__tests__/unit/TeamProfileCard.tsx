@@ -586,6 +586,7 @@ describe('TeamProfileCard', () => {
 						description: 'A team',
 						members,
 					}}
+					/* @ts-expect-error - TS2532 - Object is possibly 'undefined'. */
 					viewingUserId={members[randInt(0, numMembers)].id}
 				/>,
 			);
@@ -608,6 +609,7 @@ describe('TeamProfileCard', () => {
 						description: 'A team',
 						members,
 					}}
+					/* @ts-expect-error - TS2532 - Object is possibly 'undefined'. */
 					viewingUserId={members[randInt(0, numMembers)].id}
 				/>,
 			);
@@ -687,8 +689,10 @@ describe('TeamProfileCard', () => {
 				/>,
 			);
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			const expectedLink = generateUserLink(members[0].id);
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(getByRole('link', { name: members[0].fullName })).toHaveAttribute(
 				'href',
 				expectedLink,
@@ -713,6 +717,7 @@ describe('TeamProfileCard', () => {
 			);
 
 			act(() => {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				fireEvent.click(getByRole('button', { name: members[0].fullName }));
 			});
 
@@ -751,6 +756,7 @@ describe('TeamProfileCard', () => {
 			);
 
 			act(() => {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				fireEvent.click(getByRole('link', { name: members[0].fullName }));
 			});
 
@@ -789,6 +795,7 @@ describe('TeamProfileCard', () => {
 			);
 
 			act(() => {
+				// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 				fireEvent.click(getByRole('button', { name: members[0].fullName }));
 			});
 
@@ -805,6 +812,7 @@ describe('TeamProfileCard', () => {
 				teamAvatarEvent.attributes,
 			);
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(onUserClick).toHaveBeenCalledWith(members[0].id, expect.anything());
 
 			await expect(document.body).toBeAccessible();
@@ -831,6 +839,7 @@ describe('TeamProfileCard', () => {
 				/>,
 			);
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			const avatarLink = getByRole('link', { name: members[0].fullName });
 
 			act(() => {
@@ -850,8 +859,10 @@ describe('TeamProfileCard', () => {
 				teamAvatarEvent.attributes,
 			);
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(onUserClick).toHaveBeenCalledWith(members[0].id, expect.anything());
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			const expectedLink = generateUserLink(members[0].id);
 
 			expect(avatarLink).toHaveAttribute('href', expectedLink);

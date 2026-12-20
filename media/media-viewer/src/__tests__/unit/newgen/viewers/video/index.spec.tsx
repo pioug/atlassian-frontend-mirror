@@ -187,6 +187,7 @@ describe('Video viewer', () => {
 		});
 
 		await waitFor(() => expect(screen.queryByLabelText('Loading file...')).not.toBeInTheDocument());
+		// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		expectToEqual(asMockFunction(mediaClient.file.getArtifactURL).mock.calls[0][2], collectionName);
 	});
 
@@ -195,6 +196,7 @@ describe('Video viewer', () => {
 		await waitFor(() => expect(screen.queryByLabelText('Loading file...')).not.toBeInTheDocument());
 
 		expectToEqual(
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			asMockFunction(mediaClient.file.getArtifactURL).mock.calls[0][1],
 			'video_1280.mp4',
 		);
@@ -254,6 +256,7 @@ describe('Video viewer', () => {
 
 			// The viewer requested the SD artifact rather than throwing.
 			expectToEqual(
+				// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				asMockFunction(mediaClient.file.getArtifactURL).mock.calls[0][1],
 				'video_640.mp4',
 			);
@@ -275,6 +278,7 @@ describe('Video viewer', () => {
 			);
 
 			expectToEqual(
+				// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				asMockFunction(mediaClient.file.getArtifactURL).mock.calls[0][1],
 				'video_1280.mp4',
 			);
@@ -290,6 +294,7 @@ describe('Video viewer', () => {
 
 			// Legacy path only ever asks for the HD artifact and shows the error screen.
 			expectToEqual(
+				// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 				asMockFunction(mediaClient.file.getArtifactURL).mock.calls[0][1],
 				'video_1280.mp4',
 			);

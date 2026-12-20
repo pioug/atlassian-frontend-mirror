@@ -69,6 +69,7 @@ export const getLayoutColumnMenuComponents = ({
 			parents: [
 				{
 					...LAYOUT_COLUMN_MENU,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					rank: LAYOUT_COLUMN_MENU_RANK[LAYOUT_COLUMN_MENU_SECTION.key],
 				},
 			],
@@ -79,6 +80,7 @@ export const getLayoutColumnMenuComponents = ({
 			parents: [
 				{
 					...LAYOUT_COLUMN_MENU_SECTION,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					rank: LAYOUT_COLUMN_MENU_SECTION_RANK[INSERT_COLUMN_LEFT_MENU_ITEM.key],
 				},
 			],
@@ -89,6 +91,7 @@ export const getLayoutColumnMenuComponents = ({
 			parents: [
 				{
 					...LAYOUT_COLUMN_MENU_SECTION,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					rank: LAYOUT_COLUMN_MENU_SECTION_RANK[INSERT_COLUMN_RIGHT_MENU_ITEM.key],
 				},
 			],
@@ -99,6 +102,7 @@ export const getLayoutColumnMenuComponents = ({
 			parents: [
 				{
 					...LAYOUT_COLUMN_MENU_SECTION,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					rank: LAYOUT_COLUMN_MENU_SECTION_RANK[DISTRIBUTE_COLUMNS_MENU_ITEM.key],
 				},
 			],
@@ -111,6 +115,7 @@ export const getLayoutColumnMenuComponents = ({
 			parents: [
 				{
 					...LAYOUT_COLUMN_MENU_SECTION,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					rank: LAYOUT_COLUMN_MENU_SECTION_RANK[VERTICAL_ALIGN_MENU.key],
 				},
 			],
@@ -120,6 +125,7 @@ export const getLayoutColumnMenuComponents = ({
 			parents: [
 				{
 					...VERTICAL_ALIGN_MENU,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					rank: VERTICAL_ALIGN_MENU_RANK[LAYOUT_COLUMN_VERTICAL_ALIGN_MENU_SECTION.key],
 				},
 			],
@@ -132,6 +138,7 @@ export const getLayoutColumnMenuComponents = ({
 			parents: [
 				{
 					...LAYOUT_COLUMN_VERTICAL_ALIGN_MENU_SECTION,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					rank: VERTICAL_ALIGN_MENU_SECTION_RANK[VERTICAL_ALIGN_TOP_MENU_ITEM.key],
 				},
 			],
@@ -148,6 +155,7 @@ export const getLayoutColumnMenuComponents = ({
 			parents: [
 				{
 					...LAYOUT_COLUMN_VERTICAL_ALIGN_MENU_SECTION,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					rank: VERTICAL_ALIGN_MENU_SECTION_RANK[VERTICAL_ALIGN_MIDDLE_MENU_ITEM.key],
 				},
 			],
@@ -164,6 +172,7 @@ export const getLayoutColumnMenuComponents = ({
 			parents: [
 				{
 					...LAYOUT_COLUMN_VERTICAL_ALIGN_MENU_SECTION,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					rank: VERTICAL_ALIGN_MENU_SECTION_RANK[VERTICAL_ALIGN_BOTTOM_MENU_ITEM.key],
 				},
 			],
@@ -177,6 +186,7 @@ export const getLayoutColumnMenuComponents = ({
 			parents: [
 				{
 					...LAYOUT_COLUMN_MENU,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					rank: LAYOUT_COLUMN_MENU_RANK[LAYOUT_COLUMN_DANGER_SECTION.key],
 				},
 			],
@@ -187,6 +197,7 @@ export const getLayoutColumnMenuComponents = ({
 			parents: [
 				{
 					...LAYOUT_COLUMN_DANGER_SECTION,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 					rank: LAYOUT_COLUMN_DANGER_SECTION_RANK[DELETE_COLUMN_MENU_ITEM.key],
 				},
 			],

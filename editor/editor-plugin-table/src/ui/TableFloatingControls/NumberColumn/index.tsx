@@ -41,6 +41,7 @@ export default class NumberColumn extends Component<Props, any> {
 			}
 
 			// with platform_editor_table_q4_loveability enabled, table controls have margin-top of 1px applied. Offset this here.
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			return rowHeights[0] + 1;
 		};
 

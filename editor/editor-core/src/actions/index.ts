@@ -261,6 +261,7 @@ export default class EditorActions<T = any> implements EditorActionsOptions<T> {
 		if (this.editorView?.state) {
 			const nodes = findNodePosByFragmentLocalIds(this.editorView?.state, [id]);
 
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			return nodes.length > 0 ? nodes[0].node : undefined;
 		}
 	}

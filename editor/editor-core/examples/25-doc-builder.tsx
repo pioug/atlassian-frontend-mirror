@@ -156,6 +156,7 @@ const nodeTypes: Record<string, NodeMapping> = {
 	indentation: { name: 'indentation', attrs: ['level'] },
 	dataConsumer: { name: 'dataConsumer', attrs: ['sources'] },
 };
+// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 nodeTypes.link = nodeTypes.a;
 
 const buildMarks = (marks: Array<any>, leaf: string): string | undefined => {

@@ -15,12 +15,15 @@ export const getMaybeLayoutSection = (state: EditorState): ContentNodeWithPos | 
 		},
 		selection,
 	} = state;
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	const isLayoutColumn = findSelectedNodeOfType([layoutColumn])(selection);
 
 	// When selection is on layoutColumn, we want to hide floating toolbar, hence don't return layoutSection node here
 	return isLayoutColumn
 		? undefined
-		: findParentNodeOfType(layoutSection)(selection) ||
+		: // @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
+			findParentNodeOfType(layoutSection)(selection) ||
+				// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 				findSelectedNodeOfType([layoutSection])(selection);
 };
 

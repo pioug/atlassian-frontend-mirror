@@ -333,6 +333,7 @@ export const getToolbarConfig = (
 		// force toolbar to be turned on
 		const items = getToolbarItems(
 			formatMessage,
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			nodeType,
 			options.allowCustomPanel || false,
 			(options.allowCustomPanel && options.allowCustomPanelEdit) || false,
@@ -355,6 +356,7 @@ export const getToolbarConfig = (
 		return {
 			title: 'Panel floating controls',
 			getDomRef,
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			nodeType,
 			items,
 			scrollable: true,

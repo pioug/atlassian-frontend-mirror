@@ -20,6 +20,7 @@ export const strong: TokenParser = ({ input, position, schema, context }) => {
 	];
 	// Adding strong mark to all text
 	const contentDecorator = (pmNode: PMNode) => {
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const mark = schema.marks.strong.create();
 		// We don't want to mix `code` mark with others
 		if (pmNode.type.name === 'text' && !hasAnyOfMarks(pmNode, ['strong', 'code'])) {
@@ -52,7 +53,9 @@ export const strong: TokenParser = ({ input, position, schema, context }) => {
 	);
 
 	return commonFormatter(input, position, schema, {
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		opening: openingSymbol,
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		closing: closingSymbol,
 		context,
 		rawContentProcessor,

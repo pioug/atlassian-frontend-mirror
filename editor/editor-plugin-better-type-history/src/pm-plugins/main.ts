@@ -30,6 +30,7 @@ const getEnterKeyboardActionStep = (trs: readonly Transaction[]): Step | null =>
 		return null;
 	}
 
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return replaceSteps[0];
 };
 

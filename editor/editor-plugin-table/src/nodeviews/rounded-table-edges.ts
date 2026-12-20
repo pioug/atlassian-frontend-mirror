@@ -50,11 +50,15 @@ export const getRoundedTableCellEdgeState = (
 		edgeStates = new Map();
 
 		for (let column = 0; column < width; column++) {
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			addEdgeState(edgeStates, map[column], 'reachesTop');
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			addEdgeState(edgeStates, map[(height - 1) * width + column], 'reachesBottom');
 		}
 		for (let row = 0; row < height; row++) {
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			addEdgeState(edgeStates, map[row * width], 'reachesLeft');
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			addEdgeState(edgeStates, map[row * width + width - 1], 'reachesRight');
 		}
 
@@ -95,11 +99,15 @@ const refreshRoundedTableEdgeAttrs = (table: HTMLTableElement, tableNode: PmNode
 		const rightOffsets = new Set<number>();
 
 		for (let col = 0; col < width; col++) {
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			topOffsets.add(map[col]);
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			bottomOffsets.add(map[(height - 1) * width + col]);
 		}
 		for (let row = 0; row < height; row++) {
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			leftOffsets.add(map[row * width]);
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			rightOffsets.add(map[row * width + width - 1]);
 		}
 
@@ -184,6 +192,7 @@ const isSingleCellContentEdit = (prev: PmNode[] | undefined, next: PmNode[]): bo
 		}
 	}
 
+	// @ts-expect-error - TS2345/TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 	return changedIndex !== -1 && prev[changedIndex].sameMarkup(next[changedIndex]);
 };
 

@@ -50,6 +50,7 @@ const selectOption = async (
 		.all();
 
 	for (let i = 0; i < optionsToClick; i++) {
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		await components[i].click();
 	}
 

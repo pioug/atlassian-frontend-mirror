@@ -39,6 +39,7 @@ describe('extractState', () => {
 		};
 		const url = jiraTaskData.url;
 		const providerKey = jiraTask.meta.key;
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		const resourceIdentifiers = jiraTaskData['atlassian:serverAction'][0].resourceIdentifiers;
 
 		const previewData = {

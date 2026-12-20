@@ -87,8 +87,10 @@ export function parseMacroKeyword(input: string): {
 } | null {
 	for (let i = 0; i < macroKeywordTokenMap.length; i++) {
 		const keyword = macroKeywordTokenMap[i];
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		if (keyword.regex.test(input)) {
 			return {
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				type: keyword.type,
 			};
 		}
@@ -99,8 +101,10 @@ export function parseMacroKeyword(input: string): {
 
 export function parseOtherKeyword(input: string): { type: TokenType } | null {
 	for (let i = 0; i < keywordTokenMapKeys.length; i++) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		if (input.startsWith(keywordTokenMapKeys[i])) {
 			return {
+				// @ts-expect-error TS2538 (FUN-1770 migration; preserve existing behavior)
 				type: keywordTokenMap[keywordTokenMapKeys[i]],
 			};
 		}
@@ -161,8 +165,10 @@ export function parseLeadingKeyword(input: string): {
 } | null {
 	for (let i = 0; i < leadingKeywordTokenMap.length; i++) {
 		const keyword = leadingKeywordTokenMap[i];
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		if (keyword.regex.test(input)) {
 			return {
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				type: keyword.type,
 			};
 		}

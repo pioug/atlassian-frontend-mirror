@@ -283,8 +283,10 @@ export const inlineCommentPlugin = (
 					const { selectedAnnotations: prevSelectedAnnotations } = getPluginState(_prevState) || {};
 
 					const selectedAnnotationId =
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						selectedAnnotations && selectedAnnotations.length !== 0 && selectedAnnotations[0].id
-							? selectedAnnotations[0].id
+							? // @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
+								selectedAnnotations[0].id
 							: undefined;
 
 					// If the new state has an unresolved selected annotation, and it's different from

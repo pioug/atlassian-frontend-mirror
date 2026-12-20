@@ -108,7 +108,9 @@ export const getContextPanel =
 								showHeader
 								closeOnEsc
 								extensionType={extensionType}
+								// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 								extensionKey={extKey}
+								// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 								nodeKey={nodeKey}
 								extensionParameters={parameters}
 								parameters={configParams}
@@ -260,7 +262,9 @@ async function applyParametersChange(
 
 	const positionUpdated = positions[key];
 	const transaction = editorView.state.tr.replaceWith(
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		positionUpdated,
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		positionUpdated + newNode.nodeSize,
 		newNode,
 	);

@@ -15,11 +15,13 @@ export default function getMediaGroupNodeView(
 	// try to look up collection from media context
 	const collection =
 		context.hydration && context.hydration.media && context.hydration.media.targetCollectionId;
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	const mediaNode = media.createChecked({
 		id,
 		type: 'file',
 		collection: collection || '',
 	});
 
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	return mediaGroup.createChecked({}, mediaNode);
 }

@@ -125,8 +125,10 @@ export class CodeBlockView {
 			const contentWrapper = this.dom.childNodes[1];
 			const contentView = contentWrapper?.childNodes[1];
 
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			if (contentView?.childNodes?.length > 0) {
 				// Ignored via go/ees005
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				// eslint-disable-next-line @atlaskit/editor/no-as-casting
 				const codeElement = contentView.firstChild as HTMLElement;
 				codeElement.innerHTML = savedInnerHTML;

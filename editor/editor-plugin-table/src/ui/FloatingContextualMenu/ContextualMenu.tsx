@@ -778,13 +778,21 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 			},
 		];
 
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		backgroundColorItem && items[0].items.push(backgroundColorItem);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		items[0].items.push(...mergeSplitCellItems);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		items[1].items.push(insertColumnItem);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		items[1].items.push(insertRowItem);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		items[1].items.push(this.newDistributeColumnsItem());
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		items[1].items.push(clearCellsItem);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		items[1].items.push(deleteColumnItem);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		items[1].items.push(deleteRowItem);
 
 		return items;

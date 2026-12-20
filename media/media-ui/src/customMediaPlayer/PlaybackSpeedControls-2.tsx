@@ -105,6 +105,7 @@ export class PlaybackSpeedControls extends Component<
 			return (
 				<InsetPlaybackSpeedMenu
 					label={intl.formatMessage(messages.playbackSpeed)}
+					/* @ts-expect-error - TS2532 - Object is possibly 'undefined'. */
 					options={this.speedOptions()[0].options}
 					value={playbackSpeed}
 					onChange={this.props.onPlaybackSpeedChange}
@@ -123,6 +124,7 @@ export class PlaybackSpeedControls extends Component<
 			);
 		}
 
+		// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 		const value = this.speedOptions()[0].options.find((option) => option.value === playbackSpeed);
 
 		return (

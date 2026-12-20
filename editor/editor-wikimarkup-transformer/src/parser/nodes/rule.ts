@@ -10,8 +10,10 @@ export default function getRuleNodeView(
 
 	if (containerNodeType) {
 		const textNode = schema.text(HORIZONTAL_LINE_INSIDE_MACRO);
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		return paragraph.createChecked({}, textNode);
 	} else {
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		return rule.createChecked();
 	}
 }
@@ -19,6 +21,7 @@ export default function getRuleNodeView(
 export function createRuleNode(schema: Schema): PMNode[] {
 	const { rule } = schema.nodes;
 
+	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	const ruleNode = rule.createChecked();
 	return [ruleNode];
 }

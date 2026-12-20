@@ -1,5 +1,13 @@
 # @atlaskit/editor-plugin-table
 
+## 51.0.2
+
+### Patch Changes
+
+- [`4574ee7e88483`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4574ee7e88483) -
+  Enable noUncheckedIndexedAccess in 72 Editor workspaces.
+- Updated dependencies
+
 ## 51.0.1
 
 ### Patch Changes

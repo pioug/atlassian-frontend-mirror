@@ -27,11 +27,13 @@ export function removeRow(
 		const pos = map.map[index];
 		if (rowIndex > 0 && pos === map.map[index - map.width]) {
 			// If this cell starts in the row above, simply reduce its rowspan
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const cell = table.nodeAt(pos);
 			if (!cell) {
 				continue;
 			}
 			const attrs = cell.attrs;
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			tr.setNodeMarkup(tr.mapping.slice(mapFrom).map(pos + tableStart), undefined, {
 				...attrs,
 				rowspan: attrs.rowspan - 1,
@@ -39,6 +41,7 @@ export function removeRow(
 			col += attrs.colspan - 1;
 		} else if (rowIndex < map.width && pos === map.map[index + map.width]) {
 			// Else, if it continues in the row below, it has to be moved down
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 			const cell = table.nodeAt(pos);
 			if (!cell) {
 				continue;

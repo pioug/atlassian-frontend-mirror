@@ -178,18 +178,25 @@ describe('EmojiUtils', () => {
 			const e = emojis[0];
 			checkFields(e, emoji, emojiFields);
 			const spriteFields = ['x', 'y', 'height', 'width', 'xIndex', 'yIndex'];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			checkFields(e.representation, emoji.representation, spriteFields);
 			const spriteSheetFields = ['url', 'row', 'column', 'height', 'width'];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			const representation = e.representation as SpriteRepresentation;
 			checkFields(representation && representation.sprite, spriteSheet, spriteSheetFields);
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(e.skinVariations && e.skinVariations.length).toEqual(1);
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			if (e.skinVariations && emoji.skinVariations && emoji.skinVariations.length) {
+				// @ts-expect-error - TS18048 - Value may be undefined.
 				const skinEmoji0 = e.skinVariations[0];
 				checkFields(skinEmoji0, emoji.skinVariations[0], spriteFields);
+				// @ts-expect-error - TS18048 - Value may be undefined.
 				const skinEmoji0Rep = skinEmoji0.representation as SpriteRepresentation;
 				checkFields(skinEmoji0Rep.sprite, spriteSheet, spriteSheetFields);
 
 				if (isEmojiVariationDescription(skinEmoji0)) {
+					// @ts-expect-error - TS18048 - Value may be undefined.
 					expect(skinEmoji0.baseId).toEqual(e.id);
 				} else {
 					fail('The skin variation emoji did not contain a baseId');
@@ -236,8 +243,11 @@ describe('EmojiUtils', () => {
 			const e = emojis[0];
 			checkFields(e, emoji, emojiFields);
 
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			checkFields(e.representation, emoji.representation, ['imagePath', 'height', 'width']);
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(e.skinVariations && e.skinVariations.length).toEqual(1);
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			checkFields(e.skinVariations && e.skinVariations[0], emoji.skinVariations[0], [
 				'imagePath',
 				'height',
@@ -269,6 +279,7 @@ describe('EmojiUtils', () => {
 			const emojiResponse = denormaliseEmojiServiceResponse({
 				emojis: [emoji],
 			});
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(emojiResponse.emojis[0].ascii).toEqual([':D', ':-D', '=D']);
 		});
 
@@ -306,7 +317,9 @@ describe('EmojiUtils', () => {
 			expect(emojis.length).toEqual(1);
 			const e = emojis[0];
 
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(e.createdDate).toEqual(expectedDate);
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(e.creatorUserId).toEqual(expectedUserId);
 		});
 	});
@@ -342,8 +355,11 @@ describe('EmojiUtils', () => {
 		expect(emojis.length).toEqual(1);
 		const e = emojis[0];
 
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		expect(e.createdDate === undefined).toEqual(true);
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		expect(e.creatorUserId === undefined).toEqual(true);
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		expect(e.name).toEqual(expectedName);
 	});
 
@@ -390,6 +406,7 @@ describe('EmojiUtils', () => {
 			});
 
 			const convertedEmoji = emojiResponse.emojis[0];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(convertedEmoji.altRepresentation).toEqual(undefined);
 		});
 
@@ -415,6 +432,7 @@ describe('EmojiUtils', () => {
 			});
 
 			const convertedEmoji = emojiResponse.emojis[0];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(convertedEmoji.altRepresentation).toEqual(undefined);
 		});
 
@@ -446,6 +464,7 @@ describe('EmojiUtils', () => {
 			});
 
 			const convertedEmoji = emojiResponse.emojis[0];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(convertedEmoji.altRepresentation).toEqual({
 				imagePath: 'https://something/something3.png',
 				height: 128,
@@ -568,11 +587,13 @@ describe('emojiRequest', () => {
 
 			await emojiRequest(provider);
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(mockRequestService.mock.calls[0][0]).toEqual({
 				url: 'https://emoji.example.com/',
 				securityProvider,
 				refreshedSecurityProvider,
 			});
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(mockRequestService.mock.calls[0][0]).not.toHaveProperty('getRatio');
 		});
 	});
@@ -581,6 +602,7 @@ describe('emojiRequest', () => {
 		it('only requests the altScale when getRatio reports a standard display', async () => {
 			await emojiRequest({ url: 'https://emoji.example.com/', getRatio: () => 1 });
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(mockRequestService.mock.calls[0][1]).toEqual({
 				queryParams: { altScale: 'XXXHDPI', preferredRepresentation: 'IMAGE' },
 			});
@@ -589,6 +611,7 @@ describe('emojiRequest', () => {
 		it('requests the high resolution scale when getRatio reports a retina display', async () => {
 			await emojiRequest({ url: 'https://emoji.example.com/', getRatio: () => 2 });
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(mockRequestService.mock.calls[0][1]).toEqual({
 				queryParams: {
 					scale: 'XXXHDPI',
@@ -603,6 +626,7 @@ describe('emojiRequest', () => {
 
 			await emojiRequest({ url: 'https://emoji.example.com/' });
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(mockRequestService.mock.calls[0][1]).toEqual({
 				queryParams: {
 					scale: 'XXXHDPI',
@@ -617,6 +641,7 @@ describe('emojiRequest', () => {
 
 			await emojiRequest({ url: 'https://emoji.example.com/' });
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(mockRequestService.mock.calls[0][1]).toEqual({
 				queryParams: { altScale: 'XXXHDPI', preferredRepresentation: 'IMAGE' },
 			});
@@ -627,6 +652,7 @@ describe('emojiRequest', () => {
 
 			await emojiRequest({ url: 'https://emoji.example.com/', getRatio: () => 1 });
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(mockRequestService.mock.calls[0][1]?.queryParams).not.toHaveProperty('scale');
 		});
 	});
@@ -638,6 +664,7 @@ describe('emojiRequest', () => {
 				{ queryParams: { maxVersion: 2 } },
 			);
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(mockRequestService.mock.calls[0][1]?.queryParams).toEqual({
 				scale: 'XXXHDPI',
 				altScale: 'XXXHDPI',
@@ -652,6 +679,7 @@ describe('emojiRequest', () => {
 				{ queryParams: { scale: 'MDPI', altScale: 'XHDPI' } },
 			);
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(mockRequestService.mock.calls[0][1]?.queryParams).toEqual({
 				scale: 'MDPI',
 				altScale: 'XHDPI',
@@ -665,6 +693,7 @@ describe('emojiRequest', () => {
 				{ queryParams: { preferredRepresentation: 'SPRITE' } },
 			);
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(mockRequestService.mock.calls[0][1]?.queryParams).toEqual({
 				altScale: 'XXXHDPI',
 				preferredRepresentation: 'IMAGE',
@@ -679,6 +708,7 @@ describe('emojiRequest', () => {
 				{ path: 'site', requestInit, ignoreResponsePayload: true },
 			);
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(mockRequestService.mock.calls[0][1]).toEqual({
 				path: 'site',
 				requestInit,
@@ -1190,7 +1220,9 @@ describe('denormaliseSkinEmoji', () => {
 			buildEmoji([buildSkin('1f44d-1f3fb', { representation: buildSpriteRepresentation(72) })]),
 		);
 
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		expect(skin.representation).toBeUndefined();
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		expect(skin.id).toBe('1f44d-1f3fb');
 	});
 
@@ -1204,6 +1236,7 @@ describe('denormaliseSkinEmoji', () => {
 			{ mediaApiToken },
 		);
 
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		expect(skin.representation).toEqual({
 			mediaPath: `${mediaUrl}file/skin/image`,
 			height: 32,
@@ -1226,6 +1259,7 @@ describe('denormaliseSkinEmoji', () => {
 			]),
 		);
 
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		expect(skin.altRepresentation).toEqual({
 			imagePath: 'https://example.com/1f44d-1f3fb-large.png',
 			height: 128,
@@ -1239,7 +1273,9 @@ describe('denormaliseSkinEmoji', () => {
 			buildEmoji([buildSkin('1f44d-1f3fb'), buildSkin('1f44d-1f3fc', { altRepresentations: {} })]),
 		);
 
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		expect(withoutAlt.altRepresentation).toBeUndefined();
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		expect(withEmptyAlt.altRepresentation).toBeUndefined();
 		expect(withEmptyAlt).not.toHaveProperty('altRepresentations');
 	});
@@ -1383,6 +1419,7 @@ describe('denormaliseEmojiServiceResponse', () => {
 				meta: { spriteSheets: { [spriteRef]: spriteSheet } },
 			});
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(emojis[0].representation).toEqual({
 				sprite: spriteSheet,
 				x: 216,
@@ -1401,7 +1438,9 @@ describe('denormaliseEmojiServiceResponse', () => {
 			});
 
 			expect(emojis).toHaveLength(1);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(emojis[0].id).toBe('grin');
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(emojis[0].representation).toBeUndefined();
 		});
 
@@ -1416,11 +1455,13 @@ describe('denormaliseEmojiServiceResponse', () => {
 				meta: { mediaApiToken },
 			});
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(emojis[0].representation).toEqual({
 				mediaPath: `${mediaUrl}file/media/image`,
 				height: 48,
 				width: 48,
 			});
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(emojis[1].representation).toEqual({
 				imagePath: 'https://example.com/plain.png',
 				height: 64,
@@ -1451,6 +1492,7 @@ describe('denormaliseEmojiServiceResponse', () => {
 				meta: { mediaApiToken },
 			});
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(emojis[0].altRepresentation).toEqual({
 				mediaPath: `${mediaUrl}file/a/large`,
 				height: 128,
@@ -1464,6 +1506,7 @@ describe('denormaliseEmojiServiceResponse', () => {
 		it('is an empty list when the service emoji has none', () => {
 			const { emojis } = denormaliseEmojiServiceResponse({ emojis: [buildImageEmoji('a')] });
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(emojis[0].skinVariations).toEqual([]);
 		});
 
@@ -1485,6 +1528,7 @@ describe('denormaliseEmojiServiceResponse', () => {
 				meta: { spriteSheets: { [spriteRef]: spriteSheet } },
 			});
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(emojis[0].skinVariations).toEqual([
 				expect.objectContaining({
 					id: 'thumbsup-2',

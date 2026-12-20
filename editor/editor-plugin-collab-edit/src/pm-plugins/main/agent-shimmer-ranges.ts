@@ -133,6 +133,7 @@ const deriveAgentShimmerRanges = (
 		const mapToFinalDoc = (pos: number, stepIndex: number, bias: number): number => {
 			let p = pos;
 			for (let j = stepIndex + 1; j < steps.length; j++) {
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 				p = steps[j].getMap().map(p, bias);
 			}
 			return p;
@@ -154,6 +155,7 @@ const deriveAgentShimmerRanges = (
 			}
 			// Mark-only steps have an empty StepMap, so the getMap().forEach below never fires for them.
 			// Derive their range from step.from/.to instead so formatting-only agent edits still shimmer.
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			const markRange = getMarkStepRange(steps[index]);
 			if (markRange) {
 				const beforeDocForMark = tr.docs[index] ?? tr.before;

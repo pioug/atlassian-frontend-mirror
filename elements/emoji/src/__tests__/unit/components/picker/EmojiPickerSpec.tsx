@@ -203,6 +203,7 @@ describe('<EmojiPicker />', () => {
 
 			const visibleEmojis = emojis.map(getEmojiFromButton);
 			expect(visibleEmojis).not.toHaveLength(0);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(visibleEmojis[0].category).toEqual('ATLASSIAN');
 		});
 
@@ -227,6 +228,7 @@ describe('<EmojiPicker />', () => {
 
 			for (let i = 0; i < categorySelectorButtons.length; i++) {
 				const button = categorySelectorButtons[i];
+				// @ts-expect-error - TS2538 - Value may be undefined.
 				const messageKey = CategoryDescriptionMapNew[expectedCategories[i]].name;
 				expect(isMessagesKey(messageKey)).toBeTruthy();
 				if (isMessagesKey(messageKey)) {
@@ -279,6 +281,7 @@ describe('<EmojiPicker />', () => {
 
 			const emojis = await helper.emojisVisible(list);
 			const hoverButton = emojis[0];
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			await userEvent.hover(hoverButton);
 
 			await helper.findEmojiPreview();
@@ -344,7 +347,9 @@ describe('<EmojiPicker />', () => {
 
 			const emojis = await helper.emojisVisible(list);
 			const hoverButton = emojis[0];
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			const hoveredEmoji = getEmojiFromButton(hoverButton);
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			await userEvent.hover(hoverButton);
 
 			const footer = await helper.findEmojiPreview();
@@ -367,8 +372,10 @@ describe('<EmojiPicker />', () => {
 
 				const emojis = await helper.emojisVisible(list);
 				const hoverButton = emojis[0];
+				// @ts-expect-error - TS18048 - Value may be undefined.
 				const hoveredEmojiLabel = hoverButton.getAttribute('aria-label') as string;
 				expect(hoveredEmojiLabel).toBeTruthy();
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				await userEvent.hover(hoverButton);
 
 				const footer = await helper.findEmojiPreview();
@@ -399,8 +406,10 @@ describe('<EmojiPicker />', () => {
 
 				const emojis = await helper.emojisVisible(list);
 				const hoverButton = emojis[0];
+				// @ts-expect-error - TS18048 - Value may be undefined.
 				const hoveredEmojiLabel = hoverButton.getAttribute('aria-label') as string;
 				expect(hoveredEmojiLabel).toBeTruthy();
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				await userEvent.hover(hoverButton);
 
 				const footer = await helper.findEmojiPreview();
@@ -409,6 +418,7 @@ describe('<EmojiPicker />', () => {
 					hoveredEmojiLabel,
 				);
 
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				await userEvent.unhover(hoverButton);
 
 				expect(
@@ -615,7 +625,9 @@ describe('<EmojiPicker />', () => {
 			const list = getUpdatedList();
 			const emojis = await helper.emojisVisible(list);
 			const hoverButton = emojis[clickOffset];
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			const clickedEmoji = getEmojiFromButton(hoverButton);
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			await userEvent.click(hoverButton);
 
 			await waitFor(() => expect(selection).toBeDefined());
@@ -672,7 +684,9 @@ describe('<EmojiPicker />', () => {
 
 			const emojis = await helper.emojisVisible(list);
 			const hoverButton = emojis[clickOffset];
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			const clickedEmoji = getEmojiFromButton(hoverButton);
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			await userEvent.click(hoverButton);
 
 			await waitFor(() => expect(failureOccurred).toBe(true));
@@ -705,7 +719,9 @@ describe('<EmojiPicker />', () => {
 
 			const emojis = await helper.emojisVisible(list);
 			const hoverButton = emojis[clickOffset];
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			const clickedEmoji = getEmojiFromButton(hoverButton);
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			await userEvent.click(hoverButton);
 
 			await waitFor(() => expect(selection).toBeDefined());
@@ -876,6 +892,7 @@ describe('<EmojiPicker />', () => {
 			passGate('platform_ally_emoji_fixes_various');
 			await helper.setupPicker();
 			const emojis = await helper.emojisVisible(getUpdatedList());
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			await userEvent.hover(emojis[0]);
 
 			const trigger = screen.getByRole('button', {
@@ -898,6 +915,7 @@ describe('<EmojiPicker />', () => {
 			await helper.setupPicker({ emojiProvider }, undefined, onEvent);
 			const list = getUpdatedList();
 			const emojis = await helper.emojisVisible(list);
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			await userEvent.hover(emojis[0]);
 			await userEvent.click(
 				screen.getByRole('button', {
@@ -907,6 +925,7 @@ describe('<EmojiPicker />', () => {
 
 			const toneGroup = screen.getByRole('radiogroup');
 			const selectedHand = raisedHandEmoji.skinVariations![0];
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			await userEvent.click(within(toneGroup).getByLabelText(changeEmojiLabel(selectedHand)));
 
 			const trigger = screen.getByRole('button', {
@@ -914,10 +933,12 @@ describe('<EmojiPicker />', () => {
 			});
 			expect(trigger).toHaveFocus();
 			expect(trigger).toHaveAttribute('aria-expanded', 'false');
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			expect(within(trigger).getByTestId(`sprite-emoji-${selectedHand.shortName}`)).toBeVisible();
 			expect(provider.getSelectedTone()).toBe(1);
 			expect(localStorage.setItem).toHaveBeenCalledWith(selectedToneStorageKey, '1');
 			expect(
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				await within(list).findByRole('button', { name: changeEmojiLabel(selectedHand) }),
 			).toBeVisible();
 			expect(onEvent).not.toHaveBeenCalledWith(
@@ -933,6 +954,7 @@ describe('<EmojiPicker />', () => {
 			const emojis = await helper.emojisVisible(list);
 
 			const hoverButton = emojis[0];
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			await userEvent.hover(hoverButton);
 
 			const emojiActions = screen.getByTestId('emoji-actions');
@@ -961,6 +983,7 @@ describe('<EmojiPicker />', () => {
 			const emojis = await helper.emojisVisible(list);
 
 			const hoverButton = emojis[0];
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			await userEvent.hover(hoverButton);
 
 			const preview = screen.getByTestId('emoji-actions');
@@ -983,6 +1006,7 @@ describe('<EmojiPicker />', () => {
 			);
 
 			const toneButton = toneSelectors[0];
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			await userEvent.click(toneButton);
 
 			expect(onEvent).toHaveBeenCalledWith(
@@ -1002,6 +1026,7 @@ describe('<EmojiPicker />', () => {
 			const emojis = await helper.emojisVisible(list);
 
 			const hoverButton = emojis[0];
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			await userEvent.hover(hoverButton);
 
 			const preview = screen.getByTestId('emoji-actions');
@@ -1045,6 +1070,7 @@ describe('<EmojiPicker />', () => {
 			const handEmoji = helper.findEmoji(list)[hoverOffset];
 			expect(handEmoji).toHaveAttribute(
 				'aria-label',
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				changeEmojiLabel(raisedHandEmoji.skinVariations![0]),
 			);
 		});
@@ -1072,6 +1098,7 @@ describe('<EmojiPicker />', () => {
 			const handEmoji1 = await findToneEmojiInNewPicker();
 			expect(handEmoji1).toHaveAttribute(
 				'aria-label',
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				changeEmojiLabel(raisedHandEmoji.skinVariations![1]),
 			);
 			unmount!();
@@ -1080,6 +1107,7 @@ describe('<EmojiPicker />', () => {
 			const handEmoji2 = await findToneEmojiInNewPicker();
 			expect(handEmoji2).toHaveAttribute(
 				'aria-label',
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				changeEmojiLabel(raisedHandEmoji.skinVariations![1]),
 			);
 		});
@@ -1225,6 +1253,7 @@ describe('<EmojiPicker />', () => {
 
 			const searchbox = await screen.findByRole('searchbox');
 			const tab = screen.getAllByRole('tab')[0];
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			tab.focus();
 			expect(tab).toHaveFocus();
 

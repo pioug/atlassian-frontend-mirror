@@ -18,7 +18,9 @@ const filterCellsInRow =
 		const cells = getCellsInRow(rowIndex)(tr.selection);
 		if (cells) {
 			for (let j = cells.length - 1; j >= 0; j--) {
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				if (predicate(cells[j], tr)) {
+					// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 					foundCells.push(cells[j]);
 				}
 			}
@@ -54,6 +56,7 @@ export const cloneRowAt =
 					// We'll increment its span below.
 					if (cell.attrs.rowspan === 1) {
 						rowWidth += cell.attrs.colspan;
+						// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 						const node = tableNodes[cell.type.spec.tableRole].createAndFill(
 							cell.attrs,
 							[],
@@ -86,6 +89,7 @@ export const cloneRowAt =
 					}
 				}
 
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				return safeInsert(tableNodes.row.create(cloneRow.attrs, cells), rowPos)(tr);
 			}
 		}

@@ -31,9 +31,11 @@ export const getPickerDetails = (
 		parent?.displayTitle ||
 		parent?.title ||
 		(suffix && column.title.endsWith(suffix) ? column.title.slice(0, -suffix.length) : undefined);
+	// @ts-expect-error - TS2532 - Value may be undefined.
 	const location = sources.some(({ id }) => id !== sources[0].id)
 		? formatMessage(messages.multiple)
 		: formatMessage(parentTitle ? messages.nestedLocation : messages.directLocation, {
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				objectType: isolateName(sources[0].name),
 				reference: parentTitle && isolateName(parentTitle),
 				attribute: isolateName(attribute),

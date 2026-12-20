@@ -87,6 +87,7 @@ describe('File Chooser', () => {
 	it('omits drag highlighting and does not deliver files while dropping is disabled', () => {
 		const onChange = jest.fn();
 		render(<FileChooser label="drop a file" isDropDisabled onChange={onChange} />);
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		const config = jest.mocked(dropTargetForExternal).mock.calls[0][0];
 		type DropPayload = Parameters<NonNullable<typeof config.onDrop>>[0];
 		const payload = { source: {} } as DropPayload;
@@ -130,6 +131,7 @@ describe('File Chooser', () => {
 		const dropConfig = jest.mocked(dropTargetForExternal).mock.calls[0]?.[0];
 		expect(dropConfig).toBeDefined();
 
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		type DropPayload = Parameters<NonNullable<typeof dropConfig.onDrop>>[0];
 		const dropPayload = {
 			source: {} as DropPayload['source'],
@@ -307,6 +309,7 @@ describe('File Chooser', () => {
 		const onChange = jest.fn();
 		render(<FileChooser label="drop a file" onChange={onChange} />);
 		const dropzone = screen.getByRole('region', { name: 'drop a file' });
+		// @ts-expect-error - TS2488 - Value may be undefined.
 		const [target] = jest.mocked(dropTargetForExternal).mock.calls[0];
 		type DropPayload = Parameters<NonNullable<typeof target.onDrop>>[0];
 		const drop = { source: {} } as DropPayload;

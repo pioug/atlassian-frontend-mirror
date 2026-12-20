@@ -139,6 +139,7 @@ export const reduceResizeFrameRateSamples = (frameRateSamples: number[]): number
 			}
 		}, 0);
 		const averageFrameRate = Math.round(frameRateSum / (frameRateSamples.length - 1));
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		return [frameRateSamples[0], averageFrameRate];
 	} else {
 		return frameRateSamples;

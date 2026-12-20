@@ -49,6 +49,7 @@ export const getCellMenuComponents = ({ api }: TableMenuComponentsParams): Regis
 			{
 				type: CELL_MENU.type,
 				key: CELL_MENU.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: CELL_MENU_RANK[CELL_ACTION_SECTION.key],
 			},
 		],
@@ -61,8 +62,10 @@ export const getCellMenuComponents = ({ api }: TableMenuComponentsParams): Regis
 		key: VERTICAL_ALIGN_MENU.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: CELL_ACTION_SECTION.type,
 				key: CELL_ACTION_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: CELL_ACTION_SECTION_RANK[VERTICAL_ALIGN_MENU.key],
 			},
 		],
@@ -77,6 +80,7 @@ export const getCellMenuComponents = ({ api }: TableMenuComponentsParams): Regis
 			{
 				type: VERTICAL_ALIGN_MENU.type,
 				key: VERTICAL_ALIGN_MENU.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: VERTICAL_ALIGN_MENU_RANK[VERTICAL_ALIGN_MENU_SECTION.key],
 			},
 		],
@@ -89,8 +93,10 @@ export const getCellMenuComponents = ({ api }: TableMenuComponentsParams): Regis
 		key: VERTICAL_ALIGN_TOP_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: VERTICAL_ALIGN_MENU_SECTION.type,
 				key: VERTICAL_ALIGN_MENU_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: VERTICAL_ALIGN_MENU_SECTION_RANK[VERTICAL_ALIGN_TOP_ITEM.key],
 			},
 		],
@@ -108,8 +114,10 @@ export const getCellMenuComponents = ({ api }: TableMenuComponentsParams): Regis
 		key: VERTICAL_ALIGN_MIDDLE_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: VERTICAL_ALIGN_MENU_SECTION.type,
 				key: VERTICAL_ALIGN_MENU_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: VERTICAL_ALIGN_MENU_SECTION_RANK[VERTICAL_ALIGN_MIDDLE_ITEM.key],
 			},
 		],
@@ -127,8 +135,10 @@ export const getCellMenuComponents = ({ api }: TableMenuComponentsParams): Regis
 		key: VERTICAL_ALIGN_BOTTOM_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: VERTICAL_ALIGN_MENU_SECTION.type,
 				key: VERTICAL_ALIGN_MENU_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: VERTICAL_ALIGN_MENU_SECTION_RANK[VERTICAL_ALIGN_BOTTOM_ITEM.key],
 			},
 		],
@@ -151,6 +161,7 @@ export const getCellMenuComponents = ({ api }: TableMenuComponentsParams): Regis
 			{
 				type: CELL_MENU.type,
 				key: CELL_MENU.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: CELL_MENU_RANK[CELL_ADD_SECTION.key],
 			},
 		],
@@ -163,8 +174,10 @@ export const getCellMenuComponents = ({ api }: TableMenuComponentsParams): Regis
 		key: MERGE_CELLS_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: CELL_ADD_SECTION.type,
 				key: CELL_ADD_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: CELL_ADD_SECTION_RANK[MERGE_CELLS_ITEM.key],
 			},
 		],
@@ -175,8 +188,10 @@ export const getCellMenuComponents = ({ api }: TableMenuComponentsParams): Regis
 		key: SPLIT_CELL_ITEM.key,
 		parents: [
 			{
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				type: CELL_ADD_SECTION.type,
 				key: CELL_ADD_SECTION.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: CELL_ADD_SECTION_RANK[SPLIT_CELL_ITEM.key],
 			},
 		],
@@ -191,6 +206,7 @@ export const getCellMenuComponents = ({ api }: TableMenuComponentsParams): Regis
 			{
 				type: CELL_MENU.type,
 				key: CELL_MENU.key,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				rank: CELL_MENU_RANK[CELL_DANGER_SECTION.key],
 			},
 		],

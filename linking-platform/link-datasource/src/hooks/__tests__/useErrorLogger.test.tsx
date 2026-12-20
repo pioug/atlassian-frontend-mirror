@@ -35,6 +35,7 @@ describe('useErrorLogger', () => {
 	const setup = (loggerProps?: UseErrorLoggerProps) => {
 		const { result, rerender } = renderHook(
 			() => {
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				return useErrorLogger(loggerProps ?? { datasourceId: mockDatasourceId });
 			},
 			{ wrapper },

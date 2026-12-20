@@ -64,6 +64,7 @@ export default function getMediaSingleNodeView(
 
 	if (attrs.href) {
 		const href = attrs.href.replace(WRAPPING_QUOTES_REGEX, '$1');
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		mediaMarks.push(link.create({ href }));
 	}
 
@@ -74,6 +75,7 @@ export default function getMediaSingleNodeView(
 	}
 
 	if (filename.match(LINK_TEXT_REGEXP)) {
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const externalMediaNode = media.createChecked(
 			{
 				type: 'external',
@@ -84,6 +86,7 @@ export default function getMediaSingleNodeView(
 			mediaMarks,
 		);
 
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		return mediaSingle.createChecked(mediaSingleAttrs, externalMediaNode);
 	} else {
 		// try to look up media ID from conversion context
@@ -91,6 +94,7 @@ export default function getMediaSingleNodeView(
 		// try to look up collection from media context
 		const collection =
 			context.hydration && context.hydration.media && context.hydration.media.targetCollectionId;
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		const mediaNode = media.createChecked(
 			{
 				id,
@@ -102,6 +106,7 @@ export default function getMediaSingleNodeView(
 			mediaMarks,
 		);
 
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		return mediaSingle.createChecked(mediaSingleAttrs, mediaNode);
 	}
 }

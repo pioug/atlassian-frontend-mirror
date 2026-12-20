@@ -80,6 +80,7 @@ describe('editor table cell background colour selectors', () => {
 			Array.from(rule.matchAll(/var\((--[a-z-]+)\)/gu), ([, name]) => name),
 		);
 
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		expect(referenced.filter((name) => !defined.includes(name))).toEqual([]);
 	});
 });

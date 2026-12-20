@@ -245,6 +245,7 @@ export function applyTextMarksToSlice(
 					// remove all marks from pasted slice when applying code mark
 					// and exclude all marks that are not allowed to be pasted
 					...((node.marks &&
+						// @ts-expect-error TS18048: indexed values may be undefined with noUncheckedIndexedAccess.
 						!codeMark.isInSet(marks) &&
 						node.marks.filter((mark) => allowedMarksToPaste.includes(mark.type))) ||
 						[]),
@@ -324,8 +325,10 @@ export function isSelectionInsidePanel(selection: Selection): PMNode | null {
 
 	// When the experiment is on, also match panel_c1 (table-in-panel variant).
 	const panelPosition = expValEquals('platform_editor_nest_table_in_panel', 'isEnabled', true)
-		? findParentNodeOfType([panel, panel_c1].filter(Boolean))(selection)
-		: findParentNodeOfType(panel)(selection);
+		? // @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
+			findParentNodeOfType([panel, panel_c1].filter(Boolean))(selection)
+		: // @ts-expect-error TS2345: indexed values may be undefined with noUncheckedIndexedAccess.
+			findParentNodeOfType(panel)(selection);
 
 	if (panelPosition) {
 		return panelPosition.node;
@@ -400,6 +403,7 @@ export const transformUnsupportedBlockCardToInline = (
 			node.type === blockCard &&
 			!isBlockCardSupported(state, frag, cardOptions?.allowBlockCards ?? false)
 		) {
+			// @ts-expect-error TS18048: indexed values may be undefined with noUncheckedIndexedAccess.
 			children.push(inlineCard.createChecked(node.attrs, node.content, node.marks));
 		} else {
 			children.push(node);

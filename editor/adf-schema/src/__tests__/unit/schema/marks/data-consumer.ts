@@ -37,6 +37,7 @@ describe(`${packageName}/schema data-consumer mark`, () => {
 
 	it('serializes to the correct HTML', () => {
 		const node = schema.text('foo', [
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			schema.marks.dataConsumer.create({
 				sources: [firstSourceId, secondSourceId],
 			}),
@@ -55,7 +56,9 @@ describe(`${packageName}/schema data-consumer mark`, () => {
 		const dataConsumerNode = doc.firstChild!;
 
 		expect(dataConsumerNode.marks).toHaveLength(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dataConsumerNode.marks[0].type.name).toBe('dataConsumer');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(dataConsumerNode.marks[0].attrs).toEqual({
 			sources: [firstSourceId, secondSourceId],
 		});

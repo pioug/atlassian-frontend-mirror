@@ -894,16 +894,23 @@ const scenarios: Scenario[] = [
 
 			// 11) Layout: whole rewrite of the "Cons" → "Trade-offs" column.
 			replaceBlock(11, [
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				schema.nodes.layoutSection.createChecked(null, [
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					schema.nodes.layoutColumn.createChecked({ width: 50 }, [
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.heading.createChecked({ level: 4 }, schema.text('Pros')),
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.paragraph.createChecked(
 							null,
 							schema.text('Faster reads and far less request-time fan-out across products.'),
 						),
 					]),
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					schema.nodes.layoutColumn.createChecked({ width: 50 }, [
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.heading.createChecked({ level: 4 }, schema.text('Trade-offs')),
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.paragraph.createChecked(
 							null,
 							schema.text(
@@ -916,8 +923,10 @@ const scenarios: Scenario[] = [
 
 			// 10) Quote: inline word change + a NEW quote appended right after it.
 			replaceBlock(10, [
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				schema.nodes.blockquote.createChecked(
 					null,
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					schema.nodes.paragraph.createChecked(
 						null,
 						schema.text(
@@ -925,8 +934,10 @@ const scenarios: Scenario[] = [
 						),
 					),
 				),
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				schema.nodes.blockquote.createChecked(
 					null,
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					schema.nodes.paragraph.createChecked(
 						null,
 						schema.text('Ship the boring, reliable version first.'),
@@ -936,6 +947,7 @@ const scenarios: Scenario[] = [
 
 			// 9) Code block: whole rewrite.
 			replaceBlock(9, [
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				schema.nodes.codeBlock.createChecked(
 					{ language: 'ts' },
 					schema.text(
@@ -946,8 +958,10 @@ const scenarios: Scenario[] = [
 
 			// 8) Panel: sentence-level rewrite (second sentence).
 			replaceBlock(8, [
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				schema.nodes.panel.createChecked(
 					{ panelType: PanelType.INFO },
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					schema.nodes.paragraph.createChecked(
 						null,
 						schema.text(
@@ -959,42 +973,62 @@ const scenarios: Scenario[] = [
 
 			// 7) Table: an inline cell change, a sentence cell change, and a NEW row.
 			replaceBlock(7, [
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				schema.nodes.table.createChecked(null, [
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					schema.nodes.tableRow.createChecked(null, [
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.tableHeader.createChecked(
 							null,
+							// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 							schema.nodes.paragraph.createChecked(null, schema.text('Metric')),
 						),
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.tableHeader.createChecked(
 							null,
+							// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 							schema.nodes.paragraph.createChecked(null, schema.text('Today')),
 						),
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.tableHeader.createChecked(
 							null,
+							// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 							schema.nodes.paragraph.createChecked(null, schema.text('Target')),
 						),
 					]),
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					schema.nodes.tableRow.createChecked(null, [
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.tableCell.createChecked(
 							null,
+							// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 							schema.nodes.paragraph.createChecked(null, schema.text('p95 latency')),
 						),
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.tableCell.createChecked(
 							null,
+							// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 							schema.nodes.paragraph.createChecked(null, schema.text('1200ms')),
 						),
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.tableCell.createChecked(
 							null,
+							// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 							schema.nodes.paragraph.createChecked(null, schema.text('under 250ms')),
 						),
 					]),
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					schema.nodes.tableRow.createChecked(null, [
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.tableCell.createChecked(
 							null,
+							// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 							schema.nodes.paragraph.createChecked(null, schema.text('Read amplification')),
 						),
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.tableCell.createChecked(
 							null,
+							// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 							schema.nodes.paragraph.createChecked(
 								null,
 								schema.text(
@@ -1002,22 +1036,31 @@ const scenarios: Scenario[] = [
 								),
 							),
 						),
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.tableCell.createChecked(
 							null,
+							// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 							schema.nodes.paragraph.createChecked(null, schema.text('One read')),
 						),
 					]),
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					schema.nodes.tableRow.createChecked(null, [
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.tableCell.createChecked(
 							null,
+							// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 							schema.nodes.paragraph.createChecked(null, schema.text('Write volume')),
 						),
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.tableCell.createChecked(
 							null,
+							// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 							schema.nodes.paragraph.createChecked(null, schema.text('1x')),
 						),
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.tableCell.createChecked(
 							null,
+							// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 							schema.nodes.paragraph.createChecked(null, schema.text('2x during migration')),
 						),
 					]),
@@ -1026,16 +1069,21 @@ const scenarios: Scenario[] = [
 
 			// 6) List: inline change, a sentence change, a removed item, and a NEW item.
 			replaceBlock(6, [
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				schema.nodes.bulletList.createChecked(null, [
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					schema.nodes.listItem.createChecked(
 						null,
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.paragraph.createChecked(
 							null,
 							schema.text('Introduce a single denormalised activity store.'),
 						),
 					),
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					schema.nodes.listItem.createChecked(
 						null,
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.paragraph.createChecked(
 							null,
 							schema.text(
@@ -1043,15 +1091,19 @@ const scenarios: Scenario[] = [
 							),
 						),
 					),
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					schema.nodes.listItem.createChecked(
 						null,
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.paragraph.createChecked(
 							null,
 							schema.text('Keep the old read path behind a flag during migration.'),
 						),
 					),
+					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					schema.nodes.listItem.createChecked(
 						null,
+						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 						schema.nodes.paragraph.createChecked(
 							null,
 							schema.text('Backfill historical events in batches during off-peak hours.'),
@@ -1061,6 +1113,7 @@ const scenarios: Scenario[] = [
 			]);
 
 			// 5) H2 "Proposed change" → "The plan" (whole rewrite).
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			replaceBlock(5, [schema.nodes.heading.createChecked({ level: 2 }, schema.text('The plan'))]);
 
 			// 4) Remove the abandoned-approach paragraph entirely (empty replacement).
@@ -1068,6 +1121,7 @@ const scenarios: Scenario[] = [
 
 			// 3) Paragraph: inline change ("latency" → "slowness").
 			replaceBlock(3, [
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				schema.nodes.paragraph.createChecked(
 					null,
 					schema.text(
@@ -1078,12 +1132,14 @@ const scenarios: Scenario[] = [
 
 			// 2) Paragraph: sentence-level rewrite (middle sentence) + a NEW paragraph after it.
 			replaceBlock(2, [
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				schema.nodes.paragraph.createChecked(
 					null,
 					schema.text(
 						'The activity feed aggregates events from every product a user has access to. Today the feed reads from each product store on demand, and the number of stores keeps growing as we add products. This works but is slow when a user belongs to many workspaces.',
 					),
 				),
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				schema.nodes.paragraph.createChecked(
 					null,
 					schema.text(
@@ -1094,7 +1150,9 @@ const scenarios: Scenario[] = [
 
 			// 1) H2 "Background and current state" → "Why the feed is slow today" + NEW H3 "Scope".
 			replaceBlock(1, [
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				schema.nodes.heading.createChecked({ level: 2 }, schema.text('Why the feed is slow today')),
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				schema.nodes.heading.createChecked({ level: 3 }, schema.text('Scope')),
 			]);
 
@@ -1372,8 +1430,10 @@ function buildMergedDocsAndSteps(
 		//   - a horizontal rule separator (skipped for the first scenario), and
 		//   - a heading with the scenario label.
 		const label = `${index + 1}. ${scenario.label}`;
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const headingNode = schema.nodes.heading.createChecked({ level: 4 }, schema.text(label));
 		const anchors: PMNode[] =
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			index === 0 ? [headingNode] : [schema.nodes.rule.createChecked(), headingNode];
 		beforeBlocks.push(...anchors, ...scenarioBefore);
 		afterBlocks.push(...anchors, ...scenarioAfter);
@@ -1386,6 +1446,7 @@ function buildMergedDocsAndSteps(
 		});
 	});
 
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	const originalDoc = schema.nodes.doc.createChecked(null, beforeBlocks);
 
 	// Apply each scenario's steps against a running working doc, tracking a running position

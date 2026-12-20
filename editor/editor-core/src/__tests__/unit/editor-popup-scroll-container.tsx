@@ -71,7 +71,9 @@ describe.each([false, true])('popup scroll container with experiment enabled: %s
 			// Mount the real editor: no manual rerender or callback-ref state update is needed.
 			// Factories can also be called before the editor view exists.
 			expect(callsWithEditorView).toHaveLength(1);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(callsWithEditorView[0][0].containerElement).toBe(scrollContainer);
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(callsWithEditorView[0][0].popupsScrollableElement).toBe(
 				enabled ? scrollContainer : undefined,
 			);

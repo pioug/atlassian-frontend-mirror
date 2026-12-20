@@ -18,6 +18,7 @@ export const getActiveAlignment = (state: EditorState): AlignmentState | undefin
 		return marks.every((mark) => mark === marks[0]) ? (marks[0] as AlignmentState) : 'start';
 	}
 
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	const node = findParentNodeOfType([state.schema.nodes.paragraph, state.schema.nodes.heading])(
 		state.selection,
 	);

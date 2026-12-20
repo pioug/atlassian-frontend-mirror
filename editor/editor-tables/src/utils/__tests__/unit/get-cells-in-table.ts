@@ -24,11 +24,17 @@ describe('getCellsInTable', () => {
 			expect(cell.node.textContent).toEqual(`${i + 1}`);
 			expect(typeof cell.pos).toEqual('number');
 		});
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(cells[0].pos).toEqual(2);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(cells[1].pos).toEqual(7);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(cells[2].pos).toEqual(12);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(cells[3].pos).toEqual(19);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(cells[4].pos).toEqual(24);
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(cells[5].pos).toEqual(29);
 	});
 });

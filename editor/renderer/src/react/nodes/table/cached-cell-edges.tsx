@@ -116,6 +116,7 @@ export const getTableEdgeLookup = (tableNode: PMNode): TableEdgeLookup | undefin
 			let columnIndex = 0;
 
 			for (let cellIndex = 0; cellIndex < colCount; cellIndex += 1) {
+				// @ts-expect-error - TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 				while (occupiedGrid[rowIndex][columnIndex]) {
 					columnIndex += 1;
 				}
@@ -129,6 +130,7 @@ export const getTableEdgeLookup = (tableNode: PMNode): TableEdgeLookup | undefin
 				for (let row = rowIndex; row < cellBottom; row += 1) {
 					occupiedGrid[row] = occupiedGrid[row] ?? [];
 					for (let column = cellLeft; column < cellRight; column += 1) {
+						// @ts-expect-error - TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 						occupiedGrid[row][column] = true;
 					}
 				}
@@ -155,8 +157,11 @@ export const getTableEdgeLookup = (tableNode: PMNode): TableEdgeLookup | undefin
 		for (let rowIndex = 0; rowIndex < rowCount; rowIndex += 1) {
 			const rowMasks = masks[rowIndex];
 			const rowRightCols = rightColByCell[rowIndex];
+			// @ts-expect-error - TS18048: noUncheckedIndexedAccess may make this indexed value undefined.
 			for (let cellIndex = 0; cellIndex < rowMasks.length; cellIndex += 1) {
+				// @ts-expect-error - TS18048/TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 				if (rowRightCols[cellIndex] >= tableWidth) {
+					// @ts-expect-error - TS18048/TS2532: noUncheckedIndexedAccess may make this indexed value undefined.
 					rowMasks[cellIndex] |= EDGE_RIGHT;
 				}
 			}

@@ -119,9 +119,13 @@ class UploaderExample extends Component<UploaderExampleProps, UploaderExampleSta
 		}
 		const file = files[0];
 		const uploadableFile: UploadableFile = {
+			// @ts-expect-error - TS2322 - Type 'File | undefined' is not assignable to type 'ChunkinatorFile'.
 			content: file,
+			// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 			name: file.name,
+			// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 			mimeType: file.type,
+			// @ts-expect-error - TS18048 - 'file' is possibly 'undefined'.
 			size: file.size,
 		};
 
@@ -148,6 +152,7 @@ class UploaderExample extends Component<UploaderExampleProps, UploaderExampleSta
 			{ traceId },
 		);
 		const deferredUploadId = deferredTouchedFiles.then(
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			(touchedFiles) => touchedFiles.data.created[0].uploadId,
 		);
 

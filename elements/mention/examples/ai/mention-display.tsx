@@ -40,6 +40,7 @@ export default function MentionDisplay({
 				resourceProvider={resourceProvider}
 				onSelection={handleSelection}
 			/>
+			{/* @ts-expect-error - TS2769 - No overload matches this call. */}
 			<MentionItem mention={mentions[0]} onSelection={handleSelection} />
 			{selectedName && <p role="status">Selected {selectedName}</p>}
 		</div>

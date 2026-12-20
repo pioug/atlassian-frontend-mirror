@@ -358,9 +358,11 @@ describe('ProfileCardDetails', () => {
 
 		it('should render only one lozenge if only one provided', async () => {
 			const { getByText } = renderComponent({
+				// @ts-expect-error - TS2322 - Type 'LozengeProps | undefined' is not assignable to type 'LozengeProps'.
 				customLozenges: [customLozenges[0]],
 			});
 
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			const childText = getTextOf(customLozenges[0].text as React.ReactElement | string);
 
 			expect(getByText(childText)).not.toBeNull();

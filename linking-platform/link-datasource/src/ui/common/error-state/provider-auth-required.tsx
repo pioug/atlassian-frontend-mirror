@@ -60,6 +60,7 @@ export const ProviderAuthRequired = ({
 
 	const onAuthRequest = async () => {
 		try {
+			// @ts-expect-error - TS18048 - Value may be undefined.
 			await outboundAuth(authInfo.url);
 			fireEvent('operational.provider.authSuccess', {
 				extensionKey,

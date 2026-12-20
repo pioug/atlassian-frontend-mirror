@@ -24,10 +24,13 @@ export function findBadColWidths(map: TableMap, colWidths: number[], table: PMNo
 	const seen: { [key: number]: boolean } = {};
 	for (let i = 0; i < map.map.length; i++) {
 		const pos = map.map[i];
+		// @ts-expect-error TS2538 (FUN-1770 migration; preserve existing behavior)
 		if (seen[pos]) {
 			continue;
 		}
+		// @ts-expect-error TS2538 (FUN-1770 migration; preserve existing behavior)
 		seen[pos] = true;
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		const node = table.nodeAt(pos) as PMNode;
 		let updated = null;
 		for (let j = 0; j < node.attrs.colspan; j++) {
@@ -40,6 +43,7 @@ export function findBadColWidths(map: TableMap, colWidths: number[], table: PMNo
 		if (updated) {
 			map.problems.unshift({
 				type: TableProblemTypes.COLWIDTH_MISMATCH,
+				// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 				pos,
 				colwidth: updated,
 			});

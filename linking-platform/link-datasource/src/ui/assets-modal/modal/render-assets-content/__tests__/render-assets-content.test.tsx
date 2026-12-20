@@ -182,8 +182,10 @@ describe('AssetsConfigModal', () => {
 				key: 'opaque',
 				title: 'liason.Membership',
 				childTitle: 'Membership',
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				referencePaths: referenceColumns[1].referencePaths?.slice(0, 1),
 			};
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			setup({ columns: [child], visibleColumnKeys: [child.key] });
 			fireEvent.click(screen.getByRole('button', { name: 'Details for Membership' }));
 			const tooltip = await screen.findByRole('tooltip');
@@ -255,6 +257,7 @@ describe('AssetsConfigModal', () => {
 					{ key: 'icon', title: 'Icon', type: 'icon' as const, sourceObjectTypes: [] },
 				];
 				setup({
+					// @ts-expect-error - TS2322 - Value may be undefined.
 					columns,
 					visibleColumnKeys: ['version'],
 					parameters: { aql: 'objectType = Pokemon' },
@@ -296,6 +299,7 @@ describe('AssetsConfigModal', () => {
 				sourceObjectTypes: [{ id: '1', name: 'Compute' }],
 				assetsAttributeType: 'objectReference',
 			};
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			setup({ columns: [trainer], visibleColumnKeys: [trainer.key] });
 			fireEvent.click(screen.getByTestId('column-picker-trigger-button'));
 			const list = within(await screen.findByRole('listbox'));
@@ -317,12 +321,14 @@ describe('AssetsConfigModal', () => {
 				columns: referenceColumns,
 				content: 'trainer.Name',
 			};
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			expect(renderAssetsReferenceAttributeHeader(headerProps)?.accessory).toBeDefined();
 			const useId = React.useId;
 			try {
 				// Older React versions omit this export. Render the header directly because the test
 				// harness also uses newer design-system components that require React 18.
 				Object.defineProperty(React, 'useId', { value: undefined, configurable: true });
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				const header = renderAssetsReferenceAttributeHeader(headerProps);
 				expect(header?.accessory).toBeUndefined();
 				expect(header?.suppressDefaultTooltip).toBe(true);

@@ -305,6 +305,7 @@ describe('TeamContainers', () => {
 		});
 		renderTeamContainers(teamId);
 
+		// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		screen.getAllByTestId('add-icon')[0].click();
 		expect(mockOnAddAContainerClick).toHaveBeenCalledTimes(1);
 	});

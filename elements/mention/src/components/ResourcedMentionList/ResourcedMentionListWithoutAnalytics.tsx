@@ -19,10 +19,13 @@ function applyPresence(mentions: MentionDescription[], presences: PresenceMap) {
 		const mention = {
 			...mentions[i],
 		};
+		// @ts-expect-error - TS2339 - TS2339: Property 'id' does not exist on type '{}'.
 		const presence = presences[mention.id];
 		if (presence) {
+			// @ts-expect-error - TS2339 - TS2339: Property 'presence' does not exist on type '{}'.
 			mention.presence = presence;
 		}
+		// @ts-expect-error - TS2345 - TS2345: Argument of type '{}' is not assignable to parameter of type 'MentionDescription'.
 		updatedMentions.push(mention);
 	}
 	return updatedMentions;
@@ -32,7 +35,9 @@ function extractPresences(mentions: MentionDescription[]) {
 	const presences: PresenceMap = {};
 	for (let i = 0; i < mentions.length; i++) {
 		const mention = mentions[i];
+		// @ts-expect-error - TS18048 - TS18048: 'mention' is possibly 'undefined'.
 		if (mention.presence) {
+			// @ts-expect-error - TS18048 - TS18048: 'mention' is possibly 'undefined'.
 			presences[mention.id] = mention.presence;
 		}
 	}

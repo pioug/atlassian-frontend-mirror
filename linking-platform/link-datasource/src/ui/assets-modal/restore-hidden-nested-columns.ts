@@ -13,6 +13,7 @@ export const restoreHiddenNestedColumns = (savedKeys: string[], directKeys: stri
 		if (!isDirectColumnKey(key)) {
 			result.push(key);
 		} else if (retainedDirectKeys.has(key)) {
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			result.push(directKeys[nextDirectIndex]);
 			nextDirectIndex++;
 		}

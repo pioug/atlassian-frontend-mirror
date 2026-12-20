@@ -111,6 +111,7 @@ describe('<CategorySelector />', () => {
 		const orderedCategories = dynamicCategories.concat(defaultCategories).sort(sortCategoriesNew);
 		const categoryButtons = await screen.getAllByRole('tab');
 		orderedCategories.forEach((categoryId, i) => {
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			const button: HTMLElement = categoryButtons[i];
 			const categoryKey = CategoryDescriptionMapNew[categoryId].name;
 			// eslint-disable-next-line
@@ -166,6 +167,7 @@ describe('<CategorySelector />', () => {
 		});
 		const categoryButtons = await screen.getAllByRole('tab');
 		const button = categoryButtons[defaultCategories.length + 1];
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		await user.click(button);
 		expect(selectedCategoryId).toEqual('CUSTOM');
 	});
@@ -208,6 +210,7 @@ describe('<CategorySelector />', () => {
 		expectTabIndexFromList(categoryButtons, 0);
 
 		// focus on first category of categories
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		categoryButtons[0].focus();
 		expect(categoryButtons[0]).toHaveFocus();
 

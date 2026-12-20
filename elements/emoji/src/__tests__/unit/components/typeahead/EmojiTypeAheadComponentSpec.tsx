@@ -30,6 +30,7 @@ describe('EmojiTypeAheadComponent', () => {
 		const { rerender, unmount } = renderWithIntl(
 			<EmojiTypeAheadComponent emojiProvider={first.provider} query=":" listLimit={4} />,
 		);
+		// @ts-expect-error - TS2488 - Value may be undefined.
 		const [listener] = first.subscribe.mock.calls[0];
 		expect(first.filter).toHaveBeenLastCalledWith(':', {
 			limit: 4,
@@ -79,6 +80,7 @@ describe('EmojiTypeAheadComponent', () => {
 				onSelection={updatedSelection}
 			/>,
 		);
+		// @ts-expect-error - TS2488 - Value may be undefined.
 		const [listener] = subscribe.mock.calls[0];
 		act(() => listener.result?.({ query, emojis: [teamWaveEmoji] }));
 
@@ -106,6 +108,7 @@ describe('EmojiTypeAheadComponent', () => {
 				onSelection={onSelection}
 			/>,
 		);
+		// @ts-expect-error - TS2488 - Value may be undefined.
 		const [listener] = subscribe.mock.calls[0];
 
 		act(() => listener.result?.({ query: 'none', emojis: [] }));
@@ -140,6 +143,7 @@ describe('EmojiTypeAheadComponent', () => {
 				createAnalyticsEvent={createAnalyticsEvent}
 			/>,
 		);
+		// @ts-expect-error - TS2488 - Value may be undefined.
 		const [listener] = subscribe.mock.calls[0];
 		act(() => listener.result?.({ query: teamWaveEmoji.shortName, emojis: [teamWaveEmoji] }));
 

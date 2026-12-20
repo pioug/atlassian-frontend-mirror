@@ -89,6 +89,7 @@ export function flattenList(options: FlattenListOptions): FlattenListResult | nu
 				if (segmentContent.length === 0) {
 					return;
 				}
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				const segmentItem = schema.nodes.listItem.create(listItemNode.attrs, segmentContent);
 				pushSegment(
 					segmentItem,
@@ -186,10 +187,12 @@ function rebuildPMList(
 			if (!closed) {
 				break;
 			}
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			const listNode = schema.nodes[closed.listType].create(closed.listAttrs, closed.items);
 
 			// Attach the closed list to the last listItem on the parent frame
 			const parentFrame = stack[stack.length - 1];
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			const lastItem = parentFrame.items[parentFrame.items.length - 1];
 
 			if (lastItem) {
@@ -197,19 +200,23 @@ function rebuildPMList(
 				const newContent: PMNode[] = [];
 				lastItem.forEach((child) => newContent.push(child));
 				newContent.push(listNode);
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				parentFrame.items[parentFrame.items.length - 1] = schema.nodes.listItem.create(
 					lastItem.attrs,
 					newContent,
 				);
 			} else {
 				// Edge case: no listItem to attach to. Create a wrapper.
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				const wrapperItem = schema.nodes.listItem.create(null, [listNode]);
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				parentFrame.items.push(wrapperItem);
 			}
 		}
 	}
 
 	// Seed the root list with the first element's parent list attributes
+	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 	openList(elements[0].listType, elements[0].parentListAttrs);
 
 	for (const el of elements) {
@@ -233,7 +240,9 @@ function rebuildPMList(
 
 		// Build the listItem for this element using its content children
 		const contentChildren = extractContentChildren(el.node);
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const listItem = schema.nodes.listItem.create(el.node.attrs, contentChildren);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		stack[stack.length - 1].items.push(listItem);
 	}
 
@@ -241,6 +250,7 @@ function rebuildPMList(
 	closeToDepth(0);
 
 	const root = stack[0];
+	// @ts-expect-error TS2532, TS18048: current noUncheckedIndexedAccess diagnostic.
 	const rebuilt = schema.nodes[root.listType].create(root.listAttrs, root.items);
 
 	// Compute content start offsets by walking the rebuilt tree.

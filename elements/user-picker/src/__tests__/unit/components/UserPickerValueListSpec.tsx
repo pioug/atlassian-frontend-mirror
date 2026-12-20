@@ -102,6 +102,7 @@ describe('selected value list', () => {
 				items.forEach((item, index) => {
 					expect(item.tagName).toBe('LI');
 					expect(item.parentElement).toBe(list);
+					// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 					expect(item).toHaveTextContent(values[index].name);
 				});
 				expect(list).not.toContainElement(input);
@@ -157,6 +158,7 @@ describe('selected value list', () => {
 			act(() => jest.advanceTimersByTime(100));
 			const items = within(screen.getByRole('list')).getAllByRole('listitem');
 			expect(items).toHaveLength(1);
+			// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 			expect(items[0]).toHaveTextContent(values[1].name);
 
 			rerender(picker({ value: [] }));

@@ -37,6 +37,7 @@ export function addItems(
 			return items;
 		}
 
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		items[name] = customSpecs[name];
 
 		return items;

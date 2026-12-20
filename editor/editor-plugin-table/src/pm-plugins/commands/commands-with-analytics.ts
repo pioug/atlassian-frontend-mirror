@@ -222,6 +222,7 @@ const getCellVerticalAlignmentAnalyticsInfo = (
 	const updatedCount = selectedValigns.filter((selectedValign) => selectedValign !== valign).length;
 
 	return {
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		previousValign,
 		updatedCount,
 	};

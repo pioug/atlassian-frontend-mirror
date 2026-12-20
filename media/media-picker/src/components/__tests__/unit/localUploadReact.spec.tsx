@@ -270,6 +270,7 @@ describe.skip('LocalUploadReact', () => {
 
 		const onFileRejectionInUploadService = jest.spyOn(uploadService!, 'onFileRejection');
 
+		// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 		const fileRejectionCallback = onFileRejectionInUploadService.mock.calls[0][0];
 		fileRejectionCallback(data);
 
@@ -318,6 +319,7 @@ describe.skip('LocalUploadReact', () => {
 
 			const onFileRejectionInUploadService = jest.spyOn(uploadService!, 'onFileRejection');
 
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 			const argument = onFileRejectionInUploadService.mock.calls[0][0];
 			argument(data);
 

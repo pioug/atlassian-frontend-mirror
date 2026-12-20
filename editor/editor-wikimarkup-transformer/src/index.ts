@@ -66,6 +66,7 @@ const normalizeContextObject = (context?: Context) => {
 	const mentionConversion: ConversionMap = {};
 	// eslint-disable-next-line guard-for-in
 	for (const key in context.conversion.mentionConversion) {
+		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		mentionConversion[key.toLowerCase()] = context.conversion.mentionConversion[key];
 	}
 	context.conversion.mentionConversion = mentionConversion;

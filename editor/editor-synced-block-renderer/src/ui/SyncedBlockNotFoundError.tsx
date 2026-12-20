@@ -67,15 +67,18 @@ const errorMap: Record<string, ErrorInfo> = {
 const useErrorInfo = (reason?: string, url?: string, title?: string) => {
 	const { formatMessage } = useIntl();
 	if (reason === 'source-document-deleted') {
+		// @ts-expect-error TS2339: current noUncheckedIndexedAccess diagnostic.
 		const { icon, description } = errorMap['source-document-deleted'];
 		return { description: formatMessage(description), icon };
 	}
 
 	if (!url || !title) {
+		// @ts-expect-error TS2339: current noUncheckedIndexedAccess diagnostic.
 		const { icon, description } = errorMap['generic'];
 		return { description: formatMessage(description), icon };
 	}
 
+	// @ts-expect-error TS2339: current noUncheckedIndexedAccess diagnostic.
 	const { icon, description } = errorMap[reason || 'generic'] ?? errorMap['generic'];
 	return {
 		description: formatMessage(description, {

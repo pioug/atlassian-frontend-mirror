@@ -24,5 +24,6 @@ export function getLinkMatch(str?: string): Match | null {
 	if (!match.length) {
 		match = linkify.match(str);
 	}
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	return match && match[0];
 }

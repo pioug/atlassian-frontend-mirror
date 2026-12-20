@@ -79,17 +79,20 @@ export const canParentContainNodeType = (
 		(adjustedNodeTypeName === 'expand' || adjustedNodeTypeName === 'nestedExpand')
 	) {
 		const node = schema.nodes[selectedNodeTypeName];
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		content = node.createAndFill();
 	}
 
 	if (selectedNode && (marksToAdd || marksToRemove)) {
 		const targetMarks = getTargetMarks(schema, selectedNode.marks, marksToAdd, marksToRemove);
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const targetNode = nodeType.createAndFill(nodeTypeAttrs, content, targetMarks);
 
 		return Boolean(targetNode && parentNode.type.validContent(Fragment.from(targetNode)));
 	}
 
 	return parentNode.type.validContent(
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		Fragment.from(nodeType.createAndFill(nodeTypeAttrs, content)),
 	);
 };

@@ -45,6 +45,7 @@ export function renderTextSegments(
 	}
 
 	if (segments.length === 1) {
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		return renderSegment(segments[0]);
 	}
 

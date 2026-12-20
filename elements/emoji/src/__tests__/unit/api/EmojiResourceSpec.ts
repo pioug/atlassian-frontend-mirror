@@ -339,12 +339,15 @@ describe('EmojiResource', () => {
 
 			const resource = new EmojiResource(config);
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(resource.emojiProviderConfig.providers[0].url).toEqual(
 				'https://example.com/gateway/api/emoji/standard',
 			);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(resource.emojiProviderConfig.providers[1].url).toEqual(
 				'https://example.com/gateway/api/emoji/atlassian?useTeamoji26=true',
 			);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(resource.emojiProviderConfig.providers[2].url).toEqual(
 				'https://example.com/gateway/api/emoji/atlassian?foo=bar&useTeamoji26=true#section',
 			);
@@ -364,9 +367,11 @@ describe('EmojiResource', () => {
 				],
 			});
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(resource.emojiProviderConfig.providers[0].url).toEqual(
 				'https://example.com/gateway/api/elements/emoji/site',
 			);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(resource.emojiProviderConfig.providers[1].url).toEqual(
 				'gateway/api/elements/emoji/standard',
 			);
@@ -501,9 +506,12 @@ describe('EmojiResource', () => {
 				expect(emojiResponse.emojis.length).toEqual(1);
 				const expectedSelectedSkinEmoji = (thumbsupEmoji.skinVariations &&
 					thumbsupEmoji.skinVariations[skinTone - 1]) as EmojiDescription;
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				expect(emojiResponse.emojis[0].id).toEqual(expectedSelectedSkinEmoji.id);
 				const emoji = emojiResponse.emojis[0];
+				// @ts-expect-error - TS18048 - Value may be undefined.
 				expect(emoji.shortName).toEqual(expectedSelectedSkinEmoji.shortName);
+				// @ts-expect-error - TS18048 - Value may be undefined.
 				expect(emoji.id).toEqual(expectedSelectedSkinEmoji.id);
 			});
 			resource.subscribe(onChange);
@@ -542,6 +550,7 @@ describe('EmojiResource', () => {
 			const onChange = new MockOnProviderChange();
 			const filteredPromise = onChange.waitForResults(2).then(() => {
 				expect(onChange.resultCalls.length).toEqual(2);
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				const emojis = onChange.resultCalls[1].emojis;
 				expect(emojis.length).toEqual(providerData1.length + providerData2.length);
 				checkOrder([...providerData1, ...providerData2], emojis);
@@ -597,6 +606,7 @@ describe('EmojiResource', () => {
 				.waitForResult()
 				.then(() => {
 					expect(onChange.resultCalls.length).toEqual(1);
+					// @ts-expect-error - TS2532 - Value may be undefined.
 					const emojis = onChange.resultCalls[0].emojis;
 					expect(emojis.length).toEqual(providerData2.length);
 					checkOrder(providerData2, emojis);
@@ -607,6 +617,7 @@ describe('EmojiResource', () => {
 				.then(() => {
 					// After 2nd dataset is loaded, this is for the 1st data set
 					expect(onChange.resultCalls.length).toEqual(2);
+					// @ts-expect-error - TS2532 - Value may be undefined.
 					const emojis = onChange.resultCalls[1].emojis;
 					expect(emojis.length).toEqual(providerData1.length + providerData2.length);
 					checkOrder([...providerData1, ...providerData2], emojis);
@@ -656,6 +667,7 @@ describe('EmojiResource', () => {
 			const onChange = new MockOnProviderChange();
 			const filteredPromise = onChange.waitForResult().then(() => {
 				expect(onChange.resultCalls.length).toEqual(1);
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				const emojis = onChange.resultCalls[0].emojis;
 				expect(emojis.length).toEqual(providerData2.length);
 				checkOrder(providerData2, emojis);
@@ -698,6 +710,7 @@ describe('EmojiResource', () => {
 				})
 				.then(() => {
 					expect(onChange.resultCalls.length).toEqual(1);
+					// @ts-expect-error - TS2532 - Value may be undefined.
 					const emojis = onChange.resultCalls[0].emojis;
 					expect(emojis.length).toEqual(providerData1.length);
 					checkOrder(providerData1, emojis);
@@ -727,9 +740,12 @@ describe('EmojiResource', () => {
 			const onChange = new MockOnProviderChange();
 			const filteredPromise = onChange.waitForResults(2).then(() => {
 				expect(onChange.resultCalls.length).toEqual(2);
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				const emojis = onChange.resultCalls[1].emojis;
 				expect(emojis.length).toEqual(2);
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				expect(emojis[0].shortName).toEqual(':thumbsup:');
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				expect(emojis[1].shortName).toEqual(':thumbsdown:');
 			});
 			resource.subscribe(onChange);
@@ -1818,6 +1834,7 @@ describe('EmojiResource', () => {
 					providers: [{ url: 'https://example.com/gateway/api/emoji/atlassian#section' }],
 				});
 
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				expect(resource.emojiProviderConfig.providers[0].url).toEqual(
 					'https://example.com/gateway/api/emoji/atlassian?useTeamoji26=true#section',
 				);
@@ -1833,10 +1850,12 @@ describe('EmojiResource', () => {
 
 				const resource = new EmojiResource(config);
 
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				expect(resource.emojiProviderConfig.providers[0].securityProvider).toBe(securityProvider);
 				expect(resource.emojiProviderConfig.allowUpload).toEqual(true);
 				expect(resource.emojiProviderConfig.recordConfig).toBe(defaultApiConfig.recordConfig);
 				// the supplied config is left untouched
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				expect(config.providers[0].url).toEqual('https://example.com/gateway/api/emoji/atlassian');
 			});
 
@@ -2097,6 +2116,7 @@ describe('EmojiResource', () => {
 				expect(resource.getSiteEmojiResource()).toBeInstanceOf(SiteEmojiResource);
 				expect(optimisticRenderingSpy).toHaveBeenCalledTimes(1);
 				expect(optimisticRenderingSpy.mock.calls[0][0].id).toEqual(
+					// @ts-expect-error - TS2532 - Value may be undefined.
 					siteServiceEmojis().emojis[0].id,
 				);
 			});
@@ -2164,7 +2184,9 @@ describe('EmojiResource', () => {
 				resource.filter('', { limit: 2, sort: SearchSort.None });
 
 				expect(onChange.resultCalls).toHaveLength(1);
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				expect(onChange.resultCalls[0].query).toEqual('');
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				checkOrder(providerData1.slice(0, 2), onChange.resultCalls[0].emojis);
 			});
 
@@ -2190,7 +2212,9 @@ describe('EmojiResource', () => {
 				await resource.fetchEmojiProvider();
 
 				expect(onChange.resultCalls).toHaveLength(1);
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				expect(onChange.resultCalls[0].query).toEqual(':grin');
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				checkEmoji(grinEmoji, onChange.resultCalls[0].emojis[0]);
 			});
 		});
@@ -2804,6 +2828,7 @@ describe('EmojiResource', () => {
 				const onChange = new MockOnProviderChange();
 				resource.subscribe(onChange);
 				resource.filter(':cheese');
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				expect(onChange.resultCalls[0].emojis).toEqual([]);
 
 				const emoji = await resource.uploadCustomEmoji(upload);
@@ -2813,6 +2838,7 @@ describe('EmojiResource', () => {
 				expect((emoji.representation as any).imagePath).toEqual(upload.dataURL);
 				expect(resource.getRepository()!.findById('uploaded-cheese')).toBe(emoji);
 				expect(onChange.resultCalls).toHaveLength(2);
+				// @ts-expect-error - TS2532 - Value may be undefined.
 				expect(onChange.resultCalls[1].emojis.map(({ id }) => id)).toEqual(['uploaded-cheese']);
 			});
 

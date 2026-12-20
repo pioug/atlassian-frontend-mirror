@@ -242,6 +242,7 @@ export default function ExtensionRenderer(props: Props): jsx.JSX.Element {
 						const [resolvedExtensionKey] = getExtensionKeyAndNodeKey(extensionKey, extensionType);
 						const resolvedManifest = resolvedExtensionProvider?.getPreloadedExtension?.(
 							extensionType,
+							// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 							resolvedExtensionKey,
 						);
 						// `undefined` when the manifest's node cannot render synchronously: fall through

@@ -26,6 +26,7 @@ export function transformSliceForMedia(
 	return (selection: Selection): Slice => {
 		let newSlice = slice;
 		if (
+			// @ts-expect-error TS2322: indexed values may be undefined with noUncheckedIndexedAccess.
 			hasParentNodeOfType([layoutSection, table, bulletList, orderedList, expand, nestedExpand])(
 				selection,
 			)
@@ -41,10 +42,12 @@ export function transformSliceForMedia(
 					: { layout: node.attrs.layout };
 
 				let attrs = {};
+				// @ts-expect-error TS2322: indexed values may be undefined with noUncheckedIndexedAccess.
 				if (hasParentNodeOfType([layoutSection, table])(selection)) {
 					// Supports layouts
 					attrs = { ...extendedOrLegacyAttrs };
 				} else if (
+					// @ts-expect-error TS2322: indexed values may be undefined with noUncheckedIndexedAccess.
 					hasParentNodeOfType([bulletList, orderedList, expand, nestedExpand])(selection)
 				) {
 					// does not support other layouts
@@ -52,7 +55,8 @@ export function transformSliceForMedia(
 				}
 
 				return node.type.name === 'mediaSingle'
-					? mediaSingle.createChecked(attrs, node.content, node.marks)
+					? // @ts-expect-error TS18048: indexed values may be undefined with noUncheckedIndexedAccess.
+						mediaSingle.createChecked(attrs, node.content, node.marks)
 					: node;
 			});
 		}
@@ -74,6 +78,7 @@ export const transformSliceToCorrectMediaWrapper = (slice: Slice, schema: Schema
 			if (mediaSingle && (isImage(node.attrs.__fileMimeType) || node.attrs.type === 'external')) {
 				return mediaSingle.createChecked({}, node);
 			} else {
+				// @ts-expect-error TS18048: indexed values may be undefined with noUncheckedIndexedAccess.
 				return mediaGroup.createChecked({}, [node]);
 			}
 		}
@@ -134,6 +139,7 @@ export const transformSliceToMediaSingleWithNewExperience = (
 		if (node.type.name === 'mediaInline') {
 			api?.core.actions.execute(api?.media?.commands.trackMediaPaste(node.attrs as MediaADFAttrs));
 
+			// @ts-expect-error TS18048: indexed values may be undefined with noUncheckedIndexedAccess.
 			return mediaInline.createChecked(
 				{
 					...node.attrs,

@@ -99,7 +99,9 @@ const mapOrRebuildActiveCellHighlight = (
 	if (
 		cell &&
 		decorations.length === 1 &&
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		decorations[0].from === nextCellPos &&
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		decorations[0].to === nextCellPos + cell.nodeSize
 	) {
 		return { cellPos: nextCellPos, decorationSet, hasHadInteraction: true };

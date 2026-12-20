@@ -128,6 +128,7 @@ function getCurrentUrl(state: EditorState): string | undefined {
 		return;
 	}
 
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	const hasLink = linkType.isInSet(node.marks);
 	if (!hasLink) {
 		return;
@@ -161,6 +162,7 @@ function toggleLinkMark(
 
 	if (node.type !== mediaInline) {
 		const toggleBlockLinkMark = createToggleBlockMarkOnRange<LinkAttributes>(
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			linkMark,
 			(prevAttrs, node) => {
 				// Only add mark to media
@@ -191,6 +193,7 @@ function toggleLinkMark(
 	}
 
 	const toggleInlineLinkMark = createToggleInlineMarkOnRange<LinkAttributes>(
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		linkMark,
 		(prevAttrs, node) => {
 			// Only add mark to mediaInline
@@ -284,6 +287,7 @@ const getNodeTypeAndMediaTypeAttributes = (state: EditorState) => {
 		};
 	}
 	return {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		type: mediaSingle.name,
 		mediaType: node.attrs.type,
 	};

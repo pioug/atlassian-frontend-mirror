@@ -104,6 +104,7 @@ describe('AssetsObjectSchemaSelect', () => {
 	it('should debounce fetching object schemas when searching', async () => {
 		await renderDefaultObjectSchemaSelect();
 		const schemaSelector = (await screen.findByTestId(objectSchemaSelectButton)).children[0];
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.click(schemaSelector);
 		const selectInput = await screen.findByRole('combobox');
 		fireEvent.change(selectInput, { target: { value: 'test' } });
@@ -123,9 +124,11 @@ describe('AssetsObjectSchemaSelect', () => {
 			onSchemaChange,
 		);
 		const selectInput = (await screen.findByTestId(objectSchemaSelectButton)).children[0];
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.click(selectInput);
 
 		const selectOption = await screen.findAllByText('schemaTwo');
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.click(selectOption[0]);
 
 		expect(onSchemaChange).toHaveBeenCalledTimes(1);
@@ -136,9 +139,11 @@ describe('AssetsObjectSchemaSelect', () => {
 		it('should call onSubmit when schema is valid', async () => {
 			await renderDefaultObjectSchemaSelect(mockFetchObjectSchemasSuccess.objectSchemas);
 			const selectInput = (await screen.findByTestId(objectSchemaSelectButton)).children[0];
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			fireEvent.click(selectInput);
 
 			const selectOption = await screen.findAllByText('schemaTwo');
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			fireEvent.click(selectOption[0]);
 			fireEvent.submit(screen.getByTestId('object-schema-select-form'));
 			expect(onSubmitMock).toHaveBeenCalled();

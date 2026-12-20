@@ -354,6 +354,7 @@ export const actions = {
 				if (mutationResult.deleteTeamConnectedToContainer.errors.length) {
 					// Just handle 1 error at a time should be sufficient as we disconnect only 1 container at a time
 					setState({
+						// @ts-expect-error - TS2322 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
 						teams: {
 							...currentState.teams,
 							[teamId]: {

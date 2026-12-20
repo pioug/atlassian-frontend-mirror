@@ -51,6 +51,7 @@ const getLinkMark = (node: Node) => {
 	if (node.marks) {
 		for (let i = 0; i < node.marks.length; i++) {
 			const mark = node.marks[i];
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			if (mark.type.name === 'link') {
 				return mark;
 			}
@@ -88,15 +89,18 @@ export const findAtPositions = (
 
 	for (let i = 0; i < positions.length; i++) {
 		const pos = positions[i];
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const node = tr.doc.nodeAt(pos);
 
 		if (!node) {
 			continue;
 		}
 
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const nodeContext = getNodeContext(tr.doc, pos);
 
 		entities.push({
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			pos,
 			node,
 			nodeContext,
@@ -147,7 +151,9 @@ export const areSameNodes = (setA: Entity[], setB: Entity[]): boolean => {
 		const b = setB[i];
 
 		if (
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			getUrl(a.node) !== getUrl(b.node) ||
+			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			appearanceForLink(a.node) !== appearanceForLink(b.node)
 		) {
 			return false;

@@ -32,10 +32,15 @@ function getSelectedNode(editorState: EditorState): EditorToolbarPluginState['se
 
 	const { nodes } = editorState.schema;
 	const selectedNode = findSelectedNodeOfType([
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		nodes.paragraph,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		nodes.heading,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		nodes.blockquote,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		nodes.panel,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		nodes.codeBlock,
 	])(selection);
 
@@ -51,11 +56,17 @@ function getSelectedNode(editorState: EditorState): EditorToolbarPluginState['se
 	}
 
 	const parentNode = findParentNodeOfType([
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		nodes.paragraph,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		nodes.heading,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		nodes.blockquote,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		nodes.panel,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		nodes.listItem,
+		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		nodes.taskItem,
 	])(selection);
 

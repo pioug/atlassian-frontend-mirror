@@ -15,6 +15,7 @@ export const emoji: TokenParser = ({ input, position, schema }) => {
 		if (emojiId && emptyOrSpecialCharRegex.test(substring.charAt(i))) {
 			return {
 				type: 'pmnode',
+				// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 				nodes: [schema.nodes.emoji.createChecked(adfEmojiItems[emojiId])],
 				length: i,
 			};

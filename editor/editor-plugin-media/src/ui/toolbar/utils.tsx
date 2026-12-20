@@ -120,11 +120,13 @@ export const downloadMedia = async (
 
 export const removeMediaGroupNode = (state: EditorState): Transaction => {
 	const { mediaGroup } = state.schema.nodes;
+	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	const mediaGroupParent = findParentNodeOfType(mediaGroup)(state.selection);
 
 	let tr = state.tr;
 	// If it is the last media group in filmstrip, remove the entire filmstrip
 	if (mediaGroupParent && mediaGroupParent.node.childCount === 1) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		tr = removeParentNodeOfType(mediaGroup)(tr);
 	} else {
 		tr = removeSelectedNode(tr);
@@ -140,7 +142,9 @@ export const getSelectedMediaSingle = (
 	const { mediaSingle } = state.schema.nodes;
 
 	return (
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		findSelectedNodeOfType(mediaSingle)(state.selection) ||
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		findParentNodeOfType(mediaSingle)(state.selection)
 	);
 };

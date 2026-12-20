@@ -74,10 +74,14 @@ export function extractImportPath(node: TSESTree.CallExpression): string | null 
 	}
 
 	const firstArg = node.arguments[0];
+	// @ts-expect-error - TS18048 - Value is possibly undefined.
 	if (firstArg.type === 'Literal') {
+		// @ts-expect-error - TS18048/TS2339 - Multiple new diagnostics on this line: TS18048, TS2339.
 		return String(firstArg.value);
 	}
+	// @ts-expect-error - TS18048/TS2339 - Multiple new diagnostics on this line: TS18048, TS2339.
 	if (firstArg.type === 'TemplateLiteral' && firstArg.expressions.length === 0) {
+		// @ts-expect-error - TS18048/TS2339 - Multiple new diagnostics on this line: TS18048, TS2339.
 		return firstArg.quasis[0].value.raw;
 	}
 	return null;

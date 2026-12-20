@@ -1430,6 +1430,7 @@ describe('join keys origin tracing removed before Chat read the launch', () => {
 		expect(outcomes).toEqual([
 			expect.objectContaining({ originId: ORIGIN_ID, campaignId: 'c1', fallbackReason: 'none' }),
 		]);
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(outcomes[0].timeToOpenMs).toBeGreaterThanOrEqual(500);
 	});
 
@@ -1450,6 +1451,7 @@ describe('join keys origin tracing removed before Chat read the launch', () => {
 		// The campaign ID is still in the address; the origin was only in the page-load address.
 		expect(outcomes[1]).toEqual(expect.objectContaining({ campaignId: 'c1' }));
 		expect(outcomes[1]).not.toHaveProperty('originId');
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(outcomes[1].timeToOpenMs).toBeLessThan(60_000);
 	});
 
@@ -1489,6 +1491,7 @@ describe('join keys origin tracing removed before Chat read the launch', () => {
 		handleLink();
 
 		expect(outcomes).toEqual([expect.objectContaining({ originId: ORIGIN_ID, campaignId: 'c1' })]);
+		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(outcomes[0].timeToOpenMs).toBeGreaterThanOrEqual(500);
 	});
 

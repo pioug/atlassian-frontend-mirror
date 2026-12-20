@@ -25,6 +25,7 @@ export class PluginKeymap {
 	}
 
 	getKeyBinding(key: string): JQLEditorCommand {
+		// @ts-expect-error - TS2322 - Type 'JQLEditorCommand | undefined' is not assignable to type 'JQLEditorCommand'.
 		return this.keymap[key];
 	}
 }

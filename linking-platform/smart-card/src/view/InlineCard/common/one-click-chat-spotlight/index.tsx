@@ -336,6 +336,7 @@ export function OneClickChatSpotlight({
 		let intersects = false;
 		const update = () => setOpportunity(intersects && doc.visibilityState === 'visible');
 		const observer = new IntersectionObserver(([entry]) => {
+			// @ts-expect-error - TS18048 - Value is possibly undefined.
 			intersects = entry.isIntersecting;
 			update();
 		});

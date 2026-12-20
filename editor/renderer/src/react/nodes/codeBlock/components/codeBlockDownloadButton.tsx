@@ -75,6 +75,7 @@ const suggestBaseName = (content: string): string => {
 	const firstMeaningfulLine = content.split('\n').find((l) => l.trim()) ?? '';
 	const filenameMatch = firstMeaningfulLine.trim().match(FILENAME_COMMENT_REGEX);
 	if (filenameMatch) {
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		return filenameMatch[1].replace(FILE_EXTENSION_STRIP_REGEX, '') || 'rovo-snippet';
 	}
 	const cleaned = firstMeaningfulLine

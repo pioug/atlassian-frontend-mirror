@@ -100,7 +100,9 @@ const getOrderBy = (
 	}
 
 	return {
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		field: match[1].toLowerCase() as keyof MockIssue,
+		// @ts-expect-error - TS2532 - Value may be undefined.
 		direction: match[2].toUpperCase() as 'ASC' | 'DESC',
 	};
 };

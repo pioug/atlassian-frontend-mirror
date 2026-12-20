@@ -109,10 +109,12 @@ const mayConvertLastWordToHyperlink: (
 				// The match may not end at the cursor: linkify leaves out trailing punctuation
 				// (`www.atlassian.com.`) and wrapping characters (`(www.atlassian.com)`), so place the
 				// link using the match's offsets within the last word.
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				const lastWordStart = state.selection.$from.pos - lastWord.length;
 				start = lastWordStart + match.index;
 				end = lastWordStart + match.lastIndex;
 			}
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			if (state.doc.rangeHasMark(start, end, state.schema.marks.link)) {
 				return false;
 			}

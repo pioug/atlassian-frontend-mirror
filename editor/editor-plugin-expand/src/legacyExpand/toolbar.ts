@@ -9,6 +9,7 @@ import { getPluginState } from './pm-plugins/plugin-factory';
 
 export const getToolbarConfig =
 	(api: ExtractInjectionAPI<ExpandPlugin> | undefined): FloatingToolbarHandler =>
+	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 	(state, { formatMessage }) => {
 		const { hoverDecoration } = api?.decorations?.actions ?? {};
 		const editorAnalyticsAPI = api?.analytics?.actions;
@@ -44,9 +45,13 @@ export const getToolbarConfig =
 						focusEditoronEnter: true,
 						icon: DeleteIcon,
 						onClick: deleteExpand(editorAnalyticsAPI),
+						// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 						onMouseEnter: hoverDecoration?.([nestedExpand, expand], true),
+						// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 						onMouseLeave: hoverDecoration?.([nestedExpand, expand], false),
+						// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 						onFocus: hoverDecoration?.([nestedExpand, expand], true),
+						// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 						onBlur: hoverDecoration?.([nestedExpand, expand], false),
 						title: formatMessage(commonMessages.remove),
 						tabIndex: null,

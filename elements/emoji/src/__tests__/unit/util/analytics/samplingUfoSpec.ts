@@ -247,6 +247,7 @@ describe('withSampling', () => {
 
 			withSampling(experience);
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(ufoExperiencesSampled[EXPERIENCE_ID].sampledInstance['instance-1']).toBe(true);
 		});
 
@@ -283,6 +284,7 @@ describe('withSampling', () => {
 
 			await withSampling(experience).start({ samplingRate: 1 });
 
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(ufoExperiencesSampled[EXPERIENCE_ID].sampledInstance).toStrictEqual({
 				'instance-a': true,
 			});
@@ -294,6 +296,7 @@ describe('withSampling', () => {
 			await withSampling(experience).start({ samplingRate: 0 });
 
 			expect(spies.start).not.toHaveBeenCalled();
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(ufoExperiencesSampled[EXPERIENCE_ID].sampledInstance).toStrictEqual({
 				'instance-a': false,
 			});
@@ -361,6 +364,7 @@ describe('withSampling', () => {
 			await withSampling(experience).start({ samplingRate: 2, samplingFunc: sample });
 
 			expect(spies.start).toHaveBeenCalledTimes(1);
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(ufoExperiencesSampled[EXPERIENCE_ID].sampledInstance['instance-1']).toBe(true);
 		});
 
@@ -373,6 +377,7 @@ describe('withSampling', () => {
 
 			expect(first.spies.start).toHaveBeenCalledTimes(1);
 			expect(second.spies.start).not.toHaveBeenCalled();
+			// @ts-expect-error - TS2532 - Value may be undefined.
 			expect(ufoExperiencesSampled[EXPERIENCE_ID].sampledInstance).toStrictEqual({
 				'instance-a': true,
 				'instance-b': false,

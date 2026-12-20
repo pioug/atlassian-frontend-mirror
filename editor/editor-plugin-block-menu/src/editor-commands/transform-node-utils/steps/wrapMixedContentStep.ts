@@ -93,11 +93,14 @@ const handleEmptyContainerEdgeCase = (
 		return result;
 	}
 
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	if (targetNodeTypeName === schema.nodes.codeBlock.name) {
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		const emptyCodeBlock = createTextContentContainer([], schema.nodes.codeBlock, schema);
 		return emptyCodeBlock ? [emptyCodeBlock, ...result] : result;
 	}
 
+	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 	const emptyParagraph = schema.nodes.paragraph.create();
 	const isExpandType = targetNodeTypeName === 'expand' || targetNodeTypeName === 'nestedExpand';
 	const emptyContainerAttrs = isExpandType ? { localId: crypto.randomUUID() } : {};
@@ -194,6 +197,7 @@ export const wrapMixedContentStep: TransformStep = (nodes, context) => {
 		if (isLayout) {
 			container = createLayoutSection(
 				currentContainerContent as PMNode[],
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				layoutSection,
 				layoutColumn,
 				breakoutMark ? [breakoutMark] : undefined,
@@ -218,13 +222,16 @@ export const wrapMixedContentStep: TransformStep = (nodes, context) => {
 
 	const canNodeBeWrapped = (node: PMNode): boolean => {
 		const validationType = isLayout ? layoutColumn : targetNodeType;
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		return validationType.validContent(
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			Fragment.from(removeDisallowedMarks([node], validationType)),
 		);
 	};
 
 	const handleWrappableNode = (node: PMNode) => {
 		const validationType = isLayout ? layoutColumn : targetNodeType;
+		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		currentContainerContent.push(...removeDisallowedMarks([node], validationType));
 	};
 

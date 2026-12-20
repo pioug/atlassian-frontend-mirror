@@ -19,6 +19,7 @@ describe('wiki parser node construction', () => {
 
 		expect(createParagraphNodeFromInlineNodes([hardBreak], schema)).toStrictEqual([]);
 		expect(
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 			createParagraphNodeFromInlineNodes([schema.text('text'), hardBreak], schema)[0].lastChild,
 		).toEqual(hardBreak);
 	});

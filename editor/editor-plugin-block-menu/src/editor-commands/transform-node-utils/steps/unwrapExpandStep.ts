@@ -21,6 +21,7 @@ export const unwrapExpandStep: TransformStep = (nodes, context) => {
 	const { expand, nestedExpand } = schema.nodes;
 
 	nodes.forEach((node) => {
+		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		const isExpand = node.type.name === expand.name || node.type.name === nestedExpand.name;
 
 		if (isExpand) {
@@ -28,6 +29,7 @@ export const unwrapExpandStep: TransformStep = (nodes, context) => {
 
 			// Create a paragraph from the title if it exists
 			if (title) {
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				const titleParagraph = schema.nodes.paragraph.createAndFill({}, schema.text(title));
 				if (titleParagraph) {
 					outputNodes.push(titleParagraph);
@@ -37,6 +39,7 @@ export const unwrapExpandStep: TransformStep = (nodes, context) => {
 			// Add the children, converting any nestedExpands to regular expands
 			// since nestedExpand can only exist inside an expand
 			node.children.forEach((child) => {
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				if (child.type.name === nestedExpand.name) {
 					const expandNode = convertNestedExpandToExpand(child, schema);
 					if (expandNode) {

@@ -228,6 +228,7 @@ it('uses attributes before the second pipe and consumes just the image expressio
 	expect(token.type).toBe('pmnode');
 	expect(token.length).toBe(input.indexOf(' then'));
 	if (token.type === 'pmnode') {
+		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 		expect(token.nodes[0].firstChild?.attrs).toMatchObject({
 			id: 'diagram.png',
 			width: 72,

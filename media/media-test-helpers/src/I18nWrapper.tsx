@@ -39,6 +39,7 @@ export const I18NWrapper = ({
 	initialLocale,
 	controls,
 }: I18NWrapperProps): React.JSX.Element => {
+	// @ts-expect-error - TS2345 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
 	const [locale, setLocale] = useState<Locale>(findLocale(initialLocale) || defaultLocale);
 
 	const lang = locale.value;

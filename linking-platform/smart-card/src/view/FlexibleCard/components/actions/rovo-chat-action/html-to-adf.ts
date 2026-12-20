@@ -129,23 +129,33 @@ const parseTokensToAdf = (tokens: HTMLToken[]) => {
 		const token = tokens[i];
 		const current = stack[stack.length - 1];
 
+		// @ts-expect-error - TS18048 - Value is possibly undefined.
 		switch (token.type) {
 			case 'text':
+				// @ts-expect-error - TS18048 - Value is possibly undefined.
 				if (token.content) {
+					// @ts-expect-error - TS18048/TS2345 - Multiple new diagnostics on this line: TS18048, TS2345.
 					const inlineAdfNode = inlineToAdf(currentMarks?.[0]?.type, token.content);
+					// @ts-expect-error - TS18048 - Value is possibly undefined.
 					current.content.push(inlineAdfNode as never);
 				}
 				break;
 			case 'open':
+				// @ts-expect-error - TS18048/TS2339 - Multiple new diagnostics on this line: TS18048, TS2339.
 				if (INLINE_TAG_NAMES.includes(token.tagName!)) {
+					// @ts-expect-error - TS18048/TS2339 - Multiple new diagnostics on this line: TS18048, TS2339.
 					currentMarks.push({ type: token.tagName! });
+					// @ts-expect-error - TS18048/TS2339 - Multiple new diagnostics on this line: TS18048, TS2339.
 				} else if (BLOCK_TAG_NAMES.includes(token.tagName!)) {
+					// @ts-expect-error - TS18048/TS2339 - Multiple new diagnostics on this line: TS18048, TS2339.
 					stack.push({ type: token.tagName!, content: [] });
 				}
 				break;
 			case 'close':
 				// Inline formatting
+				// @ts-expect-error - TS18048/TS2339 - Multiple new diagnostics on this line: TS18048, TS2339.
 				if (token.tagName && INLINE_TAG_NAMES.includes(token.tagName)) {
+					// @ts-expect-error - TS18048/TS2339 - Multiple new diagnostics on this line: TS18048, TS2339.
 					currentMarks = currentMarks.filter((m) => m.type !== token.tagName);
 				}
 				// Block elements
@@ -155,6 +165,7 @@ const parseTokensToAdf = (tokens: HTMLToken[]) => {
 
 					const adfNode = blockToAdf(closed?.type, closed?.content);
 					if (adfNode) {
+						// @ts-expect-error - TS18048 - Value is possibly undefined.
 						parent.content.push(adfNode as never);
 					}
 				}
@@ -163,6 +174,7 @@ const parseTokensToAdf = (tokens: HTMLToken[]) => {
 	}
 
 	// Return root content
+	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	return stack[0].content;
 };
 

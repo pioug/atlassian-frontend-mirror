@@ -185,6 +185,7 @@ export const ImageEditor = ({
 												/>
 												{aspectRatioSelection &&
 													formatMessage(
+														// @ts-expect-error TS2538: the aspect-ratio label lookup may yield an undefined index.
 														mediaEditingMessages[aspectRatioLabelMap[aspectRatioSelection]],
 													)}
 												<ChevronDownIcon label="" size="small" />
@@ -203,6 +204,7 @@ export const ImageEditor = ({
 													}}
 												>
 													<div css={ratioSelect}>
+														{/* @ts-expect-error TS2538: the aspect-ratio label lookup may yield an undefined index. */}
 														{formatMessage(mediaEditingMessages[aspectRatioLabelMap[item]])}
 														{aspectRatioSelection === item && <CheckMarkIcon label="selected" />}
 													</div>

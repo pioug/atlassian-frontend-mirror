@@ -48,6 +48,7 @@ describe('markSerializers', () => {
 				typeof defaultSchema.marks.strong.create
 			>;
 
+			// @ts-expect-error TS2722: current noUncheckedIndexedAccess diagnostic.
 			expect(markSerializers[name]({ mark, text: 'plain' })).toBe('plain');
 		},
 	);

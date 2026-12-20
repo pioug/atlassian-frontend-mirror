@@ -42,12 +42,15 @@ export const emoji: NodeSpec = emojiFactory({
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					shortName:
 						dom.getAttribute('data-emoji-short-name') ||
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 						emoji.attrs!.shortName.default,
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					id: dom.getAttribute('data-emoji-id') || emoji.attrs!.id.default,
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					text:
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 						dom.getAttribute('data-emoji-text') || emoji.attrs!.text.default,
 				};
@@ -83,12 +86,15 @@ export const emoji: NodeSpec = emojiFactory({
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					shortName:
 						dom.getAttribute('data-emoji-short-name') ||
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 						emoji.attrs!.shortName.default,
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					id: dom.getAttribute('data-emoji-id') || emoji.attrs!.id.default,
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					text:
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 						dom.getAttribute('data-emoji-text') || emoji.attrs!.text.default,
 				};
@@ -123,12 +129,15 @@ export const emojiWithLocalId: NodeSpec = emojiFactory({
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					shortName:
 						dom.getAttribute('data-emoji-short-name') ||
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 						emoji.attrs!.shortName.default,
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					id: dom.getAttribute('data-emoji-id') || emoji.attrs!.id.default,
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					text:
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 						dom.getAttribute('data-emoji-text') || emoji.attrs!.text.default,
 					localId: uuid.generate(),
@@ -175,12 +184,15 @@ export const emojiWithLocalId: NodeSpec = emojiFactory({
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					shortName:
 						dom.getAttribute('data-emoji-short-name') ||
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 						emoji.attrs!.shortName.default,
+					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					id: dom.getAttribute('data-emoji-id') || emoji.attrs!.id.default,
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					text:
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 						dom.getAttribute('data-emoji-text') || emoji.attrs!.text.default,
 					localId: uuid.generate(),

@@ -24,6 +24,7 @@ export const deleteRows =
 		for (let i = rect.top; i < rect.bottom; i++) {
 			// skip header row if its required
 			if (isHeaderRowRequired) {
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				const cell = table.node.nodeAt(map.map[i * map.width]);
 				if (cell && cell.type !== cell.type.schema.nodes.tableHeader) {
 					rowsToDelete.push(i);
@@ -47,6 +48,7 @@ export const deleteRows =
 
 			for (let colIndex = 0; colIndex < map.width; colIndex++) {
 				const cellPos = map.map[rowIndex * map.width + colIndex];
+				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				const cell = table.node.nodeAt(cellPos);
 				if (!cell) {
 					continue;
@@ -57,8 +59,10 @@ export const deleteRows =
 					right: map.width,
 					bottom: rowIndex + 1,
 				});
+				// @ts-expect-error TS2538 (FUN-1770 migration; preserve existing behavior)
 				if (rowsToDelete.indexOf(rowIndex) === -1 && !seen[cellPos]) {
 					// decrement rowspans for row-spanning cells that overlap deleted rows
+					// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 					if (cellsInRow.indexOf(cellPos) > -1) {
 						let overlappingRows = 0;
 						rowsToDelete.forEach((rowIndexToDelete) => {
@@ -79,9 +83,11 @@ export const deleteRows =
 								cell.marks,
 							);
 							rowCells.push(newCell);
+							// @ts-expect-error TS2538 (FUN-1770 migration; preserve existing behavior)
 							seen[cellPos] = true;
 							continue;
 						}
+						// @ts-expect-error TS2538 (FUN-1770 migration; preserve existing behavior)
 					} else if (deletedCells[cellPos]) {
 						// if we're removing a row-spanning cell, we need to add missing cells to rows below
 						const attrs: CellAttributes = {
@@ -90,11 +96,13 @@ export const deleteRows =
 							rowspan: 1,
 						};
 						if (cell.attrs.colwidth) {
+							// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 							const pos = colIndex > 0 ? colIndex - map.colCount(cellPos) : 0;
 							attrs.colwidth = cell.attrs.colwidth.slice().splice(pos, 1);
 						}
 						const newCell = cell.type.createChecked(
 							attrs,
+							// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 							cell.type.schema.nodes.paragraph.createChecked(),
 							cell.marks,
 						);
@@ -103,11 +111,15 @@ export const deleteRows =
 					}
 
 					// normal cells that we want to keep
+					// @ts-expect-error TS2538 (FUN-1770 migration; preserve existing behavior)
 					if (!seen[cellPos]) {
+						// @ts-expect-error TS2538 (FUN-1770 migration; preserve existing behavior)
 						seen[cellPos] = true;
 						rowCells.push(cell);
 					}
+					// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				} else if (cellsInRow.indexOf(cellPos) > -1) {
+					// @ts-expect-error TS2538 (FUN-1770 migration; preserve existing behavior)
 					deletedCells[cellPos] = true;
 				}
 			}
@@ -149,5 +161,6 @@ function getNextCursorPos(table: PMNode, deletedRows: number[]): number {
 	const minRow = Math.min(...deletedRows);
 	const nextRowWithCursor = minRow > 0 ? minRow - 1 : 0;
 	const map = TableMap.get(table);
+	// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 	return map.map[nextRowWithCursor * map.width];
 }

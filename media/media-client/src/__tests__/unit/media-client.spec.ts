@@ -463,6 +463,7 @@ describe('MediaClient', () => {
 							undefined,
 							{ expectedFileSize: undefined },
 						);
+						// @ts-expect-error - TS2532 - Object is possibly 'undefined'.
 						const uploadableFileUpfrontIds = mockUploadFile.mock
 							.calls[0][2] as UploadableFileUpfrontIds;
 						const actualUploadId = await uploadableFileUpfrontIds.deferredUploadId;

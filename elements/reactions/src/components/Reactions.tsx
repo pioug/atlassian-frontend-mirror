@@ -791,6 +791,7 @@ export const Reactions: React.MemoExoticComponent<
 		 * @param emojiId initial emoji id to load dialog with
 		 */
 		const handleOpenReactionsDialog = ({
+			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			emojiId = sortedReactions[0].emojiId,
 			source = 'endOfPageReactions',
 		}: OpenReactionsDialogOptions = {}) => {

@@ -27,6 +27,7 @@ test.describe('headings in an email', () => {
 		for (const level of levels) {
 			await expect(email.getByRole('heading', { level })).toHaveCSS(
 				'font-size',
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				fontSizes[level - 1],
 			);
 		}

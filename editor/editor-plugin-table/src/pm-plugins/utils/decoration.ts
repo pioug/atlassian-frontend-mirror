@@ -340,11 +340,14 @@ export const createResizeHandleDecoration = (
 
 		for (let columnIndex = 0; columnIndex < map.width; columnIndex++) {
 			const cellPosition = map.map[map.width * rowIndex + columnIndex];
+			// @ts-expect-error TS2538 (FUN-1770 migration; preserve existing behavior)
 			if (seen[cellPosition]) {
 				continue;
 			}
 
+			// @ts-expect-error TS2538 (FUN-1770 migration; preserve existing behavior)
 			seen[cellPosition] = true;
+			// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 			const cellPos = table.start + cellPosition;
 			const cell = tr.doc.nodeAt(cellPos);
 			if (!cell) {
@@ -446,7 +449,9 @@ export const createColumnLineResize = (
 		});
 
 	const cells = cellPositions.map((pos) => ({
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		pos: pos + table.start,
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		node: table.node.nodeAt(pos),
 	}));
 
@@ -514,7 +519,9 @@ export const createColumnInsertLine = (
 		});
 
 	const cells = cellPositions.map((pos) => ({
+		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 		pos: pos + table.start,
+		// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 		node: table.node.nodeAt(pos),
 	}));
 

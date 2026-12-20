@@ -80,6 +80,7 @@ describe('bucket boundaries (schema 1)', () => {
 		// 337 is followed by 675 rather than 674.
 		const notDoubling = above200
 			.slice(0, -5)
+			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			.filter((boundary, index) => Math.abs(above200[index + 5] - boundary * 2) > 1);
 		expect(notDoubling).toEqual([]);
 

@@ -104,12 +104,14 @@ const EmojiTypeAheadList: React.MemoExoticComponent<
 			const current = latest.current.emojis;
 			for (let i = 0; i < current.length; i++) {
 				const emoji = current[i];
+				// @ts-expect-error - TS18048 - Value may be undefined.
 				if (emoji.id === emojiId.id) {
 					return i;
 				}
 			}
 			for (let i = 0; i < current.length; i++) {
 				const emoji = current[i];
+				// @ts-expect-error - TS18048 - Value may be undefined.
 				if (emoji.shortName === emojiId.shortName) {
 					return i;
 				}
@@ -136,6 +138,7 @@ const EmojiTypeAheadList: React.MemoExoticComponent<
 				},
 				chooseCurrentSelection: (): void => {
 					const current = latest.current;
+					// @ts-expect-error - TS2345 - Value may be undefined.
 					chooseEmoji(current.emojis[current.selectedIndex], current.onEmojiSelected);
 				},
 			}),
@@ -160,6 +163,7 @@ const EmojiTypeAheadList: React.MemoExoticComponent<
 
 			if (chooseAfterUpdate.current) {
 				chooseAfterUpdate.current = false;
+				// @ts-expect-error - TS2345 - Value may be undefined.
 				chooseEmoji(emojis[selectedIndex], onEmojiSelected);
 			}
 		});
@@ -184,6 +188,7 @@ const EmojiTypeAheadList: React.MemoExoticComponent<
 					return;
 				}
 				for (let i = 0; i < emojis.length; i++) {
+					// @ts-expect-error - TS2532 - Value may be undefined.
 					if (selectedKey === emojis[i].id) {
 						setSelectedIndex(i);
 						return;

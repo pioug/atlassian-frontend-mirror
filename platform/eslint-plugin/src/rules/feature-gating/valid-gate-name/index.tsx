@@ -66,13 +66,16 @@ const rule: Rule.RuleModule = {
 				}
 
 				const nameArgument = node.arguments[0];
+				// @ts-expect-error - TS18048/TS2339 - Multiple new diagnostics on this line: TS18048, TS2339.
 				if (nameArgument.type !== 'Literal' || typeof nameArgument.value !== 'string') {
 					return;
 				}
 
+				// @ts-expect-error - TS18048/TS2339 - Multiple new diagnostics on this line: TS18048, TS2339.
 				const gateName = nameArgument.value;
 				if (!isValidGateName(gateName)) {
 					context.report({
+						// @ts-expect-error - TS2322 - Type is not assignable.
 						node: nameArgument,
 						messageId: 'invalidGateName',
 						data: { name: gateName },

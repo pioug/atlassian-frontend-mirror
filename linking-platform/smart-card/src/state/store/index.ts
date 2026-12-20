@@ -17,5 +17,6 @@ export function useSmartCardState(url: string): CardState {
 		(state) => state[url],
 	);
 
+	// @ts-expect-error - TS2322 - Type is not assignable.
 	return cardState ?? PENDING_STATE;
 }

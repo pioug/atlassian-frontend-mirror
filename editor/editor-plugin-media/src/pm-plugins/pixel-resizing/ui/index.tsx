@@ -128,8 +128,10 @@ export const PixelEntry = ({
 			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 			onChange={(valid: boolean) => {
 				if (valid) {
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					hoverDecoration?.(mediaSingle, true, 'warning')(editorView.state, dispatch, editorView);
 				} else {
+					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					hoverDecoration?.(mediaSingle, false)(editorView.state, dispatch, editorView);
 				}
 			}}

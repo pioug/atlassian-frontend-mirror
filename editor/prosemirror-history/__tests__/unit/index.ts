@@ -367,6 +367,7 @@ describe('history', () => {
 			plugins: [
 				new Plugin({
 					appendTransaction: (trs, _old, state) => {
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						const add = trs[0].getMeta('add');
 						if (add) {
 							return state.tr.insert(1, schema.text(add));
@@ -390,6 +391,7 @@ describe('history', () => {
 			plugins: [
 				new Plugin({
 					appendTransaction: (trs, _old, state) => {
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						const add = trs[0].getMeta('add');
 						if (add) {
 							return state.tr.insert(1, schema.text(add));

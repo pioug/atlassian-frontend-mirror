@@ -79,6 +79,7 @@ export function currentColWidth(
 	if (colwidth) {
 		for (let i = 0; i < (colspan || 0); i++) {
 			if (colwidth[i]) {
+				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
 				domWidth -= colwidth[i];
 				parts--;
 			}

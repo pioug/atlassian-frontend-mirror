@@ -131,7 +131,8 @@ export const panelC1FallbackTransformV2 = (
 	const wrapChild = (childNode: ADFEntity): ADFEntity =>
 		extension
 			? wrapAsLcm(childNode)
-			: (unsupportedBlock.createChecked({ originalValue: childNode }).toJSON() as ADFEntity);
+			: // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+				(unsupportedBlock.createChecked({ originalValue: childNode }).toJSON() as ADFEntity);
 
 	const downgradePanel = (node: ADFEntity): ADFEntity => {
 		if (!Array.isArray(node.content)) {

@@ -54,7 +54,9 @@ describe('findNodePosByFragmentLocalIds', () => {
 
 		expect(result.length).toBe(1);
 		// expect(result[0].pos).toEqual(1);
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(result[0].node.type.name).toEqual('table');
+		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 		expect(result[0].node.attrs.localId).toEqual('table-id-2');
 	});
 });

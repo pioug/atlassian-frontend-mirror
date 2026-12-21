@@ -8,5 +8,4 @@ import { List, type ListProps } from './list';
  */
 export const MenuList: React.ForwardRefExoticComponent<
 	Omit<ListProps, 'xcss'> & React.RefAttributes<HTMLDivElement>
-	// eslint-disable-next-line @repo/internal/react/require-jsdoc
 > = List;

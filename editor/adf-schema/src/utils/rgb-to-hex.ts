@@ -1,5 +1,3 @@
-// eslint-disable-line import/no-namespace
-
 export function rgbToHex(value: string): string | null {
 	const matches = value.match(/(0?\.?\d{1,3})%?\b/gu);
 

@@ -5,7 +5,6 @@ import { skipAutoA11y } from '@atlassian/a11y-playwright-testing/skip-decorator'
 const sitePickerSelector =
 	'[data-testid="confluence-search-datasource-modal--site-selector__control"]';
 
-// eslint-disable-next-line @atlassian/a11y/require-playwright-coverage
 test.describe('ConfluenceSearchModal', () => {
 	async function setup(
 		page: Page,

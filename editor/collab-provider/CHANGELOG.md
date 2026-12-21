@@ -1,5 +1,19 @@
 # @atlaskit/collab-provider
 
+## 48.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 48.0.2
+
+### Patch Changes
+
+- [`dc0a15295c1fa`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dc0a15295c1fa) -
+  Always connect to GCP tenants with WebSocket first and polling as fallback. The sticky session
+  header stays behind the `platform_editor_gcp_sticky_session` gate.
+
 ## 48.0.1
 
 ### Patch Changes

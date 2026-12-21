@@ -67,7 +67,6 @@ export class ResourcedMentionListWithoutAnalytics extends React.PureComponent<
 		this.subscribePresenceProvider(this.props.presenceProvider);
 	}
 
-	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	UNSAFE_componentWillReceiveProps(nextProps: Props): void {
 		this.applyPropChanges(this.props, nextProps);
 	}

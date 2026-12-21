@@ -80,13 +80,6 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: IsBooleanType;
 	};
-	// Added 2026-03-12
-	platform_editor_toolbar_submenu_open_click: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// Added 2025-08-17
 	platform_hover_card_preview_panel: {
 		defaultValue: 'control' | 'test';
@@ -273,13 +266,6 @@ export const editorExperimentsConfig: {
 		defaultValue: false,
 	}),
 
-	platform_editor_toolbar_submenu_open_click: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_toolbar_submenu_open_click',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
 	// Added 2026-02-23
 	'cc-maui-experiment': createBooleanExperiment({
 		productKeys: {

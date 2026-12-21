@@ -6,7 +6,6 @@
  * @codegen <<SignedSource::526bbe016f9bf9e5e5dde147b6ecb307>>
  * @codegenCommand yarn build:icon-glyphs
  */
-/* eslint-disable @atlaskit/platform/use-entrypoints-in-examples */
 /**
  * @jsxRuntime classic
  * @jsx jsx
@@ -15,7 +14,6 @@ import React from 'react';
 
 import { cssMap, jsx } from '@compiled/react';
 
-// eslint-disable-next-line import/order
 import type { NewCoreIconProps } from '@atlaskit/icon/types';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 
@@ -1095,48 +1093,48 @@ for (let i = 0; i < Icons.length; i += groupSize) {
 	allSmallExamples.push(createIconGroupComponent(IconGroup, { size: 'small' }));
 }
 
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const MediumIconGroup0: () => React.JSX.Element = allMediumExamples[0];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const MediumIconGroup1: () => React.JSX.Element = allMediumExamples[1];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const MediumIconGroup2: () => React.JSX.Element = allMediumExamples[2];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const MediumIconGroup3: () => React.JSX.Element = allMediumExamples[3];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const MediumIconGroup4: () => React.JSX.Element = allMediumExamples[4];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const MediumIconGroup5: () => React.JSX.Element = allMediumExamples[5];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const MediumIconGroup6: () => React.JSX.Element = allMediumExamples[6];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const MediumIconGroup7: () => React.JSX.Element = allMediumExamples[7];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const MediumIconGroup8: () => React.JSX.Element = allMediumExamples[8];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const MediumIconGroup9: () => React.JSX.Element = allMediumExamples[9];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const MediumIconGroup10: () => React.JSX.Element = allMediumExamples[10];
 
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const SmallIconGroup0: () => React.JSX.Element = allSmallExamples[0];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const SmallIconGroup1: () => React.JSX.Element = allSmallExamples[1];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const SmallIconGroup2: () => React.JSX.Element = allSmallExamples[2];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const SmallIconGroup3: () => React.JSX.Element = allSmallExamples[3];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const SmallIconGroup4: () => React.JSX.Element = allSmallExamples[4];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const SmallIconGroup5: () => React.JSX.Element = allSmallExamples[5];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const SmallIconGroup6: () => React.JSX.Element = allSmallExamples[6];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const SmallIconGroup7: () => React.JSX.Element = allSmallExamples[7];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const SmallIconGroup8: () => React.JSX.Element = allSmallExamples[8];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const SmallIconGroup9: () => React.JSX.Element = allSmallExamples[9];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const SmallIconGroup10: () => React.JSX.Element = allSmallExamples[10];

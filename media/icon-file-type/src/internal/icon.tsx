@@ -41,7 +41,7 @@ const iconStyles = css({
 	'--icon-secondary-color': token('elevation.surface'),
 	// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 	lineHeight: 1,
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'> svg': {
 		maxWidth: '100%',
 		maxHeight: '100%',
@@ -55,7 +55,7 @@ const iconStyles = css({
 		 * We have to initially set stop-color to inherit (either via DOM attribute or an initial CSS
 		 * rule) and then override it with currentColor for the color changes to be picked up.
 		 */
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/design-system/no-nested-styles
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		stop: {
 			stopColor: 'currentColor',
 		},
@@ -106,7 +106,6 @@ const sizeStyles = cssMap({
  */
 const baseHcmStyles = css({
 	'@media screen and (forced-colors: active)': {
-		// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 		filter: 'grayscale(1)',
 		'--icon-primary-color': 'CanvasText', // foreground
 		'--icon-secondary-color': 'Canvas', // background
@@ -117,7 +116,7 @@ const primaryEqualsSecondaryHcmStyles = css({
 		// if the primaryColor is the same as the secondaryColor we
 		// set the --icon-primary-color to Canvas
 		// this is usually to convey state i.e. Checkbox checked -> not checked
-		// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 		'> svg': {
 			'--icon-primary-color': 'Canvas', // foreground
 		},
@@ -125,7 +124,7 @@ const primaryEqualsSecondaryHcmStyles = css({
 });
 const secondaryTransparentHcmStyles = css({
 	'@media screen and (forced-colors: active)': {
-		// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 		'> svg': {
 			'--icon-secondary-color': 'transparent', // background
 		},
@@ -176,9 +175,7 @@ export const Icon: import('react').NamedExoticComponent<IconProps> = memo(functi
 					...customDimensions,
 
 					'--icon-primary-color': primaryColor,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 					'--icon-secondary-color': secondaryColor,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 					margin: UNSAFE_margin,
 				} as CSSProperties
 			}

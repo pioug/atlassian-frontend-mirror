@@ -1,5 +1,20 @@
 # @atlaskit/editor-card-provider
 
+## 8.2.72
+
+### Patch Changes
+
+- Updated dependencies
+
+## 8.2.71
+
+### Patch Changes
+
+- [`6b03afe0066e0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6b03afe0066e0) -
+  Recognize Confluence Slides URLs with hash fragments for native embeds. Set the `value` parameter
+  of the `native_embeds_slides_url_fragment_killswitch` dynamic config to `true` to restore the
+  previous URL matching.
+
 ## 8.2.70
 
 ### Patch Changes

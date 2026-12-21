@@ -21,7 +21,6 @@ const expandableMenuItemIndentation = '12px' satisfies typeof ExpandableMenuItem
 const styles = cssMap({
 	content: {
 		// Padding is used to achieve alignment of content when nesting expandable menu items.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 		paddingInlineStart: expandableMenuItemIndentation,
 	},
 	collapsedContent: {

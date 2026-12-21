@@ -38,7 +38,6 @@ export function configure(ssrConfig: SSRConfig): void {
 
 function getPerformanceNavigationTiming() {
 	// getEntriesByType doesn't change the returned type based on the given type key
-	// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 	return performance.getEntriesByType('navigation')?.[0] as PerformanceNavigationTiming;
 }
 
@@ -186,7 +185,6 @@ export function getSSRDoneTime(): number | undefined {
 export function getSSRShellTime(): number | undefined {
 	try {
 		return config?.getShellMark?.() ?? undefined;
-		// eslint-disable-next-line no-empty
 	} catch {}
 	return undefined;
 }
@@ -198,7 +196,6 @@ export function getSSRFeatureFlags(): SSRFeatureFlags | undefined {
 
 	try {
 		return config.getFeatureFlags() ?? undefined;
-		// eslint-disable-next-line no-empty
 	} catch {}
 	return undefined;
 }
@@ -210,7 +207,6 @@ export function getSSRSuccessBreakdown(): SsrSuccessBreakdown | undefined {
 
 	try {
 		return config.getSsrSuccessBreakdown() ?? undefined;
-		// eslint-disable-next-line no-empty
 	} catch {}
 	return undefined;
 }

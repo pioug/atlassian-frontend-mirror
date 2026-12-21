@@ -486,10 +486,12 @@ async function run() {
 		const allEntryPointData = Object.values(pluginEntryPointDataMap).flat();
 		updatePluginsFiles(depFolderNames, allEntryPointData, argv['dry-run']);
 		const newEditorPluginsExports = getNewExports(allEntryPointData);
-		generateAllPluginTests(
-			pluginEntryPointDataMap,
-			path.join(editorPluginsPath, 'src', '__tests__'),
-		);
+		if (!argv['dry-run']) {
+			generateAllPluginTests(
+				pluginEntryPointDataMap,
+				path.join(editorPluginsPath, 'src', '__tests__'),
+			);
+		}
 
 		if (!argv.dryRun) {
 			// remove any existing editor plugin dependencies
@@ -523,6 +525,7 @@ async function run() {
 	} catch (error) {
 		console.error('FAILED TO UPDATE');
 		console.error(error);
+		process.exitCode = 1;
 	}
 }
 

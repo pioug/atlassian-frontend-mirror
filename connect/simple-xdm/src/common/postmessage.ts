@@ -10,7 +10,6 @@ class PostMessage {
 		if (!listenOn || !listenOn.addEventListener) {
 			listenOn = window;
 		}
-		// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 		listenOn.addEventListener('message', Util._bind(this, this._receiveMessage), false);
 	}
 

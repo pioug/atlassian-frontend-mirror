@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/design-system/no-styled-tagged-template-expression */
 /**
  * @jsxRuntime classic
  * @jsx jsx

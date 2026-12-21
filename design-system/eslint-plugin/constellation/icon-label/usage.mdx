@@ -7,35 +7,38 @@ be labelled.
 ## Examples
 
 This rule will find violations for when an icon label is or isn't needed when composed with other
-Design System components.
+Design System components. These examples use legacy icon glyphs in projects that still have them
+installed.
 
 ### Incorrect
 
-```js
-import DashboardIcon from '@atlaskit/icon/glyph/dashboard'
+```tsx
+import Button from '@atlaskit/button/button';
+import DashboardIcon from '@atlaskit/icon/glyph/dashboard';
+import ButtonItem from '@atlaskit/menu/button-item';
 
-<DashboardIcon>
+<DashboardIcon />;
 ^^^^^^^^^^^^^^^ missing `label` prop
 
-<Button iconLeft={<DashboardIcon label="">} />
-                                 ^^^^^ label should be defined
+<Button iconBefore={<DashboardIcon label="" />} />;
+                                   ^^^^^ label should have contents
 
-<ButtonItem iconBefore={<DashboardIcon label="">}>
-                                       ^^^^^ label should not be defined
+<ButtonItem iconBefore={<DashboardIcon label="Dashboard" />}>
+                                             ^^^^^^^^^^^ duplicate label
   My dashboard
-</ButtonItem>
+</ButtonItem>;
 ```
 
 ### Correct
 
-```js
-import DashboardIcon from '@atlaskit/icon/glyph/dashboard'
+```tsx
+import Button from '@atlaskit/button/button';
+import DashboardIcon from '@atlaskit/icon/glyph/dashboard';
+import ButtonItem from '@atlaskit/menu/button-item';
 
-<DashboardIcon label="Dashboard">
+<DashboardIcon label="Dashboard" />;
 
-<Button iconLeft={<DashboardIcon label="Add">} />
+<Button iconBefore={<DashboardIcon label="Dashboard" />} />;
 
-<ButtonItem iconBefore={<DashboardIcon label="">}>
-  My dashboard
-</ButtonItem>
+<ButtonItem iconBefore={<DashboardIcon label="" />}>My dashboard</ButtonItem>;
 ```

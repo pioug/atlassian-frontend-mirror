@@ -50,7 +50,6 @@ const fireFailure = async (error: unknown, context?: LinkCreateFailureContext) =
 // rendered here is a test harness for invoking `onFailure`, not the component under test, so an
 // accessibility assertion would only be testing the harness. Accessibility of the Link Create UI
 // is covered by the tests for the components that render it.
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('LinkCreateCallbackProvider onFailure analytics', () => {
 	it('should be accessible', async () => {
 		await fireFailure(buildResponse(503, 'abc-123'), {

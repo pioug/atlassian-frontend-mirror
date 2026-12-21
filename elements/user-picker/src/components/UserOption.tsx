@@ -6,7 +6,7 @@
 import React from 'react';
 
 // eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports -- Ignored via go/DSP-18766
-import { jsx } from '@emotion/react';
+import { css, jsx } from '@emotion/react';
 
 import getAppearanceForAppType from '@atlaskit/avatar/get-appearance';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
@@ -25,6 +25,21 @@ export type UserOptionProps = {
 	status?: string;
 	user: User;
 };
+
+const publicNameFirefoxTabFix = (color: string) =>
+	css({
+		display: 'inline',
+		verticalAlign: 'top',
+		overflow: 'hidden',
+		whiteSpace: 'nowrap',
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
+		color,
+	});
+
+const publicNameStyles = (color: string) =>
+	fg('platform-user-picker-confdcdev-9336-firefox-tab')
+		? publicNameFirefoxTabFix(color)
+		: textWrapper(color);
 
 export class UserOption extends React.PureComponent<UserOptionProps> {
 	getPrimaryText = (): jsx.JSX.Element[] => {
@@ -53,7 +68,7 @@ export class UserOption extends React.PureComponent<UserOptionProps> {
 					{' '}
 					<span
 						// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
-						css={textWrapper(color)}
+						css={publicNameStyles(color)}
 						/* eslint-disable @atlassian/i18n/no-literal-string-in-jsx */
 					>
 						({/* eslint-enable @atlassian/i18n/no-literal-string-in-jsx */}

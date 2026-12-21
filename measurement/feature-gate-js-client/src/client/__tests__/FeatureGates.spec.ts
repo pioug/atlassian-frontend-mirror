@@ -2,7 +2,6 @@ import { type Experiment, type Layer, type StatsigClient } from '@statsig/js-cli
 import fetchMock, { type MockResponseInit } from 'jest-fetch-mock';
 
 import type FeatureGates from '../FeatureGates';
-// eslint-disable-next-line no-duplicate-imports
 import {
 	FeatureGateEnvironment as FeatureGateEnvironmentType,
 	PerimeterType,
@@ -80,7 +79,6 @@ const mockFeatureFlagServiceEndpoints = (
 			}))
 			.catch((err) => ({
 				status: 500,
-				// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
 				body: JSON.stringify(err.message || err),
 			}));
 
@@ -95,7 +93,6 @@ const mockFeatureFlagServiceEndpoints = (
 			}))
 			.catch((err) => ({
 				status: 500,
-				// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
 				body: JSON.stringify(err.message || err),
 			}));
 
@@ -163,11 +160,9 @@ describe('FeatureGate client', () => {
 	});
 
 	beforeEach(() => {
-		// eslint-disable-next-line @typescript-eslint/ban-ts-comment
 		// @ts-ignore Remove globally saved reference to FeatureGates client between tests
 		window.__FEATUREGATES_JS__ = undefined;
 		jest.isolateModules(() => {
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 			const API = jest.requireActual('../FeatureGates');
 			FeatureGatesClass = API.default;
 			FeatureGateEnvironment = API.FeatureGateEnvironment;

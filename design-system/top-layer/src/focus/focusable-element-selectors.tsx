@@ -15,3 +15,5 @@ export const focusableElementSelectors: readonly string[] = [
 	'[contenteditable]:not([contenteditable="false"])',
 	'[tabindex]',
 ];
+
+export const focusableAreaSelector: string = focusableElementSelectors.join(',');

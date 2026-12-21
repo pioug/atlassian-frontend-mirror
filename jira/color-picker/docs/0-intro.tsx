@@ -21,7 +21,6 @@ const marginTopStyles = xcss({
 	marginBottom: 'space.100',
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const ExportedDefault: any = md`
 ${(
 	<>

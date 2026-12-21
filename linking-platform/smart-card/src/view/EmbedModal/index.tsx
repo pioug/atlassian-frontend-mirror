@@ -212,7 +212,6 @@ const EmbedModal = ({
 	return (
 		<ModalTransition>
 			{isOpen && (
-				// eslint-disable-next-line @atlaskit/design-system/no-modal-label
 				<ModalDialog
 					ref={dialogRef}
 					height="100%"

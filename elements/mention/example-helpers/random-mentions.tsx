@@ -1,4 +1,4 @@
-import { mentions as mentionsData } from '@atlaskit/util-data-test/mention-story-data'; // eslint-disable-line import/no-extraneous-dependencies
+import { mentions as mentionsData } from '@atlaskit/util-data-test/mention-story-data';
 
 export const randomMentions = (): (
 	| {

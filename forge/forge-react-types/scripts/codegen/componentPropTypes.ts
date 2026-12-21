@@ -7,7 +7,6 @@ import type { Symbol, SourceFile, ExportSpecifier, Node } from 'ts-morph';
 import ts from 'typescript';
 
 // This rule is banning the `Symbol` type from ts-morph. However we need this type in our functions below. The `symbol` replacement is throwing errors
-/* eslint-disable @typescript-eslint/no-empty-object-type, @typescript-eslint/no-wrapper-object-types */
 import { createSignedArtifact } from '@atlassian/codegen/signed-artifact';
 
 import { generateComponentPropTypeSourceCode } from './codeGenerator';

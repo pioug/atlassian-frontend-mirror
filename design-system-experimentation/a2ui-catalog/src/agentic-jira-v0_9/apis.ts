@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/volt-strict-mode/no-multiple-exports -- Catalog binding file: one named `XxxApi` export per component is the entire point (mirrors `../v0_9/apis.ts`). */
-
 /**
  * `ComponentApi` definitions for the Agentic Jira v0.9 catalog — bind each
  * catalog name to its Zod schema. The renderer implements these via

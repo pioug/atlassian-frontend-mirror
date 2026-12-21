@@ -102,7 +102,7 @@ export class MockMentionResource
 				this._notifyListeners(mentions, stats);
 			} else {
 				const date = new Date(searchTime).toISOString().substr(17, 6);
-				debug('Stale search result, skipping', date, query); // eslint-disable-line no-console, max-len
+				debug('Stale search result, skipping', date, query);
 			}
 			this._notifyAllResultsListeners(mentions);
 		};
@@ -142,7 +142,6 @@ export class MockMentionResource
 		return Promise.resolve();
 	}
 
-	// eslint-disable-next-line class-methods-use-this
 	recordMentionSelection(mention: MentionDescription): void {
 		debug(`Record mention selection ${mention.id}`);
 	}

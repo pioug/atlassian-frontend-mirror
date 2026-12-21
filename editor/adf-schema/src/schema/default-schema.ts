@@ -186,7 +186,6 @@ const getDefaultSchemaConfig = (): SchemaConfig<DefaultSchemaNodes, DefaultSchem
 export const defaultSchemaConfig: SchemaConfig<DefaultSchemaNodes, DefaultSchemaMarks> =
 	getDefaultSchemaConfig();
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const getSchemaBasedOnStage: MemoizedFn<
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	(this: any, stage?: any) => Schema<DefaultSchemaNodes, DefaultSchemaMarks>

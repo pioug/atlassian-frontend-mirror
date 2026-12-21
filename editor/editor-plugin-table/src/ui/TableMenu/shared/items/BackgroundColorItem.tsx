@@ -49,8 +49,10 @@ const colorPaletteStyles = cssMap({
 	},
 });
 
-export const BackgroundColorItem = ({ api }: TableMenuComponentsParams): React.JSX.Element => {
-	const { editorView } = useTableMenuContext() ?? {};
+export const BackgroundColorItem = ({
+	api,
+}: TableMenuComponentsParams): React.JSX.Element | null => {
+	const { editorView, hideBackgroundColor } = useTableMenuContext() ?? {};
 	const { formatMessage } = useIntl();
 	const { selectedColor, selectedColorRaw } = useMemo(() => {
 		if (!editorView) {
@@ -105,6 +107,10 @@ export const BackgroundColorItem = ({ api }: TableMenuComponentsParams): React.J
 			hexToPaletteColor: hexToEditorBackgroundPaletteColor,
 		};
 	}, [activePalette]);
+
+	if (isExperimentEnabled('platform_editor_table_hide_background_color') && hideBackgroundColor) {
+		return null;
+	}
 
 	return (
 		<ToolbarNestedDropdownMenu

@@ -119,7 +119,6 @@ export class FilmstripView extends React.Component<FilmstripViewProps, Filmstrip
 		this.childOffsets = [];
 		try {
 			this.mutationObserver = new MutationObserver(debounce(this.handleMutation, 30, true));
-			// eslint-disable-next-line no-unused-vars
 		} catch (e) {
 			// in the case where we are running on an unsupported browser,
 			// or where tests include the FilmstripView but do not mock the MutationObserver - we catch it and handle safely here.

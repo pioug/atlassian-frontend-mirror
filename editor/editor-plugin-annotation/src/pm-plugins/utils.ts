@@ -24,6 +24,7 @@ import {
 	isEmptyTextSelection,
 } from '@atlaskit/editor-common/utils/annotation';
 import { isParagraph, isText } from '@atlaskit/editor-common/utils/nodes';
+import { subtreeContains } from '@atlaskit/editor-common/utils/subtree-contains';
 import type { Mark, Node, ResolvedPos, Schema, Slice } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState, Selection, SelectionBookmark } from '@atlaskit/editor-prosemirror/state';
 import {
@@ -33,6 +34,7 @@ import {
 	TextSelection,
 } from '@atlaskit/editor-prosemirror/state';
 import { Decoration } from '@atlaskit/editor-prosemirror/view';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type {
@@ -189,6 +191,12 @@ const getNestedContentAnnotationIds = (extension: Node): readonly string[] => {
 	return ids;
 };
 
+const mayHoldAnnotations = (node: Node): boolean =>
+	node.marks.some((mark) => mark.type.name === 'annotation') ||
+	(node.type.name === 'extension' &&
+		node.attrs.extensionType === 'com.atlassian.confluence.migration' &&
+		node.attrs.extensionKey === 'legacy-content');
+
 /** Discover annotation IDs from immutable legacy-content ADF without repeatedly scanning it. */
 export const getAnnotationDiscovery = (doc: Node): AnnotationDiscovery => {
 	const cachedDiscovery = legacyContentAnnotationsByDoc.get(doc);
@@ -200,7 +208,14 @@ export const getAnnotationDiscovery = (doc: Node): AnnotationDiscovery => {
 	const rootAnnotationIds = new Set<string>();
 	const nestedAnnotationIds = new Set<string>();
 
+	const skipUnannotatedSubtrees = isExperimentEnabled('platform_editor_agentic_inp_batch_2');
 	doc.descendants((node) => {
+		if (
+			skipUnannotatedSubtrees &&
+			!subtreeContains(node, mayHoldAnnotations, { includeInline: true })
+		) {
+			return false;
+		}
 		node.marks
 			.filter((mark) => mark.type.name === 'annotation')
 			.forEach((mark) => {

@@ -35,13 +35,11 @@ describe('RecentUpdates', () => {
 	});
 
 	it('should not subscribe to any PubSub event if PubSubClient not provided', () => {
-		// eslint-disable-next-line no-unused-expressions
 		new RecentUpdates();
 		expect(mockPubSubClient.on).not.toHaveBeenCalled();
 	});
 
 	it('should subscribe to all action&decision PubSub event if PubSubClient is provided', () => {
-		// eslint-disable-next-line no-unused-expressions
 		new RecentUpdates(mockPubSubClient);
 		expect(mockPubSubClient.on).toHaveBeenCalledWith(
 			ACTION_DECISION_FPS_EVENTS,

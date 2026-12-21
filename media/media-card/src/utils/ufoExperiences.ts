@@ -313,7 +313,6 @@ const createExperience = (instanceId: string, timings: Timing[] = []): UFOExperi
  * ufoExperience.complete(status, fileAttributes, fileStateFlags, ssrReliability, error, ssrPreviewInfo);
  * ```
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports -- Keep the UFO experience lifecycle API co-located with its shared module state.
 export const useMediaCardUfoExperience = ({
 	instanceId,
 	enabled,
@@ -533,12 +532,10 @@ const getExperience = (id: string) => {
 	return concurrentExperience.getInstance(id);
 };
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports -- Start, complete, and abort must share the same concurrentExperience singleton.
 export const startUfoExperience = (id: string, startTime?: number): void => {
 	getExperience(id).start(startTime);
 };
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports -- Start, complete, and abort must share the same concurrentExperience singleton.
 export const completeUfoExperience = (
 	id: string,
 	status: CardStatus,
@@ -622,7 +619,6 @@ export const completeUfoExperience = (
 	}
 };
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports -- Start, complete, and abort must share the same concurrentExperience singleton.
 export const abortUfoExperience = (id: string, properties?: Partial<SucceedUfoPayload>): void => {
 	const metadata: CustomData = { ...getBasePayloadAttributes() };
 

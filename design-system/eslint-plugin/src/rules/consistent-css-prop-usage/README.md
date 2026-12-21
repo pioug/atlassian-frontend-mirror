@@ -33,7 +33,7 @@ This rule has several options - see below.
 
 ```js
 function Button({ children }) {
-  return <div css={css({...})}>{children}</div>;
+  return <div css={css({ display: 'inline-flex' })}>{children}</div>;
                    ^^^^^^^ css function call used inline (performance issue)
 }
 ```

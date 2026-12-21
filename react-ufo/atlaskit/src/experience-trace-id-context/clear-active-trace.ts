@@ -8,7 +8,6 @@ import { state } from './state';
 // DO NOT CALL THIS FUNCTION DIRECTLY!!!!
 // It is only to be called by React UFO libraries for the automatic handling of trace context for experiences.
 // Calling this may cause trace context to be broken
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function clearActiveTrace(): void {
 	if (fg('platform_ufo_enable_otel_context_manager')) {
 		// Now we need to get the global Context Manager and set the active context

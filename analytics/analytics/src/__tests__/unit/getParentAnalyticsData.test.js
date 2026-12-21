@@ -13,9 +13,7 @@ const Button = withAnalytics(
 		};
 
 		render() {
-			/* eslint-disable no-unused-vars */
 			const { testSpy, ...props } = cleanProps(this.props);
-			/* eslint-enable no-unused-vars */
 			return <button {...props} aria-label="test button" onClick={this.onClick} />;
 		}
 	},

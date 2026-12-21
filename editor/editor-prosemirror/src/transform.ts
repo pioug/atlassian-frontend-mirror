@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/volt-strict-mode/no-re-exports -- These should be re-exported as they are an external dependency */
 // Preserve the metadata patch installed when this entrypoint is evaluated.
 import './transform-override';
 

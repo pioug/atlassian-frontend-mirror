@@ -124,7 +124,6 @@ const BaseAvatarGroup = ({
 
 	return (
 		<span
-			// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 			css={[styles]}
 			data-separator
 			data-smart-element={name}

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-/* eslint-disable import/no-extraneous-dependencies, no-console, no-continue -- This command-line validator uses the package's TypeScript dev toolchain, reports failures to stderr, and uses early loop exits to avoid nested conditions. */
+/* eslint-disable no-console, no-continue -- This command-line validator uses the package's TypeScript dev toolchain, reports failures to stderr, and uses early loop exits to avoid nested conditions. */
 
 import { readFile, stat } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';

@@ -1,5 +1,43 @@
 # @atlaskit/editor-plugin-table
 
+## 51.0.6
+
+### Patch Changes
+
+- [`0cf63b8be7e7a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0cf63b8be7e7a) -
+  Behind the `platform_editor_table_hide_background_color` experiment, hide the Background color
+  option in the table cell, row and column menus when `allowBackgroundColor` is off, and drop the
+  separators of the sections it leaves empty.
+
+## 51.0.5
+
+### Patch Changes
+
+- [`19bf47418bd25`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/19bf47418bd25) -
+  Clean up experiment `platform_editor_toolbar_submenu_open_click`. Toolbar submenus (table cell
+  background color, media border color/size) now always open on click or ArrowRight instead of
+  hover.
+- Updated dependencies
+
+## 51.0.4
+
+### Patch Changes
+
+- [`42e4f6b6e9a0b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/42e4f6b6e9a0b) -
+  `UiControlRegistryPlugin` is now defined in `@atlaskit/editor-common` and re-exported from the
+  registry plugin. The table plugin no longer lists the UI control registry as a dependency.
+- [`d0e88003ddf88`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d0e88003ddf88) -
+  Skip scroll-into-view for the add row and add column keyboard shortcuts, behind
+  `platform_editor_agentic_inp_batch_2`.
+- Updated dependencies
+
+## 51.0.3
+
+### Patch Changes
+
+- [`b3fa8822c1306`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b3fa8822c1306) -
+  Clean up feature gate `platform_editor_table_telepointer_above_cell`
+
 ## 51.0.2
 
 ### Patch Changes

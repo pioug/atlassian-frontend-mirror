@@ -12,7 +12,7 @@ import { token } from '@atlaskit/tokens';
 // Current rationale: vertically positioned at the top of
 // the smart card container (when set to 0). Offset this
 // to position it with appropriate whitespace from the top.
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const Icon: React.ComponentType<
 	React.ClassAttributes<HTMLImageElement> & React.ImgHTMLAttributes<HTMLImageElement> & StyledProps
 > = styled.img({
@@ -30,9 +30,7 @@ export const Icon: React.ComponentType<
 export const Shimmer = ({ testId }: { testId: string }): React.JSX.Element => {
 	const skeletonCustomStyles: React.CSSProperties = {
 		position: 'absolute',
-		// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview
 		top: '50%',
-		// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview
 		left: '50%',
 		transform: 'translate(-50%, -50%)',
 		marginRight: token('space.050'),

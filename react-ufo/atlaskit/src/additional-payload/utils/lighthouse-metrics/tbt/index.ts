@@ -25,9 +25,7 @@ export function getTBT(
 				const intersectStart = Math.max(entry.startTime + MAX_ACCEPTABLE_TASK_DURATION, start);
 				const intersectStop = Math.min(longTaskStop, stop);
 				const longTaskIncluded = Math.max(intersectStop - intersectStart, 0);
-				// eslint-disable-next-line no-param-reassign
 				tbt.observed += entry.duration - MAX_ACCEPTABLE_TASK_DURATION;
-				// eslint-disable-next-line no-param-reassign
 				tbt.total += longTaskIncluded;
 
 				return tbt;

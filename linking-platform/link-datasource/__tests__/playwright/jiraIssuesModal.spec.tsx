@@ -4,7 +4,6 @@ import { expect, test } from '@af/integration-testing';
 import { skipAutoA11y } from '@atlassian/a11y-playwright-testing/skip-decorator';
 const sitePickerSelector = '[data-testid="jira-datasource-modal--site-selector__control"]';
 
-// eslint-disable-next-line @atlassian/a11y/require-playwright-coverage
 test.describe('JiraIssuesModal', () => {
 	async function setup(
 		page: Page,

@@ -42,7 +42,6 @@ import StrokeWeightSmallIcon from '@atlaskit/icon/core/stroke-weight-small';
 import { componentWithFG } from '@atlaskit/platform-feature-flags-react/component-with-fg';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Text } from '@atlaskit/primitives/compiled/text';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
@@ -385,10 +384,7 @@ const LegacyImageBorder = (props: ImageBorderProps): jsx.JSX.Element => {
 	};
 
 	const handleTriggerSubmenuByKeyboard = (event: React.KeyboardEvent, callback: () => void) => {
-		const keys = expValEquals('platform_editor_toolbar_submenu_open_click', 'isEnabled', true)
-			? ['Enter', 'ArrowRight']
-			: ['Enter', ' '];
-		handleTriggerByKeyboard(event, keys, callback);
+		handleTriggerByKeyboard(event, ['Enter', 'ArrowRight'], callback);
 	};
 
 	useEffect(() => {
@@ -430,17 +426,13 @@ const LegacyImageBorder = (props: ImageBorderProps): jsx.JSX.Element => {
 						aria-expanded={isColorSubmenuOpen}
 						onKeyDown={(e) =>
 							handleTriggerSubmenuByKeyboard(e, () => {
-								if (expValEquals('platform_editor_toolbar_submenu_open_click', 'isEnabled', true)) {
-									setIsColorSubmenuOpen((prev) => {
-										const next = !prev;
-										if (next) {
-											setIsSizeSubmenuOpen(false);
-										}
-										return next;
-									});
-								} else {
-									setIsColorSubmenuOpen(!isColorSubmenuOpen);
-								}
+								setIsColorSubmenuOpen((prev) => {
+									const next = !prev;
+									if (next) {
+										setIsSizeSubmenuOpen(false);
+									}
+									return next;
+								});
 							})
 						}
 					>
@@ -510,17 +502,13 @@ const LegacyImageBorder = (props: ImageBorderProps): jsx.JSX.Element => {
 						ref={dropDownSizeOptionButton}
 						onKeyDown={(e) =>
 							handleTriggerSubmenuByKeyboard(e, () => {
-								if (expValEquals('platform_editor_toolbar_submenu_open_click', 'isEnabled', true)) {
-									setIsSizeSubmenuOpen((prev) => {
-										const next = !prev;
-										if (next) {
-											setIsColorSubmenuOpen(false);
-										}
-										return next;
-									});
-								} else {
-									setIsSizeSubmenuOpen(!isSizeSubmenuOpen);
-								}
+								setIsSizeSubmenuOpen((prev) => {
+									const next = !prev;
+									if (next) {
+										setIsColorSubmenuOpen(false);
+									}
+									return next;
+								});
 							})
 						}
 					>
@@ -656,14 +644,6 @@ const LegacyImageBorder = (props: ImageBorderProps): jsx.JSX.Element => {
 				stick={true}
 			>
 				<div
-					onMouseLeave={
-						expValEquals('platform_editor_toolbar_submenu_open_click', 'isEnabled', true)
-							? undefined
-							: () => {
-									setIsColorSubmenuOpen(false);
-									setIsSizeSubmenuOpen(false);
-								}
-					}
 					/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */
 					css={dropdownWrapper}
 				>
@@ -701,54 +681,22 @@ const LegacyImageBorder = (props: ImageBorderProps): jsx.JSX.Element => {
 						// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 						onItemActivated={({ item }) => {
 							if (item.value.name === 'color') {
-								if (expValEquals('platform_editor_toolbar_submenu_open_click', 'isEnabled', true)) {
-									setIsColorSubmenuOpen((prev) => {
-										const next = !prev;
-										if (next) {
-											setIsSizeSubmenuOpen(false);
-										}
-										return next;
-									});
-								} else {
-									setIsColorSubmenuOpen(!isColorSubmenuOpen);
-								}
+								setIsColorSubmenuOpen((prev) => {
+									const next = !prev;
+									if (next) {
+										setIsSizeSubmenuOpen(false);
+									}
+									return next;
+								});
 							}
 							if (item.value.name === 'size') {
-								if (expValEquals('platform_editor_toolbar_submenu_open_click', 'isEnabled', true)) {
-									setIsSizeSubmenuOpen((prev) => {
-										const next = !prev;
-										if (next) {
-											setIsColorSubmenuOpen(false);
-										}
-										return next;
-									});
-								} else {
-									setIsSizeSubmenuOpen(!isSizeSubmenuOpen);
-								}
-							}
-						}}
-						// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
-						onMouseEnter={({ item }) => {
-							if (!expValEquals('platform_editor_toolbar_submenu_open_click', 'isEnabled', true)) {
-								if (item.value.name === 'color') {
-									setIsColorSubmenuOpen(true);
-									setIsOpenedByKeyboard(false);
-								}
-								if (item.value.name === 'size') {
-									setIsSizeSubmenuOpen(true);
-									setIsOpenedByKeyboard(false);
-								}
-							}
-						}}
-						// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
-						onMouseLeave={({ item }) => {
-							if (!expValEquals('platform_editor_toolbar_submenu_open_click', 'isEnabled', true)) {
-								if (item.value.name === 'color') {
-									setIsColorSubmenuOpen(false);
-								}
-								if (item.value.name === 'size') {
-									setIsSizeSubmenuOpen(false);
-								}
+								setIsSizeSubmenuOpen((prev) => {
+									const next = !prev;
+									if (next) {
+										setIsColorSubmenuOpen(false);
+									}
+									return next;
+								});
 							}
 						}}
 						fitWidth={fitWidth + fitTolerance}

@@ -11,7 +11,12 @@ export const IGNORE_NODES: string[] = [
 	'caption',
 ];
 
-export const IGNORE_NODE_DESCENDANTS: string[] = ['listItem', 'taskList', 'decisionList'];
+export const IGNORE_NODE_DESCENDANTS: string[] = [
+	'listItem',
+	'taskList',
+	'decisionList',
+	'bodiedRule',
+];
 
 /**
  * Without advanced layouts, layout columns and nodes inside media have no drag handle.

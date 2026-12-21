@@ -3,7 +3,6 @@
  * @jsx jsx
  * @jsxFrag React.Fragment
  */
-/* eslint-disable @atlaskit/design-system/no-html-button */
 import React, { useEffect, useState } from 'react';
 
 import { css, jsx, keyframes } from '@compiled/react';

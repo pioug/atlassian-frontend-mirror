@@ -14,7 +14,6 @@ export type { InteractionIDContextType } from './defaultInteractionId';
 const interactionContext: Context<InteractionIDContextType> =
 	createContext<InteractionIDContextType>(DefaultInteractionID);
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default interactionContext;
 /**
  * @deprecated Use `import { subscribeToInteractionIdChanges } from '@atlaskit/react-ufo/subscribe-to-interaction-id-changes'` instead.

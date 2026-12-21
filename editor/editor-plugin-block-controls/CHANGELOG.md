@@ -1,5 +1,21 @@
 # @atlaskit/editor-plugin-block-controls
 
+## 41.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 41.0.3
+
+### Patch Changes
+
+- [`c8ab2741fe932`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c8ab2741fe932) -
+  [ux] [EDITOR-8342] keep drag handles on bodied dividers instead of their label text. the rule
+  plugin registers `bodiedRule` in the schema only when
+  `platform_editor_lovability_bodied_rule_support` is enabled.
+- Updated dependencies
+
 ## 41.0.2
 
 ### Patch Changes

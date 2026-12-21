@@ -6,7 +6,7 @@
 import { css, jsx } from '@compiled/react';
 
 const globalStyles = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/design-system/no-nested-styles
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'*': {
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles -- Ignored via go/DSP-18766
 		animationTimingFunction: 'step-end !important',

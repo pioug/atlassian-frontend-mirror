@@ -350,7 +350,6 @@ export interface LazyLoadProfilerContext {
 
 export interface EnhancedUFOInteractionContextType
 	extends UFOInteractionContextType, RelayMetricsRecorder, LazyLoadProfilerContext {
-	// eslint-disable-next-line @typescript-eslint/no-invalid-void-type
 	_internalHold(labelStack: LabelStack, name: string, options?: HoldOptions): void | (() => void);
 
 	_internalHoldByID(
@@ -358,7 +357,6 @@ export interface EnhancedUFOInteractionContextType
 		id: string,
 		name: string,
 		remove: boolean,
-		// eslint-disable-next-line @typescript-eslint/no-invalid-void-type
 	): void | (() => void);
 
 	addHoldByID(labelStack: LabelStack, id: string, name?: string): void;

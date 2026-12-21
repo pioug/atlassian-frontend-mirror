@@ -1,5 +1,6 @@
 import { fromHTML, toHTML } from '@af/adf-test-helpers/src/adf-schema/html-helpers';
 import { strong, doc as editorDoc, h1, a as link, em } from '@af/adf-test-helpers/src/doc-builder';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { heading } from '../../../..';
 import { createSchema } from '../../../../schema/create-schema';
@@ -60,6 +61,26 @@ describe(`${packageName}/schema heading node`, () => {
 	it('serializes to <h4>', () => {
 		const html = toHTML(schema.nodes.heading.create({ level: 4 }), schema);
 		expect(html).toContain('<h4>');
+	});
+
+	it.each([1, 2, 3, 4, 5, 6])('serializes heading level %i with validation enabled', (level) => {
+		passGate('platform_editor_validate_heading_levels');
+		const html = toHTML(schema.nodes.heading.create({ level }), schema);
+		expect(html).toBe(`<h${level}></h${level}>`);
+	});
+
+	it.each(['2', '2 custom', 0, 7, 1.5])('renders an invalid heading level %p as h1', (level) => {
+		passGate('platform_editor_validate_heading_levels');
+		const node = schema.nodes.heading.create(
+			{ level, localId: 'heading-id' },
+			schema.text('Title'),
+		);
+		expect(toHTML(node, schema)).toBe('<h1 data-local-id="heading-id">Title</h1>');
+	});
+
+	it('preserves existing heading serialization with validation disabled', () => {
+		failGate('platform_editor_validate_heading_levels');
+		expect(toHTML(schema.nodes.heading.create({ level: '2' }), schema)).toBe('<h2></h2>');
 	});
 
 	it('matches <h3>', () => {

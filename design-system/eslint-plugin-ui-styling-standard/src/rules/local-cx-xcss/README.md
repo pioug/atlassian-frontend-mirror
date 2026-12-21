@@ -41,6 +41,7 @@ const joinedStyles = cx(styles.text, styles.bg);
 
 ```tsx
 import { cssMap, cx } from '@compiled/react';
+import { token } from '@atlaskit/tokens';
 
 const styles = cssMap({
 	text: { color: token('color.text') },

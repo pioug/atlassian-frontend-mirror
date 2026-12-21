@@ -15,7 +15,6 @@ import { VerifiedTeamIcon } from '@atlaskit/people-teams-ui-public/verified-team
 import { Popup } from '@atlaskit/popup/popup';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Text } from '@atlaskit/primitives/compiled/text';
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
@@ -42,7 +41,6 @@ import { ErrorIllustration } from '../Error/ErrorIllustration';
 import TeamForbiddenErrorState from './TeamForbiddenErrorState';
 import TeamLoadingState from './TeamLoadingState';
 
-// oxlint-disable-next-line eslint/no-redeclare
 interface TeamMembers {
 	isArchived?: boolean;
 	analytics: AnalyticsFunction;
@@ -354,22 +352,18 @@ const TeamProfilecardContent = ({
 
 	const includingYou = team.members && team.members.some((member) => member.id === viewingUserId);
 
-	useEffect(
-		() => {
-			analytics('ui.teamProfileCard.rendered.content', (duration) => ({
-				duration,
-				numActions: allActions.length,
-				memberCount: team.members?.length ?? null,
-				includingYou: includingYou ?? null,
-				descriptionLength: team.description.length,
-				titleLength: team.displayName.length,
-				firedAt: Math.round(getPageTime()),
-				...PACKAGE_META_DATA,
-			}));
-		},
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[analytics],
-	);
+	useEffect(() => {
+		analytics('ui.teamProfileCard.rendered.content', (duration) => ({
+			duration,
+			numActions: allActions.length,
+			memberCount: team.members?.length ?? null,
+			includingYou: includingYou ?? null,
+			descriptionLength: team.description.length,
+			titleLength: team.displayName.length,
+			firedAt: Math.round(getPageTime()),
+			...PACKAGE_META_DATA,
+		}));
+	}, [analytics]);
 
 	return (
 		<CardWrapper testId="team-profilecard">

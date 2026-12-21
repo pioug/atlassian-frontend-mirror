@@ -4,7 +4,6 @@ import { checkIfTimingsAvailable } from './checkIfTimingsAvailable';
 import { CHRSummary } from './CHRSummary';
 import { getTypeOfRequest } from './getTypeOfRequest';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export class CHRReporter {
 	all: CHRSummary = new CHRSummary();
 	allAtlassian: CHRSummary = new CHRSummary();

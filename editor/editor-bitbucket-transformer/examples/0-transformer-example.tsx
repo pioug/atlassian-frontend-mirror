@@ -11,6 +11,7 @@ import React, { useEffect, useRef, useState } from 'react';
 
 import { css, jsx } from '@compiled/react';
 
+import type { EditorActions } from '@atlaskit/editor-core/actions';
 import Editor from '@atlaskit/editor-core/editor';
 import { EditorContext } from '@atlaskit/editor-core/EditorContext';
 import { WithEditorActions } from '@atlaskit/editor-core/WithEditorActions';
@@ -55,7 +56,7 @@ const container = css({
 	},
 });
 
-type Props = { actions: any };
+type Props = { actions: EditorActions };
 type State = { output: string; source: string };
 
 const smartCardClient = new ConfluenceCardClient('staging');

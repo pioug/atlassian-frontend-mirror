@@ -1,5 +1,12 @@
 # @atlaskit/top-layer
 
+## 9.1.1
+
+### Patch Changes
+
+- [`93315b4021ee9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/93315b4021ee9) -
+  In a dialog, Tab reaches a scroll container with no controls in it, as the browser does.
+
 ## 9.1.0
 
 ### Minor Changes

@@ -52,5 +52,4 @@ export interface SchemaCustomMarkSpecs {
 
 export const allowCustomPanel: boolean = true;
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { getNodesAndMarksMap } from './get-nodes-and-marks-map';

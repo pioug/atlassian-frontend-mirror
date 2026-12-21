@@ -35,7 +35,6 @@ const MediaSvg: ForwardRefExoticComponent<MediaSvgProps & RefAttributes<HTMLImag
 							alt={alt}
 							onLoad={onLoad}
 							onMouseDown={onMouseDown}
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 							style={style}
 							ref={ref}
 						/>

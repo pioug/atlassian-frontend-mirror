@@ -8,7 +8,6 @@ describe('FeatureGate client Statsig module import integration test', () => {
 		console.error = jest.fn();
 		console.warn = jest.fn();
 
-		// eslint-disable-next-line @typescript-eslint/ban-ts-comment
 		// @ts-ignore Remove globally saved reference to FeatureGates client between tests
 		window.__FEATUREGATES_JS__ = undefined;
 	});
@@ -18,7 +17,6 @@ describe('FeatureGate client Statsig module import integration test', () => {
 	});
 
 	test('should load module successfully when another client has already initialized', async () => {
-		// eslint-disable-next-line @typescript-eslint/ban-ts-comment
 		// @ts-ignore Remove globally saved reference to FeatureGates client between tests
 		window.__FEATUREGATES_JS__ = {
 			getPackageVersion: () => 'test-version',
@@ -34,7 +32,6 @@ describe('FeatureGate client Statsig module import integration test', () => {
 		const fakeLegacyClient = {
 			abc: 'def',
 		};
-		// eslint-disable-next-line @typescript-eslint/ban-ts-comment
 		// @ts-ignore Remove globally saved reference to FeatureGates client between tests
 		window.__FEATUREGATES_JS__ = fakeLegacyClient;
 
@@ -48,7 +45,6 @@ describe('FeatureGate client Statsig module import integration test', () => {
 	});
 
 	test('should warn when a client is already initialized and is of a different version', async () => {
-		// eslint-disable-next-line @typescript-eslint/ban-ts-comment
 		// @ts-ignore Remove globally saved reference to FeatureGates client between tests
 		window.__FEATUREGATES_JS__ = {
 			getPackageVersion: () => '4.11.0',

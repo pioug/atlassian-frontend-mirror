@@ -43,8 +43,9 @@ const holdContentWidth = keyframes({
 const mainElementStyles = cssMap({
 	chatMotion: {
 		// Compiled drops keyframes that are only used inside the feature query below, so name them here.
-		'--n_holdBoxOverChatTrack': holdBoxOverChatTrack,
-		'--n_holdContentWidth': holdContentWidth,
+		// Compiled kebab-cases these names, so write them that way for `var()` to match.
+		'--n_hold-box-over-chat-track': holdBoxOverChatTrack,
+		'--n_hold-content-width': holdContentWidth,
 		width: '100%',
 		// Let the local panel paint up to chat's moving edge without resizing the content
 		// box or making Main lose its vertical scroll position at the content snap.
@@ -55,7 +56,7 @@ const mainElementStyles = cssMap({
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 				'[data-layout-chat-phase="entering"] &': {
 					// The later animation wins while it runs: content keeps its old width, then snaps once.
-					animation: `var(--n_holdBoxOverChatTrack) ${token('motion.duration.medium')}, var(--n_holdContentWidth) calc(${token('motion.duration.medium')} * 0.3)`,
+					animation: `var(--n_hold-box-over-chat-track) ${token('motion.duration.medium')}, var(--n_hold-content-width) calc(${token('motion.duration.medium')} * 0.3)`,
 				},
 			},
 		},

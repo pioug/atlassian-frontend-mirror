@@ -14,7 +14,6 @@ interface BaseErrorBoundaryProps {
 	onError?: (error: Error, info?: ErrorInfo) => void;
 }
 
-// eslint-disable-next-line @repo/internal/react/no-class-components
 export class BaseErrorBoundary extends Component<BaseErrorBoundaryProps, BaseErrorBoundaryState> {
 	constructor(props: BaseErrorBoundaryProps) {
 		super(props);

@@ -6,7 +6,6 @@ import { num } from './num';
  * Mirrors the bridge's own emission shape: { startTime, size }.
  * Drops: elapsed, envelope name — no other fields are sent by the bridge.
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function shapeLargestContentfulPaintData(
 	data: Record<string, unknown>,
 ): Record<string, unknown> {

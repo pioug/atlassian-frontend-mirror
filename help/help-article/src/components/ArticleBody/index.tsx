@@ -4,7 +4,6 @@ import { captureMessage } from '@sentry/browser';
 import debounce from 'lodash/debounce';
 import { createRoot, type Root } from 'react-dom/client';
 
-// eslint-disable-next-line import/no-extraneous-dependencies
 import type { DocNode } from '@atlaskit/adf-schema/doc';
 import ReactRenderer from '@atlaskit/renderer/renderer';
 

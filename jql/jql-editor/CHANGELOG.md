@@ -1,5 +1,11 @@
 # @atlaskit/jql-editor
 
+## 8.21.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 8.21.1
 
 ### Patch Changes

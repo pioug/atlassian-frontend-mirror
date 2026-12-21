@@ -1,5 +1,3 @@
-/* eslint-disable no-console */
-
 export const LOG_LEVEL = {
 	DEBUG: 0,
 	INFO: 1,

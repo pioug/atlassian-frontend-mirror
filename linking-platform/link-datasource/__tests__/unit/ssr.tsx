@@ -29,7 +29,6 @@ test('should ssr then hydrate example component correctly', async () => {
 	elem.innerHTML = await ssr(Example);
 
 	let hydrateDone = false;
-	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	ReactDOM.hydrate(<Example />, elem, () => {
 		hydrateDone = true;
 	});

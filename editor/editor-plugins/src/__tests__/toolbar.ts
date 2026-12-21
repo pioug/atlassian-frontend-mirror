@@ -10,6 +10,14 @@ describe('toolbar wrapper', () => {
 		expect(originalKeys).toEqual(wrapperKeys);
 	});
 
+	it('check ./toolbar/element-toolbar-popup exports all the same variables as the original', () => {
+		const original = require('@atlaskit/editor-plugin-toolbar/element-toolbar-popup');
+		const wrapper = require('../toolbar/entry-points/element-toolbar-popup');
+		const originalKeys = Object.keys(original).sort();
+		const wrapperKeys = Object.keys(wrapper).sort();
+		expect(originalKeys).toEqual(wrapperKeys);
+	});
+
 	it('check ./toolbar/plugin-key exports all the same variables as the original', () => {
 		const original = require('@atlaskit/editor-plugin-toolbar/plugin-key');
 		const wrapper = require('../toolbar/entry-points/plugin-key');

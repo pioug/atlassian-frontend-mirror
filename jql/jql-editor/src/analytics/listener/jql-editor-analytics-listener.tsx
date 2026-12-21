@@ -20,7 +20,6 @@ export type ListenerProps = {
 	logLevel?: number;
 };
 
-// eslint-disable-next-line @repo/internal/react/no-class-components
 export class JQLEditorAnalyticsListener extends React.Component<ListenerProps> {
 	logger: Logger;
 

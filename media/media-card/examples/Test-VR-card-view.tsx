@@ -1,4 +1,3 @@
-// eslint-disable-line no-console
 /**
  * @jsxRuntime classic
  * @jsx jsx

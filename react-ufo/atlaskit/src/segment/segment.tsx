@@ -9,7 +9,6 @@ import React, {
 	useRef,
 } from 'react';
 
-// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 // eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Preserves the existing UUID implementation.
 import { v4 as createUUID } from 'uuid';
 
@@ -357,7 +356,6 @@ const EnabledUFOSegment: {
 				this: EnhancedUFOInteractionContextType,
 				name: string,
 				timestamp?: number,
-				// eslint-disable-next-line @typescript-eslint/no-invalid-void-type
 			): void | (() => void) {
 				if (interactionId.current != null) {
 					const time = timestamp ?? performance.now();

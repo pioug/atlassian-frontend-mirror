@@ -32,6 +32,7 @@ import type { CollabEditPlugin } from '../../collabEditPluginType';
 import type { PrivateCollabEditOptions, ProviderCallback } from '../../types';
 import { addSynchronyErrorAnalytics } from '../analytics';
 import { initialize } from '../events/initialize';
+import { recordInvocationRegistrations } from './agent-external-history';
 import { pluginKey } from './plugin-key';
 import { PluginState } from './plugin-state';
 
@@ -194,6 +195,9 @@ export const createPlugin = (
 				);
 
 			return {
+				update(updatedView, previousState) {
+					recordInvocationRegistrations(updatedView, previousState);
+				},
 				destroy() {
 					providerFactory.unsubscribeAll('collabEditProvider');
 					if (cleanup) {

@@ -50,7 +50,6 @@ const wrapperStyle = css({
 	display: 'flex',
 	alignItems: 'center',
 	justifyContent: 'center',
-	// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 	borderRadius: token('radius.small', '3px'),
 	backgroundColor: token('color.background.neutral'),
 	color: token('color.text.subtle'),

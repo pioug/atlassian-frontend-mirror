@@ -26,6 +26,17 @@ const toTagContributor = ({
 	...tagContributor
 }: ResolvedDiffContributor): TagContributor => tagContributor;
 
+/**
+ * The stop-owned tag algorithm. Off, tags are folded document-wide and then once per narrowest
+ * covering stop (`owningStop`).
+ */
+const isConsolidatedTagHosting = (): boolean =>
+	isExperimentEnabled('platform_editor_consolidate_tag_hosting_algorithm');
+
+/** A decoration's identity within a stop: `diffId` alone can be shared across contributors. */
+const memberKey = ({ diffId, attributionKey }: DiffDecorationSpec): string =>
+	`${diffId}|${attributionKey ?? ''}`;
+
 type TaggableDecoration = Decoration & { spec: DiffDecorationSpec };
 
 type TagTarget = {
@@ -117,27 +128,6 @@ const containedBy = (
 		.sort(byLeadingPosition);
 
 /**
- * The stop a target is stepped to by: the narrowest one that wholly covers it. A stop's range is
- * the union of the decorations grouped into it, so one inserted run's inline highlight stretches
- * its stop over every block the run spans — including blocks that are a stop of their own. Picking
- * the narrowest keeps each of those blocks in the stop that actually reaches it, rather than
- * letting the widest stop claim them all and fold away every tag but the first (EDITOR-8932).
- */
-const owningStop = (
-	target: TagTarget,
-	stops: ReadonlyArray<{ from: number; to: number }>,
-): { from: number; to: number } | undefined =>
-	stops.reduce<{ from: number; to: number } | undefined>(
-		(narrowest, stop) =>
-			stop.from <= target.decoration.from &&
-			target.decoration.to <= stop.to &&
-			(narrowest === undefined || stop.to - stop.from < narrowest.to - narrowest.from)
-				? stop
-				: narrowest,
-		undefined,
-	);
-
-/**
  * The one tag a navigation step reveals. `spec.isActive` is no use here: it covers everything the
  * group's union range touches, so several tags revealed over each other (EDITOR-8971). Hence
  * containment, and the leading change of what it covers.
@@ -154,6 +144,24 @@ const resolveActiveTarget = (
 	);
 
 /**
+ * The stop a target is stepped to by: the narrowest one that wholly covers it. Used only when
+ * consolidated tag hosting is off.
+ */
+const owningStop = (
+	target: TagTarget,
+	stops: ReadonlyArray<{ from: number; to: number }>,
+): { from: number; to: number } | undefined =>
+	stops.reduce<{ from: number; to: number } | undefined>(
+		(narrowest, stop) =>
+			stop.from <= target.decoration.from &&
+			target.decoration.to <= stop.to &&
+			(narrowest === undefined || stop.to - stop.from < narrowest.to - narrowest.from)
+				? stop
+				: narrowest,
+		undefined,
+	);
+
+/**
  * One model per diff decoration whose attribution resolves to a supplied contributor; anything
  * unattributed, untaggable or unresolved is skipped. A replacement's two decorations are collapsed
  * into a single tag, on whichever half renders first — see `isSameChange` and `leadsReplacement`.
@@ -161,22 +169,21 @@ const resolveActiveTarget = (
  * `activeIndexPos`, when given, reveals exactly one of the tags — see `resolveActiveTarget`.
  * Absent, each tag keeps the active state its own decoration was drawn with.
  *
- * `stops`, when given, is the navigation stop list the step buttons walk
- * (`getScrollableDecorations`). One contributor cannot hold two tags in one stop, since only the
- * leading one would ever be reachable. Absent, every decoration keeps its own tag.
+ * `stops`, when given, is the navigation stop list (`getScrollableDecorations`); each stop's
+ * `spec.members` are the decorations grouped into it. A stop holds one tag per contributor, hosted
+ * on one of its members. Absent, every decoration keeps its own tag.
  */
 export const extractContributorTags = (
 	decorations: DecorationSet,
 	contributors: ResolvedDiffContributors | undefined,
 	activeIndexPos?: { attributionKey?: string; from: number; to: number },
-	stops?: ReadonlyArray<{ from: number; to: number }>,
+	stops?: ReadonlyArray<Decoration>,
 ): ContributorTagModel[] => {
 	if (!contributors) {
 		return [];
 	}
 
-	const targets: TagTarget[] = [];
-
+	const candidates: TagTarget[] = [];
 	for (const decoration of decorations.find(undefined, undefined, isDiffDecorationSpec)) {
 		if (!isDiffDecoration(decoration)) {
 			continue;
@@ -200,20 +207,30 @@ export const extractContributorTags = (
 			continue;
 		}
 
-		targets.push({ contributor, decoration });
+		candidates.push({ contributor, decoration });
 	}
 
-	// Candidate hosts, in the order they outrank each other: block, then leading widget, then inline.
-	const inlineTargets = targets.filter(
-		({ decoration }) => decoration.spec.decorationType === 'inline',
-	);
-	const blockTargets = targets.filter(
-		({ decoration }) => decoration.spec.decorationType === 'block',
-	);
-	const widgetTargets = targets.filter(
-		({ decoration }) => decoration.spec.decorationType === 'widget',
-	);
-	const linkedDiffIds = new Map<string, string[]>();
+	// The stop each decoration was grouped into. Decorations navigation drops before grouping belong
+	// to no stop and get no tag, since no step could reveal it.
+	// An explicitly empty list means navigation found no stops, so no tags — not "no stops given".
+	const consolidated = isConsolidatedTagHosting() && stops !== undefined;
+	const stopOfMember = new Map<string, number>();
+	if (consolidated && stops) {
+		stops.forEach((stop, index) => {
+			const members: Decoration[] = isDiffDecoration(stop) ? (stop.spec.members ?? [stop]) : [];
+			members.forEach((member) => {
+				if (isDiffDecoration(member)) {
+					stopOfMember.set(memberKey(member.spec), index);
+				}
+			});
+		});
+	}
+	const targets = consolidated
+		? candidates.filter(({ decoration }) => stopOfMember.has(memberKey(decoration.spec)))
+		: candidates;
+	// Keyed by the host tag, not its `diffId`: contributors can share a `diffId`, and each tag must
+	// only link the changes folded into it.
+	const linkedDiffIds = new Map<TagTarget, string[]>();
 	const folded = new Set<TagTarget>();
 
 	/**
@@ -221,125 +238,162 @@ export const extractContributorTags = (
 	 */
 	const fold = (host: TagTarget, target: TagTarget): void => {
 		folded.add(target);
-		const hostDiffId = host.decoration.spec.diffId;
 		const targetDiffId = target.decoration.spec.diffId;
 		// A target that already hosts folded tags hands them up, so no hover target is orphaned when
 		// one host folds into another.
-		const inherited = linkedDiffIds.get(targetDiffId) ?? [];
-		linkedDiffIds.delete(targetDiffId);
-		linkedDiffIds.set(hostDiffId, [
-			...(linkedDiffIds.get(hostDiffId) ?? []),
-			targetDiffId,
-			...inherited,
-		]);
+		const inherited = linkedDiffIds.get(target) ?? [];
+		linkedDiffIds.delete(target);
+		linkedDiffIds.set(host, [...(linkedDiffIds.get(host) ?? []), targetDiffId, ...inherited]);
 	};
 
-	for (const target of targets) {
-		const { decorationType } = target.decoration.spec;
-		if (decorationType === 'block') {
-			continue;
-		}
-
-		// A block outranks both other kinds, so it is tried first.
-		const block = blockTargets.find(({ decoration }) =>
-			isSameBlockChange(target.decoration, decoration),
+	/**
+	 * Folds one stop's targets down to its tags. Rules only see the stop's own targets, so a fold never
+	 * reaches another stop's decoration (EDITOR-8932). Without stops the whole document is one group
+	 * and the per-contributor rule is skipped (`inStop` false).
+	 */
+	const foldStop = (stopTargets: TagTarget[], inStop: boolean): void => {
+		// Candidate hosts, in the order they outrank each other: block, then leading widget, then inline.
+		const inlineTargets = stopTargets.filter(
+			({ decoration }) => decoration.spec.decorationType === 'inline',
 		);
-		if (block) {
-			fold(block, target);
-			continue;
-		}
-
-		if (decorationType === 'inline') {
-			// The deleted half renders in front of this one, so that half captions the change.
-			const leadingWidget = widgetTargets.find(
-				({ decoration }) =>
-					leadsReplacement(decoration) && isSameChange(decoration, target.decoration),
-			);
-			if (leadingWidget) {
-				fold(leadingWidget, target);
-			}
-			continue;
-		}
-
-		// A leading widget keeps its own tag; it was folded into above.
-		if (leadsReplacement(target.decoration)) {
-			continue;
-		}
-
-		const host = inlineTargets.find(({ decoration }) =>
-			isSameChange(target.decoration, decoration),
+		const blockTargets = stopTargets.filter(
+			({ decoration }) => decoration.spec.decorationType === 'block',
 		);
-		if (host) {
-			fold(host, target);
-		}
-	}
+		const widgetTargets = stopTargets.filter(
+			({ decoration }) => decoration.spec.decorationType === 'widget',
+		);
 
-	// A nested block folds into the outermost one of the same contributor, so nesting adds no tags.
-	if (isExperimentEnabled('platform_editor_attributed_version_history')) {
-		const blocksByContributor = new Map<string, TagTarget[]>();
-		for (const target of blockTargets) {
-			const key = target.decoration.spec.attributionKey ?? '';
-			blocksByContributor.set(key, [...(blocksByContributor.get(key) ?? []), target]);
-		}
-
-		for (const contributorBlocks of blocksByContributor.values()) {
-			// Block ranges nest rather than partially overlap, so ascending `from` then descending `to`
-			// reaches every block after the ones containing it. A stack of the blocks still open at
-			// this position then yields each block's container in one pass, rather than rescanning
-			// every block for the widest that contains it.
-			const nested = [...contributorBlocks].sort(
-				(left, right) =>
-					left.decoration.from - right.decoration.from || right.decoration.to - left.decoration.to,
-			);
-			const open: TagTarget[] = [];
-
-			for (const target of nested) {
-				while (
-					open.length > 0 &&
-					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
-					!containsBlock(open[open.length - 1].decoration, target.decoration)
-				) {
-					open.pop();
-				}
-				// Outermost first, so the bottom of the stack is the block the tag survives on.
-				if (open.length > 0) {
-					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
-					fold(open[0], target);
-				}
-				open.push(target);
-			}
-		}
-	}
-
-	// One tag per contributor per navigation stop. The folds above only catch a replacement's two
-	// halves and a block's own highlights; two of one contributor's changes that merely touch are a
-	// single stop (`groupTouchingDecorations`) yet kept a tag each, so the stop's trailing tag was
-	// drawn but could never be stepped to (EDITOR-8971). It folds into the leading tag of its
-	// contributor, staying a hover target. Contributors are kept apart: a stop spanning two of them
-	// still captions each, rather than crediting one for the other's change.
-	// Each target is counted against one stop only — see `owningStop`.
-	if (stops?.length) {
-		const byStopAndContributor = new Map<string, TagTarget[]>();
-		for (const target of targets.filter((target) => !folded.has(target))) {
-			const stop = owningStop(target, stops);
-			if (stop === undefined) {
+		for (const target of stopTargets) {
+			const { decorationType } = target.decoration.spec;
+			if (decorationType === 'block') {
 				continue;
 			}
-			const key = `${stop.from}-${stop.to}|${target.decoration.spec.attributionKey ?? ''}`;
-			byStopAndContributor.set(key, [...(byStopAndContributor.get(key) ?? []), target]);
+
+			// A block outranks both other kinds, so it is tried first.
+			const block = blockTargets.find(({ decoration }) =>
+				isSameBlockChange(target.decoration, decoration),
+			);
+			if (block) {
+				fold(block, target);
+				continue;
+			}
+
+			if (decorationType === 'inline') {
+				// The deleted half renders in front of this one, so that half captions the change.
+				const leadingWidget = widgetTargets.find(
+					({ decoration }) =>
+						leadsReplacement(decoration) && isSameChange(decoration, target.decoration),
+				);
+				if (leadingWidget) {
+					fold(leadingWidget, target);
+				}
+				continue;
+			}
+
+			// A leading widget keeps its own tag; it was folded into above.
+			if (leadsReplacement(target.decoration)) {
+				continue;
+			}
+
+			const host = inlineTargets.find(({ decoration }) =>
+				isSameChange(target.decoration, decoration),
+			);
+			if (host) {
+				fold(host, target);
+			}
 		}
 
-		for (const members of byStopAndContributor.values()) {
-			const leader = navigationLeader(members);
-			const trailing = members.filter((target) => target !== leader);
-			trailing.forEach((target) => fold(leader, target));
+		// A nested block folds into the outermost one of the same contributor, so nesting adds no tags.
+		if (isExperimentEnabled('platform_editor_attributed_version_history')) {
+			const blocksByContributor = new Map<string, TagTarget[]>();
+			for (const target of blockTargets) {
+				const key = target.decoration.spec.attributionKey ?? '';
+				blocksByContributor.set(key, [...(blocksByContributor.get(key) ?? []), target]);
+			}
+
+			for (const contributorBlocks of blocksByContributor.values()) {
+				// Block ranges nest rather than partially overlap, so ascending `from` then descending `to`
+				// reaches every block after the ones containing it. A stack of the blocks still open at
+				// this position then yields each block's container in one pass, rather than rescanning
+				// every block for the widest that contains it.
+				const nested = [...contributorBlocks].sort(
+					(left, right) =>
+						left.decoration.from - right.decoration.from ||
+						right.decoration.to - left.decoration.to,
+				);
+				const open: TagTarget[] = [];
+
+				for (const target of nested) {
+					while (
+						open.length > 0 &&
+						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
+						!containsBlock(open[open.length - 1].decoration, target.decoration)
+					) {
+						open.pop();
+					}
+					// Outermost first, so the bottom of the stack is the block the tag survives on.
+					if (open.length > 0) {
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
+						fold(open[0], target);
+					}
+					open.push(target);
+				}
+			}
+		}
+
+		// One tag per contributor in the stop: remaining members fold into the leader (EDITOR-8971).
+		if (inStop) {
+			const byContributor = new Map<string, TagTarget[]>();
+			for (const target of stopTargets.filter((target) => !folded.has(target))) {
+				const key = target.decoration.spec.attributionKey ?? '';
+				byContributor.set(key, [...(byContributor.get(key) ?? []), target]);
+			}
+
+			for (const members of byContributor.values()) {
+				const leader = navigationLeader(members);
+				members.filter((target) => target !== leader).forEach((target) => fold(leader, target));
+			}
+		}
+	};
+
+	if (consolidated) {
+		const targetsByStop = new Map<number, TagTarget[]>();
+		for (const target of targets) {
+			const stopIndex = stopOfMember.get(memberKey(target.decoration.spec));
+			if (stopIndex === undefined) {
+				continue;
+			}
+			targetsByStop.set(stopIndex, [...(targetsByStop.get(stopIndex) ?? []), target]);
+		}
+
+		for (const stopTargets of targetsByStop.values()) {
+			foldStop(stopTargets, true);
+		}
+	} else {
+		foldStop(targets, false);
+
+		// One tag per contributor per stop, folding into the leading tag (EDITOR-8971).
+		if (stops?.length) {
+			const byStopAndContributor = new Map<string, TagTarget[]>();
+			for (const target of targets.filter((target) => !folded.has(target))) {
+				const stop = owningStop(target, stops);
+				if (stop === undefined) {
+					continue;
+				}
+				const key = `${stop.from}-${stop.to}|${target.decoration.spec.attributionKey ?? ''}`;
+				byStopAndContributor.set(key, [...(byStopAndContributor.get(key) ?? []), target]);
+			}
+
+			for (const members of byStopAndContributor.values()) {
+				const leader = navigationLeader(members);
+				members.filter((target) => target !== leader).forEach((target) => fold(leader, target));
+			}
 		}
 	}
 
 	const surviving = targets.filter((target) => !folded.has(target));
 	const activeTarget =
 		activeIndexPos === undefined ? undefined : resolveActiveTarget(surviving, activeIndexPos);
-
 	return surviving.map((target) => {
 		const {
 			contributor,
@@ -349,7 +403,7 @@ export const extractContributorTags = (
 			? contributors[contributor.connectedToKey]
 			: undefined;
 		const connectedContributor = connected ? toTagContributor(connected) : undefined;
-		const linked = linkedDiffIds.get(spec.diffId);
+		const linked = linkedDiffIds.get(target);
 		// Only the navigated tag reveals; with no active range, the decoration's own state stands.
 		const isActive = activeIndexPos === undefined ? spec.isActive : target === activeTarget;
 

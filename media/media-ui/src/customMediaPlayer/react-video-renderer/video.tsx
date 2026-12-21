@@ -442,7 +442,6 @@ class _Video extends Component<VideoProps & WithInsetViewerProps, VideoComponent
 
 		if (sourceType === 'video') {
 			return children(
-				// eslint-disable-next-line @atlassian/a11y/media-has-caption
 				<video
 					data-testid="media-video-element"
 					ref={this.videoRef}
@@ -467,7 +466,6 @@ class _Video extends Component<VideoProps & WithInsetViewerProps, VideoComponent
 				this.videoRef,
 			);
 		} else {
-			// eslint-disable-next-line @atlassian/a11y/media-has-caption
 			return children(<audio ref={this.audioRef} {...props} />, videoState, actions, this.audioRef);
 		}
 	}

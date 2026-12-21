@@ -1,6 +1,37 @@
+import { dynamicConfigBooleanValue } from '@atlaskit/tmp-editor-statsig/dynamic-config-boolean-value';
+
 import { isConfluenceSlideUrl } from '../url-checkers';
 
+jest.mock('@atlaskit/tmp-editor-statsig/dynamic-config-boolean-value', () => ({
+	dynamicConfigBooleanValue: jest.fn(),
+}));
+
 describe('isConfluenceSlideUrl', () => {
+	const slideUrl =
+		'https://hello.atlassian.net/wiki/spaces/~63466d5eb380bb46a09106cd/slide/8675131512';
+	const slideFragment = '#slide.id=iVo3N_24ZnjtOasp3mCTL';
+	const mockDynamicConfigBooleanValue = jest.mocked(dynamicConfigBooleanValue);
+
+	beforeEach(() => {
+		mockDynamicConfigBooleanValue.mockReturnValue(false);
+	});
+
+	it('matches a slide URL with a fragment by default', () => {
+		expect(isConfluenceSlideUrl(`${slideUrl}${slideFragment}`)).toBe(true);
+		expect(isConfluenceSlideUrl(`${slideUrl}?foo=bar${slideFragment}`)).toBe(true);
+		expect(isConfluenceSlideUrl(`${slideUrl}/edit${slideFragment}`)).toBe(false);
+	});
+
+	it('keeps legacy matching when the kill switch is active', () => {
+		mockDynamicConfigBooleanValue.mockReturnValue(true);
+
+		expect(isConfluenceSlideUrl(`${slideUrl}${slideFragment}`)).toBe(false);
+		expect(isConfluenceSlideUrl(`${slideUrl}?foo=bar${slideFragment}`)).toBe(true);
+		expect(mockDynamicConfigBooleanValue).toHaveBeenCalledWith(
+			'native_embeds_slides_url_fragment_killswitch',
+		);
+	});
+
 	it.each<[string, string]>([
 		['numeric content ID', 'https://hello.atlassian.net/wiki/spaces/TEAM/slide/6822455429'],
 		[

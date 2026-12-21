@@ -41,7 +41,6 @@ export const CachingEmoji = (
 		if (!hasUfoMarked(sampledUfoRenderedEmoji(emoji), 'fmp')) {
 			sampledUfoRenderedEmoji(emoji).markFMP();
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	const emojiNode = () => {

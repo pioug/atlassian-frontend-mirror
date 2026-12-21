@@ -313,6 +313,38 @@ test.describe('Dialog initial focus: the `[autofocus]` attribute', () => {
 	});
 });
 
+// Chrome makes a scroll container with no control in it a Tab stop, so the focus wrap does too.
+// WebKit does not focus it, so Tab moves on.
+test.describe('Dialog focus wrap: a scroll container with text only is a Tab stop', () => {
+	function getFocusOnScroller({ browserName }: { browserName: TBrowserName }): string {
+		return browserName === 'webkit' ? 'close' : 'scroller';
+	}
+
+	test('scroll-text-footer-button', async ({ page, browserName, skipAxeCheck }) => {
+		test.fixme(browserName === 'firefox', 'Not yet run in Firefox');
+		skipAxeCheck();
+		const focusOnScroller = getFocusOnScroller({ browserName });
+		await visit({ page });
+		await open({ page, variant: 'scroll-text-footer-button' });
+		await expect(page.getByTestId('close')).toBeFocused();
+
+		await page.keyboard.press('Shift+Tab');
+		await expect(page.getByTestId(focusOnScroller)).toBeFocused();
+
+		// A keyboard user can scroll the text once the scroll container has focus.
+		await page.keyboard.press('PageDown');
+		await expect
+			.poll(() => page.getByTestId('scroller').evaluate((element) => element.scrollTop > 0))
+			.toBe(focusOnScroller === 'scroller');
+
+		await page.keyboard.press('Tab');
+		await expect(page.getByTestId('close')).toBeFocused();
+
+		await page.keyboard.press('Tab');
+		await expect(page.getByTestId(focusOnScroller)).toBeFocused();
+	});
+});
+
 test.describe('Dialog initial focus: the focus of the browser stays', () => {
 	const cases: readonly TCase[] = [
 		{ variant: 'no-scroll', focus: 'first' },

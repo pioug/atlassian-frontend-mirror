@@ -13,8 +13,10 @@ import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-e
 import type {
 	ExternalHistoryBlockedReason,
 	ExternalHistoryPartition,
+	UnconfirmedRunRejection,
 } from './external-history-event';
 import type { HistoryOptions } from './types';
+import { stepMapMovesPositions } from './utils/stepMapMovesPositions';
 
 // ProseMirror's history isn't simply a way to roll back to a previous
 // state, because ProseMirror supports applying changes without adding
@@ -36,6 +38,37 @@ import type { HistoryOptions } from './types';
 const max_empty_items = 500;
 
 const DEPTH_OVERFLOW = 20;
+
+/**
+ * ===
+ * FORK ADDITION START
+ * Which undoable local transaction an item stands for. Only `addTransform` for a numbered
+ * transaction and the rebuild in `rebaseWithExternalEvents` write a stamp, so any other rewrite of
+ * the items leaves them unstamped, and the walk that finds the unconfirmed run stops there. A
+ * `WeakMap` keeps `Item` and `Branch` shaped as upstream.
+ */
+const itemStamps = new WeakMap<Item, number>();
+
+function copyStamp(from: Item, to: Item): Item {
+	const stamp = itemStamps.get(from);
+	if (stamp !== undefined) {
+		itemStamps.set(to, stamp);
+	}
+	return to;
+}
+
+/**
+ * One entry of the collab queue as the history sees it. `number` is the number of the undoable
+ * transaction that made it. It is missing for a position-free entry: a non-undoable change that
+ * moves no positions.
+ */
+export type UnconfirmedRunEntry = { number?: number };
+
+export type UnconfirmedRunRejected = { rejected: UnconfirmedRunRejection };
+/**
+ * FORK ADDITION END
+ * ===
+ */
 
 /**
  * ===
@@ -201,6 +234,8 @@ export class Branch {
 		 */
 		externalMetadata?: ExternalItemMetadata,
 		recordHistoryEvent = false,
+		/** FORK ADDITION: the number of the transaction, stamped on every item it appends. */
+		stamp?: number,
 	): Branch {
 		const newItems: Item[] = [];
 		let eventCount = this.eventCount;
@@ -250,6 +285,10 @@ export class Branch {
 				} else {
 					oldItems = oldItems.slice(0, oldItems.length - 1);
 				}
+			}
+			// FORK ADDITION: carries the transaction number onto the item.
+			if (stamp !== undefined) {
+				itemStamps.set(item, stamp);
 			}
 			newItems.push(item);
 			if (selection) {
@@ -633,6 +672,11 @@ export class Branch {
 	 * first and the local steps are rebased over it), so every inverse step stays in the frame it
 	 * will be applied to. Putting the batch on top would mean mapping each agent step through the
 	 * local steps and rebuilding frames, which can fail and can drift from the real document.
+	 *
+	 * The unconfirmed items are not the top `rebasedCount` items: the collab plugin merges queue
+	 * entries, so one entry can stand for several items. Instead the walk below finds the run from
+	 * the item stamps, and returns a rejection when it cannot prove the run is exact. The caller then
+	 * records the receive as a plain event.
 	 */
 	rebaseWithExternalEvents(
 		rebasedTransform: Transform,
@@ -642,64 +686,145 @@ export class Branch {
 		selection: SelectionBookmark,
 		editorInstanceId: string,
 		histOptions: Required<HistoryOptions>,
-	): ExternalPromotionResult {
-		const start = Math.max(0, this.items.length - rebasedCount);
+		run: {
+			/** One entry per unconfirmed queue entry, in queue order. */
+			entries: readonly UnconfirmedRunEntry[];
+			isUnsentStep: (step: Step) => boolean;
+		},
+	): ExternalPromotionResult | UnconfirmedRunRejected {
+		const { entries, isUnsentStep } = run;
 		const mapping = rebasedTransform.mapping;
-		let eventCount = this.eventCount;
 
-		// Items from `start` upwards are replaced by their remapped equivalents.
+		// The threshold is the number of the oldest numbered entry.
+		let threshold: number | undefined;
+		let numberedEntries = 0;
+		for (const entry of entries) {
+			if (entry.number !== undefined) {
+				numberedEntries++;
+				if (threshold === undefined || entry.number < threshold) {
+					threshold = entry.number;
+				}
+			}
+		}
+
+		// Walk down from the top. Count the items of unconfirmed transactions, skip items that only
+		// carry a map that moves no positions, and stop at anything else.
+		let skippedFrom = this.items.length;
+		let lowestCounted = -1;
+		let sentItems = 0;
+		for (let index = this.items.length - 1; index >= 0; index--) {
+			const item = this.items.get(index);
+			const stamp = itemStamps.get(item);
+			if (stamp === undefined) {
+				if (
+					!item.step &&
+					!item.selection &&
+					!item.externalMetadata &&
+					!stepMapMovesPositions(item.map)
+				) {
+					skippedFrom = index;
+					continue;
+				}
+				break;
+			}
+			if (threshold === undefined || stamp < threshold || item.externalMetadata) {
+				break;
+			}
+			lowestCounted = index;
+			if (item.step && !isUnsentStep(item.step)) {
+				sentItems++;
+			}
+		}
+
+		if (threshold !== undefined) {
+			// Reaching an item of the oldest transaction is what makes the run exact: a rewrite since
+			// then leaves an unstamped item above it.
+			if (lowestCounted < 0 || itemStamps.get(this.items.get(lowestCounted)) !== threshold) {
+				return { rejected: 'run-interrupted' };
+			}
+			if (sentItems < numberedEntries) {
+				return { rejected: 'run-shorter-than-queue' };
+			}
+		}
+		const start = lowestCounted >= 0 ? lowestCounted : skippedFrom;
+
+		// The run's items are replaced, so their bookmarks go with them.
+		let eventCount = this.eventCount;
 		this.items.forEach((item) => {
 			if (item.selection) {
 				eventCount--;
 			}
 		}, start);
+		const startBookmark = start < this.items.length ? this.items.get(start).selection : undefined;
 
-		// Rebuild those items, keyed by their position in the rebasing transform.
-		const remapped = new Map<number, Item>();
-		const neutered = incompleteExternalEvents(this.items, start, rebasedCount, mapping);
-		const lower = neuterLowerItems(this.items, start, neutered);
-		eventCount -= lower.removedBookmarks;
-		let iRebased = rebasedCount;
-		this.items.forEach((item, index) => {
-			const pos = mapping.getMirror(--iRebased);
-			// To match existing behaviour of prosemirror-history
-			if (pos == null) {
-				return;
+		// Which reapplied position stands for which queue entry. Position `n - 1 - j` of the transform
+		// inverts entry `j`, and its mirror is the reapplied step.
+		const entryAtPosition = new Map<number, UnconfirmedRunEntry>();
+		entries.forEach((entry, j) => {
+			const pos = mapping.getMirror(rebasedCount - 1 - j);
+			if (pos !== undefined) {
+				entryAtPosition.set(pos, entry);
 			}
-			const map = mapping.maps[pos];
-			if (neutered.has(index)) {
-				// Another item of this external event was dropped by collaboration, so the event can
-				// no longer be undone in full. Keep only the map so older items still remap.
+		});
+
+		// Everything above the remote run: a rebuilt item for each surviving numbered entry, and a
+		// map-only item for everything else (position-free entries, moved steps, trailing receive
+		// steps), so that no document change above the promoted event is missing from the branch.
+		const above: Item[] = [];
+		for (let pos = remoteTransformRange.to; pos < rebasedTransform.steps.length; pos++) {
+			const entryNumber = entryAtPosition.get(pos)?.number;
+			if (entryNumber === undefined) {
 				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
-				remapped.set(pos, new Item(map));
-			} else if (item.step) {
+				above.push(new Item(mapping.maps[pos]));
+				continue;
+			}
+			const rebuilt = new Item(
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
+				mapping.maps[pos],
 				// @ts-expect-error TS2345, TS2532: current noUncheckedIndexedAccess diagnostic.
-				const step = rebasedTransform.steps[pos].invert(rebasedTransform.docs[pos]);
-				const itemSelection =
-					item.selection && item.selection.map(mapping.slice(iRebased + 1, pos));
-				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
-				remapped.set(pos, new Item(map, step, itemSelection, undefined, item.externalMetadata));
-			} else {
-				const itemSelection = markerSelection(item, mapping.slice(iRebased + 1, pos));
-				remapped.set(
-					pos,
-					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
-					new Item(map, undefined, itemSelection, undefined, item.externalMetadata),
-				);
+				rebasedTransform.steps[pos].invert(rebasedTransform.docs[pos]),
+			);
+			itemStamps.set(rebuilt, entryNumber);
+			above.push(rebuilt);
+		}
+
+		// Unsent items never reach the queue, so nothing above rebuilds them. Carry them over without
+		// their bookmark, or the page-setting change they stand for would leave undo history.
+		const carried: Item[] = [];
+		this.items.forEach((item) => {
+			if (item.step && isUnsentStep(item.step)) {
+				carried.push(copyStamp(item, new Item(item.map, item.step)));
 			}
 		}, start);
 
-		// Count the recovered events from the surviving items rather than from the loop above. Only
-		// entries at or above `remoteTransformRange.to` are put back into the branch by the `above`
-		// loop, and a `pos` collision silently discards the earlier entry. Counting per increment
-		// would overcount in both cases, leaving `eventCount` greater than the number of
-		// bookmark-bearing items — and `popEvent`'s backward scan for a bookmark has no lower
-		// bound, so it would run off the start of the branch and throw.
-		remapped.forEach((item, pos) => {
-			if (item.selection && pos >= remoteTransformRange.to) {
-				eventCount++;
-			}
-		});
+		// Only the lowest rebuilt or carried item holds a bookmark, so the run is exactly one event.
+		let bookmarked: { list: Item[]; index: number; frameEnd: number } | undefined;
+		const rebuiltIndex = above.findIndex((item) => item.step);
+		if (rebuiltIndex >= 0) {
+			bookmarked = {
+				list: above,
+				index: rebuiltIndex,
+				frameEnd: remoteTransformRange.to + rebuiltIndex,
+			};
+		} else if (carried.length) {
+			bookmarked = { list: carried, index: 0, frameEnd: rebasedTransform.steps.length };
+		}
+		if (bookmarked) {
+			const target = bookmarked.list[bookmarked.index];
+			// A bookmark that started an event is already in the frame below the run, so it is mapped from
+			// the remote steps on. Otherwise the run began inside an older event and takes the selection
+			// from before the receive.
+			const bookmark = startBookmark
+				? startBookmark.map(mapping.slice(rebasedCount, bookmarked.frameEnd))
+				: selection.map(mapping.slice(0, bookmarked.frameEnd));
+			bookmarked.list[bookmarked.index] = copyStamp(
+				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
+				target,
+				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+				new Item(target.map, target.step, bookmark),
+			);
+			eventCount++;
+		}
 
 		const promoted = buildExternalItems(
 			rebasedTransform,
@@ -710,34 +835,19 @@ export class Branch {
 		);
 		eventCount += promoted.events;
 
-		// Everything above the remote run: the remapped local item where one exists, otherwise a
-		// map-only item, so that no document change above the promoted event is missing from the
-		// branch. Upstream `rebased` can drop these, which is only safe because it assumes the top
-		// `rebasedCount` items are exactly the unconfirmed local steps.
-		const above: Item[] = [];
-		for (let pos = remoteTransformRange.to; pos < rebasedTransform.steps.length; pos++) {
-			const item = remapped.get(pos);
-			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
-			above.push(item ? item : new Item(mapping.maps[pos]));
-		}
-
 		// Trim the assembled branch: the overflow can exceed the events beneath the replaced suffix.
 		const trimmed = trimToDepth(
-			lower.items.append(promoted.items).append(above),
+			this.items.slice(0, start).append(promoted.items).append(above).append(carried),
 			eventCount,
 			histOptions.depth,
 		);
-		const aboveLength = Math.min(above.length, trimmed.items.length);
+		const aboveLength = Math.min(above.length + carried.length, trimmed.items.length);
 		let branch = new Branch(trimmed.items, trimmed.eventCount);
 		if (branch.emptyItemCount() > max_empty_items) {
-			// Deliberately different from upstream `rebased`, which passes
-			// `this.items.length - rebasedItems.length` and so leaves both its new map-only items
-			// and its rebased items untouched. Here only `above` — the items a subsequent
-			// `rebased` call needs to find unmodified in order to associate them with mirror
-			// positions — is kept verbatim; the promoted items below it may be compressed. That is
-			// frame-safe: for the topmost compressed item `mapFrom` is still `upto`, so its step is
-			// left unmapped and its new map is `step.getMap().invert()`, which preserves the
-			// document frame at `upto` exactly.
+			// Only the items above the promoted run are kept verbatim, so their stamps survive for the
+			// next receive. The promoted items below may be compressed. That is frame-safe: for the
+			// topmost compressed item `mapFrom` is still `upto`, so its step is left unmapped and its new
+			// map is `step.getMap().invert()`, which preserves the document frame at `upto` exactly.
 			branch = branch.compress(branch.items.length - aboveLength);
 		}
 		return {

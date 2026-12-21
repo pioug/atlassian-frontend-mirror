@@ -21,11 +21,7 @@ import {
 } from './scrolling-tabs';
 
 function isTouchDevice() {
-	return (
-		'ontouchstart' in window ||
-		// eslint-disable-next-line compat/compat
-		navigator.maxTouchPoints > 0
-	);
+	return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 }
 
 type ScrollingTabListProps = {
@@ -94,7 +90,6 @@ const nextButtonStyles = css({
 	right: 0,
 });
 
-/* eslint-disable @repo/internal/dom-events/no-unsafe-event-listeners */
 export const ScrollingTabList = (props: ScrollingTabListProps): JSX.Element => {
 	const ref = useRef<HTMLDivElement>(null);
 	const [conditionalButtons, setConditionalButtons] = useState<ConditionalButtons>(
@@ -173,7 +168,6 @@ export const ScrollingTabList = (props: ScrollingTabListProps): JSX.Element => {
 			return () => {
 				observer.disconnect();
 				if (scrollingContainer) {
-					// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 					scrollingContainer.removeEventListener('scroll', handleConditionalButtonsChange);
 				}
 				if (tabs.length) {

@@ -17,7 +17,6 @@ const _default_1: {
 		query: string;
 	};
 	component: (props: JQLEditorProps) => React.JSX.Element;
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	decorators: ((...args: any) => any)[];
 	title: string;
 } = {

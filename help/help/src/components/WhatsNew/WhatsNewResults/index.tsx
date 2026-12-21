@@ -8,7 +8,6 @@ import React, { useCallback, useState, useRef } from 'react';
 import { css, jsx } from '@compiled/react';
 import isEqual from 'lodash/isEqual';
 import { injectIntl, type WithIntlProps, type WrappedComponentProps } from 'react-intl';
-// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import { Transition } from 'react-transition-group';
 
 import { Label } from '@atlaskit/form/label/default';

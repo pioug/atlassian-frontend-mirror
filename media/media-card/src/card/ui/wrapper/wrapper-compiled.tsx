@@ -29,7 +29,6 @@ const wrapperStyles = cssMap({
 		fontFamily: token('font.family.body'),
 		maxWidth: '100%',
 		maxHeight: '100%',
-		// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 		borderRadius: token('radius.large', '3px'),
 		width: `var(${LOCAL_WIDTH_VARIABLE})`,
 		height: `var(${LOCAL_HEIGHT_VARIABLE})`,
@@ -59,7 +58,7 @@ const openMediaViewerFocusStyles = css({
 });
 
 const openMediaViewerInsetFocusStyles = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'span:focus-within + &::after': {
 		content: '""',
 		position: 'absolute',

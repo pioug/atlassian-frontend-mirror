@@ -2,7 +2,6 @@ import React, { type ReducerState, useReducer, useRef } from 'react';
 
 import { render } from '@testing-library/react';
 import noop from 'lodash/noop';
-// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import { act } from 'react-dom/test-utils';
 import { DiProvider, injectable } from 'react-magnetic-di';
 import { from } from 'rxjs/observable/from';

@@ -40,9 +40,7 @@ import useOneClickChatSpotlightEligibility, {
 import useRovoConfig from '../../../../state/hooks/use-rovo-config';
 import { useSmartCardState } from '../../../../state/store';
 import type { InternalCardActionOptions } from '../../../Card/types';
-// oxlint-disable-next-line import/extensions -- Asset imports require an explicit extension.
 import rovoSnapshotIllustrationDark from './assets/rovo-snapshot-illustration-dark@2x.png';
-// oxlint-disable-next-line import/extensions -- Asset imports require an explicit extension.
 import rovoSnapshotIllustration from './assets/rovo-snapshot-illustration@2x.png';
 
 const messages = defineMessages({

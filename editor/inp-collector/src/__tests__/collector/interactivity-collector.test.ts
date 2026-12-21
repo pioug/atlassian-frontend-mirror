@@ -1404,6 +1404,151 @@ describe('InteractivityCollector', () => {
 		});
 	});
 
+	describe('a press still going on when the session ends', () => {
+		/** A key press a second before, measured, so the session has something of its own. */
+		const typeBefore = async () => {
+			setPageInteractionCount(1);
+			dispatchInteraction(main, 'keydown', 500, { code: 'KeyA' });
+			await deliver([entry(1, 24, { name: 'keydown', startTime: 500 })]);
+		};
+
+		/** The click on a link, which the page counts when the pointer goes up. */
+		const click = (interactionCount: number) => {
+			dispatchInteraction(main, 'pointerdown', 1_000, { pointerId: 1 });
+			setPageInteractionCount(interactionCount);
+			dispatchInteraction(main, 'pointerup', 1_000, { pointerId: 1 });
+			dispatchInteraction(main, 'click', 1_000, { pointerId: 1 });
+		};
+
+		const navigateAway = () => {
+			objectId = 'page-2';
+			navigate();
+		};
+
+		const snapshot = (index: number) => emit.mock.calls[index]?.[0];
+
+		const withoutTheClick = {
+			page: { totalCount: 1, observedCount: 1, maxMs: 24 },
+			regions: {
+				main: {
+					all: { totalCount: 1, observedCount: 1, maxMs: 24 },
+					pointer: { totalCount: 0, observedCount: 0 },
+				},
+			},
+		};
+
+		beforeEach(() => {
+			document.body.appendChild(main);
+			start(main);
+		});
+
+		afterEach(() => {
+			main.remove();
+		});
+
+		const withTheClick = {
+			page: { totalCount: 2, observedCount: 2, maxMs: 704 },
+			regions: { main: { pointer: { totalCount: 1, observedCount: 1, maxMs: 704 } } },
+		};
+
+		it('is not counted as fast', async () => {
+			await typeBefore();
+			click(2);
+			navigateAway();
+
+			expect(snapshot(0)).toMatchObject({ reason: 'navigation', ...withoutTheClick });
+		});
+
+		it('is counted with its latency once Event Timing has reported it', async () => {
+			await typeBefore();
+			click(2);
+			await deliver([
+				entry(2, 400, { name: 'pointerup', startTime: 1_000 }),
+				entry(2, 704, { name: 'click', startTime: 1_000 }),
+			]);
+			navigateAway();
+
+			expect(snapshot(0)).toMatchObject({ reason: 'navigation', ...withTheClick });
+		});
+
+		it('is counted when the browser already holds its entry', async () => {
+			await typeBefore();
+			click(2);
+			observer().queue([entry(2, 704, { name: 'click', startTime: 1_000 })]);
+			navigateAway();
+
+			expect(snapshot(0)).toMatchObject(withTheClick);
+		});
+
+		it('is taken back from a session that has reported it without a latency', async () => {
+			await typeBefore();
+			click(2);
+			jest.advanceTimersByTime(10_000);
+			expect(snapshot(0)?.page).toMatchObject({ totalCount: 2, observedCount: 1 });
+
+			navigateAway();
+
+			expect(snapshot(1)).toMatchObject({ seq: 2, ...withoutTheClick });
+		});
+
+		it('leaves a session it is all of with nothing to report', () => {
+			click(1);
+			navigateAway();
+
+			expect(emit).not.toHaveBeenCalled();
+		});
+
+		it('is left out when the owner stops collecting', async () => {
+			await typeBefore();
+			click(2);
+			stop();
+
+			expect(snapshot(0)).toMatchObject({ reason: 'close', ...withoutTheClick });
+		});
+
+		it('is counted while the session goes on', async () => {
+			await typeBefore();
+			click(2);
+			await deliver([entry(2, 704, { name: 'click', startTime: 1_000 })]);
+			setVisibility('hidden');
+
+			expect(snapshot(0)).toMatchObject({
+				reason: 'hidden',
+				page: { totalCount: 2, observedCount: 2, maxMs: 704 },
+			});
+		});
+
+		it.each([
+			['hidden', () => setVisibility('hidden')],
+			['pagehide', () => window.dispatchEvent(new Event('pagehide'))],
+		])('stays in a %s snapshot without a latency', async (reason, leave) => {
+			await typeBefore();
+			click(2);
+			leave();
+
+			expect(snapshot(0)).toMatchObject({
+				reason,
+				page: { totalCount: 2, observedCount: 1 },
+				regions: { main: { pointer: { totalCount: 1, observedCount: 0 } } },
+			});
+		});
+
+		it('leaves the presses before it in the session', async () => {
+			await typeBefore();
+			setPageInteractionCount(2);
+			dispatchInteraction(main, 'keydown', 800, { code: 'KeyB' });
+			await deliver([entry(2, 120, { name: 'keydown', startTime: 800 })]);
+			click(3);
+			navigateAway();
+
+			expect(snapshot(0)?.page).toMatchObject({
+				totalCount: 2,
+				observedCount: 2,
+				maxMs: 120,
+			});
+		});
+	});
+
 	describe('presses that started before collecting did', () => {
 		const firstSnapshot = () => {
 			jest.advanceTimersByTime(10_000);

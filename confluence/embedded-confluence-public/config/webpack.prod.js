@@ -1,4 +1,3 @@
-/* eslint-disable import/no-extraneous-dependencies */
 const path = require('path');
 const { moduleResolveMapBuilder } = require('@atlassian/multi-entry-tools'); // oxlint-disable-line import-extra/no-extraneous-dependencies
 

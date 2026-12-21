@@ -1,5 +1,3 @@
-/* eslint-disable @compiled/shorthand-property-sorting */
-/* eslint-disable @atlaskit/design-system/use-tokens-typography */
 /* eslint-disable @atlaskit/ui-styling-standard/no-nested-selectors */
 /**
  * @jsxRuntime classic
@@ -299,7 +297,6 @@ const IconElement = ({
 			className={className}
 		>
 			{isTiledIcon ? (
-				// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage -- the rule does not yet recognise @atlaskit/primitives subpath entry points
 				<Tile size={size} hasBorder backgroundColor="white" label={label} testId={`${testId}-tile`}>
 					{element}
 				</Tile>

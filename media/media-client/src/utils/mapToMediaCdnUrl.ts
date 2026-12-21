@@ -12,7 +12,6 @@ export function mapToMediaCdnUrl(url: string, token: string): string {
 	}
 
 	const isGcpTenant = isGoogleCloudPlatform() || isGCPtenantInStaging();
-	// eslint-disable-next-line @atlaskit/platform/no-preconditioning
 	if (!isGcpTenant && fg('platform_media_cdn_delivery') && fg('platform_media_cdn_single_host')) {
 		try {
 			const parsedUrl = new URL(url);

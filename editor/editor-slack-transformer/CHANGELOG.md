@@ -1,5 +1,12 @@
 # @atlaskit/editor-slack-transformer
 
+## 5.2.3
+
+### Patch Changes
+
+- [`0ff41c609c6d5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0ff41c609c6d5) -
+  Replace `any`, `@ts-ignore` and `@ts-expect-error` with correct types. No behaviour change.
+
 ## 5.2.2
 
 ### Patch Changes

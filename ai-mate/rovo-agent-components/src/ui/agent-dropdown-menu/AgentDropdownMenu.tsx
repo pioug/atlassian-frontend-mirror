@@ -15,7 +15,6 @@ import { DropdownItemGroup } from '@atlaskit/dropdown-menu/dropdown-item-group';
 import { DropdownMenu } from '@atlaskit/dropdown-menu/dropdown-menu';
 import type { DropdownMenuProps } from '@atlaskit/dropdown-menu/types';
 import MoreIcon from '@atlaskit/icon/core/show-more-horizontal';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import Spinner from '@atlaskit/spinner/spinner';
 
@@ -239,9 +238,7 @@ export const AgentDropdownMenu = ({
 				{isCreateAgentsEnabled && isDuplicateAgentEnabled && (
 					<DropdownItem
 						onClick={async (e) => {
-							if (fg('rovo_agent_versioning_enabled')) {
-								e.stopPropagation();
-							}
+							e.stopPropagation();
 
 							setIsDuplicating(true);
 							try {

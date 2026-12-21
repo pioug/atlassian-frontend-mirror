@@ -166,7 +166,6 @@ describe('onFields', () => {
 	it(`returns a maximum of ${MAX_VISIBLE_OPTIONS} fields`, (done) => {
 		const moreThanMaxJqlFields: JQLFieldResponse[] = [];
 		const extraFields = 1;
-		// eslint-disable-next-line no-plusplus
 		for (let i = 0; i < MAX_VISIBLE_OPTIONS + extraFields; i++) {
 			moreThanMaxJqlFields.push(statusJqlField);
 		}

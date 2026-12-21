@@ -260,7 +260,6 @@ describe('Archive', () => {
 		await userEvent.click(await screen.findByText('file_a.doc'));
 		// NativePdfViewer renders an object/embed pointing at the blob URL
 		await waitFor(() => {
-			// eslint-disable-next-line testing-library/no-node-access
 			const pdfObject = document.querySelector('object[data="blob:fake-url"]');
 			expect(pdfObject).toBeInTheDocument();
 		});

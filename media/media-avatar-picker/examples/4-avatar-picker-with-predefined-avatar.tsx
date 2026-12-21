@@ -1,5 +1,3 @@
-/* eslint-disable no-console */
-
 import React from 'react';
 
 import type { Avatar } from '@atlaskit/media-avatar-picker/avatar-list';

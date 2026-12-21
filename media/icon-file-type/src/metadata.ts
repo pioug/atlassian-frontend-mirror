@@ -6,7 +6,6 @@
  * @codegen <<SignedSource::9401f2095f9a07ef23d14733664d75fe>>
  * @codegenCommand yarn build:icon-glyphs
  */
-/* eslint-disable import/no-extraneous-dependencies -- This import is within the same package, hence self-referential. */
 
 interface Data {
 	keywords: string[];

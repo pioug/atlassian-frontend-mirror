@@ -1,4 +1,5 @@
 import type { NodeSpec } from '@atlaskit/editor-prosemirror/model';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { heading as headingFactory } from '../../next-schema/generated/nodeTypes';
 import type { AlignmentMarkDefinition, IndentationMarkDefinition } from '../marks';
@@ -54,6 +55,17 @@ export type HeadingWithMarksDefinition =
 	| HeadingWithAlignmentDefinition
 	| HeadingWithIndentationDefinition;
 
+const headingTags = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
+
+export function normalizeHeadingLevel(level: unknown): number {
+	return typeof level === 'number' &&
+		Number.isInteger(level) &&
+		level >= 1 &&
+		level <= headingTags.length
+		? level
+		: 1;
+}
+
 const getAttrs = (level: number) => (domNode: string | HTMLElement) => ({
 	level,
 	localId:
@@ -72,7 +84,9 @@ export const heading: NodeSpec = headingFactory({
 	],
 	toDOM(node) {
 		const { level, localId } = node.attrs;
-		const name = 'h' + level;
+		const name = fg('platform_editor_validate_heading_levels')
+			? (headingTags[normalizeHeadingLevel(level) - 1] ?? 'h1')
+			: 'h' + level;
 		const attrs = localId !== undefined && localId !== null ? [{ 'data-local-id': localId }] : [];
 		return [name, ...attrs, 0];
 	},

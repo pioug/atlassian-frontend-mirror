@@ -3,7 +3,6 @@ import React from 'react';
 import { useIntl } from 'react-intl';
 
 import type { EditPageProps } from '@atlassian/embedded-confluence-common/edit-page';
-/* eslint-disable-next-line import/no-extraneous-dependencies */
 import {
 	Page as PageCommon,
 	type PageProps as Props,

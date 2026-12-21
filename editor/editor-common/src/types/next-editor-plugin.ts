@@ -10,6 +10,7 @@ import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 
 import type { FireAnalyticsCallback } from '../analytics';
+import type { UiControlRegistryPlugin } from '../preset/ui-control-registry-plugin/types';
 import type { AgentAttributionTransactionMeta } from '../transaction-agent-attribution';
 import type { EditorAppearance } from './editor-appearance';
 import type { EditorCommand, EditorCommandWithMetadata } from './editor-command';
@@ -735,9 +736,10 @@ export type NextEditorPluginFunctionOptionalConfigDefinition<
 > = (props: {
 	api?: {
 		[Plugin in Name]: BasePluginDependenciesAPI<Metadata>;
-	} & RequiredPluginDependenciesAPI<
-		ExtractRequiredPlugins<[CorePlugin, ...ExtractPluginDependenciesFromMetadata<Metadata>]>
-	> &
+	} & ImplicitPluginDependenciesAPI &
+		RequiredPluginDependenciesAPI<
+			ExtractRequiredPlugins<ExtractPluginDependenciesFromMetadata<Metadata>>
+		> &
 		OptionalPluginDependenciesAPI<
 			ExtractOptionalPlugins<ExtractPluginDependenciesFromMetadata<Metadata>>
 		>;
@@ -855,17 +857,34 @@ export type PluginDependenciesAPI<Plugin extends NextEditorPlugin<any, any>> =
 /**
  * 🧱 Internal Type: Editor FE Platform
  *
+ * API entries for plugins the editor always adds. Every plugin and preset API includes them,
+ * so plugins use them without declaring them as dependencies.
+ *
+ * - Core is a required property: `EditorPluginInjectionAPI` adds it to every editor
+ * - UiControlRegistry is a non-required property: editor-core adds it, but presets built
+ *   without editor-core (e.g. unit tests) don't have it
+ */
+export type ImplicitPluginDependenciesAPI = {
+	core: PluginDependenciesAPI<CorePlugin>;
+	uiControlRegistry?: PluginDependenciesAPI<UiControlRegistryPlugin> | undefined;
+};
+
+/**
+ * 🧱 Internal Type: Editor FE Platform
+ *
  *
  * Type to enable thats create a API based ona single plugin:
  *
  * - The plugin itself will become a required property
  * - Its optional dependencies will become a non-required property
  * - Its required dependencies will become a required property
- * - Core will be a required property
+ * - Implicit plugins are always included, @see ImplicitPluginDependenciesAPI
  */
-export type EditorInjectionAPI<Name extends string, Metadata extends NextEditorPluginMetadata> = {
-	core: PluginDependenciesAPI<CorePlugin>;
-} & SelfPluginDependenciesAPI<Name, Metadata> &
+export type EditorInjectionAPI<
+	Name extends string,
+	Metadata extends NextEditorPluginMetadata,
+> = ImplicitPluginDependenciesAPI &
+	SelfPluginDependenciesAPI<Name, Metadata> &
 	RequiredPluginDependenciesAPI<
 		ExtractRequiredPlugins<ExtractPluginDependenciesFromMetadata<Metadata>>
 	> &
@@ -881,14 +900,13 @@ export type EditorInjectionAPI<Name extends string, Metadata extends NextEditorP
  * - The plugin itself will become a non-required property
  * - Its optional dependencies will become a non-required property
  * - Its required dependencies will become a non-required property
- * - Core will be a required property
+ * - Implicit plugins are always included, @see ImplicitPluginDependenciesAPI
  */
 export type EditorOptionalInjectionAPI<
 	Name extends string,
 	Metadata extends NextEditorPluginMetadata,
-> = {
-	core: PluginDependenciesAPI<CorePlugin>;
-} & SelfOptionalPluginDependenciesAPI<Name, Metadata> &
+> = ImplicitPluginDependenciesAPI &
+	SelfOptionalPluginDependenciesAPI<Name, Metadata> &
 	OptionalPluginDependenciesAPI<
 		ExtractRequiredPlugins<ExtractPluginDependenciesFromMetadata<Metadata>>
 	> &

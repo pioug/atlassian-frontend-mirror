@@ -5,7 +5,7 @@
 
 import { type Key } from 'react';
 
-import { jsx, css } from '@compiled/react'; // eslint-disable-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
+import { jsx, css } from '@compiled/react';
 
 import { token } from '@atlaskit/tokens';
 

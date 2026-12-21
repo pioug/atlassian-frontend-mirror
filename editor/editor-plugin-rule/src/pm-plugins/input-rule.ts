@@ -10,12 +10,24 @@ import { safeInsert } from '@atlaskit/editor-common/insert';
 import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import type { InputRuleWrapper } from '@atlaskit/editor-common/types/input-rules';
 import { createRule } from '@atlaskit/editor-common/utils';
-import type { Schema } from '@atlaskit/editor-prosemirror/model';
+import type { ResolvedPos, Schema } from '@atlaskit/editor-prosemirror/model';
 import { Fragment, Slice } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
+import { TextSelection } from '@atlaskit/editor-prosemirror/state';
 import { hasParentNodeOfType } from '@atlaskit/editor-prosemirror/utils';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { leafNodeReplacementCharacter } from '@atlaskit/prosemirror-input-rules/constants';
 import { createPlugin } from '@atlaskit/prosemirror-input-rules/utils';
+
+const isInListItem = ($pos: ResolvedPos): boolean => {
+	const { listItem } = $pos.doc.type.schema.nodes;
+	for (let depth = $pos.depth; depth > 0; depth--) {
+		if ($pos.node(depth).type === listItem) {
+			return true;
+		}
+	}
+	return false;
+};
 
 export const createHorizontalRule = (
 	state: EditorState,
@@ -30,7 +42,21 @@ export const createHorizontalRule = (
 		| INPUT_METHOD.SHORTCUT,
 	editorAnalyticsAPI: EditorAnalyticsAPI | undefined,
 ): Transaction | null => {
-	if (!state.selection.empty) {
+	// Inserting from the toolbar, insert menu or shortcut with text selected replaces the
+	// selected text with the divider, like date and status do.
+	// Selections in a list still do nothing: replacing them would leave an empty list item
+	// above the divider.
+	// The experiment is only checked for a non-empty selection, so collapsed-cursor inserts
+	// don't fire an exposure.
+	if (
+		!state.selection.empty &&
+		!(
+			state.selection instanceof TextSelection &&
+			!isInListItem(state.selection.$from) &&
+			!isInListItem(state.selection.$to) &&
+			isExperimentEnabled('platform_editor_bughunt_divider_replace_selection')
+		)
+	) {
 		return null;
 	}
 
@@ -76,6 +102,12 @@ const createHorizontalRuleAutoformat = (
 
 	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 	if (hasParentNodeOfType(listItem)(state.selection)) {
+		return null;
+	}
+
+	// The input rule runs before the typed text replaces the selection, so typing that
+	// completes `---` over selected text must stay plain text.
+	if (!state.selection.empty) {
 		return null;
 	}
 

@@ -1,5 +1,12 @@
 # @atlaskit/css
 
+## 1.1.13
+
+### Patch Changes
+
+- [`5aca73b236216`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5aca73b236216) -
+  Remove unused lint disable directives.
+
 ## 1.1.12
 
 ### Patch Changes

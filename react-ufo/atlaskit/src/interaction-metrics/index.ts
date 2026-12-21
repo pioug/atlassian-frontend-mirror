@@ -2,8 +2,6 @@
 import { v4 as createUUID } from 'uuid';
 
 import type { HoldOptions } from '@atlaskit/interaction-context/hold-options';
-/* eslint-disable @atlaskit/volt-strict-mode/no-multiple-exports */
-// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import coinflip from '../coinflip';
@@ -837,7 +835,6 @@ export const ModuleLoadingProfiler = {
 	placeholderFallBackUnmounted(id: string): void {
 		const interactionId = getInteractionId();
 		const currentInteractionId = interactionId.current;
-		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 		removeHoldByID(currentInteractionId!, id);
 	},
 };

@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-plugin-table",
-	"version": "51.0.2",
+	"version": "51.0.6",
 	"description": "Table plugin for the @atlaskit/editor",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -87,12 +87,12 @@
 		"platform_editor_agentic_inp_batch_1": {
 			"type": "experiment"
 		},
+		"platform_editor_agentic_inp_batch_2": {
+			"type": "experiment"
+		},
 		"platform-dst-dnd-token-migration": {
 			"type": "boolean",
 			"referenceOnly": true
-		},
-		"platform_editor_table_telepointer_above_cell": {
-			"type": "boolean"
 		},
 		"platform_editor_ai_suggestion_table_scroll_fix": {
 			"type": "boolean"

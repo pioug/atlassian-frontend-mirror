@@ -1,7 +1,6 @@
 import React, { Component, memo, PureComponent, useCallback } from 'react';
 
 import { fireEvent, render } from '@testing-library/react';
-// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import PropTypes from 'prop-types';
 
 import type { AnalyticsReactContextInterface } from '@atlaskit/analytics-next-stable-react-context';
@@ -10,18 +9,15 @@ import { useAnalyticsContext } from '../../../../hooks/useAnalyticsContext';
 import { useRenderCounter } from '../../../../test-utils/useRenderCounter';
 import LegacyAnalyticsContext from '../../LegacyAnalyticsContext';
 
-// eslint-disable-next-line @repo/internal/react/no-class-components
 class FakeLegacyListener extends Component<{
 	callback: (context: Record<string, any>) => void;
 	children: React.ReactElement;
 }> {
 	context: any;
-	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	static childContextTypes = {
 		getAtlaskitAnalyticsEventHandlers: PropTypes.func,
 	};
 
-	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	getChildContext = () => ({
 		getAtlaskitAnalyticsEventHandlers: this.getAtlaskitAnalyticsEventHandlers,
 	});
@@ -36,12 +32,10 @@ class FakeLegacyListener extends Component<{
 	}
 }
 
-// eslint-disable-next-line @repo/internal/react/no-class-components
 class FakeLegacyConsumerButton extends PureComponent<{}> {
 	context: any;
 	renderCounter: number;
 
-	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	static contextTypes = {
 		getAtlaskitAnalyticsEventHandlers: PropTypes.func,
 		getAtlaskitAnalyticsContext: PropTypes.func,

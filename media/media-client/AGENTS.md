@@ -73,3 +73,11 @@ mean the upload failed. Upload errors and cancellation still use the existing er
 must also avoid components that fetch previews or download files.
 
 The default upload flow continues to fetch remote file state.
+
+## Per-image viewer loading
+
+`FileIdentifier.imageLoadMode` accepts `'rendition'` or `'binary'`. Omitted or `'rendition'` keeps
+the viewer's existing preview, capped rendition, and hover-preload behavior. `'binary'` requests
+original bytes for supported, uploaded images and skips unused rendition warm-ups. Keep this option
+on each identifier so mixed galleries load each item independently. It is a loading preference, not
+file identity, persisted Media metadata, or proof of C2PA signing.

@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
-
 import { expect, test, viewports } from './fixtures';
 
 test.describe('ReactUFO: fy25.02 - style mutation', () => {

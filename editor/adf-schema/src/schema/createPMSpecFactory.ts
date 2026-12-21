@@ -37,7 +37,5 @@ export type PMNodeSpecFactoryInstance<N extends Omit<PMNode, 'toDOM' | 'parseDOM
 	options: NodeSpecOptions<N>,
 ) => NodeSpec;
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { createPMNodeSpecFactory } from './create-pm-node-spec-factory';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { createPMMarkSpecFactory } from './create-pm-mark-spec-factory';

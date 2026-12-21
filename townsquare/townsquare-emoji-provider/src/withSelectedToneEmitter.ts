@@ -20,7 +20,6 @@ function proxySetSelectedTone(emojiProvider: EmojiProvider) {
 								window.dispatchEvent(
 									new CustomEvent(SELECTED_TONE_CHANGED_EVENT, { detail: { tone } }),
 								);
-								// eslint-disable-next-line no-unused-vars
 							} catch (_error) {
 								// TODO(TC-13359): Log warning to Sentry when monitoring is set up
 								// logMessage(`[proxySetSelectedTone] Error setting selected tone`, 'warning', {

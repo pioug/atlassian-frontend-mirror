@@ -9,6 +9,7 @@ import {
 	ACTION_SUBJECT_ID,
 	EVENT_TYPE,
 } from '@atlaskit/editor-common/analytics/types/enums';
+import { getMediaViewerImageLoadMode } from '@atlaskit/editor-common/media/get-media-viewer-image-load-mode';
 import type { ContextIdentifierProvider } from '@atlaskit/editor-common/provider-factory/context-identifier-provider';
 import { withImageLoader } from '@atlaskit/editor-common/utils/imageLoader';
 import type { ImageLoaderProps, ImageStatus } from '@atlaskit/editor-common/utils/imageLoader';
@@ -36,6 +37,7 @@ import type { MediaClientConfig } from '@atlaskit/media-core/auth';
 import type { FileState } from '@atlaskit/media-state/file-state';
 import type { MediaViewerExtensions } from '@atlaskit/media-viewer/types';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import AnalyticsContext from '../analytics/analyticsContext';
 import type { AnalyticsEventPayload } from '../analytics/events';
@@ -56,6 +58,7 @@ export interface MediaCardProps {
 	// Ignored via go/ees005
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	dataAttributes?: Record<string, any>;
+	dataConsumerSource?: string;
 	disableOverlay?: boolean;
 	enableSyncMediaCard?: boolean;
 	eventHandlers?: {
@@ -115,12 +118,22 @@ export const getListOfIdentifiersFromDoc = (doc?: ADFEntity): Identifier[] => {
 	return filter(doc, (node) => node.type === 'media').reduce(
 		(identifierList: Identifier[], mediaNode) => {
 			if (mediaNode.attrs) {
-				const { type, url: dataURI, id } = mediaNode.attrs;
+				const { type, url: dataURI, id, collection } = mediaNode.attrs;
+
+				const sources: string[] | undefined = mediaNode.marks?.find(
+					(mark) => mark.type === 'dataConsumer',
+				)?.attrs?.sources;
+				const dataConsumerSource =
+					sources?.find((source) => source.startsWith('remix:')) ?? sources?.[0];
+
+				const imageLoadMode = getMediaViewerImageLoadMode(dataConsumerSource);
 
 				if (type === 'file' && id) {
 					identifierList.push({
 						mediaItemType: 'file',
 						id,
+						...(collection !== undefined && { collectionName: collection }),
+						...(imageLoadMode && { imageLoadMode }),
 					});
 				} else if (type === 'external' && dataURI) {
 					identifierList.push({
@@ -134,6 +147,27 @@ export const getListOfIdentifiersFromDoc = (doc?: ADFEntity): Identifier[] => {
 		},
 		[],
 	);
+};
+
+const getFileKey = (id: string, collectionName?: string): string =>
+	JSON.stringify([id, collectionName ?? '']);
+
+const imageLoadModesCache = new WeakMap<ADFEntity, Map<string, FileIdentifier['imageLoadMode']>>();
+
+const getImageLoadModes = (doc: ADFEntity): Map<string, FileIdentifier['imageLoadMode']> => {
+	const cachedModes = imageLoadModesCache.get(doc);
+	if (cachedModes) {
+		return cachedModes;
+	}
+	const modes = new Map<string, FileIdentifier['imageLoadMode']>();
+	getListOfIdentifiersFromDoc(doc).forEach((identifier) => {
+		if (identifier.mediaItemType === 'file' && typeof identifier.id === 'string') {
+			const key = getFileKey(identifier.id, identifier.collectionName);
+			modes.set(key, modes.get(key) ?? identifier.imageLoadMode);
+		}
+	});
+	imageLoadModesCache.set(doc, modes);
+	return modes;
 };
 
 /**
@@ -162,6 +196,30 @@ const restoreDocumentOrder = (docIdentifiers: Identifier[]): void => {
 	mediaIdentifierMap.clear();
 	orderedEntries.forEach(([key, identifier]) => {
 		mediaIdentifierMap.set(key, identifier);
+	});
+};
+
+export const getMediaViewerItems = (doc?: ADFEntity): Identifier[] => {
+	const enabled = fg('platform_media_viewer_use_binary');
+	const modes = enabled && doc ? getImageLoadModes(doc) : undefined;
+
+	return Array.from(mediaIdentifierMap.values(), (identifier) => {
+		if (identifier.mediaItemType !== 'file' || typeof identifier.id !== 'string') {
+			return identifier;
+		}
+		if (!enabled) {
+			return identifier.imageLoadMode === undefined
+				? identifier
+				: { ...identifier, imageLoadMode: undefined };
+		}
+		const key = getFileKey(identifier.id, identifier.collectionName);
+		if (!modes?.has(key)) {
+			return identifier;
+		}
+		const imageLoadMode = modes?.get(key);
+		return imageLoadMode === identifier.imageLoadMode
+			? identifier
+			: { ...identifier, imageLoadMode };
 	});
 };
 
@@ -200,10 +258,23 @@ export class MediaCardView extends Component<
 		if (rendererContext && rendererContext.adDoc && !nodeIsInCache) {
 			const docIdentifiers = getListOfIdentifiersFromDoc(rendererContext.adDoc);
 			docIdentifiers.forEach((identifier) => {
-				if (identifier.mediaItemType === 'file' && identifier.id === id) {
+				if (
+					identifier.mediaItemType === 'file' &&
+					identifier.id === id &&
+					(fg('platform_media_viewer_use_binary')
+						? (identifier.collectionName ?? '') === (collectionName ?? '')
+						: true)
+				) {
+					const existingIdentifier = mediaIdentifierMap.get(identifier.id as string);
+					const imageLoadMode =
+						identifier.imageLoadMode ??
+						(existingIdentifier?.mediaItemType === 'file'
+							? existingIdentifier.imageLoadMode
+							: undefined);
 					mediaIdentifierMap.set(identifier.id as string, {
 						...identifier,
 						collectionName,
+						...(imageLoadMode && { imageLoadMode }),
 					});
 				} else if (identifier.mediaItemType === 'external-image') {
 					mediaIdentifierMap.set(identifier.dataURI as string, identifier);
@@ -338,7 +409,7 @@ export class MediaCardView extends Component<
 					resizeMode={resizeMode}
 					disableOverlay={disableOverlay}
 					shouldOpenMediaViewer={shouldOpenMediaViewer}
-					mediaViewerItems={Array.from(mediaIdentifierMap.values())}
+					mediaViewerItems={getMediaViewerItems(this.props.rendererContext?.adDoc)}
 					mediaViewerExtensions={mediaViewerExtensions}
 					getMediaViewerPosition={this.getPosition}
 					featureFlags={featureFlags}
@@ -432,11 +503,23 @@ export class MediaCardView extends Component<
 		}
 		const contextId = contextIdentifierProvider && contextIdentifierProvider.objectId;
 
+		let imageLoadMode = getMediaViewerImageLoadMode(this.props.dataConsumerSource);
+		const doc = this.props.rendererContext?.adDoc;
+		// Resolve duplicates before the first render, when the gallery cache may still be empty.
+		if (
+			!imageLoadMode &&
+			doc &&
+			fg('platform_media_viewer_use_binary') &&
+			getImageLoadModes(doc).get(getFileKey(id, collection)) === 'binary'
+		) {
+			imageLoadMode = 'binary';
+		}
 		const identifier: FileIdentifier = {
 			id,
 			mediaItemType: 'file',
 			collectionName: collection,
 			occurrenceKey,
+			imageLoadMode,
 		};
 
 		const Card = enableSyncMediaCard ? CardSync : CardAsync;
@@ -479,7 +562,7 @@ export class MediaCardView extends Component<
 					disableOverlay={disableOverlay}
 					useInlinePlayer={isInlinePlayer}
 					shouldOpenMediaViewer={shouldOpenMediaViewer}
-					mediaViewerItems={Array.from(mediaIdentifierMap.values())}
+					mediaViewerItems={getMediaViewerItems(this.props.rendererContext?.adDoc)}
 					featureFlags={featureFlags}
 					shouldEnableDownloadButton={shouldEnableDownloadButton}
 					ssr={ssr?.mode}

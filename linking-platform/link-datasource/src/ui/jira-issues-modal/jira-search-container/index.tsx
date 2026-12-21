@@ -263,7 +263,6 @@ export const JiraSearchContainer = (props: SearchContainerProps): JSX.Element =>
 		if (!isCurrentQueryComplex && searchBarJql !== DEFAULT_JQL_QUERY) {
 			fetchHydratedJqlOptions();
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	useEffect(() => {

@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-ui-control-registry
 
+## 33.0.1
+
+### Patch Changes
+
+- [`42e4f6b6e9a0b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/42e4f6b6e9a0b) -
+  `UiControlRegistryPlugin` is now defined in `@atlaskit/editor-common` and re-exported from the
+  registry plugin. The table plugin no longer lists the UI control registry as a dependency.
+- Updated dependencies
+
 ## 33.0.0
 
 ### Patch Changes

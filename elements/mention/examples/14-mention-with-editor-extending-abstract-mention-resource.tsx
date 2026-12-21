@@ -9,7 +9,6 @@ import { ToolbarHelp } from '@atlaskit/editor-core/ToolbarHelp';
 import { usePreset } from '@atlaskit/editor-core/use-preset';
 import { type HelpDialogPlugin } from '@atlaskit/editor-plugins/help-dialog';
 // These imports are not included in the manifest file to avoid circular package dependencies blocking our Typescript and bundling tooling
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { mentionTestResult } from '@atlaskit/util-data-test/mention-test-data';
 
 import { AbstractMentionResource } from '../src/api/AbstractMentionResource';

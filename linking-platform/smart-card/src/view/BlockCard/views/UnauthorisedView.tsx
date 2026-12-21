@@ -78,7 +78,7 @@ const previewBlockStyle = css({
 	width: 'min(320px, 55%)',
 	alignSelf: 'stretch',
 	overflow: 'hidden',
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-container-queries, @atlaskit/ui-styling-standard/no-unsafe-selectors
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-container-queries
 	'@container my-card (max-width: 370px)': {
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'&': {
@@ -92,7 +92,7 @@ const previewBlockStyleWithOverlap = css({
 });
 
 const linkIconStyles = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-container-queries, @atlaskit/ui-styling-standard/no-unsafe-selectors
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-container-queries
 	'@container my-card (max-width: 150px)': {
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
 		'&': {

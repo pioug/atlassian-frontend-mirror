@@ -10,7 +10,7 @@ export const popupContainerStyles: SerializedStyles = css({
 	overflow: 'scroll',
 });
 
-// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const popupHeaderStyles: SerializedStyles = css({
 	// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage -- needs to be converted to tokens
 	borderBottom: '1px solid #ccc',
@@ -24,13 +24,13 @@ export const popupHeaderStyles: SerializedStyles = css({
 	},
 });
 
-// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const previewImageWrapperStyles: SerializedStyles = css({
 	position: 'relative',
 	marginRight: '15px',
 });
 
-// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const infoWrapperStyles: SerializedStyles = css({
 	position: 'absolute',
 	width: '160px',
@@ -83,7 +83,7 @@ export const dropzoneItemsInfoStyles: SerializedStyles = css({
 	flexDirection: 'column',
 });
 
-// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const infoContainerStyles: SerializedStyles = css({
 	position: 'absolute',
 	top: 0,

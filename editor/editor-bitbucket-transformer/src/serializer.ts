@@ -1,8 +1,6 @@
 import {
 	MarkdownSerializer as PMMarkdownSerializer,
 	MarkdownSerializerState as PMMarkdownSerializerState,
-	type NodeSerializerSpec,
-	type MarkSerializerSpec,
 } from '@atlaskit/editor-prosemirror/markdown';
 import type { Mark, Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 
@@ -36,12 +34,32 @@ export const generateOuterBacktickChain: (text: string, minLength?: number) => s
 	};
 })();
 
+export type NodeSerializer = (
+	state: MarkdownSerializerState,
+	node: PMNode,
+	parent: PMNode,
+	index: number,
+) => void;
+export type NodeSerializers = Readonly<Record<string, NodeSerializer>>;
+
+type MarkDelimiter =
+	| string
+	| ((state: MarkdownSerializerState, mark: Mark, parent: PMNode, index: number) => string);
+export type MarkSerializer = {
+	readonly close: MarkDelimiter;
+	readonly escape?: boolean;
+	readonly expelEnclosingWhitespace?: boolean;
+	readonly mixable?: boolean;
+	readonly open: MarkDelimiter;
+};
+export type MarkSerializers = Readonly<Record<string, MarkSerializer>>;
+
 export class MarkdownSerializerState extends PMMarkdownSerializerState {
 	context = { insideTable: false };
 	captionForMedia = '';
 
-	nodes: NodeSerializerSpec;
-	marks: { [mark: string]: MarkSerializerSpec };
+	nodes: NodeSerializers;
+	marks: MarkSerializers;
 
 	/**
 	 * Defines the internal variables used in the markdown serializer
@@ -49,10 +67,10 @@ export class MarkdownSerializerState extends PMMarkdownSerializerState {
 	 */
 	delim: string = '';
 	out: string = '';
-	closed: Node | null = null;
+	closed: PMNode | null = null;
 
-	constructor(nodes: NodeSerializerSpec, marks: { [mark: string]: MarkSerializerSpec }) {
-		// @ts-ignore -next-line
+	constructor(nodes: NodeSerializers, marks: MarkSerializers) {
+		// @ts-expect-error - prosemirror-markdown types this @internal constructor with no parameters
 		super(nodes, marks, {});
 
 		this.nodes = nodes;
@@ -98,9 +116,7 @@ export class MarkdownSerializerState extends PMMarkdownSerializerState {
 				!child.textContent &&
 				// If child is a Codeblock we need to handle this separately as we want to preserve empty code blocks
 				!(child.type.name === 'codeBlock') &&
-				// Ignored via go/ees005
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
-				!(child.content && (child.content as any).size > 0)
+				!(child.content && child.content.size > 0)
 			) {
 				return nodes.empty_line(this, child);
 			}
@@ -120,12 +136,8 @@ export class MarkdownSerializerState extends PMMarkdownSerializerState {
 		const active: Mark[] = [];
 		let trailing = '';
 
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		const progress = (node: PMNode | null, _?: any, index?: number) => {
-			// Ignored via go/ees005
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			let marks = node ? node.marks.filter((mark) => this.marks[mark.type.name as any]) : [];
+		const progress = (node: PMNode | null, _?: PMNode, index?: number) => {
+			let marks = node ? node.marks.filter((mark) => this.marks[mark.type.name]) : [];
 
 			let leading = trailing;
 			trailing = '';
@@ -135,12 +147,8 @@ export class MarkdownSerializerState extends PMMarkdownSerializerState {
 				node &&
 				node.isText &&
 				marks.some((mark) => {
-					// Ignored via go/ees005
-					// eslint-disable-next-line @typescript-eslint/no-explicit-any
-					const info = this.marks[mark.type.name as any];
-					// Ignored via go/ees005
-					// eslint-disable-next-line @typescript-eslint/no-explicit-any
-					return info && (info as any).expelEnclosingWhitespace;
+					const info = this.marks[mark.type.name];
+					return info && info.expelEnclosingWhitespace;
 				})
 			) {
 				// Ignored via go/ees005
@@ -174,7 +182,7 @@ export class MarkdownSerializerState extends PMMarkdownSerializerState {
 				const mark: Mark = marks[i];
 				// Ignored via go/ees005
 				// eslint-disable-next-line @typescript-eslint/no-explicit-any
-				if (!(this.marks[mark.type.name as any] as any).mixable) {
+				if (!(this.marks[mark.type.name] as any).mixable) {
 					break;
 				}
 				for (let j = 0; j < active.length; j++) {
@@ -183,7 +191,7 @@ export class MarkdownSerializerState extends PMMarkdownSerializerState {
 					// Ignored via go/ees005
 					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					// eslint-disable-next-line @typescript-eslint/no-explicit-any
-					if (!(this.marks[other.type.name as any] as any).mixable) {
+					if (!(this.marks[other.type.name] as any).mixable) {
 						break;
 					}
 					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
@@ -245,7 +253,7 @@ export class MarkdownSerializerState extends PMMarkdownSerializerState {
 				} else if (node.text) {
 					// Generate valid monospace, fenced with series of backticks longer that backtick series inside it.
 					let text = node.text;
-					const backticks = generateOuterBacktickChain(node.text as string, 1);
+					const backticks = generateOuterBacktickChain(node.text, 1);
 
 					// Make sure there is a space between fences, otherwise python-markdown renderer will get confused
 					if (text.match(BACKTICK_START_REGEX)) {
@@ -566,9 +574,7 @@ export const marks = {
 	},
 	link: {
 		open: '[',
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		close(_state: MarkdownSerializerState, mark: any): string {
+		close(_state: MarkdownSerializerState, mark: Mark): string {
 			return '](' + mark.attrs['href'] + ')';
 		},
 	},

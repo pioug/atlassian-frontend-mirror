@@ -19,7 +19,6 @@ type SendOperationEventHandler = (payload: unknown) => unknown;
 const setupPublisher = ({
 	product,
 	onSendOperationalEvent = (event) => {
-		// eslint-disable-next-line no-console
 		console.info('ufoEvent:', event);
 	},
 	version = '1.0.0',

@@ -27,7 +27,6 @@ const styles = cssMap({
 });
 
 const AddAction = ({ shouldRenderToParent }: { shouldRenderToParent: boolean }) => (
-	// eslint-disable-next-line @atlaskit/design-system/use-should-render-to-parent
 	<DropdownMenu
 		shouldRenderToParent={shouldRenderToParent}
 		trigger={({ triggerRef, ...props }) => (
@@ -49,7 +48,6 @@ const AddAction = ({ shouldRenderToParent }: { shouldRenderToParent: boolean }) 
 );
 
 const MoreAction = ({ shouldRenderToParent }: { shouldRenderToParent: boolean }) => (
-	// eslint-disable-next-line @atlaskit/design-system/use-should-render-to-parent
 	<DropdownMenu
 		shouldRenderToParent={shouldRenderToParent}
 		trigger={({ triggerRef, ...props }) => (
@@ -297,7 +295,6 @@ const ExportAction = ({
 	defaultOpen?: boolean;
 	shouldRenderToParent?: boolean;
 }) => (
-	// eslint-disable-next-line @atlaskit/design-system/use-should-render-to-parent
 	<DropdownMenu
 		defaultOpen={defaultOpen}
 		shouldRenderToParent={shouldRenderToParent}

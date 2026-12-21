@@ -35,7 +35,6 @@ export default class Logger {
 		...args: any[]
 	): void {
 		if (level >= this.logLevel) {
-			// eslint-disable-next-line no-console
 			console[type](...args);
 		}
 	}

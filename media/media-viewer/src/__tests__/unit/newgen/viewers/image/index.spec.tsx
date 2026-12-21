@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 
 import type { MediaTraceContext } from '@atlaskit/media-common/analytics/types';
@@ -48,9 +48,11 @@ function setup(
 	response: Promise<Blob>,
 	props?: Partial<ImageViewerProps>,
 	getImageWatermarkVersion: () => Promise<string | undefined> = () => Promise.resolve(undefined),
+	shouldUseBinary = true,
 ) {
 	const mediaClient = fakeMediaClient();
 	asMockFunction(mediaClient.getImage).mockReturnValue(response);
+	asMockFunction(mediaClient.mediaStore.getFileBinary).mockReturnValue(response);
 	asMockFunction(mediaClient.file.getFileBinaryURL).mockResolvedValue('some-binary-url');
 	asMockFunction(mediaClient.getClientId).mockResolvedValue(undefined);
 	asMockFunction(mediaClient.getImageWatermarkVersion).mockImplementation(getImageWatermarkVersion);
@@ -63,6 +65,7 @@ function setup(
 			<ImageViewer
 				mediaClient={mediaClient}
 				item={imageItem}
+				imageLoadMode={shouldUseBinary ? 'binary' : undefined}
 				collectionName={collectionName}
 				onClose={onClose}
 				onLoad={onLoaded}
@@ -78,6 +81,539 @@ function setup(
 
 // eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('ImageViewer', () => {
+	beforeEach(() => {
+		global.AbortController = RealAbortController;
+	});
+
+	describe('when binary image loading is disabled', () => {
+		beforeEach(() => {
+			clearWarmedImages();
+		});
+
+		afterEach(() => {
+			clearWarmedImages();
+		});
+
+		it.each([undefined, 'rendition'] as const)(
+			'fetches the capped rendition for mode %s',
+			async (imageLoadMode) => {
+				const { mediaClient } = setup(
+					Promise.resolve(new Blob()),
+					{ imageLoadMode },
+					undefined,
+					false,
+				);
+
+				await screen.findByTestId('media-viewer-image');
+
+				expect(mediaClient.getImage).toHaveBeenCalledWith(
+					imageItem.id,
+					{ collection: collectionName, mode: 'fit' },
+					expect.any(RealAbortController),
+					true,
+					traceContext,
+				);
+				expect(mediaClient.mediaStore.getFileBinary).not.toHaveBeenCalled();
+			},
+		);
+
+		it('keeps an existing preview without fetching image bytes', async () => {
+			const { mediaClient } = setup(
+				Promise.resolve(new Blob()),
+				{ item: { ...imageItem, preview: { value: 'blob:cached-preview', origin: 'remote' } } },
+				undefined,
+				false,
+			);
+
+			const image = await screen.findByTestId('media-viewer-image');
+
+			expect(image).toHaveAttribute('src', 'blob:cached-preview');
+			expect(mediaClient.getImage).not.toHaveBeenCalled();
+			expect(mediaClient.mediaStore.getFileBinary).not.toHaveBeenCalled();
+		});
+
+		it('reuses a warmed rendition for a browser-supported image', async () => {
+			const key = getWarmedImageKey({
+				id: imageItem.id,
+				collectionName,
+				watermarkVersion: undefined,
+			});
+			setWarmedImage(key, {
+				image: Promise.resolve(new Blob([], { type: 'image/jpeg' })),
+				controller: new RealAbortController(),
+			});
+			const { mediaClient } = setup(Promise.resolve(new Blob()), undefined, undefined, false);
+
+			await screen.findByTestId('media-viewer-image');
+
+			expect(hasWarmedImage(key)).toBe(false);
+			expect(mediaClient.getImage).not.toHaveBeenCalled();
+			expect(mediaClient.mediaStore.getFileBinary).not.toHaveBeenCalled();
+		});
+	});
+
+	describe.each(['preview', 'rendition', 'warm-up'])('MIME normalization for %s', (source) => {
+		const warmedKey = getWarmedImageKey({
+			id: imageItem.id,
+			collectionName,
+			watermarkVersion: undefined,
+		});
+
+		const setupImageSource = (blob: Blob, mimeType = imageItem.mimeType) => {
+			if (source === 'warm-up') {
+				setWarmedImage(warmedKey, {
+					image: Promise.resolve(blob),
+					controller: new RealAbortController(),
+				});
+			}
+			return setup(
+				Promise.resolve(blob),
+				{
+					item: {
+						...imageItem,
+						mimeType,
+						preview: source === 'preview' ? { value: blob, origin: 'remote' } : undefined,
+					},
+				},
+				undefined,
+				false,
+			);
+		};
+
+		beforeEach(() => {
+			passGate('platform_media_unsupported_mime_routing');
+			jest.spyOn(URL, 'createObjectURL');
+			clearWarmedImages();
+		});
+
+		afterEach(() => {
+			clearWarmedImages();
+			jest.restoreAllMocks();
+		});
+
+		it.each([
+			'image/png; charset=binary',
+			'image/jpeg; charset=binary',
+			' IMAGE/JPEG ; charset=binary ',
+		])('renders supported MIME %s without modifying the blob', async (mimeType) => {
+			const blob = new Blob(['original image bytes'], { type: mimeType });
+			const { mediaClient, onError } = setupImageSource(blob);
+
+			await screen.findByTestId('media-viewer-image');
+
+			expect(onError).not.toHaveBeenCalled();
+			expect(jest.mocked(URL.createObjectURL).mock.calls[0]?.[0]).toBe(blob);
+			expect(mediaClient.mediaStore.getFileBinary).not.toHaveBeenCalled();
+			expect(mediaClient.getImage).toHaveBeenCalledTimes(source === 'rendition' ? 1 : 0);
+			expect(hasWarmedImage(warmedKey)).toBe(false);
+		});
+
+		it('still rejects a parameterized unsupported MIME type', async () => {
+			const { onError } = setupImageSource(new Blob([], { type: 'image/tiff; charset=binary' }));
+
+			await waitFor(() =>
+				expect(onError).toHaveBeenCalledWith(
+					expect.objectContaining({ primaryReason: 'imageviewer-unsupported-mime' }),
+				),
+			);
+			expect(screen.queryByTestId('media-viewer-image')).not.toBeInTheDocument();
+		});
+
+		it('normalizes the declared MIME when the response MIME is empty', async () => {
+			const { mediaClient, onError } = setupImageSource(
+				new Blob(),
+				' IMAGE/JPEG ; charset=binary ',
+			);
+
+			await screen.findByTestId('media-viewer-image');
+
+			expect(onError).not.toHaveBeenCalled();
+			expect(mediaClient.file.getFileBinaryURL).toHaveBeenCalledWith(imageItem.id, collectionName);
+		});
+	});
+
+	describe('ordinary uploads without a loading override', () => {
+		it('retains an ordinary upload preview', async () => {
+			const { mediaClient } = setup(Promise.resolve(new Blob()), {
+				imageLoadMode: undefined,
+				item: { ...imageItem, preview: { value: 'blob:ordinary-preview', origin: 'remote' } },
+			});
+
+			expect(await screen.findByTestId('media-viewer-image')).toHaveAttribute(
+				'src',
+				'blob:ordinary-preview',
+			);
+			expect(mediaClient.getImage).not.toHaveBeenCalled();
+			expect(mediaClient.mediaStore.getFileBinary).not.toHaveBeenCalled();
+		});
+
+		it('reuses an ordinary upload hover warm-up', async () => {
+			const key = getWarmedImageKey({
+				id: imageItem.id,
+				collectionName,
+				watermarkVersion: undefined,
+			});
+			setWarmedImage(key, {
+				image: Promise.resolve(new Blob()),
+				controller: new RealAbortController(),
+			});
+			const { mediaClient } = setup(Promise.resolve(new Blob()), { imageLoadMode: undefined });
+
+			await screen.findByTestId('media-viewer-image');
+
+			expect(mediaClient.getImage).not.toHaveBeenCalled();
+			expect(mediaClient.mediaStore.getFileBinary).not.toHaveBeenCalled();
+			expect(hasWarmedImage(key)).toBe(false);
+			clearWarmedImages();
+		});
+	});
+
+	describe('loading mode changes with in-flight requests', () => {
+		const deferred = <T,>() => {
+			let resolve: (value: T) => void = () => {};
+			let reject: (error: Error) => void = () => {};
+			const promise = new Promise<T>((res, rej) => {
+				resolve = res;
+				reject = rej;
+			});
+			return { promise, resolve, reject };
+		};
+
+		const switchToBinary = (
+			{ component, mediaClient, onClose, onLoaded, onError }: ReturnType<typeof setup>,
+			item = imageItem,
+		) => {
+			component.rerender(
+				<IntlProvider locale="en">
+					<ImageViewer
+						mediaClient={mediaClient}
+						item={item}
+						imageLoadMode="binary"
+						collectionName={collectionName}
+						onClose={onClose}
+						onLoad={onLoaded}
+						onError={onError}
+						traceContext={traceContext}
+					/>
+				</IntlProvider>,
+			);
+		};
+
+		beforeEach(() => {
+			clearWarmedImages();
+			jest.spyOn(URL, 'createObjectURL');
+			jest.spyOn(URL, 'revokeObjectURL');
+		});
+
+		afterEach(() => {
+			clearWarmedImages();
+			jest.restoreAllMocks();
+		});
+
+		describe.each(['rendition', 'preview', 'warm-up'])('stale %s URL lookup', (source) => {
+			it.each(['resolve', 'reject'] as const)(
+				'keeps the binary image when the old URL lookup completes with %s',
+				async (result) => {
+					const oldUrl = deferred<string>();
+					const rendition = new Blob(['rendition'], { type: 'image/jpeg' });
+					const binary = new Blob(['original'], { type: 'image/jpeg' });
+					jest
+						.mocked(URL.createObjectURL)
+						.mockImplementation((blob) => (blob === binary ? 'blob:binary' : 'blob:rendition'));
+					if (source === 'warm-up') {
+						const key = getWarmedImageKey({
+							id: imageItem.id,
+							collectionName,
+							watermarkVersion: undefined,
+						});
+						setWarmedImage(key, {
+							image: Promise.resolve(rendition),
+							controller: new RealAbortController(),
+						});
+					}
+					const item: ProcessedFileState = {
+						...imageItem,
+						preview: source === 'preview' ? { value: rendition, origin: 'remote' } : undefined,
+					};
+					const viewer = setup(Promise.resolve(rendition), { item, imageLoadMode: 'rendition' });
+					asMockFunction(viewer.mediaClient.file.getFileBinaryURL).mockReturnValueOnce(
+						oldUrl.promise,
+					);
+					asMockFunction(viewer.mediaClient.mediaStore.getFileBinary).mockResolvedValue(binary);
+					await waitFor(() =>
+						expect(viewer.mediaClient.file.getFileBinaryURL).toHaveBeenCalledTimes(1),
+					);
+
+					switchToBinary(viewer, item);
+					expect(await screen.findByTestId('media-viewer-image')).toHaveAttribute(
+						'src',
+						'blob:binary',
+					);
+					await act(async () => {
+						if (result === 'resolve') {
+							oldUrl.resolve('old-binary-download-url');
+						} else {
+							oldUrl.reject(new Error('obsolete URL lookup failed'));
+						}
+						await oldUrl.promise.catch(() => undefined);
+					});
+
+					expect(screen.getByTestId('media-viewer-image')).toHaveAttribute('src', 'blob:binary');
+					expect(viewer.onError).not.toHaveBeenCalled();
+					expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:rendition');
+					expect(URL.revokeObjectURL).not.toHaveBeenCalledWith('blob:binary');
+				},
+			);
+		});
+
+		it.each(['resolve', 'reject'] as const)(
+			'discards an old rendition download that completes with %s',
+			async (result) => {
+				const download = deferred<Blob>();
+				const binary = new Blob(['original'], { type: 'image/jpeg' });
+				jest.mocked(URL.createObjectURL).mockReturnValue('blob:binary');
+				const viewer = setup(download.promise, { imageLoadMode: 'rendition' });
+				asMockFunction(viewer.mediaClient.mediaStore.getFileBinary).mockResolvedValue(binary);
+				await waitFor(() => expect(viewer.mediaClient.getImage).toHaveBeenCalledTimes(1));
+
+				switchToBinary(viewer);
+				await screen.findByTestId('media-viewer-image');
+				await act(async () => {
+					if (result === 'resolve') {
+						download.resolve(new Blob(['obsolete rendition'], { type: 'image/jpeg' }));
+					} else {
+						download.reject(new Error('obsolete download failed'));
+					}
+					await download.promise.catch(() => undefined);
+				});
+
+				expect(screen.getByTestId('media-viewer-image')).toHaveAttribute('src', 'blob:binary');
+				expect(viewer.onError).not.toHaveBeenCalled();
+				expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
+				expect(URL.createObjectURL).toHaveBeenCalledWith(binary);
+				expect(viewer.mediaClient.file.getFileBinaryURL).toHaveBeenCalledTimes(1);
+			},
+		);
+
+		it('does not start an obsolete fetch while the client ID is resolving', async () => {
+			const viewer = setup(Promise.resolve(new Blob()), { imageLoadMode: 'rendition' });
+
+			switchToBinary(viewer);
+			await screen.findByTestId('media-viewer-image');
+
+			expect(viewer.mediaClient.getImage).not.toHaveBeenCalled();
+			expect(viewer.mediaClient.mediaStore.getFileBinary).toHaveBeenCalledTimes(1);
+		});
+
+		it('releases a pending object URL when its lookup finishes after unmount', async () => {
+			const oldUrl = deferred<string>();
+			jest.mocked(URL.createObjectURL).mockReturnValue('blob:pending');
+			const viewer = setup(Promise.resolve(new Blob()), { imageLoadMode: 'rendition' });
+			asMockFunction(viewer.mediaClient.file.getFileBinaryURL).mockReturnValueOnce(oldUrl.promise);
+			await waitFor(() =>
+				expect(viewer.mediaClient.file.getFileBinaryURL).toHaveBeenCalledTimes(1),
+			);
+
+			viewer.component.unmount();
+			await act(async () => {
+				oldUrl.resolve('old-binary-download-url');
+				await oldUrl.promise;
+			});
+
+			expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:pending');
+			expect(viewer.onError).not.toHaveBeenCalled();
+		});
+	});
+
+	describe('binary image loading', () => {
+		beforeEach(() => {
+			jest.spyOn(URL, 'createObjectURL');
+			clearWarmedImages();
+		});
+
+		afterEach(() => {
+			clearWarmedImages();
+			jest.restoreAllMocks();
+		});
+
+		it('reloads the same file when its loading mode changes', async () => {
+			const { mediaClient, component, onClose, onLoaded, onError } = setup(
+				Promise.resolve(new Blob([], { type: 'image/jpeg' })),
+			);
+			await screen.findByTestId('media-viewer-image');
+			expect(mediaClient.mediaStore.getFileBinary).toHaveBeenCalledTimes(1);
+
+			const renderMode = (imageLoadMode: ImageViewerProps['imageLoadMode']) => (
+				<IntlProvider locale="en">
+					<ImageViewer
+						mediaClient={mediaClient}
+						item={imageItem}
+						imageLoadMode={imageLoadMode}
+						collectionName={collectionName}
+						onClose={onClose}
+						onLoad={onLoaded}
+						onError={onError}
+						traceContext={traceContext}
+					/>
+				</IntlProvider>
+			);
+			component.rerender(renderMode('rendition'));
+			await waitFor(() => expect(mediaClient.getImage).toHaveBeenCalledTimes(1));
+			await screen.findByTestId('media-viewer-image');
+
+			component.rerender(renderMode('binary'));
+			await waitFor(() => expect(mediaClient.mediaStore.getFileBinary).toHaveBeenCalledTimes(2));
+			await screen.findByTestId('media-viewer-image');
+			expect(mediaClient.getImage).toHaveBeenCalledTimes(1);
+		});
+
+		it.each(['image/png', 'image/jpeg'])(
+			'renders the original %s binary without re-encoding',
+			async (mimeType) => {
+				const binary = new Blob(['original image bytes'], { type: mimeType });
+				const { mediaClient } = setup(Promise.resolve(binary), {
+					item: { ...imageItem, mimeType },
+				});
+
+				await screen.findByTestId('media-viewer-image');
+
+				expect(mediaClient.mediaStore.getFileBinary).toHaveBeenCalledWith(
+					imageItem.id,
+					collectionName,
+					expect.any(RealAbortController),
+				);
+				expect(mediaClient.getImage).not.toHaveBeenCalled();
+				expect(jest.mocked(URL.createObjectURL).mock.calls[0]?.[0]).toBe(binary);
+			},
+		);
+
+		it.each([
+			['image/png', 'application/octet-stream'],
+			['image/jpeg', 'application/octet-stream'],
+			['image/png', 'binary/octet-stream'],
+			['image/jpeg', 'binary/octet-stream'],
+			['image/png', 'application/octet-stream; charset=binary'],
+			['image/jpeg', 'application/octet-stream; charset=binary'],
+			['image/png', 'binary/octet-stream; charset=binary'],
+			['image/jpeg', 'binary/octet-stream; charset=binary'],
+			['image/png', ' APPLICATION/OCTET-STREAM ; charset=binary '],
+			['image/jpeg', ' BINARY/OCTET-STREAM ; charset=binary '],
+			['image/png', 'image/png; charset=binary'],
+			['image/jpeg', 'image/jpeg; charset=binary'],
+			['image/png', ' IMAGE/PNG ; charset=binary '],
+			['image/jpeg', ' IMAGE/JPEG ; charset=binary '],
+			['image/png', ''],
+			['image/jpeg', ''],
+			['image/png; charset=binary', ''],
+			[' IMAGE/JPEG ; charset=binary ', ''],
+			['image/png; charset=binary', 'application/octet-stream; charset=binary'],
+			[' IMAGE/JPEG ; charset=binary ', 'binary/octet-stream; charset=binary'],
+		])('renders declared %s when the binary MIME is %s', async (mimeType, responseMimeType) => {
+			passGate('platform_media_unsupported_mime_routing');
+			const binary = new Blob(['original image bytes'], { type: responseMimeType });
+			const { mediaClient, onError } = setup(Promise.resolve(binary), {
+				item: { ...imageItem, mimeType },
+			});
+
+			await screen.findByTestId('media-viewer-image');
+
+			expect(onError).not.toHaveBeenCalled();
+			expect(mediaClient.mediaStore.getFileBinary).toHaveBeenCalledWith(
+				imageItem.id,
+				collectionName,
+				expect.any(RealAbortController),
+			);
+			expect(mediaClient.file.getFileBinaryURL).toHaveBeenCalledWith(imageItem.id, collectionName);
+			expect(mediaClient.getImage).not.toHaveBeenCalled();
+			expect(jest.mocked(URL.createObjectURL).mock.calls[0]?.[0]).toBe(binary);
+		});
+
+		it.each([
+			{ mimeType: imageItem.mimeType, hasPreview: false },
+			{ mimeType: imageItem.mimeType, hasPreview: true },
+			{ mimeType: ' IMAGE/JPEG ; charset=binary ', hasPreview: false },
+			{ mimeType: ' IMAGE/JPEG ; charset=binary ', hasPreview: true },
+		])(
+			'bypasses warmed renditions for $mimeType with cached preview: $hasPreview',
+			async ({ mimeType, hasPreview }) => {
+				const rendition = new Blob(['rendition'], { type: 'image/png' });
+				const binary = new Blob(['original'], { type: 'image/png' });
+				const key = getWarmedImageKey({
+					id: imageItem.id,
+					collectionName,
+					watermarkVersion: undefined,
+				});
+				setWarmedImage(key, {
+					image: Promise.resolve(rendition),
+					controller: new RealAbortController(),
+				});
+				const { mediaClient } = setup(Promise.resolve(binary), {
+					item: {
+						...imageItem,
+						mimeType,
+						preview: hasPreview ? { value: rendition, origin: 'remote' } : undefined,
+					},
+				});
+
+				await screen.findByTestId('media-viewer-image');
+
+				expect(jest.mocked(URL.createObjectURL).mock.calls[0]?.[0]).toBe(binary);
+				expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
+				expect(mediaClient.getImage).not.toHaveBeenCalled();
+				expect(hasWarmedImage(key)).toBe(true);
+			},
+		);
+
+		it('keeps the local preview while the image is uploading', async () => {
+			const preview = new Blob(['local image'], { type: 'image/png' });
+			const { mediaClient } = setup(Promise.resolve(new Blob()), {
+				item: {
+					...imageItem,
+					status: 'uploading',
+					progress: 0.5,
+					preview: { value: preview, origin: 'local' },
+				},
+			});
+
+			await screen.findByTestId('media-viewer-image');
+
+			expect(jest.mocked(URL.createObjectURL).mock.calls[0]?.[0]).toBe(preview);
+			expect(mediaClient.mediaStore.getFileBinary).not.toHaveBeenCalled();
+		});
+
+		it('keeps image conversion for formats the browser cannot display', async () => {
+			const { mediaClient } = setup(Promise.resolve(new Blob([], { type: 'image/png' })), {
+				item: { ...imageItem, mimeType: 'image/heic' },
+			});
+
+			await screen.findByTestId('media-viewer-image');
+
+			expect(mediaClient.mediaStore.getFileBinary).not.toHaveBeenCalled();
+			expect(mediaClient.getImage).toHaveBeenCalledTimes(1);
+		});
+
+		it('reports binary fetch failures without falling back to a rendition', async () => {
+			const { mediaClient, onError } = setup(Promise.reject(new Error('binary fetch failed')));
+
+			await waitFor(() =>
+				expect(onError).toHaveBeenCalledWith(
+					expect.objectContaining({ primaryReason: 'imageviewer-fetch-url' }),
+				),
+			);
+			expect(mediaClient.getImage).not.toHaveBeenCalled();
+		});
+
+		it('aborts an in-flight binary request when the viewer closes', async () => {
+			const { mediaClient, component } = setup(new Promise<Blob>(() => {}));
+			await waitFor(() => expect(mediaClient.mediaStore.getFileBinary).toHaveBeenCalled());
+			const controller = asMockFunction(mediaClient.mediaStore.getFileBinary).mock.calls[0]?.[2];
+
+			component.unmount();
+
+			expect(controller?.signal.aborted).toBe(true);
+		});
+	});
+
 	describe('unsupported MIME routing (platform_media_unsupported_mime_routing)', () => {
 		describe('platform_media_unsupported_mime_routing is on when unsupported MIME routing is enabled', () => {
 			beforeEach(() => {
@@ -104,10 +640,12 @@ describe('ImageViewer', () => {
 				expect(mediaClient.file.getFileBinaryURL).not.toHaveBeenCalled();
 			});
 
-			it('routes to unsupported when the declared type is supported but the fetched blob is not', async () => {
-				// JIT transformation produced (or left) an undecodable type even though
-				// the declared mimeType from /items looked fine.
-				const response = Promise.resolve(new Blob([], { type: 'image/tiff' }));
+			it.each([
+				'image/tiff',
+				'image/tiff; charset=binary',
+				'application/octet-stream-extra; charset=binary',
+			])('rejects binary MIME %s despite a supported declared image type', async (mimeType) => {
+				const response = Promise.resolve(new Blob([], { type: mimeType }));
 				const { mediaClient, onError } = setup(response, {
 					item: {
 						...imageItem,
@@ -205,11 +743,13 @@ describe('ImageViewer', () => {
 		expect(imageElm.getAttribute('src')).toBe('mock result of URL.createObjectURL()');
 	});
 
-	it('should not try get originalBinaryImageUrl when is local file reference', async () => {
+	it('should not try get originalBinaryImageUrl while a local file is uploading', async () => {
 		const response = Promise.resolve(new Blob());
 		const { mediaClient } = setup(response, {
 			item: {
 				...imageItem,
+				status: 'uploading',
+				progress: 0.5,
 				preview: {
 					value: new File([], 'some-file-name'),
 					origin: 'local',
@@ -324,22 +864,18 @@ describe('ImageViewer', () => {
 		});
 	});
 
-	it('should call mediaClient.getImage when image representation is present and no preview is present', async () => {
+	it('should fetch the image binary when no preview is present', async () => {
 		const response = Promise.resolve(new Blob());
 		const { mediaClient } = setup(response);
 
 		await waitFor(() => expect(screen.queryByLabelText('Loading file...')).not.toBeInTheDocument());
 
-		expect(mediaClient.getImage).toHaveBeenCalledWith(
+		expect(mediaClient.mediaStore.getFileBinary).toHaveBeenCalledWith(
 			'some-id',
-			{
-				collection: 'some-collection',
-				mode: 'fit',
-			},
-			expect.anything(),
-			true,
-			traceContext,
+			'some-collection',
+			expect.any(RealAbortController),
 		);
+		expect(mediaClient.getImage).not.toHaveBeenCalled();
 	});
 
 	it('should not call mediaClient.getImage when image representation and a preview is present', async () => {
@@ -451,7 +987,18 @@ describe('ImageViewer', () => {
 		});
 	});
 
-	describe('taking a warmed image', () => {
+	describe('taking a warmed image for a format requiring conversion', () => {
+		const setupRendition = (
+			response: Promise<Blob>,
+			props?: Partial<ImageViewerProps>,
+			getImageWatermarkVersion?: () => Promise<string | undefined>,
+		) =>
+			setup(
+				response,
+				{ item: { ...imageItem, mimeType: 'image/heic' }, ...props },
+				getImageWatermarkVersion,
+			);
+
 		const keyFor = (watermarkVersion: string | undefined) =>
 			getWarmedImageKey({ id: imageItem.id, collectionName, watermarkVersion });
 		const warmedKey = keyFor(undefined);
@@ -481,9 +1028,9 @@ describe('ImageViewer', () => {
 		});
 
 		it('takes a warm-up instead of issuing a second request', async () => {
-			warmUp(Promise.resolve(new Blob()));
+			warmUp(Promise.resolve(new Blob([], { type: 'image/png' })));
 
-			const { mediaClient } = setup(Promise.resolve(new Blob()));
+			const { mediaClient } = setupRendition(Promise.resolve(new Blob([], { type: 'image/png' })));
 
 			await waitFor(() =>
 				expect(screen.queryByLabelText('Loading file...')).not.toBeInTheDocument(),
@@ -495,7 +1042,7 @@ describe('ImageViewer', () => {
 		});
 
 		it('makes its own request when there is no warm-up, as in the control arm', async () => {
-			const { mediaClient } = setup(Promise.resolve(new Blob()));
+			const { mediaClient } = setupRendition(Promise.resolve(new Blob([], { type: 'image/png' })));
 
 			await waitFor(() =>
 				expect(screen.queryByLabelText('Loading file...')).not.toBeInTheDocument(),
@@ -509,11 +1056,11 @@ describe('ImageViewer', () => {
 		describe('watermark version', () => {
 			it('leaves the warm-up in the store when closed while the version resolves', async () => {
 				const createObjectURL = jest.spyOn(URL, 'createObjectURL');
-				const warmed = warmUp(Promise.resolve(new Blob()));
+				const warmed = warmUp(Promise.resolve(new Blob([], { type: 'image/png' })));
 				let resolveVersion: (version: string | undefined) => void = () => {};
 
-				const { mediaClient, component } = setup(
-					Promise.resolve(new Blob()),
+				const { mediaClient, component } = setupRendition(
+					Promise.resolve(new Blob([], { type: 'image/png' })),
 					undefined,
 					() =>
 						new Promise((resolve) => {
@@ -536,10 +1083,12 @@ describe('ImageViewer', () => {
 
 			it('takes a warm-up made with the same watermark version', async () => {
 				const key = keyFor('version-1');
-				warmUp(Promise.resolve(new Blob()), key);
+				warmUp(Promise.resolve(new Blob([], { type: 'image/png' })), key);
 
-				const { mediaClient } = setup(Promise.resolve(new Blob()), undefined, () =>
-					Promise.resolve('version-1'),
+				const { mediaClient } = setupRendition(
+					Promise.resolve(new Blob([], { type: 'image/png' })),
+					undefined,
+					() => Promise.resolve('version-1'),
 				);
 
 				await waitFor(() =>
@@ -553,10 +1102,12 @@ describe('ImageViewer', () => {
 
 			it('makes its own request when the warm-up has an older watermark version', async () => {
 				const staleKey = keyFor('version-1');
-				warmUp(Promise.resolve(new Blob()), staleKey);
+				warmUp(Promise.resolve(new Blob([], { type: 'image/png' })), staleKey);
 
-				const { mediaClient } = setup(Promise.resolve(new Blob()), undefined, () =>
-					Promise.resolve('version-2'),
+				const { mediaClient } = setupRendition(
+					Promise.resolve(new Blob([], { type: 'image/png' })),
+					undefined,
+					() => Promise.resolve('version-2'),
 				);
 
 				await waitFor(() =>
@@ -569,10 +1120,12 @@ describe('ImageViewer', () => {
 			});
 
 			it('makes its own request when the watermark version cannot be resolved', async () => {
-				warmUp(Promise.resolve(new Blob()));
+				warmUp(Promise.resolve(new Blob([], { type: 'image/png' })));
 
-				const { mediaClient } = setup(Promise.resolve(new Blob()), undefined, () =>
-					Promise.reject(new Error('auth failed')),
+				const { mediaClient } = setupRendition(
+					Promise.resolve(new Blob([], { type: 'image/png' })),
+					undefined,
+					() => Promise.reject(new Error('auth failed')),
 				);
 
 				await waitFor(() =>
@@ -588,7 +1141,9 @@ describe('ImageViewer', () => {
 			const download = deferredBlob();
 			warmUp(download.promise);
 
-			const { mediaClient, onError } = setup(Promise.resolve(new Blob()));
+			const { mediaClient, onError } = setupRendition(
+				Promise.resolve(new Blob([], { type: 'image/png' })),
+			);
 			await waitFor(() => expect(hasWarmedImage(warmedKey)).toBe(false));
 
 			download.reject(new Error('warm-up failed'));
@@ -606,13 +1161,15 @@ describe('ImageViewer', () => {
 			const download = deferredBlob();
 			const warmed = warmUp(download.promise);
 
-			const { mediaClient, component } = setup(Promise.resolve(new Blob()));
+			const { mediaClient, component } = setupRendition(
+				Promise.resolve(new Blob([], { type: 'image/png' })),
+			);
 			await waitFor(() => expect(hasWarmedImage(warmedKey)).toBe(false));
 
 			component.unmount();
 			expect(warmed.controller.signal.aborted).toBe(true);
 
-			download.resolve(new Blob());
+			download.resolve(new Blob([], { type: 'image/png' }));
 			await new Promise((resolve) => setTimeout(resolve, 0));
 
 			expect(createObjectURL).not.toHaveBeenCalled();

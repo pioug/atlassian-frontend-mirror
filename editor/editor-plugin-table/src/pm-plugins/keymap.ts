@@ -41,9 +41,11 @@ import {
 } from '@atlaskit/editor-common/keymaps';
 import { editorCommandToPMCommand } from '@atlaskit/editor-common/preset/editor-commands';
 import type { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
+import type { Command } from '@atlaskit/editor-common/types/command';
 import type { GetEditorContainerWidth } from '@atlaskit/editor-common/types/editor-container-width';
 import { chainCommands } from '@atlaskit/editor-prosemirror/commands';
 import { keymap } from '@atlaskit/editor-prosemirror/keymap';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { moveSourceWithAnalyticsViaShortcut } from '../pm-plugins/drag-and-drop/commands-with-analytics';
@@ -68,6 +70,16 @@ import {
 	insertTableWithNestingSupport,
 } from './commands/insert';
 import { getPluginState } from './plugin-factory';
+
+// The cursor stays in its cell, so scrolling to it only forces an extra layout of the table.
+export const withoutScrollIntoView =
+	(command: Command): Command =>
+	(state, dispatch, view) => {
+		if (!dispatch || !isExperimentEnabled('platform_editor_agentic_inp_batch_2')) {
+			return command(state, dispatch, view);
+		}
+		return command(state, (tr) => dispatch(tr.setMeta('scrollIntoView', false)), view);
+	};
 
 export function keymapPlugin(
 	getEditorContainerWidth: GetEditorContainerWidth,
@@ -148,7 +160,7 @@ export function keymapPlugin(
 		// Ignored via go/ees005
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 		addRowBefore.common!,
-		addRowAroundSelection(editorAnalyticsAPI)('TOP'),
+		withoutScrollIntoView(addRowAroundSelection(editorAnalyticsAPI)('TOP')),
 		list,
 	);
 
@@ -156,7 +168,7 @@ export function keymapPlugin(
 		// Ignored via go/ees005
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 		addRowAfter.common!,
-		addRowAroundSelection(editorAnalyticsAPI)('BOTTOM'),
+		withoutScrollIntoView(addRowAroundSelection(editorAnalyticsAPI)('BOTTOM')),
 		list,
 	);
 
@@ -164,11 +176,13 @@ export function keymapPlugin(
 		// Ignored via go/ees005
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 		addColumnBefore.common!,
-		addColumnBeforeCommand(
-			api,
-			isTableScalingEnabled,
-			isTableFixedColumnWidthsOptionEnabled,
-			shouldUseIncreasedScalingPercent,
+		withoutScrollIntoView(
+			addColumnBeforeCommand(
+				api,
+				isTableScalingEnabled,
+				isTableFixedColumnWidthsOptionEnabled,
+				shouldUseIncreasedScalingPercent,
+			),
 		),
 		list,
 	);
@@ -177,11 +191,13 @@ export function keymapPlugin(
 		// Ignored via go/ees005
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 		addColumnAfter.common!,
-		addColumnAfterCommand(
-			api,
-			isTableScalingEnabled,
-			isTableFixedColumnWidthsOptionEnabled,
-			shouldUseIncreasedScalingPercent,
+		withoutScrollIntoView(
+			addColumnAfterCommand(
+				api,
+				isTableScalingEnabled,
+				isTableFixedColumnWidthsOptionEnabled,
+				shouldUseIncreasedScalingPercent,
+			),
 		),
 		list,
 	);
@@ -190,7 +206,7 @@ export function keymapPlugin(
 		// Ignored via go/ees005
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 		addRowBeforeVO.common!,
-		addRowAroundSelection(editorAnalyticsAPI)('TOP'),
+		withoutScrollIntoView(addRowAroundSelection(editorAnalyticsAPI)('TOP')),
 		list,
 	);
 
@@ -198,7 +214,7 @@ export function keymapPlugin(
 		// Ignored via go/ees005
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 		addRowAfterVO.common!,
-		addRowAroundSelection(editorAnalyticsAPI)('BOTTOM'),
+		withoutScrollIntoView(addRowAroundSelection(editorAnalyticsAPI)('BOTTOM')),
 		list,
 	);
 
@@ -206,11 +222,13 @@ export function keymapPlugin(
 		// Ignored via go/ees005
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 		addColumnBeforeVO.common!,
-		addColumnBeforeCommand(
-			api,
-			isTableScalingEnabled,
-			isTableFixedColumnWidthsOptionEnabled,
-			shouldUseIncreasedScalingPercent,
+		withoutScrollIntoView(
+			addColumnBeforeCommand(
+				api,
+				isTableScalingEnabled,
+				isTableFixedColumnWidthsOptionEnabled,
+				shouldUseIncreasedScalingPercent,
+			),
 		),
 		list,
 	);
@@ -219,11 +237,13 @@ export function keymapPlugin(
 		// Ignored via go/ees005
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 		addColumnAfterVO.common!,
-		addColumnAfterCommand(
-			api,
-			isTableScalingEnabled,
-			isTableFixedColumnWidthsOptionEnabled,
-			shouldUseIncreasedScalingPercent,
+		withoutScrollIntoView(
+			addColumnAfterCommand(
+				api,
+				isTableScalingEnabled,
+				isTableFixedColumnWidthsOptionEnabled,
+				shouldUseIncreasedScalingPercent,
+			),
 		),
 		list,
 	);

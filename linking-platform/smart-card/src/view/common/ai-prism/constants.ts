@@ -7,7 +7,6 @@ import { type AIThemeBorderPalette } from './types';
  */
 // We don't yet have design system tokens representing the AI prism colour palette. We should replace this with
 // equivalent tokens when available
-/* eslint-disable @atlaskit/design-system/ensure-design-token-usage */
 export const aiThemeTokens = {
 	blueUniqueGradientLight: '#00ACF8',
 	blueUniqueGradientDark: '#008BD2',
@@ -28,7 +27,6 @@ export const aiThemeTokens = {
 	orange500: '#F18D13',
 	orange300: '#FEC57B',
 };
-/* eslint-enable @atlaskit/design-system/ensure-design-token-usage */
 
 export const AI_BORDER_PALETTE: AIThemeBorderPalette = {
 	dark: {

@@ -16,6 +16,22 @@ function createSessionId(): string {
 
 export type RegionGroups = Record<InteractionKind | 'all', InteractionGroup>;
 
+/**
+ * What the latest press of a session was counted as. A session that ends before Event Timing has
+ * measured the press takes this back: the press is still going on. The next session does not
+ * count it either, because it started before that session did.
+ */
+export type LastPress = {
+	/** A snapshot already reported its counts. */
+	emitted: boolean;
+	/** Event Timing reported it, so it ended in the session. */
+	measured: boolean;
+	/** How many interactions the page counted for it. */
+	pageInteractionCount: number;
+	regionCounts: { kind: InteractionKind; region: string }[];
+	startedAt: number;
+};
+
 export type InteractivitySessionStart<Keys extends SessionKeys> = {
 	hidden: boolean;
 	lastOutsideInteractionId: number;
@@ -40,6 +56,8 @@ export class InteractivitySession<Keys extends SessionKeys> {
 	readonly tracker: InteractionTracker = new InteractionTracker();
 	readonly page: InteractionGroup = new InteractionGroup();
 	readonly regionGroups: Map<string, RegionGroups> = new Map();
+	/** Not there until a press starts in the session. */
+	lastPress: LastPress | undefined;
 
 	/** Increments per snapshot; a query takes the highest one per session. */
 	seq = 0;

@@ -1,5 +1,4 @@
 /* eslint-disable @atlaskit/editor/no-re-export */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export {
 	PanelType,
 	blockCard,
@@ -131,7 +130,6 @@ export {
 	tableCellWithNestedTableWithLocalId,
 	tableHeaderWithNestedTableWithLocalId,
 } from './nodes';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export type {
 	BlockCardDefinition,
 	BlockContent,
@@ -237,7 +235,6 @@ export type {
 	SyncBlockDefinition,
 	BodiedSyncBlockDefinition,
 } from './nodes';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export {
 	AnnotationTypes,
 	alignment,
@@ -276,7 +273,6 @@ export {
 	backgroundColorPalette,
 	backgroundColorPaletteNew,
 } from './marks';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export type {
 	AlignmentAttributes,
 	AlignmentMarkDefinition,
@@ -309,20 +305,13 @@ export type {
 	BorderMarkDefinition,
 	BackgroundColorDefinition,
 } from './marks';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { unsupportedNodeTypesForMediaCards } from './unsupported';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { inlineNodes } from './inline-nodes';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { createSchema } from './create-schema';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { sanitizeNodes } from './sanitizeNodes';
 
 // ADF createPMSpecFactory
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export type { NodeSpecOptions, MarkSpecOptions } from './createPMSpecFactory';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { createPMMarkSpecFactory } from './create-pm-mark-spec-factory';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { createPMNodeSpecFactory } from './create-pm-node-spec-factory';

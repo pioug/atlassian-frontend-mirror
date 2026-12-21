@@ -49,9 +49,17 @@ background content.
   This is not behind a feature gate, so it applies to every `Dialog` and every `role="dialog"`
   `Popover`, also in ungated callers such as Spotlight
   (`spotlight/src/ui/popover-content/index.tsx`).
-- Remaps them to `getNextFocusable({ container, direction })`, which handles wrapping
+- Remaps them to the adjacent element of `getTabStops` (`getAdjacentFocusable`), which handles
+  wrapping
 - Uses a non-tabbable focused element only as the navigation origin so focus can leave it;
   `tabindex="-1"` elements remain excluded as destinations
+- Keeps the scroll containers that Chrome makes Tab stops with no `tabindex` (the user can scroll
+  it, it is not a control, and nothing in it is a Tab stop), so a keyboard user can still scroll
+  them (`getTabStops`: `getFocusables` plus these scroll containers). Only the focus wrap uses
+  `getTabStops`; initial focus and arrow keys use `getFocusables`, so they skip these scroll
+  containers. WebKit does not focus such an element, so when one does not take focus, the hook moves
+  on past it. Seen in a Jira modal whose own text scroller had no `tabindex` (18 Dec 2026): Tab
+  never reached it.
 - Used in `Popover` (active when role is `'dialog'`) and `Dialog` (always active)
 
 ### Nested top-layer scopes

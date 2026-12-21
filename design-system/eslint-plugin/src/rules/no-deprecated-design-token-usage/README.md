@@ -8,6 +8,7 @@ This rule will mark usage of deprecated design tokens as violations.
 ## Incorrect
 
 ```js
+import { css } from '@compiled/react';
 import { token } from '@atlaskit/tokens';
 
 css({ color: token('i.am.deprecated') });

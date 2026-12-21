@@ -2,10 +2,12 @@ import React, { type PropsWithChildren } from 'react';
 
 import { ToolbarDropdownItemSection } from '@atlaskit/editor-toolbar/toolbar-dropdown-item-section';
 import type { RegisterComponent } from '@atlaskit/editor-ui-control-model/types';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { TableMenuComponentsParams } from '../shared/types';
 import { AddColumnLeftItem } from './items/AddColumnLeftItem';
 import { ColumnBackgroundSection } from './items/ColumnBackgroundSection';
+import { ColumnSortSection } from './items/ColumnSortSection';
 import { ColumnToggleSection } from './items/ColumnToggleSection';
 import { HeaderColumnToggleItem } from './items/HeaderColumnToggleItem';
 import { MoveColumnLeftItem } from './items/MoveColumnLeftItem';
@@ -103,9 +105,12 @@ export const getColumnMenuComponents = ({
 				rank: COLUMN_SECTION_RANK[COLUMN_SORT_SECTION.key],
 			},
 		],
-		component: (props: PropsWithChildren) => (
-			<ToolbarDropdownItemSection hasSeparator>{props.children}</ToolbarDropdownItemSection>
-		),
+		component: (props: PropsWithChildren) =>
+			isExperimentEnabled('platform_editor_table_hide_background_color') ? (
+				<ColumnSortSection api={api}>{props.children}</ColumnSortSection>
+			) : (
+				<ToolbarDropdownItemSection hasSeparator>{props.children}</ToolbarDropdownItemSection>
+			),
 	},
 	{
 		type: SORT_INCREASING_ITEM.type,

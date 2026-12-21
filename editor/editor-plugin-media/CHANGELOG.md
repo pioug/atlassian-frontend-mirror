@@ -1,5 +1,47 @@
 # @atlaskit/editor-plugin-media
 
+## 42.0.2
+
+### Patch Changes
+
+- [`19bf47418bd25`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/19bf47418bd25) -
+  Clean up experiment `platform_editor_toolbar_submenu_open_click`. Toolbar submenus (table cell
+  background color, media border color/size) now always open on click or ArrowRight instead of
+  hover.
+- [`7c721407aa6cd`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7c721407aa6cd) -
+  Add the optional per-image `imageLoadMode: 'rendition' | 'binary'` loading preference to file
+  identifiers. Media Viewer and its preloader consume this option without inspecting Remix metadata.
+  Uploaded, browser-supported images requesting binary load original bytes and skip unused rendition
+  warm-ups. Omitted or rendition mode retains existing preview, capped rendition, and preload
+  behavior. Uploading images and formats requiring conversion retain their existing paths.
+
+  Derive the option in the editor and renderer integration from saved `remix:image:<subtype>` marks,
+  behind `platform_media_viewer_use_binary`, including after reload and during gallery navigation.
+  Preserve the generated type when writing marks independently of the Remix editing experiment,
+  including missing subtypes and image styles. Retain eligibility across duplicate file IDs,
+  including opening or preloading an unmarked duplicate of a marked file in the same document and
+  collection. Refresh gallery loading modes from the current document so navigation reflects added
+  or removed eligibility. Cache loading modes per document with weak references so interleaved
+  renderers reuse their own metadata lookup. Ordinary uploads, unrelated unmarked images,
+  infographics, and gate-off traffic retain their existing behavior. With the gate off, renderer
+  gallery registration matches file IDs alone and uses the card's collection, including when the ADF
+  node omits collection metadata. Regular and inline media cards share the gallery reader so cached
+  binary loading preferences are omitted from viewer items when the gate is off, without building
+  gallery lookup keys. Inline cards resolve gallery modes from their own document so another
+  renderer's cached mode cannot override its image metadata.
+
+  Discard stale loads and errors after loading-mode changes, and release unused object URLs so an
+  older rendition cannot replace the requested binary image.
+
+  Keep MIME normalization and image-loading tests compatible with strict indexed-access checks.
+
+  Normalize MIME types for routing and validation, with a declared-type fallback for generic binary
+  responses. C2PA preservation depends on the server's binary response retaining the original
+  metadata; User ID watermark processing can still transform it. Neither the source mark nor the
+  loading option verifies a C2PA signature.
+
+- Updated dependencies
+
 ## 42.0.1
 
 ### Patch Changes

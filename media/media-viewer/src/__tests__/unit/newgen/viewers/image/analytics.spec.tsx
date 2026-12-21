@@ -1,4 +1,3 @@
-// eslint-disable-next-line import/order -- must be imported first so its `jest.mock` of
 // `viewers/image/interactive-img` registers before `viewers/image` is evaluated below.
 import * as mocks from './analytics.mock';
 

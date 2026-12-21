@@ -2,9 +2,9 @@ import { type RefObject, useEffect } from 'react';
 
 import { bind } from 'bind-event-listener';
 
-import { getFirstFocusable } from '../focus/get-first-focusable';
-import { getLastFocusable } from '../focus/get-last-focusable';
-import { getNextFocusable } from '../focus/get-next-focusable';
+import { focusableAreaSelector } from '../focus/focusable-element-selectors';
+import { getAdjacentFocusable } from '../focus/get-adjacent-focusable';
+import { getTabStops } from '../focus/get-tab-stops';
 import { isFocusOwningLayer } from '../focus/is-focus-owning-layer';
 import { isNestedLayerFocused } from '../focus/is-nested-layer-focused';
 import { roleRequiresFocusWrap } from '../focus/role-requires-focus-wrap';
@@ -75,22 +75,28 @@ export function useFocusWrap({
 				event.preventDefault();
 
 				const direction = event.shiftKey ? 'backwards' : 'forwards';
+				const tabStops = getTabStops({ container: element });
+				const focused = element.ownerDocument.activeElement;
 
-				const nextFocusable = getNextFocusable({ container: element, direction });
-				if (nextFocusable) {
-					nextFocusable.focus();
-					return;
+				const isFocusInside = focused instanceof HTMLElement && element.contains(focused);
+
+				// With focus outside the element, start at its first or last Tab stop.
+				let target = isFocusInside
+					? getAdjacentFocusable({ focusables: tabStops, from: focused, direction })
+					: ((direction === 'forwards' ? tabStops[0] : tabStops[tabStops.length - 1]) ?? null);
+
+				for (let tries = 0; target && tries < tabStops.length; tries++) {
+					target.focus();
+					// WebKit does not focus a scroll container that Chrome has in its Tab order (one that is
+					// not a control and has no `tabindex`): move on past it.
+					if (
+						element.ownerDocument.activeElement !== focused ||
+						target.matches(focusableAreaSelector)
+					) {
+						return;
+					}
+					target = getAdjacentFocusable({ focusables: tabStops, from: target, direction });
 				}
-
-				// Focus is not inside the element, or the element has no focusable
-				// elements. Move focus to the first or last focusable element, based
-				// on the direction.
-				const fallback =
-					direction === 'forwards'
-						? getFirstFocusable({ container: element })
-						: getLastFocusable({ container: element });
-
-				fallback?.focus();
 			},
 			options: { capture: true },
 		});

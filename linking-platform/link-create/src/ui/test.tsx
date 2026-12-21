@@ -801,7 +801,6 @@ describe('Plugin edit view', () => {
 		icon: 'entity-icon',
 		key: 'entity-key',
 		form: <Form />,
-		// eslint-disable-next-line @atlaskit/design-system/no-html-button
 		editView: jest.fn(({ onClose }) => <button onClick={onClose}>Finish</button>),
 	};
 

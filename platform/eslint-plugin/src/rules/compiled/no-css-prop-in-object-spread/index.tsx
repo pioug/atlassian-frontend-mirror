@@ -39,7 +39,6 @@ export const noCssPropInObjectSpread: Rule.RuleModule = {
 	create(context: Rule.RuleContext) {
 		return {
 			JSXSpreadAttribute(node: Node) {
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				const spreadNode = node as any;
 				const arg = spreadNode.argument as Node;
 
@@ -112,7 +111,6 @@ export const noCssPropInObjectSpread: Rule.RuleModule = {
 
 					// Only auto-fix when there is exactly one JSX spread site for this variable
 					const spreadCount = variable.references.filter((ref: Scope.Reference) => {
-						// eslint-disable-next-line @typescript-eslint/no-explicit-any
 						const refParent = (ref.identifier as any).parent;
 						return refParent?.type === 'JSXSpreadAttribute';
 					}).length;

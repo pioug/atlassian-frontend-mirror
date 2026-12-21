@@ -7,7 +7,6 @@ import { useMemo } from 'react';
 import { css, cssMap, jsx } from '@compiled/react';
 
 import Avatar from '@atlaskit/avatar/Avatar';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Flex } from '@atlaskit/primitives/compiled/flex';
 import Spinner from '@atlaskit/spinner/spinner';
@@ -44,27 +43,20 @@ const userStyle = css({
 });
 
 const styles = cssMap({
-	userDescriptionStyle: {
-		marginLeft: token('space.150'),
-	},
-
 	userDescriptionFillStyle: {
 		marginLeft: token('space.150'),
 		flexGrow: 1,
 		minWidth: '0',
 		flexDirection: 'column',
 	},
-
 	profileWrapperStyle: {
 		marginLeft: token('space.0'),
 	},
-
 	reactionViewStyle: {
 		marginTop: token('space.150'),
 		minHeight: '300px',
 		minWidth: '550px',
 	},
-
 	centerSpinnerStyle: {
 		display: 'flex',
 		justifyContent: 'center',
@@ -87,10 +79,8 @@ export interface ReactionViewProps {
 
 export const ReactionView = ({ reaction, ProfileCardWrapper }: ReactionViewProps): JSX.Element => {
 	const alphabeticalNames = useMemo(() => {
-		const reactionObj = reaction;
-
 		return (
-			reactionObj.users
+			reaction.users
 				?.slice()
 				.sort((a, b) =>
 					(a.agent?.name ?? a.displayName).localeCompare(b.agent?.name ?? b.displayName),
@@ -131,13 +121,7 @@ export const ReactionView = ({ reaction, ProfileCardWrapper }: ReactionViewProps
 									) : (
 										<Avatar size="medium" src={profile} testId="profile" />
 									)}
-									<Flex
-										xcss={
-											fg('platform_reactions_agent_name_skeleton')
-												? styles.userDescriptionFillStyle
-												: styles.userDescriptionStyle
-										}
-									>
+									<Flex xcss={styles.userDescriptionFillStyle}>
 										<div>
 											{user.agent ? (
 												<AgentReactionName agent={user.agent} personName={user.displayName} />

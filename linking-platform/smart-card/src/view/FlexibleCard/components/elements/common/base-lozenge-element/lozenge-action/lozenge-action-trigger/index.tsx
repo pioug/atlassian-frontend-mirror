@@ -136,7 +136,6 @@ const LozengeActionTrigger = ({
 					appearance={appearance}
 					isBold
 					maxWidth={maxWidth}
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 					style={{
 						backgroundColor: lozengeBackgroundColor,
 						color: lozengeForegroundColor,
@@ -186,7 +185,6 @@ const LozengeActionTrigger = ({
 			</LozengeDropdownTrigger>
 		</Box>
 	) : (
-		// eslint-disable-next-line @atlaskit/design-system/no-html-button
 		<button
 			type="button"
 			{...props}

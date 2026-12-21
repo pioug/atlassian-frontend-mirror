@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/volt-strict-mode/no-multiple-exports -- Catalog binding file: one named `XxxApi` export per component is the entire point. Splitting into 13 single-export files would obscure the catalog and break the import ergonomics the renderer relies on. */
-
 /**
  * v0.9 `ComponentApi` definitions — bind each catalog name to its Zod
  * schema. The renderer implements these via

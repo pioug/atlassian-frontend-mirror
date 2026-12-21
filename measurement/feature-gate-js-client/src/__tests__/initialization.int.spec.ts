@@ -4,7 +4,6 @@ import { isFedRamp } from '@atlaskit/atlassian-context/is-fedramp';
 
 import type Client from '../client';
 import type FeatureGates from '../client/FeatureGates';
-// eslint-disable-next-line no-duplicate-imports
 import type {
 	FeatureGateEnvironment as FeatureGateEnvironmentType,
 	Identifiers,
@@ -77,7 +76,6 @@ describe('FeatureGate client Statsig integration test', () => {
 
 		isFedRampMock.mockReturnValue(false);
 
-		// eslint-disable-next-line @typescript-eslint/ban-ts-comment
 		// @ts-ignore Remove globally saved reference to FeatureGates client between tests
 		window.__FEATUREGATES_JS__ = undefined;
 

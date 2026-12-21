@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/volt-strict-mode/no-multiple-exports -- Catalog schema file: one named `XxxSchema` export per component. Shared binding helpers stay co-located. */
-
 /**
  * Zod schemas for the Agentic Forge v0.9 catalog
  * (`com.atlassian.agentic-forge/v0_9/v1`).

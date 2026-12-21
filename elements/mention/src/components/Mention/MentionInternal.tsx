@@ -3,7 +3,7 @@
  * @jsx jsx
  * @jsxFrag React.Fragment
  */
-/* eslint-disable @atlaskit/design-system/no-deprecated-imports, @typescript-eslint/no-empty-object-type, @typescript-eslint/no-wrapper-object-types -- Preserve existing mention implementation while focus-ring usage is reviewed separately. */
+/* eslint-disable @atlaskit/design-system/no-deprecated-imports -- Preserve existing mention implementation while focus-ring usage is reviewed separately. */
 
 import React from 'react';
 

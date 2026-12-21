@@ -3,14 +3,11 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
-
 import { renderWithIntl } from '../__tests__/_testing-library';
 import { messages } from '../shared/i18n';
 import { AgentReactionName } from './AgentReactionName';
 
 it('replaces the whole label with a flexible skeleton until the agent loads', async () => {
-	passGate('platform_reactions_agent_name_skeleton');
 	const { container, rerender } = renderWithIntl(
 		<AgentReactionName agent={{ name: 'External agent', isLoading: true }} personName="Person" />,
 	);
@@ -38,7 +35,6 @@ it('replaces the whole label with a flexible skeleton until the agent loads', as
 });
 
 it('shows the fallback when the request has finished without a name', async () => {
-	passGate('platform_reactions_agent_name_skeleton');
 	const { container } = renderWithIntl(
 		<AgentReactionName agent={{ name: 'External agent', isLoading: false }} personName="Person" />,
 	);
@@ -47,17 +43,7 @@ it('shows the fallback when the request has finished without a name', async () =
 	await expect(container).toBeAccessible();
 });
 
-it('keeps the previous display when the gate is off', () => {
-	failGate('platform_reactions_agent_name_skeleton');
-	renderWithIntl(
-		<AgentReactionName agent={{ name: 'External agent', isLoading: true }} personName="Person" />,
-	);
-	expect(screen.getByText('External agent with Person')).toBeInTheDocument();
-	expect(screen.queryByTestId('agent-name-skeleton')).not.toBeInTheDocument();
-});
-
 it('uses the translated name order and loading label when a locale provides them', () => {
-	passGate('platform_reactions_agent_name_skeleton');
 	const label = (isLoading: boolean) => (
 		<IntlProvider
 			locale="en"

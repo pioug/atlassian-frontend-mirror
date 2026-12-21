@@ -152,7 +152,7 @@ export default class TeamMentionResource extends MentionResource implements Ment
 			});
 		} else {
 			const date = new Date(searchTime).toISOString().substr(17, 6);
-			debug('Stale search result, skipping', date, query); // eslint-disable-line no-console, max-len
+			debug('Stale search result, skipping', date, query);
 		}
 
 		this._notifyAllResultsListeners(mentionResult);

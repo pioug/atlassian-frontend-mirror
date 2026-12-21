@@ -1,5 +1,11 @@
 # @atlaskit/adf-utils
 
+## 20.9.90
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 20.9.89
 
 ### Patch Changes

@@ -15,51 +15,41 @@ export const onboardingSingleStep: MigrationGuide = {
 			description:
 				'Replace SpotlightTarget, and Spotlight with the new compositional @atlaskit/spotlight components',
 			before: `
-// file1.tsx
 import React, { useState } from 'react';
 import Button from '@atlaskit/button/default/button';
-import { Spotlight } from '@atlaskit/onboarding';
+import { Spotlight, SpotlightTarget } from '@atlaskit/onboarding';
 
 const OnboardingSpotlight = () => {
   const [isSpotlightActive, setIsSpotlightActive] = useState(true);
-  const start = () => setIsSpotlightActive(true);
   const end = () => setIsSpotlightActive(false);
 
-  return (
-		{isSpotlightActive && (
-			<Spotlight
-				dialogPlacement='bottom right'
-				actions={[
-					{
-						onClick: end,
-						text: 'Got it',
-					},
-				]}
-				heading="Feature Heading"
-				target="my-target"
-			>
-				This is the spotlight body content describing the feature.
-			</Spotlight>
-		)}
-  );
+  return isSpotlightActive ? (
+    <Spotlight
+      dialogPlacement="bottom right"
+      actions={[
+        {
+          onClick: end,
+          text: 'Got it',
+        },
+      ]}
+      heading="Feature Heading"
+      target="my-target"
+    >
+      This is the spotlight body content describing the feature.
+    </Spotlight>
+  ) : null;
 };
 
-// file2.tsx
-import React from 'react';
-import Button from '@atlaskit/button/default/button';
-import { Spotlight } from '@atlaskit/onboarding';
-
 const SomeFeature = () => {
-
   return (
-		<SpotlightTarget name="my-target">
-			<Button>Target Element</Button>
-		</SpotlightTarget>
+    <SpotlightTarget name="my-target">
+      <Button>Target Element</Button>
+    </SpotlightTarget>
   );
 };
 `,
 			after: `
-// file2.tsx -- the Spotlight has been co-located to the targeted element.
+// The Spotlight is co-located with its target.
 import React, { useState } from 'react';
 import Button from '@atlaskit/button/default/button';
 import { Text } from '@atlaskit/primitives/compiled';

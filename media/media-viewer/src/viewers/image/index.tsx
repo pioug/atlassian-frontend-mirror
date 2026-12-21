@@ -5,6 +5,7 @@ import {
 	isErrorFileState,
 	addFileAttrsToUrl,
 } from '@atlaskit/media-client';
+import type { FileIdentifier } from '@atlaskit/media-client/identifier';
 import type { FileItem } from '@atlaskit/media-client/item';
 import type { MediaClient } from '@atlaskit/media-client/media-client';
 import type { MediaTraceContext } from '@atlaskit/media-common/analytics/types';
@@ -16,6 +17,7 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { buildImgErrorDiagnostics } from '../../buildImgErrorDiagnostics';
 import { Outcome } from '../../domain/outcome';
 import { MediaViewerError } from '../../MediaViewerError';
+import { getMimeEssence } from '../../utils/getMimeEssence';
 import {
 	getWarmedImageKey,
 	hasWarmedImageForFile,
@@ -29,6 +31,7 @@ import { InteractiveImg } from './interactive-img';
 export type ObjectUrl = string;
 
 export type ImageViewerProps = {
+	imageLoadMode?: FileIdentifier['imageLoadMode'];
 	mediaClient: MediaClient;
 	item: FileState;
 	collectionName?: string;
@@ -45,6 +48,11 @@ export interface ImageViewerContent {
 	orientation?: number;
 	clientId?: string;
 }
+
+const GENERIC_BINARY_MIME_TYPES = new Set(['application/octet-stream', 'binary/octet-stream']);
+
+const isGenericBinaryMimeType = (type: string): boolean =>
+	GENERIC_BINARY_MIME_TYPES.has(getMimeEssence(type));
 
 function processedFileStateToMediaItem(file: FileState): FileItem {
 	return {
@@ -67,14 +75,31 @@ export class ImageViewer extends BaseViewer<ImageViewerContent, ImageViewerProps
 	/** Counts `init` calls, so an `init` that a reset has replaced can tell it is stale. */
 	private initRuns = 0;
 
+	protected needsReset(propsA: ImageViewerProps, propsB: ImageViewerProps): boolean {
+		return (
+			super.needsReset(propsA, propsB) ||
+			(propsA.imageLoadMode === 'binary') !== (propsB.imageLoadMode === 'binary')
+		);
+	}
+
 	protected async init(): Promise<void> {
 		const initRun = (this.initRuns += 1);
-		const { item: fileState, mediaClient, collectionName, traceContext } = this.props;
+		const {
+			item: fileState,
+			mediaClient,
+			collectionName,
+			traceContext,
+			imageLoadMode,
+		} = this.props;
 		if (isErrorFileState(fileState)) {
 			return;
 		}
 
 		const controller = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
+		const isCurrent = () =>
+			this.mounted && initRun === this.initRuns && !controller?.signal.aborted;
+		this.cancelImageFetch = () => controller?.abort();
+		let createdObjectUrl: string | undefined;
 
 		try {
 			let orientation = 1;
@@ -91,13 +116,42 @@ export class ImageViewer extends BaseViewer<ImageViewerContent, ImageViewerProps
 			} catch {
 				// ClientId is optional, silently fail
 			}
+			if (!isCurrent()) {
+				return;
+			}
 
 			const { preview } = fileState;
-			if (preview) {
+			if (
+				imageLoadMode === 'binary' &&
+				fileState.status !== 'uploading' &&
+				fileState.mediaType === 'image' &&
+				isImageMimeTypeSupportedByBrowser(getMimeEssence(fileState.mimeType))
+			) {
+				const blob = await mediaClient.mediaStore.getFileBinary(
+					fileState.id,
+					collectionName,
+					controller,
+				);
+				if (!isCurrent()) {
+					return;
+				}
+				renderedBlobMimeType = isGenericBinaryMimeType(blob.type)
+					? fileState.mimeType
+					: blob.type || undefined;
+				objectUrl = URL.createObjectURL(blob);
+				createdObjectUrl = objectUrl;
+			} else if (preview) {
 				const { value, origin } = await preview;
+				if (!isCurrent()) {
+					return;
+				}
 				if (value instanceof Blob) {
 					orientation = await getOrientation(value as File);
+					if (!isCurrent()) {
+						return;
+					}
 					objectUrl = URL.createObjectURL(value);
+					createdObjectUrl = objectUrl;
 					isLocalFileReference = origin === 'local';
 					renderedBlobMimeType = value.type || undefined;
 				} else {
@@ -121,7 +175,7 @@ export class ImageViewer extends BaseViewer<ImageViewerContent, ImageViewerProps
 						const watermarkVersion = await mediaClient.getImageWatermarkVersion(collectionName);
 						// Closed or reset while the version resolved. Leave the warm-up in the
 						// store, which aborts it on expiry, rather than take it for nobody.
-						if (!this.mounted || initRun !== this.initRuns) {
+						if (!isCurrent()) {
 							return;
 						}
 						warmed = takeWarmedImage(
@@ -130,6 +184,9 @@ export class ImageViewer extends BaseViewer<ImageViewerContent, ImageViewerProps
 					} catch {
 						// No version, so no warm-up can be matched. The viewer's own request below
 						// reports the auth failure.
+					}
+					if (!isCurrent()) {
+						return;
 					}
 				}
 
@@ -145,7 +202,7 @@ export class ImageViewer extends BaseViewer<ImageViewerContent, ImageViewerProps
 					}
 
 					// Released while the warm-up was downloading, so there is nothing to show.
-					if (warmed.controller.signal.aborted) {
+					if (!isCurrent() || warmed.controller.signal.aborted) {
 						return;
 					}
 				}
@@ -163,9 +220,13 @@ export class ImageViewer extends BaseViewer<ImageViewerContent, ImageViewerProps
 					this.cancelImageFetch = () => controller?.abort();
 					blob = await response;
 				}
+				if (!isCurrent()) {
+					return;
+				}
 
 				renderedBlobMimeType = blob.type || undefined;
 				objectUrl = URL.createObjectURL(blob);
+				createdObjectUrl = objectUrl;
 			} else {
 				this.setState({
 					content: Outcome.pending(),
@@ -182,7 +243,7 @@ export class ImageViewer extends BaseViewer<ImageViewerContent, ImageViewerProps
 				// Prefer the MIME type of the actual fetched bytes over the declared one.
 
 				const effectiveMimeType = fg('platform_media_unsupported_mime_routing')
-					? (renderedBlobMimeType ?? fileState.mimeType)
+					? getMimeEssence(renderedBlobMimeType ?? fileState.mimeType)
 					: fileState.mimeType;
 				if (isImageMimeTypeSupportedByBrowser(effectiveMimeType)) {
 					originalBinaryImageUrl = await mediaClient.file.getFileBinaryURL(
@@ -195,6 +256,7 @@ export class ImageViewer extends BaseViewer<ImageViewerContent, ImageViewerProps
 					// to <img>, which would only ever fire onerror and
 					// surface as an opaque `imageviewer-src-onerror` failure.
 					this.revokeObjectUrl(objectUrl);
+					createdObjectUrl = undefined;
 					const unsupportedError = new MediaViewerError('imageviewer-unsupported-mime');
 					this.setState({
 						content: Outcome.failed(unsupportedError),
@@ -204,6 +266,9 @@ export class ImageViewer extends BaseViewer<ImageViewerContent, ImageViewerProps
 				}
 			}
 
+			if (!isCurrent()) {
+				return;
+			}
 			this.setState({
 				content: Outcome.successful({
 					objectUrl,
@@ -212,9 +277,10 @@ export class ImageViewer extends BaseViewer<ImageViewerContent, ImageViewerProps
 					clientId,
 				}),
 			});
+			createdObjectUrl = undefined;
 		} catch (err) {
 			// TODO : properly handle aborted requests (MS-2843)
-			if (!controller?.signal.aborted) {
+			if (isCurrent()) {
 				const imgError = new MediaViewerError(
 					'imageviewer-fetch-url',
 					err instanceof Error ? err : undefined,
@@ -223,6 +289,10 @@ export class ImageViewer extends BaseViewer<ImageViewerContent, ImageViewerProps
 					content: Outcome.failed(imgError),
 				});
 				this.props.onError(imgError);
+			}
+		} finally {
+			if (createdObjectUrl) {
+				this.revokeObjectUrl(createdObjectUrl);
 			}
 		}
 	}

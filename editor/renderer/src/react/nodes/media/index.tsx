@@ -527,6 +527,7 @@ class Media extends PureComponent<MediaProps, object> {
 								// Ignored via go/ees005
 								// eslint-disable-next-line react/jsx-props-no-spreading
 								{...this.props}
+								dataConsumerSource={this.getDataConsumerSource()}
 								shouldOpenMediaViewer={shouldOpenMediaViewer}
 								eventHandlers={eventHandlers}
 								alt={allowAltTextOnImages ? alt : undefined}

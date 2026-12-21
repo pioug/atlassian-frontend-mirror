@@ -2,7 +2,6 @@ import React from 'react';
 
 import { useIntl } from 'react-intl';
 
-/* eslint-disable-next-line import/no-extraneous-dependencies */
 import {
 	EditPage as EditPageCommon,
 	type EditPageProps as Props,

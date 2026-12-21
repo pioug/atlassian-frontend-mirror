@@ -12,7 +12,8 @@
 		"test": "npx jest"
 	},
 	"atlassian": {
-		"team": "AGG-Platform"
+		"team": "AGG-Platform",
+		"skipGeneratingTypeDeclarations": true
 	},
 	"dependencies": {
 		"@atlaskit/react-ufo": "workspace:^"

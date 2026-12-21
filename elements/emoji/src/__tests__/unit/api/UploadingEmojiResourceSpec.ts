@@ -377,7 +377,6 @@ describe('UploadingEmojiResource', () => {
 
 describe('#toneSelectionStorage', () => {
 	it('retrieves previously stored tone selection upon construction', () => {
-		// eslint-disable-next-line no-unused-expressions
 		new EmojiResource(defaultApiConfig);
 
 		global.expect(localStorage.getItem).toHaveBeenCalledWith(selectedToneStorageKey);

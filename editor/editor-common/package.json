@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-common",
-	"version": "143.0.2",
+	"version": "143.2.0",
 	"description": "A package that contains common classes and components for editor and renderer",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -115,6 +115,7 @@
 		"./lists": "./src/lists/index.ts",
 		"./mark": "./src/mark/index.ts",
 		"./media": "./src/media/index.ts",
+		"./media/get-media-viewer-image-load-mode": "./src/media/get-media-viewer-image-load-mode.ts",
 		"./media-insert/rank": "./src/media-insert/rank.ts",
 		"./media-inline": "./src/media-inline/index.ts",
 		"./media-single": "./src/media-single/index.ts",
@@ -560,6 +561,7 @@
 		"./block-menu/placement": "./src/block-menu/placement.ts",
 		"./types/plugin-factory": "./src/types/plugin-factory.ts",
 		"./preset/plugin-injection-api": "./src/preset/plugin-injection-api.ts",
+		"./preset/ui-control-registry-plugin/types": "./src/preset/ui-control-registry-plugin/types.ts",
 		"./utils/plugin-state-factory": "./src/utils/plugin-state-factory.ts",
 		"./styles/plugins": "./src/styles/shared/plugins.ts",
 		"./Popup/utils": "./src/ui/Popup/utils.ts",

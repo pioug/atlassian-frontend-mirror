@@ -1,10 +1,19 @@
 // oxlint-disable-next-line no-restricted-imports -- Existing raw ProseMirror plugin.
 import { Plugin } from '@atlaskit/editor-prosemirror/state';
-import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
+import type {
+	EditorState,
+	SelectionBookmark,
+	Transaction,
+} from '@atlaskit/editor-prosemirror/state';
 import type { Mapping, StepMap, Transform } from '@atlaskit/editor-prosemirror/transform';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { Branch } from './branch';
+import type {
+	ExternalPromotionResult,
+	UnconfirmedRunEntry,
+	UnconfirmedRunRejected,
+} from './branch';
 import { closeHistoryKey } from './closeHistoryKey';
 import { agentUndoDiagnostics } from './diagnostics/agent-undo-diagnostics';
 import {
@@ -17,6 +26,7 @@ import type {
 	ExternalHistoryPartition,
 	ExternalHistoryPromotionMeta,
 	ExternalHistoryTransactionMeta,
+	UnconfirmedRunRejection,
 } from './external-history-event';
 import type { HistoryEventMeta } from './history-event';
 import { HISTORY_EVENT_META } from './history-event';
@@ -29,6 +39,8 @@ import { createTransformFromSteps } from './utils/createTransformFromSteps';
 import { InvertableStep } from './utils/InvertableStep';
 import { mapInvertableSteps } from './utils/mapInvertableSteps';
 import { mustPreserveItems } from './utils/mustPreserveItems';
+import { stepMapMovesPositions } from './utils/stepMapMovesPositions';
+import { transactionNumbers } from './utils/transactionNumbers';
 
 /// Returns a plugin that enables the undo history for an editor. The
 /// plugin will track undo and redo stacks, which can be used with the
@@ -137,7 +149,7 @@ function applyTransaction(
 	 *
 	 * Running first also pre-empts the `closeHistory`, `startHistorySlice` and `endHistorySlice`
 	 * branches for a transaction that carries both external metadata and one of those metas. None
-	 * of those combinations is producible by `classifyRemoteBatch`, which only runs on
+	 * of those combinations is producible by `buildExternalHistoryMeta`, which only runs on
 	 * collaboration receives, and the `closeHistory` overlap is almost inert because promotion
 	 * performs the same grouping reset — only `prevComposition = -1` is missed. The
 	 * `endHistorySlice` overlap is the one that would actually hurt: promotion forwards
@@ -172,15 +184,7 @@ function applyTransaction(
 	// tracked by the slice too, but they leave the frame untouched, so they do not count.
 	const sliceHasTrackedSteps =
 		history?.historySliceActive === true &&
-		(history.trackedSteps ?? []).some((tracked) => {
-			let changesContent = false;
-			tracked.step.getMap().forEach((oldStart, oldEnd, newStart, newEnd) => {
-				if (oldEnd > oldStart || newEnd > newStart) {
-					changesContent = true;
-				}
-			});
-			return changesContent;
-		});
+		(history.trackedSteps ?? []).some((tracked) => stepMapMovesPositions(tracked.step.getMap()));
 	if (externalEvent && promotable.length > 0 && tr.steps.length > 0) {
 		if (!sliceHasTrackedSteps) {
 			return promoteExternalEvent(history, state, tr, options, externalEvent, promotable);
@@ -202,6 +206,22 @@ function applyTransaction(
 					},
 				);
 			});
+		}
+	}
+
+	// A rebased receive whose batch is not promotable (an unowned batch, for instance one that beat
+	// its registration) still leaves `rebased` counting queue entries, not items. Rebuild the
+	// unconfirmed run so later undos stay framed. An active slice keeps the ordinary path.
+	if (
+		externalEvent?.unconfirmedOrigins &&
+		promotable.length === 0 &&
+		tr.steps.length > 0 &&
+		tr.getMeta('rebased') &&
+		history.historySliceActive !== true
+	) {
+		const rebuilt = rebuildUnconfirmedRun(history, state, tr, options, externalEvent);
+		if (rebuilt) {
+			return rebuilt;
 		}
 	}
 
@@ -305,7 +325,16 @@ function applyTransaction(
 	} else if (appended && appended.getMeta(historyKey)) {
 		if (appended.getMeta(historyKey).redo) {
 			return new HistoryState(
-				history.done.addTransform(tr, undefined, options, mustPreserveItems(state)),
+				history.done.addTransform(
+					tr,
+					undefined,
+					options,
+					mustPreserveItems(state),
+					undefined,
+					false,
+					// FORK ADDITION: numbers the transaction so a later receive can find its items.
+					numberForCollab(state, tr),
+				),
 				history.undone,
 				rangesFor(tr.mapping.maps),
 				history.prevTime,
@@ -314,7 +343,16 @@ function applyTransaction(
 		} else {
 			return new HistoryState(
 				history.done,
-				history.undone.addTransform(tr, undefined, options, mustPreserveItems(state)),
+				history.undone.addTransform(
+					tr,
+					undefined,
+					options,
+					mustPreserveItems(state),
+					undefined,
+					false,
+					// FORK ADDITION: numbers the transaction so a later receive can find its items.
+					numberForCollab(state, tr),
+				),
 				null,
 				history.prevTime,
 				history.prevComposition,
@@ -351,6 +389,8 @@ function applyTransaction(
 				mustPreserveItems(state),
 				shouldRecordHistoryEvent ? historyEvent : undefined,
 				shouldRecordHistoryEvent,
+				// FORK ADDITION: numbers the transaction so a later receive can find its items.
+				numberForCollab(state, tr),
 			),
 			Branch.empty,
 			prevRanges,
@@ -372,6 +412,13 @@ function applyTransaction(
 			history.prevComposition,
 		);
 	} else {
+		// FORK ADDITION: a local change that is not undoable and moves no positions can still sit in
+		// the collab queue. Remember it, so a rebased receive can leave it non-undoable in place.
+		// Ungated on purpose: reading the experiment on every transaction costs more than this does.
+		// Remove it with `platform_editor_agent_be_review_undo_exp` if that experiment is abandoned.
+		if (mustPreserveItems(state) && !tr.mapping.maps.some((map) => stepMapMovesPositions(map))) {
+			transactionNumbers.markPositionFree(tr);
+		}
 		return new HistoryState(
 			history.done.addMaps(tr.mapping.maps),
 			history.undone.addMaps(tr.mapping.maps),
@@ -402,40 +449,41 @@ function promoteExternalEvent(
 ): HistoryState {
 	const selection = state.selection.getBookmark();
 	const rebasedCount = tr.getMeta('rebased');
-	// `rebaseWithExternalEvents` locates the unconfirmed local items as the top `rebasedCount`
-	// items of the branch. An active history slice breaks that correspondence: in-slice steps are
-	// held in `trackedSteps` and add no items to `done`, while `prosemirror-collab` still counts
-	// them as unconfirmed and so includes them in `rebased`. The count would then overshoot the
-	// items that really are unconfirmed, and the rebase would remove and rewrite items of
-	// confirmed history — losing undo content rather than just mis-ordering it.
+	// An active history slice breaks the correspondence between `rebasedCount` and the items of
+	// `done`: in-slice steps are held in `trackedSteps` and add no items, while `prosemirror-collab`
+	// still counts them as unconfirmed. Rebuilding would then rewrite items of confirmed history, so
+	// a rebased receive during a slice takes the direct route instead.
 	const sliceActive = history.historySliceActive === true;
 	const rebasedRoute = Boolean(rebasedCount) && !sliceActive;
 
-	const promotion = rebasedRoute
-		? // Never flatten a rebased transaction through `addMaps`: that would double-count the
-			// inverted and remapped local phases.
-			history.done.rebaseWithExternalEvents(
-				tr,
-				rebasedCount,
-				partitions,
-				meta.remoteTransformRange,
-				selection,
-				meta.editorInstanceId,
-				options,
-			)
-		: // Direct receive, or a rebased receive during a slice. Append one item per transform map,
-			// which is the frame the slice's own `addMaps` path establishes for a remote receive, while
-			// still attaching the inverse steps and metadata that make the owned run undoable.
-			history.done.addDirectExternalEvents(
-				tr,
-				partitions,
-				selection,
-				meta.editorInstanceId,
-				options,
-			);
+	let promotion: ExternalPromotionResult | undefined;
+	let rejection: UnconfirmedRunRejection | undefined;
+	if (rebasedRoute) {
+		const rebuilt = rebaseUnconfirmedRun(history, tr, options, meta, partitions, selection);
+		if ('rejected' in rebuilt) {
+			rejection = rebuilt.rejected;
+		} else {
+			promotion = rebuilt;
+		}
+	} else {
+		// Direct receive, or a rebased receive during a slice. Append one item per transform map,
+		// which is the frame the slice's own `addMaps` path establishes for a remote receive, while
+		// still attaching the inverse steps and metadata that make the owned run undoable.
+		promotion = history.done.addDirectExternalEvents(
+			tr,
+			partitions,
+			selection,
+			meta.editorInstanceId,
+			options,
+		);
+	}
 
 	const nextHistory = new HistoryState(
-		promotion.branch,
+		promotion
+			? promotion.branch
+			: // The unconfirmed run could not be found exactly. Record the receive as one plain event on
+				// top, as the gate-off path does for the requester's receive, but always as its own event.
+				history.done.addTransform(tr, selection, options, mustPreserveItems(state)),
 		// A promotion changes the newest completed event, so it clears redo exactly as an ordinary
 		// new history event does.
 		Branch.empty,
@@ -452,10 +500,11 @@ function promoteExternalEvent(
 		history.historySliceMetadata,
 	);
 	const outcome: ExternalHistoryPromotionMeta = {
-		promotedEventCount: promotion.events,
-		promotedItemCount: promotion.promotedItems,
+		promotedEventCount: promotion ? promotion.events : 0,
+		promotedItemCount: promotion ? promotion.promotedItems : 0,
 		route: rebasedRoute ? 'rebased' : 'direct',
 		activeHistorySlice: sliceActive,
+		...(rejection ? { unconfirmedRunRejected: rejection } : {}),
 	};
 	tr.setMeta(EXTERNAL_HISTORY_PROMOTION_META, outcome);
 	if (agentUndoDiagnostics.isEnabled()) {
@@ -464,7 +513,7 @@ function promoteExternalEvent(
 			after: agentUndoDiagnostics.getHistoryCounts(nextHistory),
 		};
 		partitions.forEach((partition, index) => {
-			const promoted = promotion.newEventPartitionIndexes.includes(index);
+			const promoted = promotion?.newEventPartitionIndexes.includes(index) === true;
 			agentUndoDiagnostics.record(
 				promoted ? 'batch-promoted' : 'batch-rejected',
 				meta.editorInstanceId,
@@ -478,12 +527,162 @@ function promoteExternalEvent(
 					route: outcome.route,
 					activeHistorySlice: sliceActive,
 					history: historyCounts,
-					...(promoted ? {} : { rejectionReason: 'no-promotable-items' as const }),
+					...(promoted ? {} : { rejectionReason: rejection ?? ('no-promotable-items' as const) }),
 				},
 			);
 		});
 	}
 	return nextHistory;
+}
+
+/**
+ * The one place that frames a rebased receive: it finds the unconfirmed run from the producer's
+ * origins and rebuilds it above the remote steps, promoting `partitions` (none for a rebuild-only
+ * receive). Promotion and the no-partition rebuild both go through it, so the two can't frame the
+ * run differently. Each caller keeps its own fallback and diagnostics.
+ *
+ * Never flatten a rebased transaction through `addMaps`: that would double-count the inverted and
+ * remapped local phases.
+ */
+function rebaseUnconfirmedRun(
+	history: HistoryState,
+	tr: Transaction,
+	options: Required<HistoryOptions>,
+	meta: ExternalHistoryTransactionMeta,
+	partitions: readonly ExternalHistoryPartition[],
+	selection: SelectionBookmark,
+): ExternalPromotionResult | UnconfirmedRunRejected {
+	const rebasedCount = tr.getMeta('rebased');
+	const run = resolveUnconfirmedRun(meta, rebasedCount);
+	if ('rejected' in run) {
+		return run;
+	}
+	return history.done.rebaseWithExternalEvents(
+		tr,
+		rebasedCount,
+		partitions,
+		meta.remoteTransformRange,
+		selection,
+		meta.editorInstanceId,
+		options,
+		run,
+	);
+}
+
+/**
+ * The remote steps stay map-only and the unconfirmed run is rebuilt above them, so nothing new
+ * becomes undoable. The state is the one promotion builds: `undone` is empty, and `prevTime` is 0 so
+ * typing right after the receive starts its own event. When the run can't be found exactly this
+ * returns undefined, and the receive takes the ordinary path, exactly as without the meta.
+ */
+function rebuildUnconfirmedRun(
+	history: HistoryState,
+	state: EditorState,
+	tr: Transaction,
+	options: Required<HistoryOptions>,
+	meta: ExternalHistoryTransactionMeta,
+): HistoryState | undefined {
+	const rebuilt = rebaseUnconfirmedRun(
+		history,
+		tr,
+		options,
+		meta,
+		[],
+		state.selection.getBookmark(),
+	);
+	const outcome: ExternalHistoryPromotionMeta = {
+		promotedEventCount: 0,
+		promotedItemCount: 0,
+		route: 'rebased',
+		activeHistorySlice: false,
+		...('rejected' in rebuilt ? { unconfirmedRunRejected: rebuilt.rejected } : {}),
+	};
+	tr.setMeta(EXTERNAL_HISTORY_PROMOTION_META, outcome);
+	if ('rejected' in rebuilt) {
+		if (agentUndoDiagnostics.isEnabled()) {
+			// The producer already recorded one `batch-rejected` per invocation, so this one has none.
+			agentUndoDiagnostics.record('batch-rejected', meta.editorInstanceId, undefined, undefined, {
+				gate: 'enabled-by-producer',
+				receive: meta.receive,
+				route: 'rebased',
+				activeHistorySlice: false,
+				rejectionReason: rebuilt.rejected,
+			});
+		}
+		return undefined;
+	}
+	const nextHistory = new HistoryState(
+		rebuilt.branch,
+		Branch.empty,
+		null,
+		0,
+		history.prevComposition,
+	);
+	if (agentUndoDiagnostics.isEnabled()) {
+		agentUndoDiagnostics.record(
+			'unconfirmed-run-rebuilt',
+			meta.editorInstanceId,
+			undefined,
+			undefined,
+			{
+				gate: 'enabled-by-producer',
+				receive: meta.receive,
+				route: 'rebased',
+				history: {
+					before: agentUndoDiagnostics.getHistoryCounts(history),
+					after: agentUndoDiagnostics.getHistoryCounts(nextHistory),
+				},
+			},
+		);
+	}
+	return nextHistory;
+}
+
+/**
+ * Turns the producer's origins into one entry per queue entry. An entry is numbered when its origin
+ * is an undoable local transaction, and position-free when it is a non-undoable change that moves
+ * no positions. Any other origin (an undo or redo, a moved step, a `syncFromAnotherSource`
+ * replace, a non-undoable change that moves positions) cannot be told apart from the items, so the
+ * run is rejected.
+ */
+function resolveUnconfirmedRun(
+	meta: ExternalHistoryTransactionMeta,
+	rebasedCount: number,
+):
+	| { entries: UnconfirmedRunEntry[]; isUnsentStep: NonNullable<typeof meta.isUnsentStep> }
+	| UnconfirmedRunRejected {
+	const { unconfirmedOrigins, isUnsentStep } = meta;
+	if (!unconfirmedOrigins || !isUnsentStep || unconfirmedOrigins.length !== rebasedCount) {
+		return { rejected: 'origins-missing' };
+	}
+	const entries: UnconfirmedRunEntry[] = [];
+	for (const origin of unconfirmedOrigins) {
+		const number = transactionNumbers.get(origin);
+		if (number !== undefined) {
+			entries.push({ number });
+		} else if (transactionNumbers.isPositionFree(origin)) {
+			entries.push({});
+		} else {
+			return { rejected: 'origin-unknown' };
+		}
+	}
+	return { entries, isUnsentStep };
+}
+
+/**
+ * FORK ADDITION: only collab editors keep items one per step, so only they number transactions.
+ * Everything else leaves no trace, which keeps a non-collab history exactly as upstream.
+ *
+ * Ungated on purpose: reading the experiment on every transaction costs more than numbering does,
+ * and nothing reads a number without the receive meta. Remove it, `markPositionFree` and the item
+ * stamps with `platform_editor_agent_be_review_undo_exp` if that experiment is abandoned.
+ */
+function numberForCollab(state: EditorState, tr: Transaction): number | undefined {
+	// A receive is never a queue entry, even when it stays on the history path (`addToHistory: true`).
+	if (tr.getMeta('isRemote') || tr.getMeta('rebased') !== undefined) {
+		return undefined;
+	}
+	return mustPreserveItems(state) ? transactionNumbers.number(tr) : undefined;
 }
 /**
  * FORK ADDITION END

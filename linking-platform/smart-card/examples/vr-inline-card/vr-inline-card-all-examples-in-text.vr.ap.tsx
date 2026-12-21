@@ -199,7 +199,7 @@ const smallBoxForTruncatedStyle = xcss({
  * freeze the spinner, avoiding potential for VR test flakiness.
  */
 const animationStyles = css({
-	// eslint-disable-next-line @atlaskit/design-system/no-nested-styles, @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'svg, span': {
 		animationDuration: token('motion.duration.instant', '0s'),
 		animationTimingFunction: 'step-end',

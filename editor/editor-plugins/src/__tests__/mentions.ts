@@ -10,9 +10,25 @@ describe('mentions wrapper', () => {
 		expect(originalKeys).toEqual(wrapperKeys);
 	});
 
+	it('check ./mentions/anchored-popup exports all the same variables as the original', () => {
+		const original = require('@atlaskit/editor-plugin-mentions/anchored-popup');
+		const wrapper = require('../mentions/entry-points/anchored-popup');
+		const originalKeys = Object.keys(original).sort();
+		const wrapperKeys = Object.keys(wrapper).sort();
+		expect(originalKeys).toEqual(wrapperKeys);
+	});
+
 	it('check ./mentions/editor-commands exports all the same variables as the original', () => {
 		const original = require('@atlaskit/editor-plugin-mentions/editor-commands');
 		const wrapper = require('../mentions/entry-points/editor-commands');
+		const originalKeys = Object.keys(original).sort();
+		const wrapperKeys = Object.keys(wrapper).sort();
+		expect(originalKeys).toEqual(wrapperKeys);
+	});
+
+	it('check ./mentions/mention-node-data-provider exports all the same variables as the original', () => {
+		const original = require('@atlaskit/editor-plugin-mentions/mention-node-data-provider');
+		const wrapper = require('../mentions/entry-points/mention-node-data-provider');
 		const originalKeys = Object.keys(original).sort();
 		const wrapperKeys = Object.keys(wrapper).sort();
 		expect(originalKeys).toEqual(wrapperKeys);

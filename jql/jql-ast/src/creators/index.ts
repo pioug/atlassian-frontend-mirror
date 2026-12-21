@@ -1,5 +1,4 @@
 import type { JQLParseError } from '../errors';
-// eslint-disable-next-line import/order
 import type {
 	Clause,
 	OrderBy,

@@ -9,7 +9,6 @@ export const useCachedGetImage = (
 
 	useEffect(() => {
 		return () => {
-			// eslint-disable-next-line react-hooks/exhaustive-deps
 			for (const url of Object.values(imageUrlRefs.current)) {
 				URL.revokeObjectURL(url);
 			}

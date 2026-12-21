@@ -139,7 +139,6 @@ export class UserPickerWithoutAnalytics extends React.Component<UserPickerProps>
 							forwardedRef={this.props.forwardedRef}
 							width={width}
 							SelectComponent={SelectComponent}
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 							styles={getStyles(
 								width,
 								isMulti,
@@ -332,6 +331,5 @@ export const UserPicker: React.ForwardRefExoticComponent<
 	> & {
 		isMulti?: boolean | undefined;
 		width?: number | string | undefined;
-		// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- intentional `{}` intersection for exotic component typing
 	} & {} & React.RefAttributes<any>
 > = withAnalyticsEvents()(UserPickerWithoutAnalytics);

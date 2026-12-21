@@ -125,7 +125,6 @@ describe('Component with condition', () => {
 		});
 
 		it('mixes FC and class', () => {
-			// eslint-disable-next-line @repo/internal/react/no-class-components
 			class MyClassComponent extends Component {
 				method() {
 					return 42;

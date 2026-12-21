@@ -1,5 +1,13 @@
 # @atlaskit/forge-react-types
 
+## 2.21.1
+
+### Patch Changes
+
+- [`0fbfffb578b54`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0fbfffb578b54) -
+  Remove unused lint disable directives.
+- Updated dependencies
+
 ## 2.21.0
 
 ### Minor Changes

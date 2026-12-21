@@ -17,12 +17,10 @@ export class AbstractMentionResource
 		return false;
 	}
 
-	// eslint-disable-next-line class-methods-use-this
 	filter(query?: string): void {
 		throw new Error(`not yet implemented.\nParams: query=${query}`);
 	}
 
-	// eslint-disable-next-line class-methods-use-this, no-unused-vars
 	recordMentionSelection(_mention: MentionDescription): void {
 		// Do nothing
 	}

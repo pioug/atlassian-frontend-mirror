@@ -55,7 +55,6 @@ function trimResourceTimingsByDuration(
  * If still over budget after trimming, the payload-level trimmer drops the whole field.
  * navigation-timing and layout-shift are never dropped (most TTAI-relevant signals).
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function applySegment3pBudget(flat: FlatSegment3pTimingEntry[]): {
 	result: FlatSegment3pTimingEntry[];
 	wasTrimmed: boolean;

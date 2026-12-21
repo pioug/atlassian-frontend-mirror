@@ -5,7 +5,6 @@ import { createInteractionMetricsPayload } from './createInteractionMetricsPaylo
 import type { InteractionMetricsPayloadResult } from './InteractionMetricsPayloadResult';
 import getVCMetrics from './utils/get-vc-metrics';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export async function createExtraSearchPageInteractionPayload(
 	interactionId: string,
 	interaction: InteractionMetrics,

@@ -32,7 +32,6 @@ const emojiButton = css({
 	overflow: 'hidden',
 
 	/* Firefox */
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
 	'&::-moz-focus-inner': {
 		borderWidth: 0,
 		borderStyle: 'none',

@@ -48,9 +48,7 @@ const AvatarGroupPluginWrapper = (props: {
 	editorAnalyticsAPI: EditorAnalyticsAPI | undefined;
 	editorAPI: ExtractInjectionAPI<AvatarGroupPlugin> | undefined;
 	editorView: EditorView;
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	eventDispatcher: EventDispatcher<any>;
+	eventDispatcher: EventDispatcher<unknown>;
 	featureFlags: FeatureFlags;
 	takeFullWidth: boolean;
 }): JSX.Element => {

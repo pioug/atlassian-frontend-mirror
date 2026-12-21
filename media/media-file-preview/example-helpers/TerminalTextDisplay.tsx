@@ -1,5 +1,4 @@
 /* eslint-disable @atlaskit/design-system/ensure-design-token-usage */
-/* eslint-disable @atlaskit/design-system/prefer-primitives */
 
 import React, { type ReactNode } from 'react';
 
@@ -18,7 +17,7 @@ export const TerminalTextDisplay: React.FC<TerminalTextDisplayProps> = ({
 			color: '#33FF00',
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 			borderRadius: 5,
-			// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview, @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 			padding: 20,
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlaskit/design-system/use-tokens-typography -- Ignored via go/DSP-18766
 			fontFamily: 'Courier New, monospace',

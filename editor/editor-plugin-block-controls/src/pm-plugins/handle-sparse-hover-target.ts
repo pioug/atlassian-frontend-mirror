@@ -17,6 +17,7 @@ const OPAQUE_BLOCKS = new Set([
 	'taskList',
 	'decisionList',
 	'mediaSingle',
+	'bodiedRule',
 ]);
 const EXCLUDED_BLOCKS = new Set(['listItem', 'tableRow', 'tableCell', 'tableHeader', 'caption']);
 // Only Native Tabs frames are structural here; other extensions retain their controls.

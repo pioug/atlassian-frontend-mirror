@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/volt-strict-mode/no-multiple-exports */
-
 import { bind } from 'bind-event-listener';
 
 import type { InteractionType } from '../common';

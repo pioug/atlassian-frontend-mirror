@@ -18,10 +18,7 @@ import {
 	AGENT_EDIT_CHROME_DATA,
 	getAgentEditChromeDynamicConfig,
 } from '@atlaskit/editor-common/collab-agent-edit-chrome';
-import {
-	AGENT_INVOCATION_REVIEW_BATCHES,
-	getAgentInvocationRegistration,
-} from '@atlaskit/editor-common/collab-agent-invocation';
+import { AGENT_INVOCATION_REVIEW_BATCHES } from '@atlaskit/editor-common/collab-agent-invocation';
 import { AGENT_REMOTE_EDIT_REVIEW_DATA } from '@atlaskit/editor-common/collab-agent-remote-edit-review';
 import { logException } from '@atlaskit/editor-common/monitoring/error';
 import type { Selection, Transaction } from '@atlaskit/editor-prosemirror/state';
@@ -31,14 +28,20 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { receiveTransaction, sendableSteps } from '@atlaskit/prosemirror-collab';
+import { EXTERNAL_HISTORY_EVENT_META } from '@atlaskit/prosemirror-history/external-history-event';
 
 import type { PrivateCollabEditOptions } from '../types';
 import { getAgentEditShimmerNotShownPayload } from './analytics';
 import {
 	getAgentEditRequester,
+	getLocalCollabUserId,
 	isAgentStepWithInvocation,
-	isStepFromAgentEdit,
+	isStepWithInvocation,
 } from './main/agent-edit-requester';
+import {
+	buildExternalHistoryMeta,
+	recordExternalHistoryRejection,
+} from './main/agent-external-history';
 import { getAgentInvocationReviewBatches } from './main/agent-invocation-review-batches';
 import { getAgentEditSegments } from './main/agent-review-segments';
 import { getAgentEditChromeRanges } from './main/agent-shimmer-ranges';
@@ -148,25 +151,38 @@ export const applyRemoteSteps = (
 
 	if (tr) {
 		const agentEditRequester = getAgentEditRequester(json, view);
-		const invocationId = agentEditRequester?.invocationId;
 		let shouldRecordAgentEditInHistory = agentEditRequester?.isLocalUserRequester === true;
+		const localUserId = getLocalCollabUserId(view);
+		// With the local user id still unknown, any invocation step might be ours. Let the producer
+		// record why it was left out instead of skipping it silently.
+		const mayHaveLocalInvocationStep = json.some(
+			(step) =>
+				isStepWithInvocation(step) && (localUserId === undefined || step.userId === localUserId),
+		);
 		if (
-			shouldRecordAgentEditInHistory &&
-			invocationId &&
+			mayHaveLocalInvocationStep &&
 			isExperimentEnabled('platform_editor_agent_be_review_undo_exp')
 		) {
 			// The same user can have several tabs open. Only the tab that registered the invocation
-			// owns the edit; steps without an invocation id can't be registered, so they keep the
-			// user-level check. The experiment is read only here so plain edits don't log exposures.
-			shouldRecordAgentEditInHistory =
-				getAgentInvocationRegistration(view.state, invocationId) !== undefined;
-			// A single flag covers the whole receive, so a step from anyone else in the batch
-			// (after our own acknowledged steps) keeps the whole batch map-only.
-			if (shouldRecordAgentEditInHistory) {
-				const acknowledgedSteps = getAcknowledgedStepCount(state, userIds);
-				shouldRecordAgentEditInHistory = json
-					.slice(acknowledgedSteps)
-					.every((step) => isStepFromAgentEdit(step, agentEditRequester));
+			// owns the edit, and history records it as its own event from the metadata instead of as
+			// a plain local change. Steps without an invocation id can't be registered, so they keep
+			// the user-level check. The experiment is read only here so plain edits don't log
+			// exposures.
+			shouldRecordAgentEditInHistory = false;
+			// A step without an invocation (after our own acknowledged steps) keeps the whole batch
+			// map-only. Steps of several invocations are told apart by `buildExternalHistoryMeta`.
+			const acknowledgedSteps = getAcknowledgedStepCount(state, userIds);
+			const isWholeBatchFromAgents = json
+				.slice(acknowledgedSteps)
+				.every((step) => isStepWithInvocation(step));
+			if (!isWholeBatchFromAgents) {
+				recordExternalHistoryRejection(view, 'invocation-id-missing');
+			}
+			const externalHistory = isWholeBatchFromAgents
+				? buildExternalHistoryMeta(json, tr, view, acknowledgedSteps)
+				: undefined;
+			if (externalHistory) {
+				tr.setMeta(EXTERNAL_HISTORY_EVENT_META, externalHistory);
 			}
 		}
 		tr.setMeta('addToHistory', shouldRecordAgentEditInHistory);

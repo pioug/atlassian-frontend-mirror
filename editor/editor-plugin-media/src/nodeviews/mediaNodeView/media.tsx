@@ -7,6 +7,7 @@ import memoizeOne from 'memoize-one';
 import { MEDIA_CONTEXT } from '@atlaskit/analytics-namespaced-context/MediaAnalyticsContext';
 import AnalyticsContext from '@atlaskit/analytics-next/AnalyticsContext';
 import { ACTION, ACTION_SUBJECT, EVENT_TYPE } from '@atlaskit/editor-common/analytics/types/enums';
+import { getMediaViewerImageLoadMode } from '@atlaskit/editor-common/media/get-media-viewer-image-load-mode';
 import type { ContextIdentifierProvider } from '@atlaskit/editor-common/provider-factory/context-identifier-provider';
 import type { MediaProvider } from '@atlaskit/editor-common/provider-factory/media-provider';
 import {
@@ -463,6 +464,7 @@ export class MediaNode extends Component<MediaNodeProps, MediaNodeState> {
 				id,
 				mediaItemType: 'file',
 				collectionName: collection,
+				imageLoadMode: getMediaViewerImageLoadMode(this.getDataConsumerSource()),
 			},
 			mimeType: __fileMimeType,
 			onAnalyticsEvent: (payload) =>

@@ -185,7 +185,6 @@ const DatasourceTableViewWithoutAnalytics = ({
 	// call effect callback. Normal useEffect will not do deep comparison, but only reference one.
 	// This hook will do deep comparison making sure we don't call reset() when only reference to an object
 	// has changed but not the content.
-	// eslint-disable-next-line react-hooks/rules-of-hooks
 	useDeepEffect(() => {
 		if (!isInitialRender.current) {
 			reset(hasHiddenColumns ? { shouldResetColumns: true } : undefined);

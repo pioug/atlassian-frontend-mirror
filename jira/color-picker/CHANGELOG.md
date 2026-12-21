@@ -1,5 +1,13 @@
 # @atlaskit/color-picker
 
+## 7.2.7
+
+### Patch Changes
+
+- [`855e776aebd2e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/855e776aebd2e) -
+  Remove unused lint disable directives.
+- Updated dependencies
+
 ## 7.2.6
 
 ### Patch Changes

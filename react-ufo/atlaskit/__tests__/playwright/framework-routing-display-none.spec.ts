@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable  playwright/no-conditional-in-test */
 /* eslint-disable  playwright/no-conditional-in-test */
 

@@ -2,7 +2,6 @@ import React, { useCallback, useState } from 'react';
 
 import { IntlProvider } from 'react-intl';
 
-// eslint-disable-next-line no-restricted-imports
 import Button from '@atlaskit/button/default/button';
 import { cssMap } from '@atlaskit/css';
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';

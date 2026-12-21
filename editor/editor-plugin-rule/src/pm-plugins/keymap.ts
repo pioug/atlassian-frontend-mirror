@@ -1,11 +1,21 @@
 import type { EditorAnalyticsAPI } from '@atlaskit/editor-common/analytics/api';
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
-import { bindKeymapWithCommand, escape, insertRule } from '@atlaskit/editor-common/keymaps';
+import { keymap as editorKeymap } from '@atlaskit/editor-common/keymap';
+import {
+	alignCenter,
+	alignLeft,
+	alignRight,
+	bindKeymapWithCommand,
+	bindKeymapWithEditorCommand,
+	escape,
+	insertRule,
+} from '@atlaskit/editor-common/keymaps';
 import type { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import { keymap } from '@atlaskit/editor-prosemirror/keymap';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
-import { insertHorizontalRule } from './commands';
+import { insertHorizontalRule, updateBodiedRuleAlignment } from './commands';
 
 export function keymapPlugin(editorAnalyticsAPI: EditorAnalyticsAPI | undefined): SafePlugin {
 	const list = {};
@@ -25,6 +35,26 @@ export function keymapPlugin(editorAnalyticsAPI: EditorAnalyticsAPI | undefined)
 		// Ignored via go/ees005
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 		bindKeymapWithCommand(escape.common!, () => true, list);
+	}
+
+	if (
+		isExperimentEnabled('platform_editor_lovability_bodied_rule_support') &&
+		isExperimentEnabled('platform_editor_lovability_dividers_m2')
+	) {
+		for (const [alignment, shortcut] of [
+			['start', alignLeft],
+			['center', alignCenter],
+			['end', alignRight],
+		] as const) {
+			if (shortcut.common) {
+				bindKeymapWithEditorCommand(
+					shortcut.common,
+					updateBodiedRuleAlignment(alignment, editorAnalyticsAPI, INPUT_METHOD.SHORTCUT),
+					list,
+				);
+			}
+		}
+		return editorKeymap(list);
 	}
 
 	return keymap(list) as SafePlugin;

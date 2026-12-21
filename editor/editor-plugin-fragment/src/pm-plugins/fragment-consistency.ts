@@ -14,6 +14,7 @@ import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import { getChangedNodes } from '@atlaskit/editor-common/utils/document';
 import type { NodeType, Node as ProsemirrorNode, Schema } from '@atlaskit/editor-prosemirror/model';
 import { PluginKey } from '@atlaskit/editor-prosemirror/state';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 const pluginKey = new PluginKey('fragmentMarkConsistencyPlugin');
 
@@ -63,6 +64,14 @@ export const createPlugin = (dispatch: Dispatch): SafePlugin =>
 			});
 
 			if (!addedSupportedNodes.size) {
+				return;
+			}
+
+			// Only changed nodes with a fragment mark can collide, so skip the doc scan without one.
+			if (
+				isExperimentEnabled('platform_editor_agentic_inp_batch_2') &&
+				!Array.from(addedSupportedNodes).some((node) => fragment?.isInSet(node.marks))
+			) {
 				return;
 			}
 

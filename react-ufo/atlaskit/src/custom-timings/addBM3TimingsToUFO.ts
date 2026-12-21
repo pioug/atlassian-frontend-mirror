@@ -3,7 +3,6 @@ import { addCustomTiming, getCurrentInteractionType } from '../interaction-metri
 import { getBm3Timings } from './getBm3Timings';
 import type { BM3Marks, BM3TimingsConfig } from './index';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function addBM3TimingsToUFO(marks?: BM3Marks, timingsConfig?: BM3TimingsConfig[]): void {
 	const interactionId = getInteractionId().current;
 	if (interactionId) {

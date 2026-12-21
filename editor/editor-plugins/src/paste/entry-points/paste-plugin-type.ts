@@ -8,4 +8,5 @@ export type {
 	LastContentPasted,
 	PastePluginDependencies,
 	ActiveFlag,
+	MarkdownToPmConverter,
 } from '@atlaskit/editor-plugin-paste/paste-plugin-type';

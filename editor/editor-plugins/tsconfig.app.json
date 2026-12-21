@@ -160,6 +160,9 @@
 			"path": "../editor-plugin-extension/tsconfig.app.json"
 		},
 		{
+			"path": "../editor-plugin-external-state/tsconfig.app.json"
+		},
+		{
 			"path": "../editor-plugin-feature-flags/tsconfig.app.json"
 		},
 		{
@@ -242,6 +245,12 @@
 		},
 		{
 			"path": "../editor-plugin-metrics/tsconfig.app.json"
+		},
+		{
+			"path": "../editor-plugin-node-context/tsconfig.app.json"
+		},
+		{
+			"path": "../editor-plugin-numbered-headings/tsconfig.app.json"
 		},
 		{
 			"path": "../editor-plugin-panel/tsconfig.app.json"

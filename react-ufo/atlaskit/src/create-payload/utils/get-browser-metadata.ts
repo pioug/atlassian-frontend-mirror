@@ -76,7 +76,6 @@ export default function getBrowserMetadata(): {
 		data.device.memory = (navigator as any).deviceMemory;
 	}
 
-	// eslint-disable-next-line compat/compat
 	if (typeof navigator !== 'undefined' && (navigator as any).connection != null) {
 		data.network = {
 			effectiveType: (navigator as any).connection.effectiveType,

@@ -11,7 +11,7 @@ import { hideControlsClassName } from '@atlaskit/media-ui/classNames';
 import Header from '../../../headerWithIntl';
 import { InsetViewerProvider } from '../../../insetViewerContext';
 import { List, type Props as ListProps } from '../../../list';
-import { nextNavButtonId } from '../../../navigation';
+import { nextNavButtonId, prevNavButtonId } from '../../../navigation';
 import { HeaderWrapper, ItemStage } from '../../../styleWrappers';
 
 jest.mock('../../../headerWithIntl', () => {
@@ -28,6 +28,81 @@ jest.mock('../../../styleWrappers', () => {
 });
 
 describe('<List />', () => {
+	it('uses each image loading mode when navigating a mixed gallery', async () => {
+		const [firstFile, first] = generateSampleFileItem.workingImgWithRemotePreview();
+		const [binaryFile, binaryIdentifier] = generateSampleFileItem.workingImgWithRemotePreview();
+		const [lastFile, lastIdentifier] = generateSampleFileItem.workingImgWithRemotePreview();
+		const binaryItem = { ...binaryIdentifier, imageLoadMode: 'binary' as const };
+		const last = { ...lastIdentifier, imageLoadMode: 'rendition' as const };
+		const { mediaApi } = createMockedMediaApi([firstFile, binaryFile, lastFile]);
+		const binary = jest.spyOn(mediaApi, 'getFileBinary');
+		const rendition = jest.spyOn(mediaApi, 'getImage');
+
+		render(
+			<IntlProvider locale="en">
+				<MockedMediaClientProvider mockedMediaApi={mediaApi}>
+					<List items={[first, binaryItem, last]} defaultSelectedItem={first} />
+				</MockedMediaClientProvider>
+			</IntlProvider>,
+		);
+
+		await screen.findByTestId('media-viewer-image');
+		expect(rendition.mock.calls.map(([id]) => id)).toEqual([first.id]);
+		expect(binary).not.toHaveBeenCalled();
+
+		fireEvent.click(screen.getByTestId(nextNavButtonId));
+		await waitFor(() => expect(binary.mock.calls.map(([id]) => id)).toEqual([binaryItem.id]));
+		await screen.findByTestId('media-viewer-image');
+		expect(rendition.mock.calls.map(([id]) => id)).toEqual([first.id]);
+
+		fireEvent.click(screen.getByTestId(nextNavButtonId));
+		await waitFor(() =>
+			expect(rendition.mock.calls.map(([id]) => id)).toEqual([first.id, last.id]),
+		);
+		await screen.findByTestId('media-viewer-image');
+		expect(binary.mock.calls.map(([id]) => id)).toEqual([binaryItem.id]);
+	});
+
+	it.each([false, true])(
+		'uses the updated loading mode when navigating back (initially binary: %s)',
+		async (initiallyBinary) => {
+			const [file, identifier] = generateSampleFileItem.workingImgWithRemotePreview();
+			const [otherFile, other] = generateSampleFileItem.workingImgWithRemotePreview();
+			const { mediaApi } = createMockedMediaApi([file, otherFile]);
+			const binary = jest.spyOn(mediaApi, 'getFileBinary');
+			const rendition = jest.spyOn(mediaApi, 'getImage');
+			const renderList = (shouldUseBinary: boolean) => {
+				const updated = {
+					...identifier,
+					imageLoadMode: shouldUseBinary ? ('binary' as const) : undefined,
+				};
+				return (
+					<IntlProvider locale="en">
+						<MockedMediaClientProvider mockedMediaApi={mediaApi}>
+							<List items={[updated, other]} defaultSelectedItem={updated} />
+						</MockedMediaClientProvider>
+					</IntlProvider>
+				);
+			};
+			const view = render(renderList(initiallyBinary));
+			await screen.findByTestId('media-viewer-image');
+			fireEvent.click(screen.getByTestId(nextNavButtonId));
+			await waitFor(() => expect(rendition.mock.calls.map(([id]) => id)).toContain(other.id));
+			await screen.findByTestId('media-viewer-image');
+			view.rerender(renderList(!initiallyBinary));
+			binary.mockClear();
+			rendition.mockClear();
+
+			fireEvent.click(screen.getByTestId(prevNavButtonId));
+			await screen.findByTestId('media-viewer-image');
+
+			expect(binary.mock.calls.map(([id]) => id)).toEqual(initiallyBinary ? [] : [identifier.id]);
+			expect(rendition.mock.calls.map(([id]) => id)).toEqual(
+				initiallyBinary ? [identifier.id] : [],
+			);
+		},
+	);
+
 	it('should show item', async () => {
 		const [fileItem, identifier] = generateSampleFileItem.workingImgWithRemotePreview();
 		const { mediaApi } = createMockedMediaApi(fileItem);

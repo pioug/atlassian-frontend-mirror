@@ -27,7 +27,6 @@ export const messages: {
 		id: string;
 	};
 	emojiName: {
-		// eslint-disable-next-line @atlassian/i18n/no-useless-message
 		defaultMessage: string;
 		description: string;
 		id: string;

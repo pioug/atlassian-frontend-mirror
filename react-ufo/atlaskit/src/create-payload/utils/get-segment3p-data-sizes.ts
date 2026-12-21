@@ -15,7 +15,6 @@ const DOM_TIMING_LABELS = [
  * Returns serialized sizes (in KB) of perf timings and DOM timings within a `Segment3pData`
  * grouped structure. Used when the ecosystem data feature flag is off.
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function getSegment3pDataSizes(data: Segment3pData): {
 	segment3pPerfTimingsSizeInKb: number;
 	segment3pDomTimingsSizeInKb: number;

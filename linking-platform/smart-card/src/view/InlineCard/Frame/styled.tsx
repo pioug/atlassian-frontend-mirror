@@ -73,7 +73,6 @@ export const WrapperAnchor: React.ForwardRefExoticComponent<
 	) => {
 		return (
 			// eslint-disable-next-line @atlaskit/design-system/no-html-anchor
-			// eslint-disable-next-line @atlaskit/design-system/no-html-anchor
 			<a
 				href={href}
 				css={[

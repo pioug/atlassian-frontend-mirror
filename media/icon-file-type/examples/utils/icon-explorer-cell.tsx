@@ -38,13 +38,10 @@ const Divider = styled.h4({
 });
 
 interface IconExplorerCellProps {
-	// eslint-disable-next-line @repo/internal/react/consistent-props-definitions
 	component: ComponentType<any>;
 	componentName: string;
 	package?: string;
-	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
 	divider?: boolean;
-	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
 	namedImport?: boolean;
 }
 
@@ -121,7 +118,6 @@ const IconExplorerCell: FC<IconExplorerCellProps> = ({
 	return (
 		<div>
 			<Tooltip content={componentName}>
-				{/* eslint-disable-next-line styled-components-a11y/anchor-is-valid */}
 				<IconExplorerLink onClick={openModal}>
 					<Icon label={componentName} />
 				</IconExplorerLink>

@@ -97,12 +97,14 @@ Do not migrate to this object syntax manually, it is invalid `styled-components`
 ```tsx
 const Button = styled.button``;
 const Wrapper = styled.div({
-  color: 'red',
-  [`${Button}`]: {
-    color: 'blue',
-  },
+	color: 'red',
+	[`${Button}`]: {
+		color: 'blue',
+	},
 });
-<Wrapper><Button /><Wrapper>
+<Wrapper>
+	<Button />
+</Wrapper>;
 ```
 
 Instead, style the button directly—make it clear that you're styling that button.

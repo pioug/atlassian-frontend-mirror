@@ -1,7 +1,6 @@
 import { isCacheableType } from './is-cacheable-type';
 import { CACHE_DISK, CACHE_MEMORY, CACHE_NETWORK } from './transfer-type';
 
-// eslint-disable-next-line @typescript-eslint/no-invalid-void-type, @atlaskit/volt-strict-mode/no-multiple-exports
 export function calculateTransferType(
 	name: string,
 	type: string,

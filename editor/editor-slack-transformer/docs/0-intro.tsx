@@ -2,8 +2,7 @@ import React from 'react';
 
 import { AtlassianInternalWarning, code, Example, md } from '@atlaskit/docs';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const _default_1: any = md`
+const _default_1: React.ReactElement = md`
 ${(<AtlassianInternalWarning />)}
 
 This transformer allows encoding ProseMirror Node to Slack markdown.

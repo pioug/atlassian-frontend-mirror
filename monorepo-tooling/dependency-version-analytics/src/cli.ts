@@ -124,6 +124,5 @@ export function run({ dev }: { dev: boolean }): Promise<void> | Promise<UpgradeE
 		});
 	}
 
-	/* eslint-disable no-console */
 	return Promise.resolve(console.log(cli.help));
 }

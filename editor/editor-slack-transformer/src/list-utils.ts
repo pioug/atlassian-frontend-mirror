@@ -37,11 +37,14 @@ export function collapseTrailingUnwind(state: MarkdownSerializerState): void {
 	if (wsLines.length < 2) {
 		return;
 	}
-	for (let j = 1; j < wsLines.length; j++) {
-		// @ts-expect-error - TS2532: Indexed access may return undefined.
-		if (wsLines[j].length >= wsLines[j - 1].length && wsLines[j].length > 0) {
-			return; // Not an unwinding pattern
+	let previousLine: string | undefined;
+	for (const line of wsLines) {
+		const isUnwinding =
+			previousLine === undefined || line.length < previousLine.length || line.length === 0;
+		if (!isUnwinding) {
+			return;
 		}
+		previousLine = line;
 	}
-	state.out = state.out.slice(0, -trailingLines[0].length) + '\n' + wsLines[wsLines.length - 1];
+	state.out = state.out.slice(0, -trailingLines[0].length) + '\n' + (previousLine ?? '');
 }

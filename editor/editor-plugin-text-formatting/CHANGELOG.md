@@ -1,5 +1,19 @@
 # @atlaskit/editor-plugin-text-formatting
 
+## 40.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 40.0.2
+
+### Patch Changes
+
+- [`806f1530d9db4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/806f1530d9db4) -
+  Fix clear formatting only removing the first blockquote when the selection spans several
+  blockquotes, behind experiment `platform_editor_bughunt_clear_fmt_multi_quote`.
+
 ## 40.0.1
 
 ### Patch Changes

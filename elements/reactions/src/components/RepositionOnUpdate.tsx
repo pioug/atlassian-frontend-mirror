@@ -13,7 +13,6 @@ export type RepositionOnUpdateProps = {
 	update: PopperChildrenProps['update'];
 };
 
-// eslint-disable-next-line @repo/internal/react/require-jsdoc
 export const RepositionOnUpdate = ({
 	children,
 	update,

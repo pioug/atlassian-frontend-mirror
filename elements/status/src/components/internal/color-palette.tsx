@@ -167,7 +167,6 @@ const getPalette = (
 	return fg('platform-component-visual-refresh') ? paletteRefreshed : paletteLegacy;
 };
 
-// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage, @atlaskit/design-system/no-css-tagged-template-expression -- Ignored via go/DSP-18766
 const colorPaletteWrapperStyles = css({
 	paddingLeft: '0px',
 	marginTop: token('space.100'),

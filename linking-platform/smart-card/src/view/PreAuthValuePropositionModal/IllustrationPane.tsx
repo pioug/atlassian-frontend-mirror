@@ -10,7 +10,6 @@ import { cssMap, jsx } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 
 // Asset imports require an explicit extension for TypeScript and ESLint resolution.
-// oxlint-disable-next-line import/extensions
 import illustrationWithoutProviderIcons from './assets/graphics-with-grid-no-provider-icons-2x.png';
 
 const styles = cssMap({

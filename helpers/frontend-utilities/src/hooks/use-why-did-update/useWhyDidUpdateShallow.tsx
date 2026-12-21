@@ -47,5 +47,5 @@ export function useWhyDidUpdateShallow(name: string, deps: any[], depsNames?: st
 		}
 
 		prevDeps.current = deps;
-	}, deps); // eslint-disable-line react-hooks/exhaustive-deps
+	}, deps);
 }

@@ -1,6 +1,5 @@
 import React, { useRef } from 'react';
 
-// eslint-disable-next-line @atlassian/testing-library/prefer-atlassian-testing-library
 import { render } from '@testing-library/react';
 import { of } from 'rxjs/observable/of';
 

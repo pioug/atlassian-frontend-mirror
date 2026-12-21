@@ -7,7 +7,6 @@ import React from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { cssMap, jsx } from '@atlaskit/css';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import Skeleton from '@atlaskit/skeleton';
 import { token } from '@atlaskit/tokens';
 
@@ -33,7 +32,7 @@ export const AgentReactionName = ({
 	personName: string;
 }): React.JSX.Element => {
 	const { formatMessage } = useIntl();
-	if (fg('platform_reactions_agent_name_skeleton') && agent.isLoading) {
+	if (agent.isLoading) {
 		return (
 			<div css={styles.loading} role="status" aria-label={formatMessage(messages.loadingReactions)}>
 				<Skeleton

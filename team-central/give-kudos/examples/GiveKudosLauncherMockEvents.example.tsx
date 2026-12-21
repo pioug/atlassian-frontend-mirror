@@ -224,7 +224,6 @@ function MockEventsPreview({
 							<Text as="p">None yet</Text>
 						) : (
 							log.map((entry, index) => (
-								// eslint-disable-next-line react/no-array-index-key -- entries are append-only text
 								<Text as="p" key={`${index}-${entry}`}>
 									{entry}
 								</Text>

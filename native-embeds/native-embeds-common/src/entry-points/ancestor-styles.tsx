@@ -23,7 +23,7 @@ export type NativeEmbedAncestorStylesProps = {
 const StaticStyle = ({ cssText }: { cssText: string }) => (
 	// React 18 escapes the text children of `<style>` in server HTML, which breaks `>` combinators.
 	// `cssText` is a module constant built from static rules, never from user input.
-	// eslint-disable-next-line react/no-danger, @atlaskit/ui-styling-standard/no-global-styles -- Native embed placement must style host wrappers that the embed does not own.
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-global-styles -- Native embed placement must style host wrappers that the embed does not own.
 	<style dangerouslySetInnerHTML={{ __html: cssText }} />
 );
 

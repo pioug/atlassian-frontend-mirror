@@ -89,10 +89,10 @@ const Component = () => <div css={styles} />;
 ```
 
 ```tsx
-import { keyframes } from '@compiled/react';
+import { css, keyframes } from '@compiled/react';
 
 const animation = keyframes({});
-const styles = css({ animate: `${animation} 1s ease-in` });
+const styles = css({ animation: `${animation} 1s ease-in` });
 
 const Component = () => <div css={styles} />;
 ```

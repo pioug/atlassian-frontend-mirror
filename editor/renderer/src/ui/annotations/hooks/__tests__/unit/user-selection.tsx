@@ -5,6 +5,7 @@ import { screen, render, fireEvent, act, waitFor, renderHook } from '@testing-li
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { AnnotationRangeProvider } from '../../../contexts/AnnotationRangeContext';
 import type { Position } from '../../../types';
@@ -372,6 +373,50 @@ describe('Annotations: SelectionInlineCommentMounter', () => {
 				expect(document.getSelection()?.getRangeAt(0).cloneRange).toHaveBeenCalledTimes(1);
 			});
 		});
+
+		it.each([true, false])(
+			'selects only the heading on a triple click that ends in the next block, with the gate enabled: %s',
+			(enabled) => {
+				if (enabled) {
+					passGate('platform_renderer_triple_click_heading_comment');
+				} else {
+					failGate('platform_renderer_triple_click_heading_comment');
+				}
+				render(
+					<div>
+						<h2 data-testid="heading">Heading</h2>
+						<table data-testid="table">
+							<tbody>
+								<tr>
+									<td>cell</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>,
+				);
+				const heading = screen.getByTestId('heading');
+				myFakeValidRange.setStart(heading.childNodes[0] as Node, 0);
+				myFakeValidRange.setEnd(screen.getByTestId('table'), 0);
+				const addRange = jest.fn();
+				jest.spyOn(document, 'getSelection').mockReturnValue({
+					type: 'Range',
+					rangeCount: 1,
+					getRangeAt: () => myFakeValidRange,
+					removeAllRanges: jest.fn(),
+					addRange,
+				} as unknown as Selection);
+				renderHook(() => useUserSelectionRange({ rendererRef: fakeRef }), { wrapper });
+
+				dispatchSelectionChange();
+
+				if (enabled) {
+					expect(addRange).toHaveBeenCalledTimes(1);
+					expect(addRange.mock.calls[0][0].endContainer).toBe(heading);
+				} else {
+					expect(addRange).not.toHaveBeenCalled();
+				}
+			},
+		);
 
 		it('should select the entire paragraph with nested content', async () => {
 			render(

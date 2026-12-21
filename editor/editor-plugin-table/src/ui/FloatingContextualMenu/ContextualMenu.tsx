@@ -8,7 +8,6 @@ import React, { Component } from 'react';
 
 /* eslint-disable @typescript-eslint/consistent-type-imports, @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic */
 import { css, jsx } from '@emotion/react';
-import memoizeOne from 'memoize-one';
 import type { WithIntlProps, WrappedComponentProps } from 'react-intl';
 import { injectIntl } from 'react-intl';
 
@@ -152,15 +151,6 @@ const elementBeforeIconStyles = xcss({
 	display: 'flex',
 });
 
-const getArrowsList = memoizeOne(
-	() =>
-		new Set(
-			!expValEquals('platform_editor_toolbar_submenu_open_click', 'isEnabled', true)
-				? ['ArrowRight', 'ArrowLeft']
-				: ['ArrowRight'],
-		),
-);
-
 // eslint-disable-next-line @repo/internal/react/no-class-components
 export class ContextualMenu extends Component<Props & WrappedComponentProps, State> {
 	state: State = {
@@ -238,15 +228,7 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 
 		return (
 			<UserIntentPopupWrapper userIntent="tableContextualMenuPopupOpen" api={api}>
-				<div
-					data-testid="table-cell-contextual-menu"
-					onMouseLeave={
-						expValEquals('platform_editor_toolbar_submenu_open_click', 'isEnabled', true)
-							? undefined
-							: this.closeSubmenu
-					}
-					ref={this.dropdownMenuRef}
-				>
+				<div data-testid="table-cell-contextual-menu" ref={this.dropdownMenuRef}>
 					<DropdownMenu
 						//This needs be removed when the a11y is completely handled
 						//Disabling key navigation now as it works only partially
@@ -932,19 +914,9 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 				this.toggleOpen();
 				break;
 			case 'background': {
-				if (!expValEquals('platform_editor_toolbar_submenu_open_click', 'isEnabled', true)) {
-					// This is called twice.
-					// 1st time when user chooses the background color item.
-					// 2nd when color has been chosen from color palette.
-					// here we are handling the 1st call relying on the isSubmenuOpen state value
-					if (isCellMenuOpenByKeyboard && !this.state.isSubmenuOpen) {
-						this.setState({ isSubmenuOpen: true });
-					}
-				} else {
-					this.setState((prevState) => ({
-						isSubmenuOpen: !prevState.isSubmenuOpen,
-					}));
-				}
+				this.setState((prevState) => ({
+					isSubmenuOpen: !prevState.isSubmenuOpen,
+				}));
 				break;
 			}
 		}
@@ -974,14 +946,12 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 			const { event } = payload;
 			if (event && event instanceof KeyboardEvent) {
 				if (!this.state.isSubmenuOpen) {
-					if (getArrowsList().has(event.key)) {
-						// preventing default behavior for avoiding cursor jump to next/previous table column
-						// when left/right arrow pressed.
+					if (event.key === 'ArrowRight') {
+						// preventing default behavior for avoiding cursor jump to next table column
+						// when right arrow pressed.
 						event.preventDefault();
-						if (expValEquals('platform_editor_toolbar_submenu_open_click', 'isEnabled', true)) {
-							this.setState({ isSubmenuOpen: true });
-							return;
-						}
+						this.setState({ isSubmenuOpen: true });
+						return;
 					}
 
 					toggleContextualMenu()(state, dispatch);
@@ -1008,14 +978,6 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 			selectionRect,
 		} = this.props;
 
-		if (!expValEquals('platform_editor_toolbar_submenu_open_click', 'isEnabled', true)) {
-			if (item.value.name === 'background') {
-				if (!this.state.isSubmenuOpen) {
-					this.setState({ isSubmenuOpen: true });
-				}
-			}
-		}
-
 		if (item.value.name === 'delete_column') {
 			hoverColumns(getSelectedColumnIndexes(selectionRect), true)(state, dispatch);
 		}
@@ -1036,11 +998,6 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	private handleItemMouseLeave = ({ item }: { item: any }) => {
 		const { state, dispatch } = this.props.editorView;
-		if (!expValEquals('platform_editor_toolbar_submenu_open_click', 'isEnabled', true)) {
-			if (item.value.name === 'background') {
-				this.closeSubmenu();
-			}
-		}
 		if (
 			['sort_column_asc', 'sort_column_desc', 'delete_column', 'delete_row'].indexOf(
 				item.value.name,
@@ -1068,14 +1025,10 @@ export class ContextualMenu extends Component<Props & WrappedComponentProps, Sta
 			editorView.focus();
 			return;
 		}
-		if (!expValEquals('platform_editor_toolbar_submenu_open_click', 'isEnabled', true)) {
-			this.toggleOpen();
-		} else {
-			this.toggleOpen();
-			if (isCellMenuOpenByKeyboard) {
-				setFocusToCellMenu(false)(editorView.state, dispatch);
-				dom.focus();
-			}
+		this.toggleOpen();
+		if (isCellMenuOpenByKeyboard) {
+			setFocusToCellMenu(false)(editorView.state, dispatch);
+			dom.focus();
 		}
 	};
 }

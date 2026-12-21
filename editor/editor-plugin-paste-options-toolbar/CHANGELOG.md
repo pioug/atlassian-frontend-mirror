@@ -1,5 +1,15 @@
 # @atlaskit/editor-plugin-paste-options-toolbar
 
+## 40.0.2
+
+### Patch Changes
+
+- [`88c98d9575289`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/88c98d9575289) -
+  With `platform_editor_paste_menu_position_fix` enabled, the legacy Paste actions menu stays above
+  adjacent panels and aligned with the pasted content during fast scrolling. The menu stays within
+  the editor’s vertical bounds and closes when the editor enters or exits fullscreen.
+- Updated dependencies
+
 ## 40.0.1
 
 ### Patch Changes

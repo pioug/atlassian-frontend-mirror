@@ -8,7 +8,6 @@ import { num } from './num';
  * isTimedOut (redundant with stopReason), isFinalBatch (always true at this point),
  * and individual mutation objects (too verbose; totalMutations covers the count).
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function shapeDomMutationsData(data: Record<string, unknown>): Record<string, unknown> {
 	const payload = extractPayload(data);
 	return {

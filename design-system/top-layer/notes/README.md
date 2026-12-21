@@ -86,6 +86,12 @@ Architectural decisions, design rationale, and decision logs.
   removes, disables or hides the focused element, focus stays where the browser puts it (`<body>`,
   with the user's place kept for Tab), while open and after the close. The consumer owns focus after
   it loses it. Why moving it while open, or at the close, was rejected
+- **[layer-in-a-moved-node.md](./decisions/layer-in-a-moved-node.md)**: Decision: when React moves a
+  DOM node (for example a reordered list row), the browser resets the open layers in it with no
+  event (a popover closes, a modal `<dialog>` stops being modal). `Popover` and `Dialog` do not show
+  them again and do not watch the DOM; the consumer owns a layer that must stay open there. Why a
+  `MutationObserver` and a check on each commit were rejected, and when `moveBefore()` removes the
+  problem
 - **[focus-return-after-the-commit.md](./decisions/focus-return-after-the-commit.md)**: Decision: a
   layer that hides in a React commit returns focus in a microtask after the commit, because React
   drops the focus events of a commit. A modal `Dialog` still closes in the commit; it parks the

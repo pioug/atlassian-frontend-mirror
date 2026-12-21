@@ -63,7 +63,6 @@ export const CardActionIconButton = ({
 		<CardActionButton
 			onClick={handleClick}
 			onMouseDown={onMouseDown}
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 			style={{ color: triggerColor }}
 			label={filename ? `${filename} — ${label}` : label}
 			variant={variant}

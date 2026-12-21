@@ -97,9 +97,7 @@ function attachResizeEvent(element, resized) {
 		reset();
 	};
 
-	// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 	expand.addEventListener('scroll', onScroll);
-	// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 	shrink.addEventListener('scroll', onScroll);
 
 	var observerConfig = {

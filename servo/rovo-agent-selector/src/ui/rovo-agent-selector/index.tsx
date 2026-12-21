@@ -37,7 +37,6 @@ const PAGE_SIZE = 30;
 function useDebouncedCallback<T extends (...args: any[]) => any>(callback: T, delay: number): T {
 	const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-	// eslint-disable-next-line react-hooks/exhaustive-deps
 	return useCallback(
 		((...args: Parameters<T>) => {
 			if (timeoutRef.current) {

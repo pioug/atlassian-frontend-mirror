@@ -97,7 +97,6 @@ const FooterBlockResolvedView = (props: FooterBlockProps): JSX.Element => {
 		[actions, context],
 	);
 
-	// eslint-disable-next-line react-hooks/rules-of-hooks
 	const { safari = false } = useMemo(() => browser(), []);
 
 	const onDropdownOpenChange = useCallback(

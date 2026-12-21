@@ -1,5 +1,22 @@
 # @atlassian/smart-user-picker
 
+## 12.25.0
+
+### Minor Changes
+
+- [`4f54da81ec3ee`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4f54da81ec3ee) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+### Patch Changes
+
+- [`6da9dd7ed92bd`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6da9dd7ed92bd) -
+  Gate the `people` entry in `AGENT_RECOMMENDATION_PRODUCT_KEYS` behind
+  `fg('people-key-for-agent-search')`. When the gate is off (default),
+  `AGENT_RECOMMENDATION_PRODUCT_KEYS` resolves to `['jira', 'confluence']`; when on, the new
+  `AGENT_RECOMMENDATION_PRODUCT_KEYS_INCLUDE_PEOPLE` list is used
+  (`['jira', 'confluence', 'people']`).
+- Updated dependencies
+
 ## 12.24.1
 
 ### Patch Changes

@@ -21,7 +21,6 @@ const RichTextType = ({ value }: { value: RichText }): JSX.Element => {
 	const adfPlainText = useMemo(() => parseRichText(value), [value]);
 
 	if (value.html && value.html.trim() !== '') {
-		// eslint-disable-next-line react/no-danger
 		return (
 			<div
 				css={rootStyles}

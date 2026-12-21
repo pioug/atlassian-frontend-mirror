@@ -10,7 +10,6 @@ export const codeViewWrapperStyles: SerializedStyles = css({
 	top: 0,
 	right: 0,
 	bottom: 0,
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 	backgroundColor: token('elevation.surface'),
 	overflow: 'auto',
 });

@@ -8,7 +8,6 @@ import { state } from './state';
 import { traceIdKey } from './trace-id-key';
 import type { TraceIdContext } from './types';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function getActiveTrace(): TraceIdContext | undefined {
 	if (fg('platform_ufo_enable_otel_context_manager')) {
 		// Get trace context from active context

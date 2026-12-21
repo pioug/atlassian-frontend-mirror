@@ -1,5 +1,15 @@
 # @atlaskit/inp-collector
 
+## 0.1.5
+
+### Patch Changes
+
+- [`c69aa7c54e1eb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c69aa7c54e1eb) -
+  A session ended by its owner no longer counts its latest press when Event Timing has not measured
+  that press yet, such as the click that starts a navigation: it was reported as faster than 16 ms.
+  Not behind a gate of its own; both owners of a collector are behind
+  platform_editor_page_interactivity and platform_editor_interactivity_inp_collector.
+
 ## 0.1.4
 
 ### Patch Changes

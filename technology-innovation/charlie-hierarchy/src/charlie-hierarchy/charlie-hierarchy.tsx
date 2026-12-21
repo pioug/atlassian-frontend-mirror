@@ -264,7 +264,6 @@ export const CharlieHierarchy = <Datum,>(props: CharlieHierarchyProps<Datum>): J
 		// There are cases where the parent component will want to render the tree
 		// depending on certain props. so we need to pass the renderDependencies so the
 		// tree will re-render when the dependencies change.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [...renderDependencies, connectorAttributes, linkPath]);
 
 	const nodes = React.useMemo(() => {
@@ -319,7 +318,6 @@ export const CharlieHierarchy = <Datum,>(props: CharlieHierarchyProps<Datum>): J
 		// There are cases where the parent component will want to render the tree
 		// depending on certain props. so we need to pass the renderDependencies so the
 		// tree will re-render when the dependencies change.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [...renderDependencies, nodeHeight, isSuspending, nodeWidth, children]);
 
 	return (

@@ -35,7 +35,6 @@ function handleError(event: ErrorEvent) {
 			if (event.error && typeof event.error === 'object') {
 				event.error.UFOhasCaught = true;
 			}
-			// eslint-disable-next-line no-empty
 		} catch {}
 	}
 }
@@ -59,7 +58,6 @@ function handlePromiseRejection(event: PromiseRejectionEvent) {
 				'',
 				`Non error object thrown: ${hint}`,
 			);
-			// eslint-disable-next-line no-empty
 		} catch {}
 	}
 }

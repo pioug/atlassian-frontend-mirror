@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 
 import { expVal } from '@atlaskit/platform-feature-experiments/exp-val';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { useAnnotationManagerDispatch } from '../contexts/AnnotationManagerContext';
 import {
@@ -13,6 +14,14 @@ import { isRangeInsideOfRendererContainer } from './utils';
 type Props = {
 	rendererRef: React.RefObject<HTMLDivElement>;
 };
+
+const HEADING_NODE_NAME = /^H[1-6]$/u;
+
+// A triple click makes the range end in the next block. The range is then reset to the contents
+// of the clicked text block.
+const isTripleClickTextBlock = (node: Node): boolean =>
+	node.nodeName === 'P' ||
+	(HEADING_NODE_NAME.test(node.nodeName) && fg('platform_renderer_triple_click_heading_comment'));
 
 export const useUserSelectionRange = (
 	props: Props,
@@ -83,11 +92,11 @@ export const useUserSelectionRange = (
 
 					if (isTripleClick) {
 						let p: Node | null = startContainer;
-						while (p && p.nodeName !== 'P' && p !== rendererDOM) {
+						while (p && !isTripleClickTextBlock(p) && p !== rendererDOM) {
 							p = p.parentNode;
 						}
 
-						if (p && p.nodeName === 'P' && p instanceof Element) {
+						if (p && isTripleClickTextBlock(p) && p instanceof Element) {
 							const range = document.createRange();
 
 							range.selectNodeContents(p);

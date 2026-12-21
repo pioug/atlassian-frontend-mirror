@@ -178,7 +178,6 @@ export default ({
 			// We have already thanked to user, we can simply close
 			tryDismiss(DismissTrigger.Finished);
 		},
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[tryDismiss, trySetCurrentStep],
 	);
 

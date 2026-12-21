@@ -1,6 +1,5 @@
 import type { InteractionMetrics, Segment3pData, Segment3pTimingEntry } from '../../common';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function buildSegment3pData(
 	segment3pTimings: InteractionMetrics['segment3pTimings'],
 	segmentExtraData: InteractionMetrics['segmentExtraData'],

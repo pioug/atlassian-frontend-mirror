@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/volt-strict-mode/no-multiple-exports */
-
 import { isFedrampModerate } from '@atlaskit/atlassian-context/is-fedramp-moderate';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 

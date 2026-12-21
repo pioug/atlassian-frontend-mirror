@@ -1,12 +1,11 @@
 import React from 'react';
 
-import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import { ToolbarDropdownItemSection } from '@atlaskit/editor-toolbar/toolbar-dropdown-item-section';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
-import type { TableSharedStateInternal } from '../../../../types';
 import { useTableMenuContext } from '../../shared/TableMenuContext';
 import type { TableMenuComponentsParams } from '../../shared/types';
-import { shouldShowHeaderColumnToggle } from './HeaderColumnToggleItem';
+import { useIsHeaderColumnToggleVisible } from './HeaderColumnToggleItem';
 
 /**
  * Background section sits directly below `ColumnToggleSection`. Its separator
@@ -19,21 +18,16 @@ export const ColumnBackgroundSection = ({
 	children,
 }: TableMenuComponentsParams & {
 	children?: React.ReactNode;
-}): React.JSX.Element => {
+}): React.JSX.Element | null => {
 	const tableMenuContext = useTableMenuContext();
-	const { isHeaderColumnAllowed } = useSharedPluginStateWithSelector(
-		api ?? undefined,
-		['table'],
-		(states) => ({
-			isHeaderColumnAllowed: (states.tableState as TableSharedStateInternal | undefined)
-				?.pluginConfig?.allowHeaderColumn,
-		}),
-	);
-	const hasSeparator = shouldShowHeaderColumnToggle({
-		isFirstColumn: tableMenuContext?.isFirstColumn,
-		isHeaderColumnAllowed,
-		selectedColumnCount: tableMenuContext?.selectedColumnCount,
-	});
+	const hasSeparator = useIsHeaderColumnToggleVisible(api);
+
+	if (
+		isExperimentEnabled('platform_editor_table_hide_background_color') &&
+		tableMenuContext?.hideBackgroundColor
+	) {
+		return null;
+	}
 
 	return (
 		<ToolbarDropdownItemSection hasSeparator={hasSeparator}>{children}</ToolbarDropdownItemSection>

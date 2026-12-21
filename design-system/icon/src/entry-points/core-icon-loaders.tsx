@@ -6,7 +6,6 @@
  * @codegen <<SignedSource::b111ad063e2cefab7585380c347c8d5d>>
  * @codegenCommand yarn build:icon-glyphs
  */
-/* eslint-disable import/no-extraneous-dependencies -- Imports this package's own per-icon entry points by name, as the generated glyphs do, so the paths resolve from both src and the published build. */
 import type { ComponentType } from 'react';
 
 import type { NewCoreIconProps } from '../types';

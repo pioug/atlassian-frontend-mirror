@@ -1,6 +1,5 @@
 import React from 'react';
 
-// eslint-disable-next-line @atlassian/testing-library/prefer-atlassian-testing-library
 import { render, screen } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 

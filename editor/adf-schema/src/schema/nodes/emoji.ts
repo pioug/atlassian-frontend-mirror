@@ -39,7 +39,6 @@ export const emoji: NodeSpec = emojiFactory({
 				// eslint-disable-next-line @atlaskit/editor/no-as-casting
 				const dom = domNode as HTMLElement;
 				return {
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					shortName:
 						dom.getAttribute('data-emoji-short-name') ||
 						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
@@ -48,7 +47,6 @@ export const emoji: NodeSpec = emojiFactory({
 					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					id: dom.getAttribute('data-emoji-id') || emoji.attrs!.id.default,
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					text:
 						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -59,7 +57,6 @@ export const emoji: NodeSpec = emojiFactory({
 		// Handle copy/paste from old <ac:emoticon />
 		{
 			tag: 'img[data-emoticon-name]',
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			getAttrs: (dom) =>
 				acNameToEmoji(
 					// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -69,7 +66,6 @@ export const emoji: NodeSpec = emojiFactory({
 		// Handle copy/paste from old <ac:hipchat-emoticons />
 		{
 			tag: 'img[data-hipchat-emoticon]',
-			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 			getAttrs: (dom) =>
 				acShortcutToEmoji(
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -83,7 +79,6 @@ export const emoji: NodeSpec = emojiFactory({
 				// eslint-disable-next-line @atlaskit/editor/no-as-casting
 				const dom = domNode as HTMLElement;
 				return {
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					shortName:
 						dom.getAttribute('data-emoji-short-name') ||
 						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
@@ -92,7 +87,6 @@ export const emoji: NodeSpec = emojiFactory({
 					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					id: dom.getAttribute('data-emoji-id') || emoji.attrs!.id.default,
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					text:
 						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -126,7 +120,6 @@ export const emojiWithLocalId: NodeSpec = emojiFactory({
 				// eslint-disable-next-line @atlaskit/editor/no-as-casting
 				const dom = domNode as HTMLElement;
 				return {
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					shortName:
 						dom.getAttribute('data-emoji-short-name') ||
 						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
@@ -135,7 +128,6 @@ export const emojiWithLocalId: NodeSpec = emojiFactory({
 					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					id: dom.getAttribute('data-emoji-id') || emoji.attrs!.id.default,
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					text:
 						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -148,7 +140,6 @@ export const emojiWithLocalId: NodeSpec = emojiFactory({
 		{
 			tag: 'img[data-emoticon-name]',
 			getAttrs: (dom) => {
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				const attrs = acNameToEmoji(
 					// eslint-disable-next-line @typescript-eslint/no-explicit-any
 					(dom as Element).getAttribute('data-emoticon-name') as any,
@@ -163,7 +154,6 @@ export const emojiWithLocalId: NodeSpec = emojiFactory({
 		{
 			tag: 'img[data-hipchat-emoticon]',
 			getAttrs: (dom) => {
-				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				const attrs = acShortcutToEmoji(
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					(dom as Element).getAttribute('data-hipchat-emoticon')!,
@@ -181,7 +171,6 @@ export const emojiWithLocalId: NodeSpec = emojiFactory({
 				// eslint-disable-next-line @atlaskit/editor/no-as-casting
 				const dom = domNode as HTMLElement;
 				return {
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					shortName:
 						dom.getAttribute('data-emoji-short-name') ||
 						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
@@ -190,7 +179,6 @@ export const emojiWithLocalId: NodeSpec = emojiFactory({
 					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					id: dom.getAttribute('data-emoji-id') || emoji.attrs!.id.default,
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					text:
 						// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion

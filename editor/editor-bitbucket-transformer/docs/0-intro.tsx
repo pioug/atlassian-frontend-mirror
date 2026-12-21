@@ -1,8 +1,7 @@
 import React from 'react';
 import { md, Example, code, AtlassianInternalWarning } from '@atlaskit/docs';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const _default_1: any = md`
+const _default_1: React.ReactElement = md`
 ${(<AtlassianInternalWarning />)}
 
 This transformer allows encoding ProseMirror Node to markdown or converting Bitbucket HTML to  ProseMirror Node.

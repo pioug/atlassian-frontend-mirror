@@ -66,7 +66,6 @@ export const CardActionsDropdownMenu = ({
 				trigger={({ triggerRef, isSelected, testId, onClick, ...providedProps }) => (
 					<CardActionButton
 						variant={triggerVariant}
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 						style={{ color: triggerColor }}
 						ref={triggerRef}
 						onClick={(e) => {

@@ -101,7 +101,5 @@ export const mediaSingleFullWithLocalId: NodeSpec = mediaSingleSpec({
 	generateLocalId: true,
 });
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { mediaSingleSpec } from './media-single-spec';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { toJSON } from './to-json';

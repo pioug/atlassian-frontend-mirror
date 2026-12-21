@@ -292,7 +292,6 @@ export const ItemViewerBase = ({
 		// Non-native files: standard behavior
 		setItem(Outcome.successful(fileState));
 		// fileState object reference changes often when polling items (especially during processing); only re-run when fileState.status changes
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [isNativeFileOptimizationEnabled ? fileState?.status : fileState, identifier]);
 
 	const onSuccess = useCallback(() => {
@@ -323,6 +322,7 @@ export const ItemViewerBase = ({
 		const viewerProps = {
 			mediaClient,
 			item: fileItem,
+			imageLoadMode: isFileIdentifier(identifier) ? identifier.imageLoadMode : undefined,
 			collectionName,
 			onClose,
 			previewCount,

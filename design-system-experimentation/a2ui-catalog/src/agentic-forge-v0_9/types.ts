@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/volt-strict-mode/no-multiple-exports -- Catalog types file: one inferred props type per component plus the name/instance unions (mirrors `../v0_9/types.ts`). */
-
 /**
  * Inferred prop types for the Agentic Forge v0.9 catalog
  * (`com.atlassian.agentic-forge/v0_9/v1`).

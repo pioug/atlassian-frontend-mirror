@@ -58,7 +58,6 @@ export const useTeamContainers = (
 				actions.fetchTeamContainers(teamId, fireOperationalAnalytics, fireEvent);
 			}
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [teamId, enable]);
 
 	const refetchTeamContainers = useCallback(

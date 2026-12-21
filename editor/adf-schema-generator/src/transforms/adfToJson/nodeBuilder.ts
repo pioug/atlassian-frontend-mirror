@@ -101,7 +101,6 @@ export function buildNodeMarks(
 			marks: {
 				items: {
 					// eslint-disable-next-line @typescript-eslint/no-explicit-any
-					// eslint-disable-next-line @typescript-eslint/no-explicit-any
 					anyOf: any[];
 				};
 				maxItems: number | undefined;

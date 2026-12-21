@@ -2,6 +2,7 @@ import { tableMarginTop } from '@atlaskit/editor-common/styles/table';
 import { getStickyHeaderHeight } from '@atlaskit/editor-common/table/get-sticky-header-height';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { EditorView, Decoration } from '@atlaskit/editor-prosemirror/view';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { ShowDiffPlugin } from '../showDiffPluginType';
@@ -39,16 +40,28 @@ function scrollToSelection(node: Node | null | undefined): void {
 	element.scrollIntoView(scrollOptions);
 }
 
+/** The element on the page that carries `diffId`, if one is rendered. */
+function findDiffElement(view: EditorView, diffId: string): HTMLElement | undefined {
+	return Array.from(view.dom.querySelectorAll<HTMLElement>('[data-diff-id]')).find(
+		(element) => element.dataset.diffId === diffId,
+	);
+}
+
 function resolveScrollTarget(view: EditorView, target: Decoration): Node | null | undefined {
 	if (isDiffDecoration(target) && target.spec.decorationType === 'widget') {
-		return getWidgetElement(target);
+		const widgetElement = getWidgetElement(target);
+		if (!isExperimentEnabled('platform_editor_consolidate_tag_hosting_algorithm')) {
+			return widgetElement;
+		}
+		// The element a widget was built with is not always the one ProseMirror puts on the page — it
+		// can render a copy — and scrolling a detached element does nothing. Prefer the live one.
+		if (widgetElement && view.dom.contains(widgetElement)) {
+			return widgetElement;
+		}
+		return findDiffElement(view, target.spec.diffId) ?? widgetElement;
 	}
 	if (isDiffDecoration(target)) {
-		return (
-			Array.from(view.dom.querySelectorAll<HTMLElement>('[data-diff-id]')).find(
-				(element) => element.dataset.diffId === target.spec.diffId,
-			) ?? view.nodeDOM(target.from)
-		);
+		return findDiffElement(view, target.spec.diffId) ?? view.nodeDOM(target.from);
 	}
 
 	const targetNode = view.nodeDOM(target.from);

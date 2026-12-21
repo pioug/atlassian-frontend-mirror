@@ -8,12 +8,18 @@ import {
 	INPUT_METHOD,
 } from '@atlaskit/editor-common/analytics/types/enums';
 import type { AnalyticsEventPayload } from '@atlaskit/editor-common/analytics/types/events';
+import { PassiveTransaction } from '@atlaskit/editor-common/preset/editor-commands';
 import type { Command } from '@atlaskit/editor-common/types/command';
 import type { EditorCommand } from '@atlaskit/editor-common/types/editor-command';
+import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import { NodeSelection, TextSelection } from '@atlaskit/editor-prosemirror/state';
 import type { ContentNodeWithPos } from '@atlaskit/editor-prosemirror/utils';
-import { findSelectedNodeOfType, removeSelectedNode } from '@atlaskit/editor-prosemirror/utils';
+import {
+	findParentNodeOfType,
+	findSelectedNodeOfType,
+	removeSelectedNode,
+} from '@atlaskit/editor-prosemirror/utils';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { token } from '@atlaskit/tokens';
 
@@ -294,10 +300,14 @@ export const updateHorizontalRuleColor =
 		return true;
 	};
 
+export const isBodiedRuleAlignmentEnabled = (node: PMNode): boolean =>
+	node.type === node.type.schema.nodes.bodiedRule && (node.firstChild?.content.size ?? 0) > 0;
+
 export const updateBodiedRuleAlignment =
 	(
 		alignment: BodiedRuleAlignment,
 		editorAnalyticsAPI: EditorAnalyticsAPI | undefined,
+		inputMethod: INPUT_METHOD.FLOATING_TB | INPUT_METHOD.SHORTCUT = INPUT_METHOD.FLOATING_TB,
 	): EditorCommand =>
 	({ tr }) => {
 		const { bodiedRule } = tr.doc.type.schema.nodes;
@@ -305,27 +315,32 @@ export const updateBodiedRuleAlignment =
 			return null;
 		}
 
-		const selectedRule = findSelectedNodeOfType(bodiedRule)(tr.selection);
-		if (!selectedRule) {
+		const { selection } = tr;
+		const selectedRule =
+			selection instanceof TextSelection
+				? findParentNodeOfType(bodiedRule)(selection)
+				: findSelectedNodeOfType(bodiedRule)(selection);
+		if (
+			!selectedRule ||
+			!isBodiedRuleAlignmentEnabled(selectedRule.node) ||
+			(selection instanceof TextSelection &&
+				selection.to >= selectedRule.pos + selectedRule.node.nodeSize)
+		) {
 			return null;
 		}
 
 		const previousAlignment = selectedRule.node.attrs.alignment ?? 'center';
 		if (previousAlignment === alignment) {
-			return null;
+			return inputMethod === INPUT_METHOD.SHORTCUT ? new PassiveTransaction() : null;
 		}
 
-		tr.setNodeMarkup(selectedRule.pos, undefined, {
-			...selectedRule.node.attrs,
-			alignment: alignment === 'center' ? null : alignment,
-		});
-		tr.setSelection(NodeSelection.create(tr.doc, selectedRule.pos));
+		tr.setNodeAttribute(selectedRule.pos, 'alignment', alignment === 'center' ? null : alignment);
 		editorAnalyticsAPI?.attachAnalyticsEvent({
 			action: ACTION.UPDATED,
 			actionSubject: ACTION_SUBJECT.DIVIDER,
 			attributes: {
 				alignment,
-				inputMethod: INPUT_METHOD.FLOATING_TB,
+				inputMethod,
 				nodeType: ACTION_SUBJECT.BODIED_RULE,
 				previousAlignment,
 			},

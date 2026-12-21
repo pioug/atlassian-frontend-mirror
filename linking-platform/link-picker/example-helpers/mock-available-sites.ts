@@ -1,4 +1,3 @@
-// eslint-disable-next-line import/no-extraneous-dependencies
 import fetchMock from 'fetch-mock/cjs/client';
 
 import { mockedAccessibleProductsResult } from '@atlaskit/linking-common/accessible-products-result';

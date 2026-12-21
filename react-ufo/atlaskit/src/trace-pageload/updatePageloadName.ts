@@ -9,7 +9,6 @@ import {
 import UFORouteName from '../route-name-context';
 import { AWAITING_PAGELOAD_NAME } from './index';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function updatePageloadName(
 	ufoName: string,
 	routeName: string | null | undefined = ufoName,

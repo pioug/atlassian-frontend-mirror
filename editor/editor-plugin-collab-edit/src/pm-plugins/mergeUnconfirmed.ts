@@ -34,10 +34,11 @@ export function mergeUnconfirmedSteps(
 		if (lastStep && !isLocked(lastStep) && !isLocked(rebaseable)) {
 			const mergedStep = lastStep.step.merge(rebaseable.step);
 			const inverted = rebaseable.inverted.merge(lastStep.inverted);
-			// Always take the origin of the new step.
-			// We use this in packages/editor/collab-provider/src/document/document-service.ts:commitUnconfirmedSteps
-			// to confirm that the last transaction has been sent. Since we're taking the latest this still works as expected
-			// As we want to wait until all the transactions have been pushed through
+			// Always keep the origin of the earlier step, so a merged entry has the origin of the oldest
+			// transaction it stands for. `prosemirror-history` relies on this to find the unconfirmed items
+			// of a queue entry (`unconfirmedOrigins`), and commitUnconfirmedSteps in
+			// packages/editor/collab-provider/src/document/document-service.ts waits until a given origin
+			// has left the queue.
 			const origin = lastStep.origin;
 
 			if (mergedStep && inverted) {

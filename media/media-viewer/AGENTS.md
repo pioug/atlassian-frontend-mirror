@@ -53,21 +53,34 @@ first, edit, then `kg.py edit <path> --message "<reason>"`.
 
 ## Development notes
 
+- `FileIdentifier.imageLoadMode` selects image loading per gallery item. `'binary'` loads original
+  bytes for uploaded, browser-supported images; omitted or `'rendition'` keeps previews, warmed
+  renditions, and capped renditions. The caller owns product eligibility and rollout gates. Media
+  Viewer must not inspect dataConsumer marks or other product-specific provenance strings. Uploading
+  previews and formats requiring conversion retain their existing paths. Normalize declared MIME
+  types with `getMimeEssence` before binary routing and preloading checks. Generic octet-stream
+  responses use the declared image MIME for browser-support checks. Normalize the selected MIME at
+  the shared unsupported-MIME check for every image source. Guard async completions with the current
+  init run before updating state or reporting errors. Revoke object URLs created by loads discarded
+  on reset or unmount.
+
 - React Compiler is enabled for this package
 - Peer dependencies: `@emotion/react`, `react`, `react-dom`, `react-intl`
 - Export subpaths: `.`, `./classnames`, `./media-viewer-loader`, `./preload`, `./types`,
   `./viewer-options`
 - `./preload` exports `preloadMediaViewer`, called from hover/focus handlers in
   `@atlaskit/media-card` and `@atlaskit/editor-plugin-media` to warm the viewer chunks and the full
-  resolution image ahead of the click. The in-flight request and its `AbortController` are held in
+  resolution rendition ahead of the click. Images requesting `imageLoadMode: 'binary'` with
+  supported or unknown MIME types only preload the chunks. Omitted or `'rendition'` preserves
+  rendition warm-ups. The in-flight request and its `AbortController` are held in
   `src/warmedImages.ts` (at most 2 entries, 30 s each). `ImageViewer` takes the entry and awaits the
   same request instead of issuing its own, so the image downloads once even when the click lands
   mid-download. Once taken, the viewer owns the download and closing it aborts the request. Entries
   nobody takes are aborted on eviction or expiry. Don't rely on the browser HTTP cache for this: the
   warm-up is usually still downloading when the user clicks. Behind the
   `platform_media_viewer_preload_on_hover` experiment. `preloadMediaViewer` is the only exposure
-  point and fires in both arms on hover or focus. `ImageViewer` has no check of its own: warm-ups
-  only exist in treatment. The store is on `globalThis` under
+  point and fires in both arms on hover or focus. `ImageViewer` does not check that experiment:
+  warm-ups only exist in treatment. The store is on `globalThis` under
   `Symbol.for('@atlaskit/media-viewer/warmed-images/v1')`, because a bundler can copy the module
   into the card's bundle and the image viewer chunk separately. Bump the key if `Entry` changes.
   Entries are keyed by file, collection and the `wmv` from `MediaClient.getImageWatermarkVersion`,

@@ -72,7 +72,6 @@ describe('MimeType Icon', () => {
 		render(<MimeTypeIcon mediaType={'image'} mimeType={'image/png'} name={'test.png'} />);
 		// Falls back to MediaTypeIcon size="large" → renders 24px SVG
 		const wrapper = screen.getByRole('img', { name: 'media-type' });
-		// eslint-disable-next-line testing-library/no-node-access
 		const svg = wrapper.querySelector('svg');
 		expect(svg).toHaveAttribute('width', '24');
 	});
@@ -82,7 +81,6 @@ describe('MimeType Icon', () => {
 			<MimeTypeIcon mediaType={'image'} mimeType={'image/png'} name={'test.png'} size="small" />,
 		);
 		const wrapper = screen.getByRole('img', { name: 'media-type' });
-		// eslint-disable-next-line testing-library/no-node-access
 		const svg = wrapper.querySelector('svg');
 		expect(svg).toHaveAttribute('width', '16');
 	});

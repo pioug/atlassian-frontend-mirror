@@ -7,7 +7,6 @@ import taskYield from '../../utils/task-yield';
  * @param arraySize - The amount of timestamps that were drawn in the viewport
  * @returns A Map containing color to pixel count mappings.
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export async function calculateDrawnPixelsRaw(
 	imageData: ImageData,
 	_: number,

@@ -43,14 +43,12 @@ expect.extend({
 });
 
 test('ADF DSL to JSON Schema backwards compatibility for full schema', () => {
-	// eslint-disable-next-line @typescript-eslint/no-var-requires
 	const currentSchema = require('../../../json-schema/v1/full.json');
 	const nextSchema = adfToJSON(adfNode, true);
 	expect(nextSchema).toBeBackwardsCompatibleWith(currentSchema);
 });
 
 test('ADF DSL to JSON Schema backwards compatibility for stage0 schema', () => {
-	// eslint-disable-next-line @typescript-eslint/no-var-requires
 	const currentSchema = require('../../../json-schema/v1/stage-0.json');
 	const nextSchema = adfToJSON(adfNode);
 	expect(nextSchema).toBeBackwardsCompatibleWith(currentSchema);

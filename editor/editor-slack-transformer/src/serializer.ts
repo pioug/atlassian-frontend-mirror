@@ -1,9 +1,5 @@
-import {
-	MarkdownSerializer as PMMarkdownSerializer,
-	MarkdownSerializerState as PMMarkdownSerializerState,
-} from '@atlaskit/editor-prosemirror/markdown';
-import type { NodeSerializerSpec, MarkSerializerSpec } from '@atlaskit/editor-prosemirror/markdown';
-import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
+import { MarkdownSerializerState as PMMarkdownSerializerState } from '@atlaskit/editor-prosemirror/markdown';
+import type { Mark, Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 
 import {
 	collapseTrailingUnwind,
@@ -18,10 +14,39 @@ const FLUSH_CLOSE_TRIM_REGEX = /\s+$/u;
 const TRAILING_WS_REGEX = /[^\S\n]+$/u;
 const NESTED_LIST_TRAILING_WS_REGEX = /\n[ \t]+\n$/u;
 
+export type NodeSerializer = (
+	state: MarkdownSerializerState,
+	node: PMNode,
+	parent: PMNode,
+	index: number,
+) => void;
+export type NodeSerializers = Readonly<Record<string, NodeSerializer>>;
+
+type MarkDelimiter = string | ((state: MarkdownSerializerState, mark: Mark) => string);
+export type MarkSerializer = {
+	readonly close: MarkDelimiter;
+	readonly escape?: boolean;
+	readonly expelEnclosingWhitespace?: boolean;
+	readonly mixable?: boolean;
+	readonly open: MarkDelimiter;
+};
+export type MarkSerializers = Readonly<Record<string, MarkSerializer>>;
+
+/**
+ * prosemirror-markdown marks the state constructor `@internal`, so its public types declare
+ * no parameters. At runtime the constructor takes `(nodes, marks, options)`.
+ */
+type PMStateConstructor = new (
+	nodes: NodeSerializers,
+	marks: MarkSerializers,
+	options: object,
+) => PMMarkdownSerializerState;
+const PMStateWithConstructor: PMStateConstructor = PMMarkdownSerializerState;
+
 /* eslint-disable @typescript-eslint/method-signature-style -- ProseMirror serializer `nodes` map uses method signatures in type + implementation */
-export class MarkdownSerializerState extends PMMarkdownSerializerState {
-	nodes: NodeSerializerSpec;
-	marks: { [mark: string]: MarkSerializerSpec };
+export class MarkdownSerializerState extends PMStateWithConstructor {
+	nodes: NodeSerializers;
+	marks: MarkSerializers;
 
 	/**
 	 * Defines the internal variables used in the markdown serializer
@@ -29,7 +54,7 @@ export class MarkdownSerializerState extends PMMarkdownSerializerState {
 	 */
 	delim: string = '';
 	out: string = '';
-	closed: Node | null = null;
+	closed: PMNode | null = null;
 
 	/**
 	 * Defines the internal atBlank method used in the markdown serializer
@@ -62,8 +87,7 @@ export class MarkdownSerializerState extends PMMarkdownSerializerState {
 		}
 	}
 
-	constructor(nodes: NodeSerializerSpec, marks: { [mark: string]: MarkSerializerSpec }) {
-		// @ts-ignore -next-line
+	constructor(nodes: NodeSerializers, marks: MarkSerializers) {
 		super(nodes, marks, {});
 
 		this.nodes = nodes;
@@ -88,7 +112,15 @@ export class MarkdownSerializerState extends PMMarkdownSerializerState {
 	}
 }
 
-export class MarkdownSerializer extends PMMarkdownSerializer {
+export class MarkdownSerializer {
+	private readonly nodes: NodeSerializers;
+	private readonly marks: MarkSerializers;
+
+	constructor(nodes: NodeSerializers, marks: MarkSerializers) {
+		this.nodes = nodes;
+		this.marks = marks;
+	}
+
 	serialize(content: PMNode): string {
 		const state = new MarkdownSerializerState(this.nodes, this.marks);
 
@@ -332,10 +364,9 @@ export const nodes: {
 	text(state: MarkdownSerializerState, node: PMNode): void {
 		const lines = node.textContent.split('\n');
 
-		for (let i = 0; i < lines.length; i++) {
+		for (const [i, line] of lines.entries()) {
 			state.write();
-			// @ts-expect-error - TS2345: Indexed access may return undefined.
-			state.out += escapeMarkdown(lines[i]);
+			state.out += escapeMarkdown(line);
 
 			if (i !== lines.length - 1) {
 				state.out += '\n';
@@ -508,9 +539,7 @@ export const marks: {
 	};
 	link: {
 		close: string;
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		open: (_state: MarkdownSerializerState, mark: any) => string;
+		open: (_state: MarkdownSerializerState, mark: Mark) => string;
 	};
 	strike: {
 		close: string;
@@ -559,9 +588,7 @@ export const marks: {
 		expelEnclosingWhitespace: true,
 	},
 	link: {
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		open(_state: MarkdownSerializerState, mark: any): string {
+		open(_state: MarkdownSerializerState, mark: Mark): string {
 			return '<' + mark.attrs.href + '|';
 		},
 		close: '>',

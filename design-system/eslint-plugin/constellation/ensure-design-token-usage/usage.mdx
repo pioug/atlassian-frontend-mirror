@@ -7,28 +7,24 @@ strongly recommended to further align our experiences and make future changes ea
 
 ## Examples
 
-Using anything other than design tokens such as hardcoded values or legacy theme colors will be
-considered violations.
+Hardcoded values for the configured token domains are reported. The spacing examples use
+`domains: ['spacing']`.
 
 ### Incorrect
 
 ```js
-import { e100 } from '@atlaskit/theme/elevation';
-import { B100 } from '@atlaskit/theme/colors';
+import { css } from '@compiled/react';
 
 css({ color: 'red' });
               ^^^
 css({ boxShadow: '0px 1px 1px #161A1D32' });
                               ^^^^^^^^^
-css`${e100};`;
-      ^^^^
-css({ color: B100 });
-             ^^^^
 ```
 
 ### Correct
 
 ```js
+import { css } from '@compiled/react';
 import { token } from '@atlaskit/tokens';
 
 css({ color: token('color.text.danger') });
@@ -39,15 +35,18 @@ css({ boxShadow: token('elevation.shadow.card') });
 ### Incorrect
 
 ```js
+import { css } from '@compiled/react';
+
 css({ padding: '16px' });
                 ^^^
-css({ margin: gridSize() });
-              ^^^^^^^^^^
+css({ margin: '8px' });
+              ^^^^^
 ```
 
 ### Correct
 
 ```js
+import { css } from '@compiled/react';
 import { token } from '@atlaskit/tokens';
 
 css({ padding: token('space.100') });

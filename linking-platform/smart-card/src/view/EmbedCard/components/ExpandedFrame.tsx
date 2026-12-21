@@ -5,7 +5,6 @@
 
 import { type MouseEvent, useRef } from 'react';
 
-// eslint-disable-next-line no-unused-vars
 import { cssMap, jsx } from '@compiled/react';
 
 import { cssMap as cssMapFromADS } from '@atlaskit/css';

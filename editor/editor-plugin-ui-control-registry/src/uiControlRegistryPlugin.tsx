@@ -1,6 +1,5 @@
+import type { UiControlRegistryPlugin } from '@atlaskit/editor-common/preset/ui-control-registry-plugin/types';
 import { createRegistry } from '@atlaskit/editor-ui-control-model/create-registry';
-
-import type { UiControlRegistryPlugin } from './uiControlRegistryPluginType';
 
 export const uiControlRegistryPlugin: UiControlRegistryPlugin = () => {
 	const registry = createRegistry();

@@ -1,4 +1,3 @@
-// eslint-disable-line no-console
 /**
  * @jsxRuntime classic
  * @jsx jsx
@@ -80,7 +79,6 @@ interface State {
 	error: string;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 class Example extends React.Component<{}, State> {
 	state: State = {
 		disableOverlay: false,

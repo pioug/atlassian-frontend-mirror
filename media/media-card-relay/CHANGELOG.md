@@ -1,5 +1,13 @@
 # @atlaskit/media-card-relay
 
+## 1.1.4
+
+### Patch Changes
+
+- [`6c55ce030f259`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6c55ce030f259) -
+  Remove unused lint disable directives.
+- Updated dependencies
+
 ## 1.1.3
 
 ### Patch Changes

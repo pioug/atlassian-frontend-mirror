@@ -154,10 +154,7 @@ describe('EmbedModal', () => {
 		// The top-layer modal sets it on the surface inside the `<dialog>`, and resolves a
 		// percentage against the legacy positioner width.
 		const isTopLayer = fg('platform-dst-top-layer');
-		const surface = isTopLayer
-			? // eslint-disable-next-line testing-library/no-node-access -- The surface has no role or test ID.
-				modal.querySelector('[style*="--modal-dialog-width"]')
-			: modal;
+		const surface = isTopLayer ? modal.querySelector('[style*="--modal-dialog-width"]') : modal;
 		const expectedSize =
 			isTopLayer && size.endsWith('%') ? `calc(${parseFloat(size)} * (100vw - 120px) / 100)` : size;
 		expect(surface?.getAttribute('style')).toContain(`--modal-dialog-width: ${expectedSize};`);

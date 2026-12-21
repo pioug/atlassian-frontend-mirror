@@ -1,6 +1,5 @@
 import { DISK_KEY, MEMORY_KEY, NETWORK_KEY, cacheableTypes } from './utils';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function calculateTransferType(
 	name: string,
 	type: string,

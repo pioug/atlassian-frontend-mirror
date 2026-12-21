@@ -20,7 +20,7 @@ export const placeholder: NodeSpec = placeholderFactory({
 			tag: 'span[data-placeholder]',
 			getAttrs: (dom) => ({
 				text:
-					// eslint-disable-next-line @atlaskit/editor/no-as-casting, @typescript-eslint/no-non-null-assertion
+					// eslint-disable-next-line @atlaskit/editor/no-as-casting
 					(dom as HTMLElement).getAttribute('data-placeholder') ||
 					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -45,7 +45,7 @@ export const placeholderWithLocalId: NodeSpec = placeholderFactory({
 			tag: 'span[data-placeholder]',
 			getAttrs: (dom) => ({
 				text:
-					// eslint-disable-next-line @atlaskit/editor/no-as-casting, @typescript-eslint/no-non-null-assertion
+					// eslint-disable-next-line @atlaskit/editor/no-as-casting
 					(dom as HTMLElement).getAttribute('data-placeholder') ||
 					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion

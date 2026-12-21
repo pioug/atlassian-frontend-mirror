@@ -16,6 +16,7 @@ export interface CalculatePositionParams {
 	offset: number[];
 	placement: [string, string];
 	popup?: HTMLElement;
+	positioningParent?: HTMLElement | null;
 	rect?: DOMRect;
 	scrollableElement?: HTMLElement | false;
 	stick?: boolean;
@@ -402,6 +403,7 @@ const calculateVerticalStickTop = ({
 
 const calculateVerticalPlacement = ({
 	placement,
+	preserveFractionalTop,
 	targetTop,
 	targetHeight,
 
@@ -423,6 +425,7 @@ const calculateVerticalPlacement = ({
 	popupOffsetParentHeight: number;
 	popupOffsetParentScrollTop: number;
 	popupOffsetParentTop: number;
+	preserveFractionalTop: boolean;
 
 	targetHeight: number;
 	targetTop: number;
@@ -447,16 +450,16 @@ const calculateVerticalPlacement = ({
 				(isPopupParentBody ? 0 : popupOffsetParentScrollTop),
 		);
 	} else {
-		const top = Math.ceil(
+		const top =
 			targetTop -
-				popupOffsetParentTop +
-				targetHeight +
-				(isPopupParentBody ? 0 : popupOffsetParentScrollTop) -
-				borderBottomWidth +
-				// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
-				offset[1],
-		);
-		position.top = top;
+			popupOffsetParentTop +
+			targetHeight +
+			(isPopupParentBody ? 0 : popupOffsetParentScrollTop) -
+			borderBottomWidth +
+			// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
+			offset[1];
+		// Rounding before subtracting the scroll anchor makes its offset jitter on high-DPI displays.
+		position.top = preserveFractionalTop ? top : Math.ceil(top);
 	}
 
 	return position;
@@ -471,6 +474,7 @@ export function calculatePosition({
 	placement,
 	target,
 	popup,
+	positioningParent,
 	offset,
 	stick,
 	allowOutOfBounds = false,
@@ -481,7 +485,8 @@ export function calculatePosition({
 }: CalculatePositionParams): Position {
 	let position: Position = {};
 
-	if (!target || !popup || !popup.offsetParent || !isHTMLElementNode(popup.offsetParent)) {
+	const popupOffsetParent = positioningParent ?? popup?.offsetParent;
+	if (!target || !popup || !popupOffsetParent || !isHTMLElementNode(popupOffsetParent)) {
 		return position;
 	}
 
@@ -491,7 +496,6 @@ export function calculatePosition({
 		target = target.parentElement!;
 	}
 
-	const popupOffsetParent = popup.offsetParent;
 	const offsetParentStyle = popupOffsetParent.style;
 	let borderBottomWidth = 0;
 	if (offsetParentStyle && offsetParentStyle.borderBottomWidth) {
@@ -523,6 +527,7 @@ export function calculatePosition({
 
 	const verticalPosition = calculateVerticalPlacement({
 		placement: verticalPlacement,
+		preserveFractionalTop: Boolean(positioningParent),
 		targetTop,
 		isPopupParentBody,
 		popupOffsetParentHeight: popupOffsetParentHeight - (isPopupParentBody ? 0 : scrollbarHeight),
@@ -573,7 +578,7 @@ export function calculatePosition({
 		popupOffsetParentLeft,
 		popupOffsetParentRight: popupOffsetParentRight - (isPopupParentBody ? 0 : scrollbarWidth),
 		popupOffsetParentScrollLeft: popupOffsetParent.scrollLeft || 0,
-		popupOffsetParentClientWidth: popup.offsetParent.clientWidth,
+		popupOffsetParentClientWidth: popupOffsetParent.clientWidth,
 		popupClientWidth: popup.clientWidth || 0,
 		offset,
 		allowOutOfBounds,

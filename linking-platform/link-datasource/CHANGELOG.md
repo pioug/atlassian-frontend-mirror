@@ -1,5 +1,24 @@
 # @atlaskit/link-datasource
 
+## 8.6.0
+
+### Minor Changes
+
+- [`4f54da81ec3ee`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4f54da81ec3ee) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 8.5.4
+
+### Patch Changes
+
+- [`b36ba3bb8d33c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b36ba3bb8d33c) -
+  Remove unused lint disable directives.
+- Updated dependencies
+
 ## 8.5.3
 
 ### Patch Changes

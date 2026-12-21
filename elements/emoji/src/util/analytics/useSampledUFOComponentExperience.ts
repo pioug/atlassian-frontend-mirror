@@ -30,7 +30,6 @@ export const useSampledUFOComponentExperience = (
 			withSampling(experience).abort();
 		};
 		// we want this cleanup to only happen on unmount so this is a legit use of empty array
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	useConstructor(() => {

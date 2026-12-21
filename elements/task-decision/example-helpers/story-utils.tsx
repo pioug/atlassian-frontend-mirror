@@ -34,12 +34,10 @@ export const Item = ({ children }: React.PropsWithChildren<unknown>): JSX.Elemen
 );
 
 export const dumpRef = (ref: HTMLElement | null): void => {
-	// eslint-disable-next-line no-console
 	console.log('Content HTML', ref && ref.outerHTML);
 };
 
 export const action = (action: string) => (): void => {
-	// eslint-disable-next-line no-console
 	console.log({ action });
 };
 

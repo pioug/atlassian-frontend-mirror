@@ -1,7 +1,22 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import Radio from '@atlaskit/radio/radio';
 
-export default (): React.JSX.Element => (
-	<Radio value="option1" label="Option 1" name="choices" onChange={() => console.log('Changed!')} />
-);
+const OPTION_VALUE = 'option1';
+
+export default function RadioExample(): React.JSX.Element {
+	const [selectedValue, setSelectedValue] = useState('');
+
+	return (
+		<>
+			<Radio
+				isChecked={selectedValue === OPTION_VALUE}
+				label="Option 1"
+				name="choices"
+				onChange={(event) => setSelectedValue(event.currentTarget.value)}
+				value={OPTION_VALUE}
+			/>
+			<div role="status">{selectedValue && `Selected value: ${selectedValue}`}</div>
+		</>
+	);
+}

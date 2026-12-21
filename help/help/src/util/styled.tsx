@@ -24,7 +24,6 @@ const dividerLineStyles = css({
 });
 
 export const DividerLine = ({ style }: { style?: React.CSSProperties }): JSX.Element => (
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 	<div css={dividerLineStyles} style={style} />
 );
 

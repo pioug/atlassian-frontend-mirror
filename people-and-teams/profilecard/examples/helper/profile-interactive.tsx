@@ -286,7 +286,6 @@ export default class ProfilecardInteractive extends Component<Props, State> {
 			? 'Sed do eiusmod tempor incididunt ut labore'
 			: this.state.meta;
 
-		/* eslint-disable max-len */
 		return (
 			<Box>
 				<ProfileCardWrapper>

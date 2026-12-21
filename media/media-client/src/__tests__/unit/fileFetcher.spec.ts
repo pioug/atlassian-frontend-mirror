@@ -2410,18 +2410,14 @@ describe('FileFetcher', () => {
 
 			// Verify that the artifact was removed from file state
 			const updatedFileState = fileFetcher['store'].getState().files[fileId];
-			// @ts-expect-error - TS18048 - 'updatedFileState' is possibly 'undefined'.
-			expect(updatedFileState.status).toBe('processed');
-			// @ts-expect-error - TS18048 - 'updatedFileState' is possibly 'undefined'.
-			if (updatedFileState.status === 'processed') {
-				// @ts-expect-error - TS18048 TS2339 - TS18048: 'updatedFileState' is possibly 'undefined'.; TS2339: Property 'artifacts' does not exist on type 'FileState'.
+			expect(updatedFileState?.status).toBe('processed');
+			if (updatedFileState?.status === 'processed') {
 				expect(updatedFileState.artifacts).toEqual({
 					'video.mp4': {
 						url: 'https://test-url.com/video',
 						processingStatus: 'succeeded',
 					},
 				});
-				// @ts-expect-error - TS18048 TS2339 - TS18048: 'updatedFileState' is possibly 'undefined'.; TS2339: Property 'artifacts' does not exist on type 'FileState'.
 				expect(updatedFileState.artifacts['ugc_caption_en']).toBeUndefined();
 			}
 		});

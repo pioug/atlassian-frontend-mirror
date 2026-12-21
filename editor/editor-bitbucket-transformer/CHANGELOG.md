@@ -1,5 +1,12 @@
 # @atlaskit/editor-bitbucket-transformer
 
+## 10.2.6
+
+### Patch Changes
+
+- [`a75fca739d298`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a75fca739d298) -
+  Replace `any`, `@ts-ignore` and `@ts-expect-error` with correct types. No behaviour change.
+
 ## 10.2.5
 
 ### Patch Changes

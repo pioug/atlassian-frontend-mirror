@@ -20,7 +20,6 @@ export const AutomationModalBody = ({
 	useEffect(() => {
 		void triggerFetch();
 		// Want to ensure that triggerFetch is only called once when the component is mounted.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	if (!initialised) {

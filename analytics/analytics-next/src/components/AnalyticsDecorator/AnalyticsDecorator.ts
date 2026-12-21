@@ -1,8 +1,5 @@
 import React, { Component } from 'react';
 
-// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
-import type PropTypes from 'prop-types';
-
 import index, { type Matcher } from '../matchEvent';
 import { ContextTypes } from './ContextTypes';
 
@@ -23,26 +20,16 @@ type AnalyticsDecoratorContext = {
 	onAnalyticsEvent?: (name: string, data: AnalyticsData, isPrivate: boolean) => void;
 };
 
-// eslint-disable-next-line @repo/internal/react/no-class-components
 export class AnalyticsDecorator extends Component<AnalyticsDecoratorProps> {
 	static defaultProps = {
 		match: '*',
 		matchPrivate: false,
 	};
 
-	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
-	static contextTypes: {
-		getParentAnalyticsData: PropTypes.Requireable<(...args: any[]) => any>;
-		onAnalyticsEvent: PropTypes.Requireable<(...args: any[]) => any>;
-	} = ContextTypes;
+	static contextTypes: typeof ContextTypes = ContextTypes;
 
-	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
-	static childContextTypes: {
-		getParentAnalyticsData: PropTypes.Requireable<(...args: any[]) => any>;
-		onAnalyticsEvent: PropTypes.Requireable<(...args: any[]) => any>;
-	} = ContextTypes;
+	static childContextTypes: typeof ContextTypes = ContextTypes;
 
-	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	getChildContext(): AnalyticsDecoratorContext {
 		return {
 			onAnalyticsEvent: this.onAnalyticsEvent,

@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/design-system/ensure-design-token-usage */
-
 import { unzip, type ZipInfo, HTTPRangeReader, type Reader } from 'unzipit';
 
 import { isErrorFileState } from '@atlaskit/media-client';

@@ -117,7 +117,6 @@ export const store: Store<JqlAutocompleteStoreModel, Actions> = createStore<
  * initial autocomplete data can be shared across all JQL editor instances but this can be useful for storybook testing
  * if you want to mock different responses for each story.
  */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export const JQLAutocompleteContainer: ContainerComponent<{}> = createContainer<
 	JqlAutocompleteStoreModel,
 	Actions

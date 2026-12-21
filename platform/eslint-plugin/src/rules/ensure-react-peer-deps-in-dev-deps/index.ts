@@ -3,7 +3,6 @@
 // they are ignored to avoid duplicate dependency entries. The expected devDependency range
 // is `root:*` for `*`; otherwise it is the highest segment from the peer dependency's
 // `||` range, converted to `root:*` when root protocol enforcement would require it.
-// eslint-disable-next-line import/no-extraneous-dependencies
 import type { Rule } from 'eslint';
 import semver from 'semver';
 
@@ -59,7 +58,6 @@ const getExpectedDevDependencyVersion = (
 			);
 
 const loadRootPackageJson = (): PackageJson => {
-	// eslint-disable-next-line import/no-dynamic-require, global-require
 	return require(`${process.cwd()}/package.json`);
 };
 

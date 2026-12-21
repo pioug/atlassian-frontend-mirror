@@ -1,6 +1,5 @@
 import fetchMock from 'fetch-mock/cjs/client';
 
-// oxlint-disable-next-line eslint/no-redeclare
 import type { DefaultValue, UserType, OptionIdentifier } from '@atlaskit/user-picker/types';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';

@@ -4,9 +4,7 @@ const internalFunctions: string[] = [
 ];
 describe('prosemirror-markdown', () => {
 	it('should export the same public functions', () => {
-		// eslint-disable-next-line @typescript-eslint/no-var-requires
 		const original = require('prosemirror-markdown');
-		// eslint-disable-next-line @typescript-eslint/no-var-requires
 		const wrapper = require('../markdown');
 
 		const originalPublicFunctions = Object.keys(original)

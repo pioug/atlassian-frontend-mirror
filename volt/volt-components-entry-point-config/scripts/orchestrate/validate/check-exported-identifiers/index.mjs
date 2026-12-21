@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-/* eslint-disable import/no-extraneous-dependencies, no-bitwise, no-console, no-continue, prefer-destructuring, prefer-template -- This command-line validator uses the package's TypeScript dev toolchain, compiler bit flags, stderr diagnostics, and parsing-oriented control flow. */
+/* eslint-disable no-bitwise, no-console, no-continue, prefer-destructuring, prefer-template -- This command-line validator uses the package's TypeScript dev toolchain, compiler bit flags, stderr diagnostics, and parsing-oriented control flow. */
 
 import { execFile as execFileCallback } from 'node:child_process';
 import { readFile } from 'node:fs/promises';

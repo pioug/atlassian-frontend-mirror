@@ -1,7 +1,6 @@
 import type { ViewportEntryData } from '../../../types';
 import type { PercentileCalcResult, PercentileCalcResultWithSpeedIndex } from '../types';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function calculatePercentilesWithDebugInfo(
 	timePixelCounts: Map<DOMHighResTimeStamp, number>,
 	elementMap: ReadonlyMap<DOMHighResTimeStamp, ViewportEntryData[]>,

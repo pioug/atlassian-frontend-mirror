@@ -6283,9 +6283,7 @@ const editorContentStyles = cssMapScoped({
 
 			'&[data-embed-display-as-block] .embedCardView-content-wrap.ak-editor-selected-node .loader-wrapper > div':
 				{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 					...boxShadowSelectionStyles,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/design-system/no-invalid-css-map
 					...hideNativeBrowserTextSelectionStyles,
 					borderRadius: token('radius.large', '8px'),
 				},

@@ -147,7 +147,7 @@ const timeRangeWrapperStyles = css({
 
 // a11y override default theme colors from '@atlaskit/range' to have better contrast with panel color
 const timeRangeColorStyles = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'input[type="range"]::-webkit-slider-thumb': {
 		'--webkit-appearance': 'none',
 		appearance: 'none',
@@ -157,21 +157,21 @@ const timeRangeColorStyles = css({
 		// eslint-disable-next-line @atlaskit/design-system/use-tokens-space
 		marginTop: '-5px', // smaller thumb requires adjustment for margin
 	},
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'input[type="range"]::-webkit-slider-runnable-track': {
 		'--webkit-appearance': 'none', // Override default look
 		'--track-bg': '#596773',
 		'--track-fg': '#9FADBC',
 	},
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'input[type="range"]::-moz-range-progress': {
 		backgroundColor: '#9FADBC',
 	},
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'input[type="range"]::-moz-range-track': {
 		backgroundColor: '#596773',
 	},
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'input[type="range"]::-moz-range-thumb': {
 		background: '#9FADBC',
 		width: '14px',
@@ -199,7 +199,7 @@ const insetViewerVolumeRangeWrapperStyles = css({
 // thumb when both follow the theme. The inset fullscreen footer's thumb is a fixed colour, so the dot
 // gets the same one.
 const insetFullscreenVolumeRangeWrapperStyles = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'div::after': {
 		backgroundColor: '#9FADBC',
 	},

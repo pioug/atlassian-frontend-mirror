@@ -6,6 +6,8 @@ export interface FileIdentifier {
 	readonly mediaItemType: 'file';
 	readonly id: string;
 	readonly occurrenceKey?: string;
+	/** Image loading preference for this item; omitted uses the existing preview/rendition path. */
+	readonly imageLoadMode?: 'rendition' | 'binary';
 	readonly collectionName?: string; // files can exist outside of a collection
 }
 

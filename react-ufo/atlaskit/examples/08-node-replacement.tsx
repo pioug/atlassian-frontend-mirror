@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/design-system/no-html-button */
 /**
  * @jsxRuntime classic
  * @jsx jsx
@@ -13,9 +12,7 @@ import UFOSegment from '@atlaskit/react-ufo/ufo-segment';
 
 function hyphenate(property: string): string {
 	// Ignored via go/ees005
-	// eslint-disable-next-line require-unicode-regexp
 	// Ignored via go/ees005
-	// eslint-disable-next-line require-unicode-regexp
 	return property.replace(/[A-Z]/g, (match) => `-${match.toLowerCase()}`).replace(/^ms/, '-ms');
 }
 

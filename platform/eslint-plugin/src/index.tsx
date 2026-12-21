@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join, normalize } from 'node:path';
 
-// eslint-disable-next-line import/no-extraneous-dependencies
 import compiledPlugin from '@compiled/eslint-plugin';
 import type { ESLint, Linter, Rule } from 'eslint';
 
@@ -82,7 +81,6 @@ try {
 const packageJson: {
 	name: string;
 	version: string;
-	// eslint-disable-next-line import/no-extraneous-dependencies
 } = require('@atlaskit/eslint-plugin-platform/package.json');
 
 const rules: {

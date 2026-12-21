@@ -38,6 +38,21 @@ export const isAgentStepWithInvocation = (
 	typeof step.invocationId === 'string' &&
 	step.invocationId.trim() !== '';
 
+/**
+ * A step that names a backend agent invocation. Backend edits always carry `invocationId` and the
+ * requester's `userId`, but not every backend path also sends `agentType`, so ownership does not
+ * depend on it.
+ */
+export const isStepWithInvocation = (
+	step: unknown,
+): step is { invocationId: string; userId?: unknown } => {
+	if (typeof step !== 'object' || step === null) {
+		return false;
+	}
+	const { invocationId } = step as { invocationId?: unknown };
+	return typeof invocationId === 'string' && invocationId.trim() !== '';
+};
+
 const asString = (value: unknown): string | undefined =>
 	typeof value === 'string' ? value : undefined;
 
@@ -55,6 +70,14 @@ export const isStepFromAgentEdit = (step: unknown, requester: AgentEditRequester
 	);
 };
 
+export const getLocalCollabUserId = (view: EditorView): string | undefined => {
+	const collabPluginState = pluginKey.getState(view.state);
+	const localSessionId = collabPluginState?.sessionId;
+	return localSessionId
+		? collabPluginState?.activeParticipants?.get(localSessionId)?.userId
+		: undefined;
+};
+
 export const getAgentEditRequester = (
 	json: unknown[],
 	view: EditorView,
@@ -65,11 +88,7 @@ export const getAgentEditRequester = (
 	}
 
 	const actorUserId = asString(agentStep.userId);
-	const collabPluginState = pluginKey.getState(view.state);
-	const localSessionId = collabPluginState?.sessionId;
-	const localUserId = localSessionId
-		? collabPluginState?.activeParticipants?.get(localSessionId)?.userId
-		: undefined;
+	const localUserId = getLocalCollabUserId(view);
 
 	return {
 		agentId: asString(agentStep.agentId),

@@ -52,6 +52,12 @@ export type DiffDecorationSpec = BaseDecorationSpec<typeof DecorationFamily.diff
 	 */
 	isInserted?: boolean;
 	leftAnchorId?: string;
+	/**
+	 * The decorations grouped into this navigation stop. Set by `getScrollableDecorations` on
+	 * multi-decoration stops only; never on decorations in the plugin's `DecorationSet`. In-memory
+	 * only: do not serialise or persist.
+	 */
+	members?: Decoration[];
 	nodeName?: string;
 	/**
 	 * The decoration to scroll to, when it is not the one carrying this spec: the member of a merged

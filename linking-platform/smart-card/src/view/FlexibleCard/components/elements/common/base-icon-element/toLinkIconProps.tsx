@@ -1,6 +1,3 @@
-/* eslint-disable @compiled/shorthand-property-sorting */
-/* eslint-disable @atlaskit/design-system/use-tokens-typography */
-/* eslint-disable @atlaskit/ui-styling-standard/no-nested-selectors */
 /**
  * @jsxRuntime classic
  * @jsx jsx

@@ -8,7 +8,6 @@ import { css, jsx } from '@compiled/react';
 
 import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
 import SlideIn from '@atlaskit/motion/slide-in';
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
 import { token } from '@atlaskit/tokens';
 
@@ -27,9 +26,7 @@ type Props = {
 
 const marshalLayoutStyles = css({
 	position: 'fixed',
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 	right: surveyOffset,
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 	bottom: surveyOffset,
 });
 
@@ -50,7 +47,6 @@ export default function SurveyMarshal(props: Props): React.JSX.Element {
 							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- motion keyframes
 							className={motionProps.className}
 							css={[marshalLayoutStyles, marshalMotionLayerStyles]}
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- motion animation styles
 							style={motionProps.style}
 						>
 							{children()}

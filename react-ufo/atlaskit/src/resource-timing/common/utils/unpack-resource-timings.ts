@@ -15,7 +15,6 @@ function decodeTransferType(transferType: unknown): unknown {
 		: transferType;
 }
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function unpackResourceTimings(
 	resourceTimings: CompactResourceTimings | LegacyResourceTimingEntry[] | undefined,
 ): LegacyResourceTimingEntry[] {

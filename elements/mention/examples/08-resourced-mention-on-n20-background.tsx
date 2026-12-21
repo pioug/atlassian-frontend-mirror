@@ -6,7 +6,6 @@ import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
 import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
 import { token } from '@atlaskit/tokens';
 // These imports are not included in the manifest file to avoid circular package dependencies blocking our Typescript and bundling tooling
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { mentionResourceProviderWithResolver } from '@atlaskit/util-data-test/mention-story-data';
 
 import { onMentionEvent } from '../example-helpers/on-mention-event';

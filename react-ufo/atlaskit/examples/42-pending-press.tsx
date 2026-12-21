@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/design-system/no-html-button */
 import React, { useContext, useEffect, useRef, useState } from 'react';
 
 import { bind } from 'bind-event-listener';

@@ -22,7 +22,6 @@ export const searchManuallyTriggeredRules = async (
 
 	return response.data.reduce(
 		(acc: ManualRulesById, { id, name, ruleScope, userInputs }) => ({
-			// eslint-disable-next-line
 			...acc,
 			[id]: {
 				id,

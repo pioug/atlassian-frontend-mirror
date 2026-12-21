@@ -3,6 +3,7 @@ import { Decoration, type DecorationSet } from '@atlaskit/editor-prosemirror/vie
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { isDiffDecoration, isDiffDecorationSpec } from './decorations/decorationKeys';
+import { isTaggableBlockNodeName } from './utils/taggableBlockNodes';
 
 /**
  * True if `fragment` contains at least one inline node (text, hardBreak, emoji, mention, etc.).
@@ -69,6 +70,17 @@ function contributorOf(decoration: Decoration): string {
 }
 
 /**
+ * An attributed block of a node type that cannot host a contributor tag (see
+ * `isTaggableBlockNodeName`). Mirrors the skip in `extractContributorTags`.
+ */
+const cannotHostTag = (decoration: Decoration): boolean =>
+	isDiffDecoration(decoration) &&
+	!!decoration.spec.attributionKey &&
+	decoration.spec.decorationType === 'block' &&
+	decoration.spec.nodeName !== undefined &&
+	!isTaggableBlockNodeName(decoration.spec.nodeName);
+
+/**
  * Collapses decorations that represent one continuous customer-facing edit.
  *
  * Decorations are kept separate in the DecorationSet so each one can retain its own visual
@@ -84,8 +96,13 @@ function groupTouchingDecorations(
 	isInlineDecoration: (decoration: Decoration) => boolean,
 	doc?: PMNode,
 ): Decoration[] {
+	const consolidateTagHosting = isExperimentEnabled(
+		'platform_editor_consolidate_tag_hosting_algorithm',
+	);
+
 	if (decorations.length < 2) {
-		return decorations;
+		// A stop with no tag host is dropped, so every stop carries exactly one tag per contributor.
+		return consolidateTagHosting ? decorations.filter((dec) => !cannotHostTag(dec)) : decorations;
 	}
 
 	type Group = { contributor: string; decorations: Decoration[]; from: number; to: number };
@@ -141,14 +158,32 @@ function groupTouchingDecorations(
 		return host === undefined;
 	});
 
+	// One tag per stop: an attributed stop needs at least one decoration that can actually host a tag.
+	// Checking `every(cannotHostTag)` is not enough — a folded, unattributed deleted-content widget
+	// makes it false, leaving a stop whose only attributed block is untaggable and so shows no tag.
+	// The decorations still paint; they are just not navigable or counted.
+	const canHostTag = (decoration: Decoration): boolean =>
+		isDiffDecoration(decoration) &&
+		Boolean(decoration.spec.attributionKey) &&
+		!cannotHostTag(decoration);
+	const navigableStops = consolidateTagHosting
+		? stops.filter((stop) => stop.contributor === '' || stop.decorations.some(canHostTag))
+		: stops;
+
 	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
-	return stops.map(({ decorations: group, from, to }) => {
+	return navigableStops.map(({ decorations: group, from, to }) => {
 		const representative =
 			group.find(isInlineDecoration) ??
 			group.find((decoration) => decoration.from !== decoration.to) ??
 			group[0];
 
 		if (!representative) {
+			return representative;
+		}
+
+		// A single-decoration stop is returned as is: copying a widget via `Decoration.node` loses
+		// `type.toDOM`, which `scrollToDiff` needs. `extractContributorTags` reads it as `[stop]`.
+		if (consolidateTagHosting && group.length === 1) {
 			return representative;
 		}
 
@@ -172,14 +207,32 @@ function groupTouchingDecorations(
 			);
 		}
 
-		if (!scrollTarget && representative.from === from && representative.to === to) {
+		// Widgets sharing a position and side leave no lower-side widget to find above. A copied
+		// `Decoration.node` carries no `type.toDOM`, so scroll to the representative widget itself.
+		if (
+			consolidateTagHosting &&
+			!scrollTarget &&
+			isDiffDecoration(representative) &&
+			representative.spec.decorationType === 'widget'
+		) {
+			scrollTarget = representative;
+		}
+
+		if (
+			!consolidateTagHosting &&
+			!scrollTarget &&
+			representative.from === from &&
+			representative.to === to
+		) {
 			return representative;
 		}
 
 		// This decoration is only used for navigation and active-range calculation. The actual
 		// visual decorations remain in the DecorationSet with their original ranges and styles —
-		// including their spec, hence a copy to add `scrollTarget` for `scrollToDiff` to read.
-		const spec = { ...representative.spec, scrollTarget };
+		// including their spec, hence a copy adding `scrollTarget` (for `scrollToDiff`) and `members`.
+		const spec = consolidateTagHosting
+			? { ...representative.spec, scrollTarget, members: group }
+			: { ...representative.spec, scrollTarget };
 		return isInlineDecoration(representative)
 			? Decoration.inline(from, to, {}, spec)
 			: Decoration.node(from, to, {}, spec);

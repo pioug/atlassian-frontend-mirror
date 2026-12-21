@@ -1,5 +1,13 @@
 # @atlaskit/ads-ai-tooling-content
 
+## 0.1.2
+
+### Patch Changes
+
+- [`951fa23080fdd`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/951fa23080fdd) -
+  Fix syntax and missing imports in accessibility, internationalization, and Spotlight migration
+  examples.
+
 ## 0.1.1
 
 ### Patch Changes

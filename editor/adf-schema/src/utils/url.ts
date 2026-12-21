@@ -50,13 +50,8 @@ linkify.add('file:', urlWithoutSpacesValidator);
 linkify.add('notes:', 'http:');
 tlds.push(tlds2Char);
 linkify.tlds(tlds, false);
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { isSafeUrl } from './is-safe-url';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { linkifyMatch } from './linkify-match';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { getLinkMatch } from './get-link-match';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { normalizeUrl } from './normalize-url';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { isRootRelative } from './is-root-relative';

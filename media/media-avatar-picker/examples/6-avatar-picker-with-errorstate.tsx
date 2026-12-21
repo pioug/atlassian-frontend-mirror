@@ -1,5 +1,3 @@
-/* eslint-disable no-console */
-
 import React from 'react';
 
 import { tallImage } from '@atlaskit/media-test-helpers/tallImageURI';

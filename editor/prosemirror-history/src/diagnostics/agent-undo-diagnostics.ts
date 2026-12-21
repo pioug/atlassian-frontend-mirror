@@ -3,11 +3,12 @@ import type {
 	ExternalHistoryRejection,
 	ExternalHistoryReceiveContext,
 	ExternalHistoryOwnershipOutcomeMeta,
+	UnconfirmedRunRejection,
 } from '../external-history-event';
 import type { HistoryState } from '../historyState';
 
 /** Shape changes require a version bump. Build identifies the published package, not a deployment. */
-export const AGENT_UNDO_DIAGNOSTIC_SCHEMA_VERSION = 3;
+export const AGENT_UNDO_DIAGNOSTIC_SCHEMA_VERSION = 6;
 export const AGENT_UNDO_DIAGNOSTIC_MAX_EVENTS = 200;
 export const AGENT_UNDO_DIAGNOSTIC_MAX_ALIASES = 200;
 
@@ -22,6 +23,8 @@ export type AgentUndoDiagnosticStage =
 	| 'invocation-released'
 	| 'redo-blocked'
 	| 'redo-succeeded'
+	/** A rebased receive with no promotable batch still rebuilt the unconfirmed run. One per receive. */
+	| 'unconfirmed-run-rebuilt'
 	| 'undo-blocked'
 	| 'undo-succeeded';
 
@@ -50,7 +53,8 @@ export type AgentUndoDiagnosticContext = {
 	rejectionReason?:
 		| ExternalHistoryRejection['reason']
 		| 'no-promotable-items'
-		| 'history-slice-has-tracked-steps';
+		| 'history-slice-has-tracked-steps'
+		| UnconfirmedRunRejection;
 	route?: 'direct' | 'rebased';
 	transactionIndexes?: readonly number[];
 };
@@ -67,7 +71,7 @@ export type AgentUndoDiagnosticEvent = Omit<AgentUndoDiagnosticContext, 'transac
 export type AgentUndoDiagnosticArtifact = {
 	build: { packageName: string };
 	events: readonly AgentUndoDiagnosticEvent[];
-	schemaVersion: 3;
+	schemaVersion: 6;
 };
 
 export type AgentUndoDiagnostics = {

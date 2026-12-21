@@ -94,7 +94,7 @@ const AIBorderComponent = (): React.JSX.Element => {
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- pointerEvents cannot be set via css prop on a wrapper div without compiled
 			style={{ pointerEvents: 'none' }}
 		>
-			{/* eslint-disable-next-line react/no-danger, @atlaskit/ui-styling-standard/no-global-styles -- @keyframes for CSS custom property animation */}
+			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-global-styles -- @keyframes for CSS custom property animation */}
 			<style dangerouslySetInnerHTML={{ __html: KEYFRAMES_CSS }} />
 			{/* eslint-disable @atlaskit/ui-styling-standard/enforce-style-prop -- gradient and animation not expressible in compiled css */}
 			<div

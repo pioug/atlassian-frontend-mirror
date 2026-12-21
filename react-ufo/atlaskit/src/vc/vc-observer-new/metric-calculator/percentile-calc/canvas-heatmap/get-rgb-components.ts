@@ -6,7 +6,6 @@ import type { RGBColor } from './canvas-pixel';
  * @param number - The input number to be split into RGB components.
  * @returns The RGB color string in the format "rgb(r, g, b)".
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function getRGBComponents(n: number): RGBColor {
 	// Ensure the input is within the valid range for a 24-bit color
 	if (n < 0 || n > 0xffffff) {

@@ -28,6 +28,7 @@ const Component = styled.div<{ width: number }>({
 
 ```tsx
 import styled from 'styled-components';
+import { token } from '@atlaskit/tokens';
 
 const Container = styled.div<{ hasPadding: boolean }>({
 	padding: ({ hasPadding }) => (hasPadding ? token('space.100', '8px') : token('space.0', '0px')),
@@ -70,6 +71,7 @@ it.
 
 ```tsx
 import { css } from '@compiled/react';
+import { token } from '@atlaskit/tokens';
 
 const baseStyles = css({ padding: token('space.0') });
 const hasPaddingStyles = css({ padding: token('space.100') });

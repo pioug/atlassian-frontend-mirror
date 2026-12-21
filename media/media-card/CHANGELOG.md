@@ -1,5 +1,28 @@
 # @atlaskit/media-card
 
+## 82.6.6
+
+### Patch Changes
+
+- [`1fcb48d9435b9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1fcb48d9435b9) -
+  Under platform_ufo_loading_state_tst, the media image loading hold (`img-loading`) is non-visual,
+  so image downloads no longer count towards Total Spinner Time.
+- Updated dependencies
+
+## 82.6.5
+
+### Patch Changes
+
+- Updated dependencies
+
+## 82.6.4
+
+### Patch Changes
+
+- [`6c55ce030f259`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6c55ce030f259) -
+  Remove unused lint disable directives.
+- Updated dependencies
+
 ## 82.6.3
 
 ### Patch Changes

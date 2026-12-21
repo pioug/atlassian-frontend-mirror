@@ -1,5 +1,11 @@
 # @atlaskit/profilecard
 
+## 27.28.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 27.28.2
 
 ### Patch Changes

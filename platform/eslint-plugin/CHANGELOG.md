@@ -1,5 +1,13 @@
 # @atlaskit/eslint-plugin-platform
 
+## 6.3.2
+
+### Patch Changes
+
+- [`b148780908923`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b148780908923) -
+  Remove unused lint disable directives.
+- Updated dependencies
+
 ## 6.3.1
 
 ### Patch Changes

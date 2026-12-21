@@ -36,6 +36,8 @@ const cardPreview = {
 
 const testId = 'media-image';
 
+const TST_GATE = 'platform_ufo_loading_state_tst';
+
 const defaultProps = {
 	mediaType: 'image' as const,
 	wrapperRef,
@@ -51,7 +53,7 @@ describe('ImageRendererV2', () => {
 		jest.clearAllMocks();
 		mockHoldRelease = jest.fn();
 		mockHold = jest.fn().mockReturnValue(mockHoldRelease);
-		(fg as jest.Mock).mockReturnValue(true);
+		(fg as jest.Mock).mockImplementation((name: string) => name !== TST_GATE);
 		(useInteractionContext as jest.Mock).mockReturnValue({
 			hold: mockHold,
 		});
@@ -62,6 +64,17 @@ describe('ImageRendererV2', () => {
 			render(<ImageRenderer {...defaultProps} cardPreview={cardPreview} />);
 
 			expect(mockHold).toHaveBeenCalledWith('img-loading', { isVisualHold: true, type: 'network' });
+		});
+
+		it('should create a non-visual img-loading hold when platform_ufo_loading_state_tst is on', () => {
+			(fg as jest.Mock).mockReturnValue(true);
+
+			render(<ImageRenderer {...defaultProps} cardPreview={cardPreview} />);
+
+			expect(mockHold).toHaveBeenCalledWith('img-loading', {
+				isVisualHold: false,
+				type: 'network',
+			});
 		});
 
 		it('should NOT create img-loading hold when cardPreview is undefined', () => {

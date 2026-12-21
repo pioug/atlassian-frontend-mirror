@@ -7,7 +7,6 @@ import { css, jsx } from '@compiled/react';
 import MenuButtonItem from '@atlaskit/menu/button-item';
 import type { ButtonItemProps } from '@atlaskit/menu/types';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-// eslint-disable-next-line @atlaskit/design-system/no-deprecated-imports
 import { ButtonItem } from '@atlaskit/side-navigation/button-item';
 import { token } from '@atlaskit/tokens';
 

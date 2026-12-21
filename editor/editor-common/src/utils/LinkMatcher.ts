@@ -3,7 +3,6 @@ import { linkify } from '@atlaskit/adf-schema/url';
 
 import { DONTLINKIFY_REGEXP } from './hyperlink';
 
-/* eslint-enable require-unicode-regexp */
 /**
  * Instance of class LinkMatcher are used in autoformatting in place of Regex.
  * Hence it has been made similar to regex with an exec method.

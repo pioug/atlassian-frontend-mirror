@@ -1,5 +1,31 @@
 # @atlaskit/editor-plugin-collab-edit
 
+## 41.1.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 41.1.0
+
+### Minor Changes
+
+- [`2dcaeba1905f6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2dcaeba1905f6) -
+  Adds a runtime dependency on `@atlaskit/prosemirror-history` for its external history meta key and
+  types. Behind `platform_editor_agent_be_review_undo_exp`, a native collaboration receive now tells
+  `@atlaskit/prosemirror-history` which steps are a backend agent batch this tab requested, so each
+  batch becomes its own undo event instead of a plain local change. It also passes the origin of
+  each unconfirmed step, so history can frame the run of local changes the receive rebased even
+  though collab merged the queue. Typing no longer merges with the batch on undo. When a batch is
+  left out of history, the producer records why in the agent undo diagnostics: not registered yet,
+  local user id not known yet, and the other rejection reasons. It also puts each invocation
+  registration on that timeline. A receive that arrives before the tab knows its own user id is
+  classified too. With the experiment off, nothing changes.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 41.0.1
 
 ### Patch Changes

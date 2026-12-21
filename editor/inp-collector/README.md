@@ -103,6 +103,13 @@ The list is used only by a change that ends the session, and a value given for t
 An interaction belongs to the session its press started in, so the press that changed a session key
 is not counted in the session it opened.
 
+The latest press of a session is not counted in it when the session is ended, by a session key or
+by `stop`, before Event Timing has measured that press. Such a press is still going on: the click
+that starts a navigation is measured once the next page has painted. Without a latency it would
+read as faster than 16 ms. A press that really was that fast is never measured, so it is left out
+as well when it is the latest one. A press measured before the session ended stays, with its
+latency.
+
 ## Snapshots
 
 `emit` receives a session-to-date snapshot:

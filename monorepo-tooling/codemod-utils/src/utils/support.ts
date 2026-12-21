@@ -277,7 +277,7 @@ const debug =
 		}
 
 		source.findJSXElements(defaultSpecifier).forEach((element) => {
-			console.log(element); //eslint-disable-line no-console
+			console.log(element);
 		});
 	};
 

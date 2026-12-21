@@ -3,8 +3,6 @@ import React from 'react';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
-
 import { mockReactDomWarningGlobal, renderWithIntl } from '../__tests__/_testing-library';
 import { TOOLTIP_USERS_LIMIT } from '../shared/constants';
 import { type ReactionSummary } from '../types';
@@ -111,7 +109,6 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 	});
 
 	it('shows only a full-width skeleton beside a longer hydrated entry', async () => {
-		passGate('platform_reactions_agent_name_skeleton');
 		renderReactionTooltip({
 			wideTooltip: true,
 			reactionSummary: {

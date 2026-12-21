@@ -4,9 +4,7 @@ describe('prosemirror-transform', () => {
 		'TransformError',
 	];
 	it('should export the same public functions except the separately exposed Step', () => {
-		// eslint-disable-next-line @typescript-eslint/no-var-requires
 		const original = require('prosemirror-transform');
-		// eslint-disable-next-line @typescript-eslint/no-var-requires
 		const wrapper = require('../transform');
 		const originalPublicFunctions = Object.keys(original)
 			.filter((f) => !f.startsWith('__'))
@@ -20,10 +18,8 @@ describe('prosemirror-transform', () => {
 
 	it('should still initialize metadata preservation without exporting Step', () => {
 		jest.isolateModules(() => {
-			// eslint-disable-next-line @typescript-eslint/no-var-requires
 			const original = require('prosemirror-transform');
 			const originalFromJSON = original.Step.fromJSON;
-			// eslint-disable-next-line @typescript-eslint/no-var-requires
 			require('../transform');
 
 			expect(original.Step.fromJSON).not.toBe(originalFromJSON);

@@ -13,7 +13,7 @@ import { mentionResourceProvider } from '@atlaskit/util-data-test/mention-story-
 import { BitbucketTransformer } from '../../src';
 
 const rejectedPromise = Promise.reject(new Error('Simulated provider rejection'));
-const pendingPromise = new Promise<any>(() => {});
+const pendingPromise = new Promise<never>(() => {});
 
 const providers = {
 	mentionProvider: {

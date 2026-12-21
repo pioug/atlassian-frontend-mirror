@@ -1,6 +1,5 @@
 import * as bytes from 'bytes';
 
-// eslint-disable-next-line no-bitwise
 const ONE_MEGABYTE_IN_BYTES = 1 << 20;
 
 /**

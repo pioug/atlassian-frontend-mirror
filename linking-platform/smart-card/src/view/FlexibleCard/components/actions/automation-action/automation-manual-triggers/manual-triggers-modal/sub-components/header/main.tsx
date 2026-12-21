@@ -54,11 +54,7 @@ export const AutomationModalHeader = ({
 		<ModalHeader hasCloseButton>
 			<Stack>
 				<Inline alignBlock="center">
-					<Box
-						xcss={styles.iconStyle}
-						// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
-						backgroundColor="color.background.accent.green.subtlest"
-					>
+					<Box xcss={styles.iconStyle} backgroundColor="color.background.accent.green.subtlest">
 						<AutomationIcon
 							size="small"
 							label={formatMessage(i18n.modalHeaderIconLabel)}

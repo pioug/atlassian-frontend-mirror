@@ -7,7 +7,6 @@ declare global {
 	var __vcObserver: VCObserverInterface;
 }
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function getVCObserver(opts: VCObserverOptions = {}): VCObserverInterface {
 	if (!globalThis.__vcObserver) {
 		const shouldMockVCObserver = !isEnvironmentSupported();

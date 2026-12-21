@@ -27,12 +27,10 @@ const mockUseMediaClient = jest.fn(() => fakeMediaClient());
 
 jest.mock('@atlaskit/media-client-react/use-file-state', () => ({
 	...jest.requireActual('@atlaskit/media-client-react/use-file-state'),
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	useFileState: (id: any, opts: any) => mockUseFileState(id, opts),
 }));
 jest.mock('@atlaskit/media-client-react/use-media-client', () => ({
 	...jest.requireActual('@atlaskit/media-client-react/use-media-client'),
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	useMediaClient: (..._args: any[]) => mockUseMediaClient(),
 }));
 

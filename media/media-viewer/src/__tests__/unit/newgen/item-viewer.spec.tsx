@@ -61,6 +61,39 @@ describe('<ItemViewer />', () => {
 		jest.clearAllMocks();
 	});
 
+	describe('per-image loading mode', () => {
+		it.each([undefined, 'rendition', 'binary'] as const)(
+			'routes a fresh viewer from identifier mode %s',
+			async (imageLoadMode) => {
+				const [fileItem, identifier] = generateSampleFileItem.workingImgWithRemotePreview();
+				const { mediaApi } = createMockedMediaApi(fileItem);
+				const binary = jest
+					.spyOn(mediaApi, 'getFileBinary')
+					.mockResolvedValue(new Blob([], { type: 'image/jpeg' }));
+				const rendition = jest.spyOn(mediaApi, 'getImage');
+				render(
+					<IntlProvider locale="en">
+						<MockedMediaClientProvider mockedMediaApi={mediaApi}>
+							<ItemViewer
+								previewCount={0}
+								identifier={{ ...identifier, imageLoadMode }}
+								traceContext={traceContext}
+							/>
+						</MockedMediaClientProvider>
+					</IntlProvider>,
+				);
+
+				await screen.findByTestId('media-viewer-image');
+				if (imageLoadMode === 'binary') {
+					expect(binary).toHaveBeenCalledTimes(1);
+					expect(rendition).not.toHaveBeenCalled();
+				} else {
+					expect(binary).not.toHaveBeenCalled();
+				}
+			},
+		);
+	});
+
 	describe('Media Type', () => {
 		it('should load image viewer for image', async () => {
 			const [fileItem, identifier] = generateSampleFileItem.workingImgWithRemotePreview();

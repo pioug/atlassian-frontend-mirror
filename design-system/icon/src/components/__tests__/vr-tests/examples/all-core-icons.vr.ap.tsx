@@ -14,7 +14,6 @@ import React from 'react';
 
 import { cssMap, jsx } from '@compiled/react';
 
-// eslint-disable-next-line import/order
 import type { NewCoreIconProps } from '@atlaskit/icon/types';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
 import { Inline } from '@atlaskit/primitives/inline';
@@ -805,36 +804,36 @@ for (let i = 0; i < Icons.length; i += groupSize) {
 	allSmallExamples.push(createIconGroupComponent(IconGroup, { size: 'small' }));
 }
 
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const MediumIconGroup0: () => React.JSX.Element = allMediumExamples[0];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const MediumIconGroup1: () => React.JSX.Element = allMediumExamples[1];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const MediumIconGroup2: () => React.JSX.Element = allMediumExamples[2];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const MediumIconGroup3: () => React.JSX.Element = allMediumExamples[3];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const MediumIconGroup4: () => React.JSX.Element = allMediumExamples[4];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const MediumIconGroup5: () => React.JSX.Element = allMediumExamples[5];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const MediumIconGroup6: () => React.JSX.Element = allMediumExamples[6];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const MediumIconGroup7: () => React.JSX.Element = allMediumExamples[7];
 
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const SmallIconGroup0: () => React.JSX.Element = allSmallExamples[0];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const SmallIconGroup1: () => React.JSX.Element = allSmallExamples[1];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const SmallIconGroup2: () => React.JSX.Element = allSmallExamples[2];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const SmallIconGroup3: () => React.JSX.Element = allSmallExamples[3];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const SmallIconGroup4: () => React.JSX.Element = allSmallExamples[4];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const SmallIconGroup5: () => React.JSX.Element = allSmallExamples[5];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const SmallIconGroup6: () => React.JSX.Element = allSmallExamples[6];
-/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */ // eslint-disable-next-line @repo/internal/react/require-jsdoc, @atlaskit/volt-strict-mode/no-multiple-exports
+/* @ts-expect-error - FUN-1770 TS2322: noUncheckedIndexedAccess diagnostics */
 export const SmallIconGroup7: () => React.JSX.Element = allSmallExamples[7];

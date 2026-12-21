@@ -1,5 +1,3 @@
-// eslint-disable-line import/no-namespace
-
 import { normalizeHexColor } from './normalize-hex-color';
 
 /**

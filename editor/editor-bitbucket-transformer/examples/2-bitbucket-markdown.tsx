@@ -23,9 +23,7 @@ export type State = {
 
 declare global {
 	interface Window {
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		ATL_JQ_PAGE_PROPS: any;
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- must match the global Window.jQuery in @atlaskit/editor-plugin-feedback-dialog
 		jQuery: any;
 	}
 }

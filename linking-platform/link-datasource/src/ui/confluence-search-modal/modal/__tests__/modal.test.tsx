@@ -31,7 +31,6 @@ import {
 } from './_utils';
 
 // This is needed because if you remove this order, it messes up the test setup, somehow.
-// eslint-disable-next-line import/order
 import { ConfluenceSearchConfigModal } from '../ConfluenceSearchConfigModal';
 
 jest.mock('../../basic-filters/hooks/useCurrentUserInfo');

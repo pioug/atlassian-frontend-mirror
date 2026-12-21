@@ -9,8 +9,10 @@ describe('PressObserver', () => {
 
 	beforeEach(() => {
 		reported = [];
-		observer = new PressObserver((event, pressStartedAt) =>
-			reported.push({ type: event.type, timeStamp: event.timeStamp, pressStartedAt }),
+		observer = new PressObserver(
+			() => {},
+			(event, pressStartedAt) =>
+				reported.push({ type: event.type, timeStamp: event.timeStamp, pressStartedAt }),
 		);
 		observer.start();
 	});
@@ -54,6 +56,23 @@ describe('PressObserver', () => {
 		dispatchInteraction(document.body, 'keyup', 650, { code: 'KeyA' });
 
 		expect(reported).toEqual([{ type: 'keyup', timeStamp: 650, pressStartedAt: 600 }]);
+	});
+
+	it('reports the start of every press, a repeat of a held key included', () => {
+		const started: number[] = [];
+		observer.stop();
+		observer = new PressObserver(
+			(event) => started.push(event.timeStamp),
+			() => {},
+		);
+		observer.start();
+
+		dispatchInteraction(document.body, 'keydown', 100, { code: 'KeyA' });
+		dispatchInteraction(document.body, 'keydown', 600, { code: 'KeyA' });
+		dispatchInteraction(document.body, 'pointerdown', 700, { pointerId: 1 });
+		dispatchInteraction(document.body, 'keydown', 800, { code: 'KeyB', trusted: false });
+
+		expect(started).toEqual([100, 600, 700]);
 	});
 
 	it('reports the end of a press whose start it did not see without a start', () => {

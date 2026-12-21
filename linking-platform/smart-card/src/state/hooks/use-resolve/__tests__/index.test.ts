@@ -1,4 +1,3 @@
-// eslint-disable-next-line import/order
 import * as testMocks from './index.test.mock';
 
 import type { JsonLd } from '@atlaskit/json-ld-types/jsonld';

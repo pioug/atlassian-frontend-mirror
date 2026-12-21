@@ -78,7 +78,6 @@ const VERSION_TWO = '2';
 const modalBodyErrorWrapperStyles = css({
 	alignItems: 'center',
 	display: 'grid',
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values
 	height: 420,
 });
 
@@ -747,7 +746,6 @@ const PlainAssetsConfigModal = (props: AssetsConfigModalProps) => {
 		<IntlMessagesProvider defaultMessages={i18nEN} loaderFn={fetchMessagesForLocale}>
 			<ModalTransition>
 				<DatasourceModal testId="asset-datasource-modal" onClose={onCancel}>
-					{/* eslint-disable-next-line @atlaskit/design-system/use-modal-title */}
 					<ModalHeader>{renderModalTitleContent()}</ModalHeader>
 					<ModalBody>
 						{errorState ? (

@@ -99,7 +99,6 @@ const buttonWrapperStyle = css({
 	paddingBottom: token('space.025'),
 	paddingLeft: token('space.025'),
 	borderRadius: token('radius.medium'),
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'&:focus-within, &:focus, &:hover': {
 		borderColor: token('color.border'),
 	},

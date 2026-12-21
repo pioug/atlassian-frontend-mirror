@@ -31,7 +31,7 @@ describe('agent undo diagnostics without a DOM', () => {
 			agentUndoDiagnostics.record('undo-blocked', 'tab-1', 'inv-1', 'mapped-step-failed');
 		}).not.toThrow();
 
-		expect(agentUndoDiagnostics.exportArtifact()).toMatchObject({ events: [], schemaVersion: 3 });
+		expect(agentUndoDiagnostics.exportArtifact()).toMatchObject({ events: [], schemaVersion: 6 });
 	});
 
 	it('clears and disables without throwing', () => {

@@ -52,7 +52,6 @@ export class FilePersistentOverrideAdapter extends PersistentOverrideAdapter {
 		) {
 			this._browserWarningShown = true;
 
-			// eslint-disable-next-line no-console
 			window.console.warn(
 				'FilePersistentOverrideAdapter is being used in a browser environment. ' +
 					'This adapter is designed for local development and CLI environments. ' +

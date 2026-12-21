@@ -193,7 +193,7 @@ export function MyComponent() {
         <FormattedMessage
           id="my-component.exit-button.ai-non-final"
           defaultMessage="Exit {version}"
-          description="This is the text on a button. The placeholder {version} will be substituted with the version name (e.g., "Exit v2.0"). After a user clicks on the button, it will exit the version view and return to the main view."
+          description="This is the text on a button. The placeholder {version} will be substituted with the version name (e.g., ‘Exit v2.0’). After a user clicks on the button, it will exit the version view and return to the main view."
           values={{ version }}
         />
       </Button>

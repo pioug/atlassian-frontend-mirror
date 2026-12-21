@@ -1,9 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 
-import { hydrateRoot } from 'react-dom/client';
+import { hydrateRoot, type Root } from 'react-dom/client';
 import ReactDOMServer from 'react-dom/server';
 import { IntlProvider } from 'react-intl';
-import Loadable from 'react-loadable';
 
 import type { DocNode } from '@atlaskit/adf-schema/doc';
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
@@ -32,6 +31,7 @@ type PageProps = {
 const Page = ({ ssr, title, mediaClientConfig }: PageProps) => {
 	const rendererProps = {
 		media: {
+			enableSyncMediaCard: true,
 			ssr: {
 				mode: ssr,
 				config: mediaClientConfig, // TODO: MEX-1260 - update example to use Media Mock
@@ -50,7 +50,6 @@ const Page = ({ ssr, title, mediaClientConfig }: PageProps) => {
 					document={doc as DocNode}
 					schema={defaultSchema}
 					appearance="full-page"
-					enableSsrInlineScripts={true}
 					{...rendererProps}
 				/>
 			</IntlProvider>
@@ -58,41 +57,48 @@ const Page = ({ ssr, title, mediaClientConfig }: PageProps) => {
 	);
 };
 
-const runSSR = async (containerId: string, hydrate?: boolean) => {
-	const mediaClientConfig = await getMediaClientConfig();
-	const txt = ReactDOMServer.renderToString(
-		<Page ssr="server" title={'Renderer SSR Only'} mediaClientConfig={mediaClientConfig} />,
-	);
-	const elem = document.querySelector(`#${containerId}`);
+export default function MediaSsrExample(): React.JSX.Element {
+	const serverOnly = useRef<HTMLDivElement>(null);
+	const hydration = useRef<HTMLDivElement>(null);
 
-	if (elem) {
-		elem.innerHTML = txt;
-		hydrate &&
-			hydrateRoot(
-				elem,
-				<Page
-					ssr="client"
-					title={'Renderer SSR + Hydration'}
-					mediaClientConfig={mediaClientConfig}
-				/>,
-			);
-	}
-};
-
-export default (): React.JSX.Element => {
-	const serverOnlyId = 'container-ssr';
-	const hydrationId = 'container-hydration';
 	useEffect(() => {
-		Loadable.preloadAll().then(() => {
-			runSSR(serverOnlyId);
-			runSSR(hydrationId, true);
-		});
+		let cancelled = false;
+		let root: Root | undefined;
+
+		const renderExamples = async () => {
+			const mediaClientConfig = await getMediaClientConfig();
+			if (cancelled || !serverOnly.current || !hydration.current) {
+				return;
+			}
+
+			serverOnly.current.innerHTML = ReactDOMServer.renderToString(
+				<Page ssr="server" title="Renderer SSR Only" mediaClientConfig={mediaClientConfig} />,
+			);
+			const hydrationTitle = 'Renderer SSR + Hydration';
+			hydration.current.innerHTML = ReactDOMServer.renderToString(
+				<Page ssr="server" title={hydrationTitle} mediaClientConfig={mediaClientConfig} />,
+			);
+			root = hydrateRoot(
+				hydration.current,
+				<Page ssr="client" title={hydrationTitle} mediaClientConfig={mediaClientConfig} />,
+			);
+		};
+		void renderExamples();
+
+		return () => {
+			cancelled = true;
+			const mountedRoot = root;
+			if (mountedRoot) {
+				// Let React finish unmounting the outer example before disposing its nested root.
+				queueMicrotask(() => mountedRoot.unmount());
+			}
+		};
 	}, []);
 
 	return (
 		<div>
-			<div id={serverOnlyId}></div>
-			<div id={hydrationId}></div>
+			<div id="container-ssr" ref={serverOnly} />
+			<div id="container-hydration" ref={hydration} />
 		</div>
 	);
-};
+}

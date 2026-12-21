@@ -24,7 +24,6 @@ import * as FolderEntryModule from '../../../../../viewers/archiveSidebar/archiv
 import * as HeaderModule from '../../../../../viewers/archiveSidebar/archive-sidebar-header';
 import * as SeparatorModule from '../../../../../viewers/archiveSidebar/separator';
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage
 describe('ArchiveSidebar', () => {
 	const mediaClient = fakeMediaClient();
 

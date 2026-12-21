@@ -51,7 +51,6 @@ export class ConfigCollection {
 				throw parseError;
 			}
 
-			// eslint-disable-next-line no-console
 			console.error(parseError);
 			return ConfigCollection.empty();
 		}

@@ -26,7 +26,6 @@ type State = {
 	error: Error | null;
 };
 
-// eslint-disable-next-line @repo/internal/react/no-class-components
 class ErrorBoundary extends Component<ErrorBoundaryProps, State> {
 	state: State = {
 		error: null,

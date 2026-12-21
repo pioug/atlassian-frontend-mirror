@@ -167,7 +167,6 @@ export const AgentProfileCardResourced = (
 		setError(undefined);
 		setIsLoading(true);
 		fetchData();
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [props.accountId]);
 
 	const forbiddenAgent = useMemo(

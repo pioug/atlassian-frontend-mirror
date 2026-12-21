@@ -116,7 +116,6 @@ describe('Sweet state', () => {
 					});
 					// We intentionally exclude jqlSearchableFields$ as a dependency because we only want the subscribe
 					// assertion to be run once!
-					// eslint-disable-next-line react-hooks/exhaustive-deps
 				}, []);
 
 				return null;
@@ -156,7 +155,6 @@ describe('Sweet state', () => {
 					});
 					// We intentionally exclude jqlSearchableFields$ as a dependency because we only want the subscribe
 					// assertion to be run once!
-					// eslint-disable-next-line react-hooks/exhaustive-deps
 				}, []);
 
 				return null;
@@ -191,7 +189,6 @@ describe('Sweet state', () => {
 					});
 					// We intentionally exclude jqlOrderableFields$ as a dependency because we only want the subscribe
 					// assertion to be run once!
-					// eslint-disable-next-line react-hooks/exhaustive-deps
 				}, []);
 
 				return null;
@@ -231,7 +228,6 @@ describe('Sweet state', () => {
 					});
 					// We intentionally exclude jqlOrderableFields$ as a dependency because we only want the subscribe
 					// assertion to be run once!
-					// eslint-disable-next-line react-hooks/exhaustive-deps
 				}, []);
 
 				return null;
@@ -266,7 +262,6 @@ describe('Sweet state', () => {
 					});
 					// We intentionally exclude jqlFunctions$ as a dependency because we only want the subscribe
 					// assertion to be run once!
-					// eslint-disable-next-line react-hooks/exhaustive-deps
 				}, []);
 
 				return null;
@@ -305,7 +300,6 @@ describe('Sweet state', () => {
 					});
 					// We intentionally exclude jqlFunctions$ as a dependency because we only want the subscribe
 					// assertion to be run once!
-					// eslint-disable-next-line react-hooks/exhaustive-deps
 				}, []);
 
 				return null;

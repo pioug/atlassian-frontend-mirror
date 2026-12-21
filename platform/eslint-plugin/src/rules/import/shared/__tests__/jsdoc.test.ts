@@ -3,7 +3,6 @@ import * as ts from 'typescript';
 
 import { isExportNameDeprecatedInFile, isNodeDeprecated } from '../jsdoc';
 
-// eslint-disable-next-line no-unused-vars
 type FileSystem = import('../types').FileSystem;
 
 function makeFs(files: Record<string, string>): FileSystem {

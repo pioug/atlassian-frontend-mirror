@@ -218,9 +218,9 @@ describe('agent undo diagnostics', () => {
 		expect(agentUndoDiagnostics.exportArtifact().events).toHaveLength(0);
 	});
 
-	it('exports schema v3 and a deterministic content-free build identifier', () => {
+	it('exports schema v6 and a deterministic content-free build identifier', () => {
 		expect(agentUndoDiagnostics.exportArtifact()).toMatchObject({
-			schemaVersion: 3,
+			schemaVersion: 6,
 			build: { packageName: '@atlaskit/prosemirror-history' },
 		});
 	});
@@ -297,15 +297,15 @@ describe('agent undo diagnostics', () => {
 	});
 
 	describe('artifact envelope', () => {
-		it('reports schema version 3 even when empty', () => {
-			expect(agentUndoDiagnostics.exportArtifact()).toMatchObject({ events: [], schemaVersion: 3 });
+		it('reports schema version 6 even when empty', () => {
+			expect(agentUndoDiagnostics.exportArtifact()).toMatchObject({ events: [], schemaVersion: 6 });
 		});
 
-		it('reports schema version 3 alongside recorded events', () => {
+		it('reports schema version 6 alongside recorded events', () => {
 			enableDiagnostics();
 			agentUndoDiagnostics.record('batch-promoted', TAB, 'inv-1');
 
-			expect(agentUndoDiagnostics.exportArtifact().schemaVersion).toBe(3);
+			expect(agentUndoDiagnostics.exportArtifact().schemaVersion).toBe(6);
 		});
 
 		it('exports a detached clone that later exports do not observe', () => {
@@ -498,7 +498,7 @@ describe('agent undo diagnostics', () => {
 						timestamp: expect.any(Number),
 					},
 				],
-				schemaVersion: 3,
+				schemaVersion: 6,
 			});
 		});
 

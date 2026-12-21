@@ -308,7 +308,6 @@ describe(`${packageName}/schema codeBlock node`, () => {
 	});
 });
 
-// eslint-disable-next-line jest/no-identical-title
 describe(`${packageName}/schema: promoted codeBlock wrap and line-number attrs`, () => {
 	const schema = makeSchema();
 

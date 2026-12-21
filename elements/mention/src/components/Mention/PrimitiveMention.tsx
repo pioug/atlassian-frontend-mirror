@@ -9,7 +9,6 @@ import {
 	type RefAttributes,
 } from 'react';
 
-/* eslint-disable @atlaskit/design-system/no-html-button */
 // eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
 import { jsx, css } from '@emotion/react';
 

@@ -1,6 +1,5 @@
 import { EventDispatcher, type Listener } from '../event-dispatcher';
 import type {
-	CorePlugin,
 	DefaultEditorPlugin,
 	DependencyPlugin,
 	NextEditorPlugin,
@@ -9,6 +8,7 @@ import type {
 	PluginDependenciesAPI,
 } from '../types';
 import type { EditorPlugin } from '../types/editor-plugin';
+import type { ImplicitPluginDependenciesAPI } from '../types/next-editor-plugin';
 import type { EditorPluginInjectionAPI } from './plugin-injection-api';
 
 /*********************
@@ -722,6 +722,9 @@ export type SafePresetCheck<
  * // Core is always available
  * api.core.actions
  *
+ * // The UI control registry is added by editor-core, but may not be available on runtime
+ * api.uiControlRegistry?.actions
+ *
  * // Dog was registred with `add`, so it will always be available
  * api.dog.actions
  *
@@ -736,9 +739,8 @@ export type ExtractPresetAPI<Preset extends EditorPresetBuilder<any, any>> =
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	Preset extends EditorPresetBuilder<any, infer Plugins>
 		? Expand<
-				{
-					core: PluginDependenciesAPI<CorePlugin>;
-				} & BuildOptionalAPIEntry<Plugins> &
+				ImplicitPluginDependenciesAPI &
+					BuildOptionalAPIEntry<Plugins> &
 					BuildRequiredAPIEntry<Plugins>
 			>
 		: never;

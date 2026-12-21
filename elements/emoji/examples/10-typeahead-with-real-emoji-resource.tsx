@@ -2,7 +2,6 @@ import React, { useRef, useState } from 'react';
 
 import { IntlProvider } from 'react-intl';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
 
 import SearchTextInput from '../example-helpers/demo-search-text-input';
@@ -49,15 +48,12 @@ function EmojiTypeAheadTextInput({
 		}
 	};
 	const handleSearchTextInputUp = () => {
-		// eslint-disable-next-line no-unused-expressions
 		emojiTypeAheadRef.current && emojiTypeAheadRef.current.selectPrevious();
 	};
 	const handleSearchTextInputDown = () => {
-		// eslint-disable-next-line no-unused-expressions
 		emojiTypeAheadRef.current && emojiTypeAheadRef.current.selectNext();
 	};
 	const handleSearchTextInputEnter = () => {
-		// eslint-disable-next-line no-unused-expressions
 		emojiTypeAheadRef.current && emojiTypeAheadRef.current.chooseCurrentSelection();
 	};
 	const handleEmojiTypeAheadSelection = (emojiId: EmojiId, emoji: OptionalEmojiDescription) => {

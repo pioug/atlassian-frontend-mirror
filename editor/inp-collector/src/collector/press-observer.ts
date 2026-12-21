@@ -24,19 +24,24 @@ function pressKey(event: Event): string | undefined {
 }
 
 /**
- * Reports the events that end a press, with when the press started. It is not known for a press
- * that started before the observer did.
+ * Reports the events that start a press, and the ones that end it with when the press started. It
+ * is not known for a press that started before the observer did.
  *
  * Event Timing cannot answer that: an entry is dated by its own event, and the one for the start of
  * the press never arrives when it took less than 16 ms.
  */
 export class PressObserver {
+	private readonly onPressStart: (event: Event) => void;
 	private readonly onPressEnd: (event: Event, pressStartedAt: number | undefined) => void;
 	private unbind: UnbindFn | undefined;
 	/** Kept across `stop`, so a press held through a restart is still known. */
 	private readonly pressStartedAtByKey = new BoundedMap<string, number>(MAX_PRESSES);
 
-	constructor(onPressEnd: (event: Event, pressStartedAt: number | undefined) => void) {
+	constructor(
+		onPressStart: (event: Event) => void,
+		onPressEnd: (event: Event, pressStartedAt: number | undefined) => void,
+	) {
+		this.onPressStart = onPressStart;
 		this.onPressEnd = onPressEnd;
 	}
 
@@ -69,6 +74,7 @@ export class PressObserver {
 		}
 		// A held key repeats its `keydown`, and the browser opens a new interaction for every repeat.
 		this.pressStartedAtByKey.set(key, event.timeStamp);
+		this.onPressStart(event);
 	};
 
 	private readonly reportEnd = (event: Event): void => {

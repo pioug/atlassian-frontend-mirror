@@ -21,7 +21,6 @@ const articlesListItemWrapperStyles = css({
 	textDecoration: 'none',
 	cursor: 'pointer',
 	color: token('color.text.subtlest'),
-	// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 	borderRadius: token('radius.small', '3px'),
 	backgroundColor: token('color.background.neutral.subtle'),
 	'&:hover, &:focus, &:visited, &:active': {
@@ -163,10 +162,7 @@ export const ArticlesListItemSource = ({
 	children,
 }: {
 	children: React.ReactNode;
-}): JSX.Element => (
-	// eslint-disable-next-line @atlaskit/design-system/use-primitives-text
-	<div css={articlesListItemSourceStyles}>{children}</div>
-);
+}): JSX.Element => <div css={articlesListItemSourceStyles}>{children}</div>;
 
 const articlesListItemTrustFactorStyles = css({
 	display: 'flex',

@@ -80,7 +80,6 @@ class ArchiveSidebarBase extends React.Component<
 		const archive = await rejectAfter<ZipInfo>(() => unzip(blob));
 
 		Object.values(archive.entries).forEach((zipEntry: ZipEntry) => {
-			// eslint-disable-next-line no-param-reassign
 			zipEntry.name = this.state.currentArchiveSidebarFolder.name + zipEntry.name;
 		});
 		return archive;

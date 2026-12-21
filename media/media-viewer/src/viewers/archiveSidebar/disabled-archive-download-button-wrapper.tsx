@@ -3,7 +3,7 @@
  * @jsx jsx
  */
 
-import { jsx, css } from '@compiled/react'; // eslint-disable-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
+import { jsx, css } from '@compiled/react';
 
 import { token } from '@atlaskit/tokens';
 
@@ -19,7 +19,6 @@ const disabledArchiveDownloadButtonWrapperStyles = css({
 	paddingLeft: `${token('space.100')}`,
 
 	border: 'none',
-	// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 	borderRadius: token('radius.small', '3px'),
 	backgroundColor: 'transparent',
 	color: token('color.icon'),

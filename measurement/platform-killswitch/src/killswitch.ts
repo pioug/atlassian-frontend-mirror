@@ -14,7 +14,6 @@ export function killswitch(name: string): boolean {
 		}
 
 		// Killswitches are operational controls and must not fire experiment exposures.
-		// eslint-disable-next-line @atlaskit/platform/use-recommended-utils -- shared dynamic config killswitch helper
 		const config = FeatureGates.getExperimentValue<string[]>('killswitch', 'value', [], {
 			fireExperimentExposure: false,
 			typeGuard: isStringArray,

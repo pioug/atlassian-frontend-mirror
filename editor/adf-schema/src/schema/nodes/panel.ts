@@ -103,28 +103,19 @@ export interface DOMAttributes {
 	[propName: string]: string;
 }
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { extendedPanel } from './extended-panel';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { extendedPanelWithLocalId } from './extended-panel-with-local-id';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { extendedPanelC1 } from './extended-panel-c1';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { extendedPanelC1WithLocalId } from './extended-panel-c1-with-local-id';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { extendedPanelRootOnlyStage0 } from './extended-panel-root-only-stage0';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { extendedPanelC1RootOnlyStage0 } from './extended-panel-c1-root-only-stage0';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { createPanelNodeSpecOptions } from './create-panel-node-spec-options';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { getDomAttrs } from './get-dom-attrs';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { getParseDOMAttrs } from './get-parse-dom-attrs';

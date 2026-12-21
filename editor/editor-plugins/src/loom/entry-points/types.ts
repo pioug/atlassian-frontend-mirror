@@ -15,4 +15,5 @@ export type {
 	ButtonComponent,
 	RenderButton,
 	PositionType,
+	LoomRecordingContext,
 } from '@atlaskit/editor-plugin-loom/types';

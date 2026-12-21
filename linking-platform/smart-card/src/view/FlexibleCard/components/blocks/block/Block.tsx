@@ -122,7 +122,6 @@ export const Block = ({
 			data-testid={testId}
 			onTransitionEnd={onTransitionEnd}
 			ref={blockRef}
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 			style={style}
 			data-ssr-placeholder={placeholderId}
 			data-ssr-placeholder-replace={placeholderId}

@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/platform-feature-experiments",
-	"version": "0.3.2",
+	"version": "0.4.0",
 	"description": "Typed wrappers for Statsig experiments, with distributed experiment registration via module augmentation",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -16,7 +16,8 @@
 		"./exp-val": "./src/exp-val.ts",
 		"./unsafe-exp-val-no-exposure": "./src/unsafe-exp-val-no-exposure.ts",
 		"./is-experiment-enabled": "./src/is-experiment-enabled.ts",
-		"./dev-override": "./src/dev-override.ts"
+		"./dev-override": "./src/dev-override.ts",
+		"./set-experiment-value-resolver": "./src/set-experiment-value-resolver.ts"
 	},
 	"dependencies": {
 		"@atlaskit/feature-gate-js-client": "workspace:^",

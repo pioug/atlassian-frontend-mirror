@@ -1,5 +1,17 @@
 # @atlaskit/teams-app-internal-navigation
 
+## 3.2.0
+
+### Minor Changes
+
+- [`fc567a45f68f2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/fc567a45f68f2) -
+  Remove the unused @atlaskit/platform-feature-flags dependency
+
+### Patch Changes
+
+- [`b148780908923`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b148780908923) -
+  Remove unused lint disable directives.
+
 ## 3.1.1
 
 ### Patch Changes

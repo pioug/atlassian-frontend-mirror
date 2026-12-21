@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-fragment
 
+## 39.0.1
+
+### Patch Changes
+
+- [`669c1f7ab2f3a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/669c1f7ab2f3a) -
+  Skip the fragment-consistency document scan when no changed node has a fragment mark, behind
+  `platform_editor_agentic_inp_batch_2`.
+- Updated dependencies
+
 ## 39.0.0
 
 ### Patch Changes

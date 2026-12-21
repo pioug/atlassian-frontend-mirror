@@ -1,6 +1,5 @@
 /* eslint-disable playwright/no-conditional-expect */
 /* eslint-disable playwright/no-conditional-in-test */
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
 
 import { VCObserver } from '../../src/vc/vc-observer';
 import { expect, test } from './fixtures';

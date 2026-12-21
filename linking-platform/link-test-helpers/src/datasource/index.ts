@@ -115,7 +115,6 @@ type MockOptions = {
 
 export const mockDatasourceFetchRequests = ({
 	type = 'jira',
-	// eslint-disable-next-line no-unused-vars
 	datasourceId: string,
 	shouldMockORSBatch = false,
 	delayedResponse = true,
@@ -127,7 +126,6 @@ export const mockDatasourceFetchRequests = ({
 	const datasourceMatcher = '[^/]+';
 
 	// Playwright VR tests do not like setTimeout
-	// eslint-disable-next-line no-unused-vars
 	const setTimeoutConfigured = delayedResponse ? setTimeout : (cb: Function, _: number) => cb();
 
 	let initialVisibleColumnKeys = (() => {

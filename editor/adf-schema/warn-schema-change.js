@@ -18,7 +18,6 @@ module.exports = {
 			filename.match(nextSchemaFilesPattern) || filename.match(schemaFilesPattern);
 
 		/* oxlint-disable eslint-core-js/consistent-return -- Existing ESLint suppression uses the core rule ID. */
-		// eslint-disable-next-line consistent-return
 		const findDefine = (node) => {
 			const callExpression = node;
 			const memberExpression = callExpression.callee;

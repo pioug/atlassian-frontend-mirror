@@ -58,7 +58,6 @@ export const WhatsNewResultListItemWrapper = ({
 	children: React.ReactNode;
 	styles?: React.CSSProperties;
 }): JSX.Element => (
-	// eslint-disable-next-line @atlaskit/design-system/no-html-button, @atlaskit/ui-styling-standard/enforce-style-prop
 	<button
 		css={[whatsNewResultListItemWrapperStyles, whatsNewResultListItemMotionStyles]}
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop

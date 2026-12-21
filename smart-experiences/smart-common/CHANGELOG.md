@@ -1,5 +1,20 @@
 # @atlaskit/smart-common
 
+## 3.6.0
+
+### Minor Changes
+
+- [`6da9dd7ed92bd`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6da9dd7ed92bd) -
+  Gate the `people` entry in `AGENT_RECOMMENDATION_PRODUCT_KEYS` behind
+  `fg('people-key-for-agent-search')`. When the gate is off (default),
+  `AGENT_RECOMMENDATION_PRODUCT_KEYS` resolves to `['jira', 'confluence']`; when on, the new
+  `AGENT_RECOMMENDATION_PRODUCT_KEYS_INCLUDE_PEOPLE` list is used
+  (`['jira', 'confluence', 'people']`).
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 3.5.0
 
 ### Minor Changes

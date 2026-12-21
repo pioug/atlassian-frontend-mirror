@@ -5,7 +5,6 @@ test('exposes a loading status and readable agent attribution', async ({ page })
 		'elements',
 		'reactions',
 		'a11y-agent-reaction-name',
-		{ featureFlag: 'platform_reactions_agent_name_skeleton' },
 	);
 
 	await expect(page.getByText('Design reviewer with Avery Chen')).toBeVisible();

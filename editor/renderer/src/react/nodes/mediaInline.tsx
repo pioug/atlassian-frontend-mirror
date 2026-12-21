@@ -35,7 +35,7 @@ import { token } from '@atlaskit/tokens';
 import { ACTION_SUBJECT } from '../../analytics/enums';
 import type { MediaSSR } from '../../types/mediaOptions';
 import type { ClipboardAttrs } from '../../ui/MediaCard';
-import { getClipboardAttrs, mediaIdentifierMap } from '../../ui/MediaCard';
+import { getClipboardAttrs, getMediaViewerItems, mediaIdentifierMap } from '../../ui/MediaCard';
 import { ErrorBoundary } from '../../ui/Renderer/ErrorBoundary';
 import type { RendererAppearance } from '../../ui/Renderer/types';
 import type { RendererContext } from '../types';
@@ -76,11 +76,13 @@ type MediaInlineProps = {
 	mediaViewerExtensions?: MediaViewerExtensions;
 	providers: ProviderFactory;
 	rendererAppearance?: RendererAppearance;
+	rendererContext?: RendererContext;
 	ssr?: MediaSSR;
 };
 
 const RenderMediaInline = ({
 	rendererAppearance: _rendererAppearance,
+	rendererContext,
 	clipboardAttrs,
 	collection: collectionName,
 	eventHandlers,
@@ -185,7 +187,7 @@ const RenderMediaInline = ({
 				shouldOpenMediaViewer={shouldOpenMediaViewer}
 				shouldDisplayToolTip={shouldDisplayToolTip}
 				mediaClientConfig={mediaClient.mediaClientConfig}
-				mediaViewerItems={Array.from(mediaIdentifierMap.values())}
+				mediaViewerItems={getMediaViewerItems(rendererContext?.adDoc)}
 				mediaViewerExtensions={mediaViewerExtensions}
 				fallbackMediaNameFetcher={fallbackMediaNameFetcher}
 				ssrMediaItem={ssrMediaItem}
@@ -200,6 +202,7 @@ const MediaInline = (props: MediaInlineProps & WrappedComponentProps & MediaInli
 		id,
 		intl,
 		rendererAppearance,
+		rendererContext,
 		featureFlags,
 		type: fileType,
 		alt,
@@ -276,6 +279,7 @@ const MediaInline = (props: MediaInlineProps & WrappedComponentProps & MediaInli
 			clipboardAttrs={clipboardAttrs}
 			eventHandlers={props.eventHandlers}
 			rendererAppearance={rendererAppearance}
+			rendererContext={rendererContext}
 			intl={intl}
 			collection={collection}
 			featureFlags={featureFlags}

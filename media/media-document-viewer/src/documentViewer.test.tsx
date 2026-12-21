@@ -690,7 +690,6 @@ describe('DocumentViewer', () => {
 			const textFormField = await screen.findByTestId('text-form-field-0');
 			expect(textFormField).toBeInTheDocument();
 
-			// eslint-disable-next-line @atlassian/a11y/no-commented-a11y-tests
 			// await expect(document.body).toBeAccessible({ violationCount: 2 });
 		});
 

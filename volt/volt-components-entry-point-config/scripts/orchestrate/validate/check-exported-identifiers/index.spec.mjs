@@ -1,4 +1,4 @@
-/* eslint-disable @repo/internal/import/no-unresolved, import/extensions -- Node's built-in test module and ESM local specifier are valid at runtime. */
+/* eslint-disable import/extensions -- Node's built-in test module and ESM local specifier are valid at runtime. */
 
 import assert from 'node:assert/strict';
 import test from 'node:test';

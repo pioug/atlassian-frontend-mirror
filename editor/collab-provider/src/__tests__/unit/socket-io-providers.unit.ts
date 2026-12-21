@@ -51,7 +51,7 @@ describe('Socket io provider', () => {
 		describe('Mesh hash header', () => {
 			const header = 'atl-paas-mesh-hash';
 
-			it('use polling first with a random UUID per socket for GCP editing and FG on', () => {
+			it('use websocket first with a random UUID per socket for GCP editing and FG on', () => {
 				jest.mocked(isGoogleCloudPlatform).mockReturnValue(true);
 				passGate('platform_editor_gcp_sticky_session');
 				const first = createSocketIOSocket(gcpUrl);
@@ -63,9 +63,10 @@ describe('Socket io provider', () => {
 					/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u,
 				);
 				expect(secondHash).not.toEqual(firstHash);
-				expect(first.io.opts.transports).toEqual(['polling', 'websocket']);
-				expect(first.io.opts.tryAllTransports).toBe(false);
-				expect(first.io.opts.query).not.toHaveProperty(header);
+				expect(first.io.opts.transports).toEqual(['websocket', 'polling']);
+				expect(first.io.opts.tryAllTransports).toBe(true);
+				// Browsers cannot send headers on a WebSocket handshake, so the hash is mirrored into the query
+				expect(first.io.opts.query).toHaveProperty(header, firstHash);
 			});
 
 			it('use websocket first without the header for GCP editing and FG off', () => {

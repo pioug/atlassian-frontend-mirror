@@ -16,6 +16,7 @@ const styles = css({
 ### Correct
 
 ```jsx
+import { css } from '@compiled/react';
 import { token } from '@atlaskit/tokens';
 
 const styles = css({

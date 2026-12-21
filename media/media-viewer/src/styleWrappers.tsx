@@ -429,7 +429,7 @@ const pdfWrapperStyles = css({
 	left: 0,
 	bottom: 0,
 	right: 0,
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors,  @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'.mvng-hide-controls': {
 		position: 'fixed',
 	},
@@ -651,7 +651,6 @@ const metadataIconWrapperStyles = xcss({
 	paddingRight: 'space.150',
 });
 
-// oxlint-disable-next-line eslint/no-redeclare
 export interface IconWrapperProps {
 	type: MediaType;
 }
@@ -693,7 +692,6 @@ const insetViewerCustomAudioPlayerWrapperStyles = css({
 const audioPlayerStyles = css({
 	// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 	backgroundColor: '#22272B',
-	// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 	borderRadius: token('radius.small', '3px'),
 	alignItems: 'center',
 	justifyContent: 'center',
@@ -1140,7 +1138,6 @@ export const Video = ({
 }: VideoProps): JSX.Element => {
 	const isInsetViewer = useIsInsetViewer();
 	return (
-		// eslint-disable-next-line @atlassian/a11y/media-has-caption
 		<video
 			ref={onVideoElementChange}
 			css={[!isInsetViewer && videoStyles, isInsetViewer && insetViewerVideoStyles]}
@@ -1296,7 +1293,6 @@ export const ImageWrapper: ForwardRefExoticComponent<
 					isInsetViewer && insetViewerImageWrapperStyles,
 					preventScrollbars && preventScrollbarsStyles,
 				]}
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 				style={style}
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 				className={className}
@@ -1490,7 +1486,6 @@ type AudioProps = {
 
 export const Audio: ForwardRefExoticComponent<AudioProps & RefAttributes<HTMLAudioElement>> =
 	forwardRef<HTMLAudioElement, AudioProps>(({ autoPlay, controls, src, preload }, ref) => (
-		// eslint-disable-next-line @atlassian/a11y/media-has-caption
 		<audio
 			css={audioStyles}
 			ref={ref}

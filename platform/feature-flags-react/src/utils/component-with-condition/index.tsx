@@ -57,10 +57,8 @@ export function componentWithCondition<A extends {}, B extends {}>(
 		PropsWithoutRef<A> & PropsWithoutRef<B>
 	>((props, ref) =>
 		condition() ? (
-			// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 			<ComponentTrue {...(props as A)} ref={ref} />
 		) : (
-			// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 			<ComponentFalse {...(props as B)} ref={ref} />
 		),
 	);
@@ -68,7 +66,6 @@ export function componentWithCondition<A extends {}, B extends {}>(
 		ComponentWithCondition.displayName = `ComponentWithCondition[${condition.name}]`;
 	}
 
-	// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 	return ComponentWithCondition as FC<
 		PropsWithoutRef<A> & PropsWithoutRef<B> & GetRefAttributes<PropsWithRef<A>, PropsWithRef<B>>
 	>;

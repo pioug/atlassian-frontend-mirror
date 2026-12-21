@@ -98,7 +98,6 @@ const ActionButton = ({
 			{...tooltipProps}
 			onClick={onClick}
 			testId={testId}
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 			style={style}
 			aria-label={ariaLabel}
 		>

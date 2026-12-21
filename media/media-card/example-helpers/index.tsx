@@ -1,5 +1,3 @@
-// eslint-disable-line no-console
-
 import React, { type PropsWithChildren } from 'react';
 
 import { IntlProvider } from 'react-intl';

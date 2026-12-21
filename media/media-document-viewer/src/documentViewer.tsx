@@ -187,7 +187,7 @@ const LazyAppendPages = ({
 				});
 			}
 		}
-	}, []); // eslint-disable-line react-hooks/exhaustive-deps -- intentionally one-shot; totalPages read via ref
+	}, []);
 
 	const handleAppendAndLoadPageContent = useCallback(
 		(pageIndex: number) => {

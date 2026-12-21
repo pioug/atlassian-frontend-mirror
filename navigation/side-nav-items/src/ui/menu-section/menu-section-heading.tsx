@@ -43,7 +43,6 @@ export const MenuSectionHeading = ({
 
 	return (
 		// Not using Text primitive so we can add padding styles without adding an extra wrapper element.
-		// eslint-disable-next-line @atlaskit/design-system/use-primitives-text
 		<HeadingTag css={styles.root} id={`${id}-heading`}>
 			{children}
 		</HeadingTag>

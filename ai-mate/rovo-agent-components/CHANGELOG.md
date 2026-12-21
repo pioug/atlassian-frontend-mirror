@@ -1,5 +1,22 @@
 # @atlaskit/rovo-agent-components
 
+## 10.24.3
+
+### Patch Changes
+
+- [`d0525ade51bef`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d0525ade51bef) -
+  Remove the unreleased Cursor generated avatar; hosts pass their own artwork to the coding loop
+  agent picker instead.
+- Updated dependencies
+
+## 10.24.2
+
+### Patch Changes
+
+- [`2cea8aad497b9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2cea8aad497b9) -
+  Remove rovo_agent_versioning_enabled from Duplicate actions and open the draft returned by the
+  agent mutation.
+
 ## 10.24.1
 
 ### Patch Changes

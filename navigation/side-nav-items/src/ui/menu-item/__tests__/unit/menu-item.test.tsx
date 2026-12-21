@@ -391,7 +391,6 @@ describe('Menu items', () => {
 
 			const selectedLink = screen.getByRole('link', { name: menuItemText });
 			expect(selectedLink).toBeVisible();
-			// eslint-disable-next-line testing-library/no-node-access
 			expect(selectedLink.closest('[data-selected]')).toHaveAttribute('data-selected', 'true');
 		});
 
@@ -403,7 +402,6 @@ describe('Menu items', () => {
 			const unselectedLink = screen.getByRole('link', { name: unselectedText });
 			expect(unselectedLink).toBeVisible();
 
-			// eslint-disable-next-line testing-library/no-node-access
 			expect(unselectedLink.closest('[data-selected]')).toBeNull();
 		});
 

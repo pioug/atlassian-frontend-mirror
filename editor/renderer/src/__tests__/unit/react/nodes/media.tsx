@@ -1285,10 +1285,12 @@ describe('Media', () => {
 		const file0 = {
 			id: '2aa22582-ca0e-4bd4-b1bc-9369d10a0719',
 			mediaItemType: 'file',
+			collectionName: 'MediaServicesSample',
 		};
 		const file1 = {
 			id: 'eff24b3b-fe78-4787-805e-492b28991232',
 			mediaItemType: 'file',
+			collectionName: 'MediaServicesSample',
 		};
 
 		it('should return empty array if nothing is found', () => {

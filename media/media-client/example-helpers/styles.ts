@@ -45,7 +45,6 @@ const statusColorMap: { [key in FileStatus]: string } = {
 	'failed-processing': token('color.background.accent.red.subtle'),
 };
 
-// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 export const fileWrapperStyles = (status: FileStatus): SerializedStyles =>
 	css({
 		padding: '5px',
@@ -56,7 +55,7 @@ export const fileWrapperStyles = (status: FileStatus): SerializedStyles =>
 		backgroundColor: statusColorMap[status],
 	});
 
-// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const cardsWrapperStyles: SerializedStyles = css({
 	width: '900px',
 	padding: '10px',
@@ -74,7 +73,7 @@ export const cardsWrapperStyles: SerializedStyles = css({
 	},
 });
 
-// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const headerStyles: SerializedStyles = css({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	button: {
@@ -82,7 +81,7 @@ export const headerStyles: SerializedStyles = css({
 	},
 });
 
-// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const fileStateWrapperStyles: SerializedStyles = css({
 	border: `${token('border.width', '1px')} solid ${token('color.border')}`,
 	margin: '10px',
@@ -102,7 +101,7 @@ export const uploadTouchWrapperStyles: SerializedStyles = css({
 	alignContent: 'center',
 });
 
-// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const rowStyles: SerializedStyles = css({
 	flexDirection: 'row',
 	justifyContent: 'center',

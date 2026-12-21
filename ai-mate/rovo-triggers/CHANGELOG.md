@@ -1,5 +1,11 @@
 # @atlaskit/rovo-triggers
 
+## 14.9.4
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 14.9.3
 
 ### Patch Changes

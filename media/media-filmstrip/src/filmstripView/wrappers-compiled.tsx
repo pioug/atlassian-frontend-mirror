@@ -20,7 +20,6 @@ const filmStripViewStyles = css({
 	paddingRight: 0,
 	paddingBottom: token('space.025'),
 	paddingLeft: 0,
-	// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 	borderRadius: token('radius.small', '3px'),
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'&:hover .arrow': {
@@ -70,7 +69,6 @@ const filmStripListItemStyles = css({
 
 const arrowWrapperStyles = css({
 	position: 'absolute',
-	// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 	top: '50%',
 	transform: 'translateY(-50%)',
 	backgroundColor: token('elevation.surface.overlay'),
@@ -269,12 +267,7 @@ export type FilmStripListProps = {
 export const FilmStripList: React.ForwardRefExoticComponent<
 	FilmStripListProps & React.RefAttributes<HTMLUListElement>
 > = React.forwardRef<HTMLUListElement, FilmStripListProps>(({ children, style }, ref) => (
-	<ul
-		css={[filmStripListStyles]}
-		ref={ref as React.RefObject<HTMLUListElement>}
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-		style={style}
-	>
+	<ul css={[filmStripListStyles]} ref={ref as React.RefObject<HTMLUListElement>} style={style}>
 		{children}
 	</ul>
 ));

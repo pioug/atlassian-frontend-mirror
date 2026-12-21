@@ -235,7 +235,6 @@ export const ExternalImageCard = ({
 
 	useEffect(() => {
 		return () => {
-			// eslint-disable-next-line react-hooks/exhaustive-deps
 			fireAbortedEventRef.current();
 		};
 	}, [fireAbortedEventRef]);

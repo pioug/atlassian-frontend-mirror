@@ -40,7 +40,7 @@ const documentation: StructuredContentSource = {
 			examples: [
 				{
 					name: 'Radio',
-					description: 'Radio example',
+					description: 'Keeps the radio selection in sync with the value emitted by the input.',
 					source: `${__dirname}/examples/ai/radio.tsx`,
 				},
 			],

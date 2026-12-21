@@ -32,6 +32,7 @@ import { Branch } from '../../src/branch';
 import {
 	EXTERNAL_HISTORY_EVENT_META,
 	EXTERNAL_HISTORY_OUTCOME_META,
+	EXTERNAL_HISTORY_PROMOTION_META,
 } from '../../src/external-history-event';
 import type {
 	ExternalHistoryOutcomeMeta,
@@ -103,6 +104,22 @@ function externalMeta(
 		route: 'direct',
 		...overrides,
 	};
+}
+
+/**
+ * Meta for a rebased receive. `origins` are the transactions behind the unconfirmed queue, in queue
+ * order, which is what the collab plugin passes as `unconfirmedOrigins`.
+ */
+function rebasedMeta(
+	origins: readonly Transaction[],
+	overrides: Partial<ExternalHistoryTransactionMeta> = {},
+): ExternalHistoryTransactionMeta {
+	return externalMeta({
+		isUnsentStep: () => false,
+		route: 'rebased',
+		unconfirmedOrigins: origins,
+		...overrides,
+	});
 }
 
 type Insert = { pos: number; text: string };
@@ -304,13 +321,14 @@ function bookmarkCount(state: EditorState) {
  * Then a rebased receive that promotes one owned remote step (`left `).
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function stateWithRebasedPromotion(config?: any) {
+function stateWithRebasedPromotion(config: any = { preserveItems: true }) {
 	let state = mkState(undefined, config);
 	state = typeText(state, 'base');
 	state = state.apply(closeHistory(state.tr));
 	const baseDoc = state.doc;
 	const rightStep = insertStep(5, ' right');
-	state = state.apply(state.tr.step(rightStep));
+	const rightTr = state.tr.step(rightStep);
+	state = state.apply(rightTr);
 	const leftStep = insertStep(1, 'left ');
 
 	const tr = state.tr;
@@ -325,8 +343,7 @@ function stateWithRebasedPromotion(config?: any) {
 	tr.setMeta('rebased', 1);
 	tr.setMeta(
 		EXTERNAL_HISTORY_EVENT_META,
-		externalMeta({
-			route: 'rebased',
+		rebasedMeta([rightTr], {
 			partitions: [partition('inv-1', [1], 1, 2)],
 			remoteTransformRange: { from: 1, to: 2 },
 		}),
@@ -509,12 +526,13 @@ describe('external history event: rebased route', () => {
 		// `rebaseSteps` pushes no reapplied step, and sets no mirror, when the remote change
 		// deleted the unconfirmed local one. The promoted item is then the newest item in the
 		// branch, with nothing above it, and the next same-invocation batch is still its own event.
-		let state = mkState();
+		let state = mkState(undefined, { preserveItems: true });
 		state = typeText(state, 'base');
 		state = state.apply(closeHistory(state.tr));
 		const baseDoc = state.doc;
 		const rightStep = insertStep(5, ' right');
-		state = state.apply(state.tr.step(rightStep));
+		const rightTr = state.tr.step(rightStep);
+		state = state.apply(rightTr);
 		expect(undoDepth(state)).toBe(2);
 
 		const tr = state.tr;
@@ -525,8 +543,7 @@ describe('external history event: rebased route', () => {
 		tr.setMeta('rebased', 1);
 		tr.setMeta(
 			EXTERNAL_HISTORY_EVENT_META,
-			externalMeta({
-				route: 'rebased',
+			rebasedMeta([rightTr], {
 				partitions: [partition('inv-1', [1], 1, 2)],
 				remoteTransformRange: { from: 1, to: 2 },
 			}),
@@ -548,11 +565,12 @@ describe('external history event: rebased route', () => {
 		expect(state.doc).toEqualDocument(doc(p('left base')));
 	});
 
-	it('promotes a rebased receive when the branch is empty', () => {
-		let state = mkState(doc(p('base')));
+	it('records a plain event when the unconfirmed change was never undoable and moves positions', () => {
+		let state = mkState(doc(p('base')), { preserveItems: true });
 		const baseDoc = state.doc;
 		const localStep = insertStep(1, 'L');
-		state = state.apply(state.tr.step(localStep).setMeta('addToHistory', false));
+		const localTr = state.tr.step(localStep).setMeta('addToHistory', false);
+		state = state.apply(localTr);
 		expect(state.doc).toEqualDocument(doc(p('Lbase')));
 		expect(undoDepth(state)).toBe(0);
 
@@ -569,8 +587,7 @@ describe('external history event: rebased route', () => {
 		tr.setMeta('rebased', 1);
 		tr.setMeta(
 			EXTERNAL_HISTORY_EVENT_META,
-			externalMeta({
-				route: 'rebased',
+			rebasedMeta([localTr], {
 				partitions: [partition('inv-1', [1], 1, 2)],
 				remoteTransformRange: { from: 1, to: 2 },
 			}),
@@ -578,10 +595,14 @@ describe('external history event: rebased route', () => {
 		state = state.apply(tr);
 
 		expect(state.doc).toEqualDocument(doc(p('Lbase REM')));
+		expect(tr.getMeta(EXTERNAL_HISTORY_PROMOTION_META)).toMatchObject({
+			promotedEventCount: 0,
+			unconfirmedRunRejected: 'origin-unknown',
+		});
+		// The receive is one plain event with an item per step of the rebase transform.
 		expect(undoDepth(state)).toBe(1);
-		// One promoted remote item, plus a map-only item for the remapped local step, which is
-		// not represented by a rebased item because it was never in the branch.
-		expect(doneItemCount(state)).toBe(2);
+		expect(doneItemCount(state)).toBe(3);
+		expect(externalMetadataOf(state)).toEqual([]);
 
 		state = command(state, undo);
 
@@ -854,22 +875,22 @@ describe('external history event: fork invariants', () => {
 	});
 
 	it('respects the configured depth and DEPTH_OVERFLOW on the rebased route', () => {
-		let state = mkState(doc(p('a')), { depth: 2 });
+		let state = mkState(doc(p('a')), { depth: 2, preserveItems: true });
 		let pos = 2;
-		for (let i = 0; i < 22; i++) {
+		for (let i = 0; i < 21; i++) {
 			state = applyBatch(state, pos, 'x', `inv-${i}`, i + 1, i + 2);
 			pos++;
 		}
-		expect(undoDepth(state)).toBe(22);
+		expect(undoDepth(state)).toBe(21);
 
-		// An unconfirmed local step for the rebase to invert. `addToHistory: false` keeps it a
-		// map-only item so the event count stays at the DEPTH_OVERFLOW boundary rather than
-		// tripping the direct route's trimming first.
+		// An unconfirmed local step for the rebase to invert. It starts its own event, so the rebase
+		// puts the event count past the DEPTH_OVERFLOW boundary.
 		const baseDoc = state.doc;
 		const localStep = insertStep(1, 'L');
-		state = state.apply(state.tr.step(localStep).setMeta('addToHistory', false));
+		const localTr = state.tr.step(localStep);
+		state = state.apply(localTr);
 		expect(undoDepth(state)).toBe(22);
-		expect(doneItemCount(state)).toBe(23);
+		expect(doneItemCount(state)).toBe(22);
 
 		const tr = state.tr;
 		tr.step(localStep.invert(baseDoc));
@@ -883,18 +904,16 @@ describe('external history event: fork invariants', () => {
 		tr.setMeta('rebased', 1);
 		tr.setMeta(
 			EXTERNAL_HISTORY_EVENT_META,
-			externalMeta({
-				route: 'rebased',
-				partitions: [partition('inv-22', [1], 23, 24)],
+			rebasedMeta([localTr], {
+				partitions: [partition('inv-22', [1], 22, 23)],
 				remoteTransformRange: { from: 1, to: 2 },
 			}),
 		);
 		state = state.apply(tr);
 
-		// 23 events minus an overflow of 21: the rebased route trims to the configured depth just
-		// as the direct route does.
+		// 23 events (22, minus the run's old bookmark, plus its rebuilt event and the promoted one)
+		// are trimmed to the configured depth, just as the direct route does.
 		expect(undoDepth(state)).toBe(2);
-		expect(doneItemCount(state)).toBe(3);
 		expect(bookmarkCount(state)).toBe(2);
 	});
 
@@ -1254,25 +1273,20 @@ describe('external history event: Branch-level guards', () => {
 		]);
 	});
 
-	it('counts no event for a remapped item that the rebase does not put back', () => {
-		// A mirror position below `remoteTransformRange.to` is not producible by `rebaseSteps`, but
-		// if it ever were, the remapped item would be dropped (the promoted item occupies that map)
-		// while its bookmark had already been counted. `eventCount > bookmarkCount` makes
-		// `popEvent`'s unbounded backward scan run off the start of the branch and throw.
+	it('rejects rather than guess when the items carry no stamps', () => {
+		// Items that were not made by a numbered transaction, such as those of a branch that was
+		// rewritten, stop the walk, so the run cannot be proven exact.
 		let state = mkState(doc(p('a')));
 		state = typeText(state, 'b');
 		const done = historyStateOf(state).done;
-		expect(done.eventCount).toBe(1);
 
-		const localStep = insertStep(3, 'c');
 		const tr = state.tr;
-		tr.step(localStep);
+		tr.step(insertStep(3, 'c'));
 		tr.step(insertStep(1, 'R'));
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-		tr.step(localStep.map(tr.mapping.slice(1))!);
-		// Mirrors map index 0 onto 1 — inside the remote run rather than above it.
+		tr.step(insertStep(3, 'c').map(tr.mapping.slice(1))!);
 		// @ts-expect-error Internal ProseMirror types
-		tr.mapping.setMirror(0, 1);
+		tr.mapping.setMirror(0, 2);
 
 		const rebased = done.rebaseWithExternalEvents(
 			tr,
@@ -1282,10 +1296,10 @@ describe('external history event: Branch-level guards', () => {
 			state.selection.getBookmark(),
 			TAB,
 			{ depth: 100, newGroupDelay: 500 },
+			{ entries: [{ number: 1 }], isUnsentStep: () => false },
 		);
 
-		expect(rebased.branch.eventCount).toBe(bookmarkCountOfBranch(rebased.branch));
-		expect(rebased.branch.eventCount).toBe(1);
+		expect(rebased).toEqual({ rejected: 'run-interrupted' });
 	});
 
 	it('declines to promote transform indexes that do not exist rather than throwing', () => {
@@ -1308,13 +1322,15 @@ describe('external history event: Branch-level guards', () => {
 				state.selection.getBookmark(),
 				TAB,
 				{ depth: 100, newGroupDelay: 500 },
+				{ entries: [{}], isUnsentStep: () => false },
 			);
 		}).not.toThrow();
 
+		expect(rebased).toHaveProperty('branch');
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-		expect(rebased!.branch.eventCount).toBe(bookmarkCountOfBranch(rebased!.branch));
-		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-		expect(rebased!.branch.eventCount).toBe(1);
+		const { branch } = rebased! as Extract<typeof rebased, { branch: Branch }>;
+		expect(branch.eventCount).toBe(bookmarkCountOfBranch(branch));
+		expect(branch.eventCount).toBe(1);
 	});
 });
 
@@ -2304,10 +2320,11 @@ describe('external history event: review fixes', () => {
 		});
 
 		it('trims a single rebased receive that promotes far more events than the depth', () => {
-			let state = mkState(doc(p('a')), { depth: 2 });
+			let state = mkState(doc(p('a')), { depth: 2, preserveItems: true });
 			const baseDoc = state.doc;
 			const localStep = insertStep(1, 'L');
-			state = state.apply(state.tr.step(localStep).setMeta('addToHistory', false));
+			const localTr = state.tr.step(localStep);
+			state = state.apply(localTr);
 
 			const tr = state.tr;
 			tr.step(localStep.invert(baseDoc));
@@ -2323,8 +2340,7 @@ describe('external history event: review fixes', () => {
 			tr.setMeta('rebased', 1);
 			tr.setMeta(
 				EXTERNAL_HISTORY_EVENT_META,
-				externalMeta({
-					route: 'rebased',
+				rebasedMeta([localTr], {
 					partitions: manyPartitions(23, 1),
 					remoteTransformRange: { from: 1, to: 24 },
 				}),
@@ -2380,7 +2396,9 @@ describe('external history event: review fixes', () => {
 			expect(externalMetadataOfBranch(rebased)).toEqual([]);
 		});
 
-		it('does not fold the surviving sibling into the human event beneath (rebased route)', () => {
+		it('stops the walk at a promoted external event instead of rebuilding part of it (rebased route)', () => {
+			// A redo is a queue entry that history never numbered, and its items carry no stamp, so the
+			// run is never rebuilt and no surviving sibling can end up in the human event beneath.
 			const ctx = build(true);
 			const done = historyStateOf(ctx.state).done;
 
@@ -2392,11 +2410,10 @@ describe('external history event: review fixes', () => {
 				ctx.state.selection.getBookmark(),
 				TAB,
 				{ depth: 100, newGroupDelay: 500 },
+				{ entries: [{ number: 1 }, { number: 2 }], isUnsentStep: () => false },
 			);
 
-			expect(result.branch.eventCount).toBe(bookmarkCountOfBranch(result.branch));
-			expect(result.branch.eventCount).toBe(1);
-			expect(externalMetadataOfBranch(result.branch)).toEqual([]);
+			expect(result).toEqual({ rejected: 'run-interrupted' });
 		});
 
 		it('neuters an event whose bookmark is already confirmed when an unconfirmed item is dropped', () => {

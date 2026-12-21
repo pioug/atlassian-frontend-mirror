@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/platform/no-preconditioning */
-
 import React, { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { cssMap } from '@compiled/react';

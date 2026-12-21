@@ -1,6 +1,5 @@
 import type { RevisionPayloadVCDetails } from '../../../../../common/vc/types';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function calculatePercentiles(
 	timePixelCounts: Map<DOMHighResTimeStamp, number>,
 	elementMap: ReadonlyMap<DOMHighResTimeStamp, Set<string>>,

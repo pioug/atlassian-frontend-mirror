@@ -27,7 +27,6 @@ export function resolveBooleanFlag(flagKey: string): boolean {
 			globalVar[PFF_GLOBAL_KEY]?.booleanResolver === undefined ||
 			globalVar[PFF_GLOBAL_KEY]?.booleanResolver === null
 		) {
-			// eslint-disable-next-line @atlaskit/platform/use-recommended-utils
 			return FeatureGates.checkGate(flagKey);
 		}
 		const result = globalVar[PFF_GLOBAL_KEY]?.booleanResolver(flagKey);

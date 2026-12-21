@@ -1,5 +1,14 @@
 # @atlaskit/editor-statsig-tmp
 
+## 307.0.0
+
+### Major Changes
+
+- [`19bf47418bd25`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/19bf47418bd25) -
+  Clean up experiment `platform_editor_toolbar_submenu_open_click`. Toolbar submenus (table cell
+  background color, media border color/size) now always open on click or ArrowRight instead of
+  hover.
+
 ## 306.0.0
 
 ### Major Changes

@@ -11,7 +11,7 @@ export const emojiFromUpload = (
 ): {
 	category: string;
 	creatorUserId: string;
-	fallback: string; // eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
+	fallback: string;
 	id: any;
 	name: string;
 	order: number;

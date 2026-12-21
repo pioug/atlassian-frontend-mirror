@@ -37,7 +37,6 @@ const AutoSubmitOnChange = ({
 			}
 		}
 		//onSubmit() left out to prevent infinite loop
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [debouncedUrl, isSubmitting, isSelectedItem, onClearInvalidUrl, isBlank]);
 
 	// This component renders nothing

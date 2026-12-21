@@ -604,7 +604,6 @@ export const Reactions: React.MemoExoticComponent<
 				onDialogPageChangeCallback(emojiId, currentPage, maxPages);
 			},
 			// Exclude unstable getReactionDetails to avoid extra re-renders
-			// eslint-disable-next-line react-hooks/exhaustive-deps
 			[setSelectedEmojiId],
 		);
 

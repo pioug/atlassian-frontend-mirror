@@ -1675,7 +1675,7 @@ export const tableStyles = (props: {
 		cursor: col-resize;
 	}
 
-	${fg('platform_editor_table_telepointer_above_cell') ? telepointerAboveCellOverlaysStyles : ''}
+	${telepointerAboveCellOverlaysStyles}
 `;
 
 // eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766

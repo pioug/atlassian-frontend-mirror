@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 
+import { bind } from 'bind-event-listener';
+
 import { ACTION, ACTION_SUBJECT, EVENT_TYPE } from '@atlaskit/editor-common/analytics/types/enums';
 import Popup from '@atlaskit/editor-common/Popup';
-import { findOverflowScrollParent } from '@atlaskit/editor-common/Popup/utils';
+import { findOverflowScrollParent, type Position } from '@atlaskit/editor-common/Popup/utils';
 import { EditorToolbarProvider } from '@atlaskit/editor-common/toolbar/context';
 import {
 	AI_PASTE_MENU_SECTION,
@@ -19,6 +21,7 @@ import { akEditorFloatingPanelZIndex } from '@atlaskit/editor-shared-styles/cons
 import { ToolbarDropdownMenuProvider } from '@atlaskit/editor-toolbar/toolbar-dropdown-menu-context';
 import { toolbarMenuElements } from '@atlaskit/editor-toolbar/toolbar-menu-elements';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expVal } from '@atlaskit/tmp-editor-statsig/expVal';
 
 import { hideToolbar, highlightContent, showToolbar } from '../../editor-commands/commands';
@@ -233,12 +236,7 @@ export function onPositionCalculated(
 	pasteEndPos: number,
 	targetElement: HTMLElement,
 	scrollableElement?: HTMLElement | false,
-): (position: { bottom?: number; left?: number; right?: number; top?: number }) => {
-	bottom?: number;
-	left?: number;
-	right?: number;
-	top: number;
-} {
+): (position: Position) => Position & { isSticky?: boolean; top: number } {
 	// Pre-compute once per render to avoid doc.resolve() on every scroll frame.
 	const tableAfterPos = resolveTableAfterPos(editorView, pasteEndPos);
 	const blockAncestorDOM = findBlockAncestorDOM(editorView, pasteStartPos);
@@ -254,6 +252,7 @@ export function onPositionCalculated(
 		// Both coordinates are in viewport space, so the delta is offset-parent agnostic.
 		const topDelta = startCoords.top - (targetRect.top + targetRect.height);
 		let adjustedTop = (position.top ?? 0) + topDelta;
+		let isSticky = false;
 
 		// Sticky-top: clamp to the scroll container's top edge when the paste
 		// start has scrolled above the visible area, but only while some pasted
@@ -261,6 +260,7 @@ export function onPositionCalculated(
 		if (scrollableElement) {
 			const scrollContainerTop = scrollableElement.getBoundingClientRect().top;
 			if (startCoords.top < scrollContainerTop && endBottom > scrollContainerTop) {
+				isSticky = true;
 				adjustedTop += scrollContainerTop - startCoords.top + PASTE_MENU_GAP_TOP;
 			}
 		}
@@ -287,6 +287,7 @@ export function onPositionCalculated(
 			...position,
 			top: adjustedTop,
 			left: adjustedLeft,
+			...(isSticky && { isSticky }),
 		};
 	};
 }
@@ -450,22 +451,36 @@ export const PasteActionsMenu = ({
 	}, [shouldRenderToolbar, editorAnalyticsAPI]);
 	const useInlinePosition = !hasVisibleAiActions;
 
-	if (!shouldRenderToolbar) {
-		return null;
-	}
-
-	if (!anyComponentVisible) {
-		return null;
-	}
-
-	const fitContentWidth =
-		!useInlinePosition && isExperimentEnabled('platform_editor_paste_menu_position_fix');
+	const shouldRenderMenu = shouldRenderToolbar && anyComponentVisible;
+	const pasteMenuPositionFixEnabled =
+		shouldRenderMenu &&
+		!useInlinePosition &&
+		isExperimentEnabled('platform_editor_paste_menu_position_fix');
 	const anchorPos = useInlinePosition ? pasteEndPos : pasteStartPos;
 	// Resolve the block before Popup clamps the menu to its container. Applying
 	// the block offset afterward can move the menu back into the boundary.
-	const target =
-		(fitContentWidth ? findBlockAncestorDOM(editorView, anchorPos) : null) ??
-		getTargetElement(editorView, anchorPos);
+	const target = shouldRenderMenu
+		? ((pasteMenuPositionFixEnabled ? findBlockAncestorDOM(editorView, anchorPos) : null) ??
+			getTargetElement(editorView, anchorPos))
+		: null;
+
+	// Keep modal editors and host-provided mounts in their own layer.
+	const overlayDocument =
+		target &&
+		!mountTo &&
+		pasteMenuPositionFixEnabled &&
+		!fg('platform-dst-new-menu') &&
+		!target.closest('dialog, [role="dialog"], [aria-modal="true"], [popover]')
+			? target.ownerDocument
+			: undefined;
+
+	// A fullscreen transition changes which layer can display the menu.
+	useEffect(() => {
+		if (overlayDocument) {
+			return bind(overlayDocument, { type: 'fullscreenchange', listener: handleDismiss });
+		}
+	}, [overlayDocument, handleDismiss]);
+
 	if (!target) {
 		return null;
 	}
@@ -473,14 +488,7 @@ export const PasteActionsMenu = ({
 	// Choose positioning strategy based on whether the menu appears inline
 	// (right of cursor for short pastes) or anchored to the block ancestor
 	// (right side of content area for longer pastes / AI actions).
-	let positionCalculator:
-		| ((position: { bottom?: number; left?: number; right?: number; top?: number }) => {
-				bottom?: number;
-				left?: number;
-				right?: number;
-				top: number;
-		  })
-		| undefined;
+	let positionCalculator: (position: Position) => Position;
 	try {
 		positionCalculator = useInlinePosition
 			? onInlinePositionCalculated(editorView, pasteEndPos, target, popupContentRef)
@@ -492,21 +500,20 @@ export const PasteActionsMenu = ({
 					effectiveScrollableElement,
 				);
 	} catch (error) {
-		positionCalculator = (position: {
-			bottom?: number;
-			left?: number;
-			right?: number;
-			top?: number;
-		}) => ({
+		positionCalculator = (position) => ({
 			...position,
 			top: position.top ?? 0,
 		});
 	}
 
+	const bodyMount =
+		overlayDocument && !overlayDocument.fullscreenElement ? overlayDocument.body : undefined;
+
 	return (
 		<PopupWithListeners
 			target={target}
-			mountTo={mountTo}
+			mountTo={bodyMount ?? mountTo}
+			clipToScrollParents={Boolean(bodyMount)}
 			boundariesElement={boundariesElement}
 			scrollableElement={effectiveScrollableElement}
 			minPopupMargin={PASTE_MENU_GAP_HORIZONTAL}
@@ -526,7 +533,7 @@ export const PasteActionsMenu = ({
 						onMouseEnter={handleMouseEnter}
 						components={pasteMenuComponents}
 						contentRef={popupContentRef}
-						fitContentWidth={fitContentWidth}
+						fitContentWidth={pasteMenuPositionFixEnabled}
 						pastedSlice={lastContentPasted?.pastedSlice}
 					/>
 				</ToolbarDropdownMenuProvider>

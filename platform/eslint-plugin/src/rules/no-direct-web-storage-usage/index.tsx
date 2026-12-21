@@ -114,7 +114,6 @@ const rule: Rule.RuleModule = {
 
 		const isMemberChainCalleeOfCallExpression = (start: Rule.Node): boolean => {
 			let current: Rule.Node = start;
-			// eslint-disable-next-line no-constant-condition
 			while (true) {
 				const parentNode = current.parent as Rule.Node | undefined;
 				if (parentNode?.type === 'CallExpression' && parentNode.callee === current) {

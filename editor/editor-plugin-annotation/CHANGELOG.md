@@ -1,5 +1,21 @@
 # @atlaskit/editor-plugin-annotation
 
+## 39.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 39.0.2
+
+### Patch Changes
+
+- [`dfd4588ed30ca`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dfd4588ed30ca) -
+  Behind `platform_editor_agentic_inp_batch_2`, `getAnnotationDiscovery` skips subtrees with no
+  annotation mark and no legacy-content extension, using the cached `subtreeContains` helper, so
+  unchanged parts of the document are not rescanned on every transaction.
+- Updated dependencies
+
 ## 39.0.1
 
 ### Patch Changes

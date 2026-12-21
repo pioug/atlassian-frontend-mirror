@@ -94,30 +94,31 @@ const styles = cssMap({
 	},
 	followChat: {
 		// Compiled drops keyframes that are only used inside the feature query below, so name them here.
-		'--n_followChatEnter': followChatEnter,
-		'--n_followChatEnterRtl': followChatEnterRtl,
-		'--n_holdPlaceAfterSnap': holdPlaceAfterSnap,
-		'--n_followChatExit': followChatExit,
-		'--n_followChatExitRtl': followChatExitRtl,
+		// Compiled kebab-cases these names, so write them that way for `var()` to match.
+		'--n_follow-chat-enter': followChatEnter,
+		'--n_follow-chat-enter-rtl': followChatEnterRtl,
+		'--n_hold-place-after-snap': holdPlaceAfterSnap,
+		'--n_follow-chat-exit': followChatExit,
+		'--n_follow-chat-exit-rtl': followChatExitRtl,
 		// Follow inline chat with the chat panel's own timing.
 		// Nothing moves with chat in Firefox, where the chat panel opens and closes without motion.
 		'@supports not (-moz-appearance: none)': {
 			'@media (prefers-reduced-motion: no-preference)': {
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 				'[data-layout-chat-phase="entering"] &': {
-					animation: `var(--n_followChatEnter) ${token('motion.duration.medium')} ${token('motion.easing.out.expo')}, var(--n_holdPlaceAfterSnap) calc(${token('motion.duration.medium')} * 0.7) linear calc(${token('motion.duration.medium')} * 0.3)`,
+					animation: `var(--n_follow-chat-enter) ${token('motion.duration.medium')} ${token('motion.easing.out.expo')}, var(--n_hold-place-after-snap) calc(${token('motion.duration.medium')} * 0.7) linear calc(${token('motion.duration.medium')} * 0.3)`,
 				},
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 				"[dir='rtl'] [data-layout-chat-phase='entering'] &": {
-					animationName: `var(--n_followChatEnterRtl), var(--n_holdPlaceAfterSnap)`,
+					animationName: `var(--n_follow-chat-enter-rtl), var(--n_hold-place-after-snap)`,
 				},
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 				"[dir='rtl'] [data-layout-chat-phase='exiting'] &": {
-					animationName: 'var(--n_followChatExitRtl)',
+					animationName: 'var(--n_follow-chat-exit-rtl)',
 				},
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors
 				'[data-layout-chat-phase="exiting"] &': {
-					animation: `var(--n_followChatExit) ${token('motion.duration.medium')} ${token('motion.easing.out.quart')}`,
+					animation: `var(--n_follow-chat-exit) ${token('motion.duration.medium')} ${token('motion.easing.out.quart')}`,
 				},
 			},
 		},

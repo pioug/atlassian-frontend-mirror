@@ -1,5 +1,43 @@
 # @atlaskit/editor-plugins
 
+## 18.1.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 18.1.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 18.1.0
+
+### Minor Changes
+
+- [`42e4f6b6e9a0b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/42e4f6b6e9a0b) -
+  Add entry points for `@atlaskit/editor-plugin-external-state`,
+  `@atlaskit/editor-plugin-node-context` and `@atlaskit/editor-plugin-numbered-headings`, and for
+  new entry points in the mentions, quick-insert and toolbar plugins. Re-export types added to
+  block-menu, card, loom, mentions, paste and show-diff.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 18.0.54
+
+### Patch Changes
+
+- Updated dependencies
+
+## 18.0.53
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 18.0.52
 
 ### Patch Changes

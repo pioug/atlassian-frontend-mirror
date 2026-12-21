@@ -27,6 +27,7 @@ const styles = cssMap({
 	},
 	layer: {
 		gridArea: '1 / 1',
+		justifySelf: 'start',
 		minWidth: 0,
 		overflowWrap: 'anywhere',
 	},

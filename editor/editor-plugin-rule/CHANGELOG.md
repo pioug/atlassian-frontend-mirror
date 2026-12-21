@@ -1,5 +1,29 @@
 # @atlaskit/editor-plugin-rule
 
+## 39.0.3
+
+### Patch Changes
+
+- [`61e257af4b1e0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/61e257af4b1e0) -
+  [ux] [EDITOR-8346] set the divider's weight based on the text style applied, behind
+  `platform_editor_lovability_dividers_m2`.
+
+## 39.0.2
+
+### Patch Changes
+
+- [`174835fa1e53f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/174835fa1e53f) -
+  Inserting a divider from the toolbar, insert menu or Ctrl+Shift+- with text selected replaces the
+  selected text instead of doing nothing (selections in a list still do nothing), behind experiment
+  `platform_editor_bughunt_divider_replace_selection`.
+- [`ec51469ed8070`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ec51469ed8070) -
+  [EDITOR-10594] check for labelled divider support before reading the alignment shortcut experiment
+  when the rule keymap is created.
+- [`64af77802151e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/64af77802151e) -
+  [ux] [EDITOR-10594] support alignment keyboard shortcuts for divider labels and show them in the
+  divider toolbar under the `platform_editor_lovability_dividers_m2` experiment.
+- Updated dependencies
+
 ## 39.0.1
 
 ### Patch Changes

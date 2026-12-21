@@ -1,5 +1,25 @@
 # @atlaskit/adf-schema
 
+## 57.9.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 57.9.0
+
+### Minor Changes
+
+- [`c0a8b3d2ebdab`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c0a8b3d2ebdab) -
+  [ux] Render headings with invalid levels as level 1 behind
+  `platform_editor_validate_heading_levels`. Export `normalizeHeadingLevel` for use during paste.
+
+### Patch Changes
+
+- [`0fbfffb578b54`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0fbfffb578b54) -
+  Remove unused lint disable directives.
+- Updated dependencies
+
 ## 57.8.3
 
 ### Patch Changes

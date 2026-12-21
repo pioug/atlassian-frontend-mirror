@@ -137,7 +137,6 @@ function isScriptOrStylesheetResource(rawName: string, initiatorType: string): b
  * The iframe event structure is: { name, elapsed, payload: { name, startTime, ... timing: { ... } } }
  * All timing fields live inside `payload`, with sub-timing fields inside `payload.timing`.
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function shapeResourceTimingData(
 	data: Record<string, unknown>,
 ): Record<string, unknown> | undefined {

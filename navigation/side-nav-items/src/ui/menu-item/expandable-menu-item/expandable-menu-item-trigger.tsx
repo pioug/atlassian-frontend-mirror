@@ -82,7 +82,7 @@ const wrapperStyles = cssMap({
 			[chevronDisplayCssVar]: 'flex',
 			[providedElemBeforeDisplayCssVar]: 'none',
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-unsafe-selectors
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-unsafe-selectors
 		['&:has([aria-expanded="true"][aria-haspopup])']: {
 			[chevronDisplayCssVar]: 'flex',
 			[providedElemBeforeDisplayCssVar]: 'none',
@@ -93,7 +93,7 @@ const wrapperStyles = cssMap({
 // Merge back into the `wrapperStyles` after cleanup
 const nestedOpenPopupStyles = cssMap({
 	showProvidedElemBefore: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-unsafe-selectors
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values, @atlaskit/ui-styling-standard/no-unsafe-selectors
 		['&:has([aria-expanded="true"][aria-haspopup])']: {
 			[chevronDisplayCssVar]: 'flex',
 			[providedElemBeforeDisplayCssVar]: 'none',

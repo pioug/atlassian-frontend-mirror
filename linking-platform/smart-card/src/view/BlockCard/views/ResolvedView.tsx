@@ -89,7 +89,6 @@ const ResolvedView = ({
 
 	const rovoConfig = useRovoConfig();
 
-	// eslint-disable-next-line react-hooks/rules-of-hooks
 	const { safari = false } = useMemo(() => browser(), []);
 
 	useEffect(() => {

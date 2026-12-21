@@ -11,6 +11,7 @@ import type { Node, NodeType, Schema } from '@atlaskit/editor-prosemirror/model'
 import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
 import { liftTarget } from '@atlaskit/editor-prosemirror/transform';
 import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { ClearFormattingWithAnalyticsEditorCommand } from './types';
 import { cellSelectionNodesBetween } from './utils/cell-selection';
@@ -38,6 +39,60 @@ const formatTypes: Record<string, string> = {
 	backgroundColor: ACTION_SUBJECT_ID.FORMAT_BACKGROUND_COLOR,
 };
 
+/**
+ * Returns the content range of `node` (found at `pos` in the document from before the current
+ * pass) in the current `tr.doc`. Without the experiment it keeps the old, unmapped positions, which
+ * point at the wrong content after an earlier blockquote in the selection has been lifted.
+ */
+const mapNodeContentRange = (
+	tr: Transaction,
+	startStep: number,
+	pos: number,
+	node: Node,
+): { from: number; to: number } => {
+	const from = pos + 1;
+	const to = pos + node.nodeSize - 1;
+	if (
+		tr.steps.length === startStep ||
+		!isExperimentEnabled('platform_editor_bughunt_clear_fmt_multi_quote')
+	) {
+		return { from, to };
+	}
+	const mapping = tr.mapping.slice(startStep);
+	return { from: mapping.map(from), to: mapping.map(to, -1) };
+};
+
+type WrapperNodeMatch = { node: Node; pos: number };
+
+/**
+ * Lifts the content out of wrapper nodes (panel or blockquote) collected during a read-only
+ * traversal. Their positions are in the document from before this pass, so they are mapped through
+ * the steps added by earlier lifts.
+ */
+const liftWrapperNodes = (
+	tr: Transaction,
+	wrapperNodes: WrapperNodeMatch[],
+	nodeName: string,
+	formattingCleared: string[],
+): void => {
+	const startStep = tr.steps.length;
+	wrapperNodes.forEach(({ node, pos }) => {
+		const { from, to } = mapNodeContentRange(tr, startStep, pos, node);
+		const fromPos = tr.doc.resolve(from);
+		const toPos = tr.doc.resolve(to);
+		const nodeRange = fromPos.blockRange(toPos);
+		if (nodeRange) {
+			const targetLiftDepth = liftTarget(nodeRange);
+			if (targetLiftDepth || targetLiftDepth === 0) {
+				formattingCleared.push(nodeName);
+				// Ignored via go/ees005
+				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+				tr.lift(nodeRange, targetLiftDepth!);
+			}
+		}
+	});
+};
+
 // eslint-disable-next-line @repo/internal/deprecations/deprecation-ticket-required
 /**
  * Consider removing this function when cleaning up platform_editor–toolbar_aifc
@@ -56,6 +111,7 @@ const clearNodeFormattingOnSelectionNext = (
 	formattedNodeType: NodeType,
 	nodeName: string,
 	formattingCleared: string[],
+	wrapperNodes: WrapperNodeMatch[],
 ) => {
 	return function (node: Node, pos: number) {
 		if (node.type === formattedNodeType) {
@@ -64,19 +120,9 @@ const clearNodeFormattingOnSelectionNext = (
 				formattingCleared.push(nodeName);
 				return false;
 			} else {
-				// In case of panel or blockquote
-				const fromPos = tr.doc.resolve(pos + 1);
-				const toPos = tr.doc.resolve(pos + node.nodeSize - 1);
-				const nodeRange = fromPos.blockRange(toPos);
-				if (nodeRange) {
-					const targetLiftDepth = liftTarget(nodeRange);
-					if (targetLiftDepth || targetLiftDepth === 0) {
-						formattingCleared.push(nodeName);
-						// Ignored via go/ees005
-						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-						tr.lift(nodeRange, targetLiftDepth!);
-					}
-				}
+				// In case of panel or blockquote. Only collect it here; it is lifted by
+				// `liftWrapperNodes` once the traversal is done.
+				wrapperNodes.push({ node, pos });
 			}
 		}
 		return true;
@@ -89,6 +135,7 @@ function clearNodeFormattingOnSelection(
 	formattedNodeType: NodeType,
 	nodeName: string,
 	formattingCleared: string[],
+	wrapperNodes: WrapperNodeMatch[],
 ) {
 	return function (node: Node, pos: number) {
 		if (node.type === formattedNodeType) {
@@ -97,19 +144,9 @@ function clearNodeFormattingOnSelection(
 				formattingCleared.push(nodeName);
 				return false;
 			} else {
-				// In case of panel or blockquote
-				const fromPos = tr.doc.resolve(pos + 1);
-				const toPos = tr.doc.resolve(pos + node.nodeSize - 1);
-				const nodeRange = fromPos.blockRange(toPos);
-				if (nodeRange) {
-					const targetLiftDepth = liftTarget(nodeRange);
-					if (targetLiftDepth || targetLiftDepth === 0) {
-						formattingCleared.push(nodeName);
-						// Ignored via go/ees005
-						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-						tr.lift(nodeRange, targetLiftDepth!);
-					}
-				}
+				// In case of panel or blockquote. Only collect it here; it is lifted by
+				// `liftWrapperNodes` once the traversal is done.
+				wrapperNodes.push({ node, pos });
 			}
 		}
 		return true;
@@ -160,21 +197,39 @@ export function clearFormatting(
 		FORMATTING_NODE_TYPES.forEach((nodeName) => {
 			const formattedNodeType = state.schema.nodes[nodeName];
 			const { $from, $to } = tr.selection;
+			// Read pass: collect wrapper nodes without changing `tr`, then lift them below.
+			const wrapperNodes: WrapperNodeMatch[] = [];
 			if (tr.selection instanceof CellSelection) {
 				cellSelectionNodesBetween(
 					tr.selection,
 					tr.doc,
-					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
-					clearNodeFormattingOnSelection(state, tr, formattedNodeType, nodeName, formattingCleared),
+					clearNodeFormattingOnSelection(
+						state,
+						tr,
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
+						formattedNodeType,
+						nodeName,
+						formattingCleared,
+						wrapperNodes,
+					),
 				);
 			} else {
 				tr.doc.nodesBetween(
 					$from.pos,
 					$to.pos,
-					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
-					clearNodeFormattingOnSelection(state, tr, formattedNodeType, nodeName, formattingCleared),
+					clearNodeFormattingOnSelection(
+						state,
+						tr,
+						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
+						formattedNodeType,
+						nodeName,
+						formattingCleared,
+						wrapperNodes,
+					),
 				);
 			}
+			// Write pass
+			liftWrapperNodes(tr, wrapperNodes, nodeName, formattingCleared);
 		});
 
 		tr.setStoredMarks([]);
@@ -246,6 +301,8 @@ export const clearFormattingWithAnalyticsNext: ClearFormattingWithAnalyticsEdito
 		FORMATTING_NODE_TYPES.forEach((nodeName) => {
 			const formattedNodeType = schema.nodes[nodeName];
 			const { $from, $to } = tr.selection;
+			// Read pass: collect wrapper nodes without changing `tr`, then lift them below.
+			const wrapperNodes: WrapperNodeMatch[] = [];
 			if (tr.selection instanceof CellSelection) {
 				cellSelectionNodesBetween(
 					tr.selection,
@@ -257,6 +314,7 @@ export const clearFormattingWithAnalyticsNext: ClearFormattingWithAnalyticsEdito
 						formattedNodeType,
 						nodeName,
 						formattingCleared,
+						wrapperNodes,
 					),
 				);
 			} else {
@@ -270,9 +328,12 @@ export const clearFormattingWithAnalyticsNext: ClearFormattingWithAnalyticsEdito
 						formattedNodeType,
 						nodeName,
 						formattingCleared,
+						wrapperNodes,
 					),
 				);
 			}
+			// Write pass
+			liftWrapperNodes(tr, wrapperNodes, nodeName, formattingCleared);
 		});
 
 		tr.setStoredMarks([]);

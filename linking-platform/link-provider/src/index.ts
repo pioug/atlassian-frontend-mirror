@@ -7,7 +7,6 @@ export { EditorSmartCardProviderValueGuard } from './state/context/EditorSmartCa
 export { SmartCardContext } from './state/context';
 export { useSmartCardContext } from './state/context/useSmartCardContext';
 export { useSmartLinkContext } from './state/context/useSmartLinkContext';
-// eslint-disable-next-line import/no-unresolved
 export type { CardContext } from './state/context';
 export type {
 	CardProviderRenderers,

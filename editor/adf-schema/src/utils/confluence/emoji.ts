@@ -13,13 +13,8 @@ export const HC_EMOTICON_PREFIX = 'atlassian-';
 
 export type NameToEmoji = keyof typeof acNameToEmojiMap;
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { acNameToEmoji } from './acNameToEmoji';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { emojiIdToAcName } from './emojiIdToAcName';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { acShortcutToEmoji } from './acShortcutToEmoji';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { getEmojiAcName } from './getEmojiAcName';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { acNameToEmojiMap } from './acNameToEmojiMap';

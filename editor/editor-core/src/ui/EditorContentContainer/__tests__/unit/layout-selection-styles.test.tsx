@@ -37,7 +37,6 @@ const hasSectionSelectionShadow = (element: Element) =>
 				matches(element, rule.selectorText),
 		);
 
-// eslint-disable-next-line @atlassian/a11y/require-jest-coverage -- asserts emitted styles only
 describe('EditorContentContainer layout selection styles', () => {
 	it('draws the section selection shadow with advanced layouts', () => {
 		expect(hasSectionSelectionShadow(renderSelectedLayout(true))).toBe(true);

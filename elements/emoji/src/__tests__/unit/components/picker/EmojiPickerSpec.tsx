@@ -362,7 +362,6 @@ describe('<EmojiPicker />', () => {
 
 		it('should keep preview after emoji blur when upload is unsupported', async () => {
 			const user = userEvent.setup();
-			// oxlint-disable-next-line eslint/no-lone-blocks
 			{
 				await helper.setupPicker({
 					emojiProvider: mockNonUploadingEmojiResourceFactory(new EmojiRepository(standardEmojis)),
@@ -1334,7 +1333,6 @@ describe('<EmojiPicker />', () => {
 
 				return (
 					<div onKeyDown={handleParentKeyDown} data-testid="parent">
-						{/* eslint-disable-next-line @atlassian/a11y/no-noninteractive-tabindex, @atlassian/a11y/no-static-element-interactions */}
 						<div onKeyDown={suppressKeyPress} data-testid="emoji-picker-mock" tabIndex={0}>
 							Mock Emoji Picker
 						</div>
@@ -1384,7 +1382,6 @@ describe('<EmojiPicker />', () => {
 
 				return (
 					<div onKeyDown={handleParentKeyDown} data-testid="parent">
-						{/* eslint-disable-next-line @atlassian/a11y/no-noninteractive-tabindex, @atlassian/a11y/no-static-element-interactions */}
 						<div onKeyDown={suppressKeyPress} data-testid="emoji-picker-mock" tabIndex={0}>
 							Mock Emoji Picker
 						</div>
@@ -1428,7 +1425,6 @@ describe('<EmojiPicker />', () => {
 
 				return (
 					<div onKeyDown={handleParentKeyDown} data-testid="parent">
-						{/* eslint-disable-next-line @atlassian/a11y/no-noninteractive-tabindex, @atlassian/a11y/no-static-element-interactions */}
 						<div onKeyDown={suppressKeyPress} data-testid="emoji-picker-mock" tabIndex={0}>
 							Mock Emoji Picker
 						</div>
@@ -1477,7 +1473,6 @@ describe('<EmojiPicker />', () => {
 
 				return (
 					<div onKeyDown={handleParentKeyDown} data-testid="parent">
-						{/* eslint-disable-next-line @atlassian/a11y/no-noninteractive-tabindex, @atlassian/a11y/no-static-element-interactions */}
 						<div onKeyDown={suppressKeyPress} data-testid="emoji-picker-mock" tabIndex={0}>
 							Mock Emoji Picker
 						</div>

@@ -99,7 +99,6 @@ class FakeOffscreenCanvas {
 	}
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 (global as any).OffscreenCanvas = FakeOffscreenCanvas as any;
 
 import type { InteractionMetrics } from '../../../common';
@@ -136,7 +135,6 @@ function paintEntry(time: number, elementName: string, r: DOMRect): VCObserverEn
 
 function buildObserverWithTimeline(entries: VCObserverEntry[]): VCObserverNew {
 	const observer = new VCObserverNew({});
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	const timeline = (observer as any).entriesTimeline;
 	entries.forEach((e) => timeline.push(e));
 	return observer;
@@ -293,7 +291,6 @@ describe('getVCMetrics standard-bucket invariance to end3p (AFO-5545)', () => {
 		const rawLong = findRev(resultLong, 'raw-handler');
 
 		const obsCount = (rev?: Record<string, unknown>): number => {
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			const obs = (rev?.rawData as any)?.obs;
 			return Array.isArray(obs) ? obs.length : 0;
 		};

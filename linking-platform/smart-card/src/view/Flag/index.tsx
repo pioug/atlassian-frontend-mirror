@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/volt-strict-mode/no-multiple-exports -- exports reassign shared mutable module local(s) [flagGroupState, pendingFirstRender, root]; splitting would fork the singleton and is forbidden by TS2632 */
 /**
  * Smart Link flag module — imperative singleton pattern.
  *

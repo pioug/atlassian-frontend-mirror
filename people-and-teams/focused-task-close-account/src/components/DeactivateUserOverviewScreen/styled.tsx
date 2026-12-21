@@ -11,13 +11,10 @@ export const Screen: ComponentType<
 > = styled.div({
 	width: '100%',
 	maxWidth: '640px',
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 	marginBottom: token('space.200'),
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
 	'> p': {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		marginTop: token('space.300'),
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		marginBottom: token('space.200'),
 	},
 });
@@ -31,12 +28,10 @@ export const LoadingWrapper: ComponentType<
 	height: '500px',
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 export const Title: ComponentType<
 	ClassAttributes<HTMLDivElement> & HTMLAttributes<HTMLDivElement> & StyledProps
 > = styled.div({
 	font: token('font.heading.large'),
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 	marginBottom: token('space.300'),
 });
 
@@ -52,6 +47,5 @@ export const MainInformationList: ComponentType<
 export const AccessibleSitesWrapper: ComponentType<
 	ClassAttributes<HTMLDivElement> & HTMLAttributes<HTMLDivElement> & StyledProps
 > = styled.div({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 	marginTop: token('space.150'),
 });

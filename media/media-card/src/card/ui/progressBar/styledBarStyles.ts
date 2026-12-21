@@ -13,7 +13,6 @@ const width = 95;
 // %
 const left = (100 - width) / 2;
 
-/* eslint-disable @atlaskit/design-system/ensure-design-token-usage */
 const getStyledBarStylesBasedOnProps = ({
 	progress,
 	breakpoint,
@@ -41,7 +40,6 @@ box-sizing: border-box;
 ${generateResponsiveStyles(breakpoint, positionBottom, showOnTop)}
 `;
 
-/* eslint-enable @atlaskit/design-system/ensure-design-token-usage */
 export const styledBarStyles: {
 	(props: StyledBarProps): SerializedStyles;
 	displayName: string;

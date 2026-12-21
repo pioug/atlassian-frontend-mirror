@@ -43,7 +43,6 @@ describe(ConfigCollection.name, () => {
 		});
 
 		test('returns empty on errors', () => {
-			// eslint-disable-next-line no-console
 			const spy = jest.spyOn(console, 'error');
 
 			expect(ConfigCollection.fromValues('not-a-valid-string')['config']).toEqual(new Map());

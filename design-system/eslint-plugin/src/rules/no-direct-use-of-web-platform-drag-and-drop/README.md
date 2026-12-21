@@ -143,5 +143,5 @@ monitor({
 Using blocked JSX attributes on custom `react` components
 
 ```tsx
-<MyComponent onDragStart={fn}>
+<MyComponent onDragStart={fn} />
 ```

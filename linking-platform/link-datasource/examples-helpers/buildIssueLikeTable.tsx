@@ -59,7 +59,6 @@ const ExampleBody = ({
 
 	useEffect(() => {
 		mockDatasourceFetchRequests({ initialVisibleColumnKeys, mockExecutionDelay });
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	const {

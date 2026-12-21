@@ -119,7 +119,6 @@ export class ADFNode<
 		for (const prop of NOT_INHERITED_PROPERTIES) {
 			if (prop in baseSpec) {
 				// @ts-expect-error
-				// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
 				delete baseSpec[prop];
 			}
 		}

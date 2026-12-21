@@ -65,7 +65,6 @@ export const NativeMediaPreview = ({
 
 	if (isPreviewUnavailable) {
 		return (
-			// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 			<Pressable testId="media-native-preview" xcss={nativePreviewButtonStyles} onClick={onClick}>
 				Preview Unavailable
 			</Pressable>
@@ -74,7 +73,6 @@ export const NativeMediaPreview = ({
 
 	if (url) {
 		return (
-			// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 			<Pressable testId="media-native-preview" xcss={nativePreviewButtonStyles} onClick={onClick}>
 				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop, @atlassian/a11y/alt-text -- Ignored via go/DSP-18766 */}
 				<img style={{ maxWidth: '100%' }} src={url} />

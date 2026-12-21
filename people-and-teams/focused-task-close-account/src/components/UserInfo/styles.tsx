@@ -13,7 +13,6 @@ export const UserInfoOuter: ComponentType<
 	alignItems: 'center',
 	width: '100%',
 	gap: token('space.150'),
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 	marginBottom: token('space.200'),
 });
 
@@ -22,6 +21,5 @@ export const Avatar: ComponentType<
 > = styled.div({
 	display: 'flex',
 	flexDirection: 'column',
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 	marginLeft: token('space.250'),
 });

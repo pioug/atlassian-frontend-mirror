@@ -37,7 +37,6 @@ describe('Link Type', () => {
 		return render(
 			<IntlProvider locale="en">
 				<SmartCardProvider client={smartLinkCustomClient}>
-					{/* eslint-disable-next-line @atlassian/a11y/anchor-has-content -- See https://go/a11y-anchor-has-content for more details */}
 					<Link url={url} {...props} />
 				</SmartCardProvider>
 			</IntlProvider>,
@@ -146,7 +145,6 @@ describe('Link Type', () => {
 		const { container } = render(
 			<IntlProvider locale="en">
 				<SmartCardProvider client={smartLinkCustomClient}>
-					{/* eslint-disable-next-line @atlassian/a11y/link-name, @atlassian/a11y/anchor-has-content -- See https://go/a11y-anchor-has-content for more details */}
 					<Link url={'https://www.atlassian.com/'} />
 				</SmartCardProvider>
 			</IntlProvider>,

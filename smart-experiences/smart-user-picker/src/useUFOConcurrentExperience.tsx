@@ -28,6 +28,5 @@ export const useUFOConcurrentExperience = (experience: ConcurrentExperience, id:
 		};
 
 		// We only want this useEffect to run once after component mount, so no deps are needed.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 };

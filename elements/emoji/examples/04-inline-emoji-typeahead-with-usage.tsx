@@ -2,7 +2,6 @@ import React, { useRef, useState } from 'react';
 
 import { IntlProvider } from 'react-intl';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
 import { getEmojiResourceUsageClear } from '@atlaskit/util-data-test/get-emoji-resource-usage-clear';
 

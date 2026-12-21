@@ -6,9 +6,12 @@ import type { BodiedRuleAlignment } from '@atlaskit/adf-schema/bodied-rule';
 import { alignmentMessages } from '@atlaskit/editor-common/alignment';
 import { AlignmentIconMap } from '@atlaskit/editor-common/alignment-icon-map';
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
+import type { Keymap } from '@atlaskit/editor-common/keymaps';
+import { alignCenter, alignLeft, alignRight, tooltip } from '@atlaskit/editor-common/keymaps';
 import commonMessages from '@atlaskit/editor-common/messages';
 import { ruleMessages } from '@atlaskit/editor-common/messages/rule';
 import { editorCommandToPMCommand } from '@atlaskit/editor-common/preset/editor-commands';
+import { Shortcut } from '@atlaskit/editor-common/Shortcut';
 import type { Command } from '@atlaskit/editor-common/types/command';
 import type {
 	FloatingToolbarConfig,
@@ -25,6 +28,7 @@ import { AlignTextCenterIcon } from '@atlaskit/editor-toolbar/align-text-center-
 import { AlignTextLeftIcon } from '@atlaskit/editor-toolbar/align-text-left-icon';
 import { AlignTextRightIcon } from '@atlaskit/editor-toolbar/align-text-right-icon';
 import { FieldTextIcon } from '@atlaskit/editor-toolbar/field-text-icon';
+import { getShortcutKeys } from '@atlaskit/editor-toolbar/toolbar-keyboard-shortcut-hint';
 import CopyIcon from '@atlaskit/icon/core/copy';
 import CustomizeIcon from '@atlaskit/icon/core/customize';
 import DeleteIcon from '@atlaskit/icon/core/delete';
@@ -35,6 +39,7 @@ import { token } from '@atlaskit/tokens';
 import {
 	addTextToRule,
 	getSelectedDivider,
+	isBodiedRuleAlignmentEnabled,
 	removeHorizontalRule,
 	updateBodiedRuleAlignment,
 	updateHorizontalRuleColor,
@@ -125,6 +130,13 @@ const getToolbarItems = (
 
 	if (isExperimentEnabled('platform_editor_lovability_dividers_m2')) {
 		const currentAlignment = ruleAttrs.alignment ?? 'center';
+		const useNewMenu = fg('platform-dst-new-menu');
+		const getAlignmentShortcut = (keymap: Keymap) => {
+			const shortcutLabel = tooltip(keymap);
+			return useNewMenu
+				? { shortcut: getShortcutKeys(shortcutLabel) }
+				: { elemAfter: <Shortcut>{shortcutLabel}</Shortcut> };
+		};
 		items.push({
 			id: 'divider-add-text',
 			testId: 'divider-add-text',
@@ -150,6 +162,7 @@ const getToolbarItems = (
 					icon: <AlignTextLeftIcon label="" size="small" />,
 					domItemOptions: { type: 'item-checkbox' },
 					selected: currentAlignment === 'start',
+					...getAlignmentShortcut(alignLeft),
 					onClick: editorCommandToPMCommand(updateBodiedRuleAlignment('start', editorAnalyticsAPI)),
 				},
 				{
@@ -158,6 +171,7 @@ const getToolbarItems = (
 					icon: <AlignTextCenterIcon label="" size="small" />,
 					domItemOptions: { type: 'item-checkbox' },
 					selected: currentAlignment === 'center',
+					...getAlignmentShortcut(alignCenter),
 					onClick: editorCommandToPMCommand(
 						updateBodiedRuleAlignment('center', editorAnalyticsAPI),
 					),
@@ -168,6 +182,7 @@ const getToolbarItems = (
 					icon: <AlignTextRightIcon label="" size="small" />,
 					domItemOptions: { type: 'item-checkbox' },
 					selected: currentAlignment === 'end',
+					...getAlignmentShortcut(alignRight),
 					onClick: editorCommandToPMCommand(updateBodiedRuleAlignment('end', editorAnalyticsAPI)),
 				},
 			],
@@ -217,10 +232,6 @@ export const getToolbarConfig = (
 		return undefined;
 	}
 
-	const isAlignmentEnabled =
-		ruleNode.node.type === state.schema.nodes.bodiedRule &&
-		(ruleNode.node.firstChild?.content.size ?? 0) > 0;
-
 	const getDomRef = (editorView: EditorView) => {
 		const domAtPos = editorView.domAtPos.bind(editorView);
 		const element = findDomRefAtPos(ruleNode.pos, domAtPos) as HTMLDivElement;
@@ -234,7 +245,7 @@ export const getToolbarConfig = (
 		items: getToolbarItems(
 			formatMessage,
 			ruleNode.node.type,
-			isAlignmentEnabled,
+			isBodiedRuleAlignmentEnabled(ruleNode.node),
 			ruleNode.node.attrs,
 			api,
 		),

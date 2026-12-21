@@ -25,7 +25,7 @@ export interface InfoSectionStyleProps {
 	restricted?: boolean;
 }
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const RowStyle: StyledComponent<
 	{
 		as?: React.ElementType;
@@ -33,7 +33,7 @@ export const RowStyle: StyledComponent<
 	},
 	DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>,
 	{}
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled -- Ignored via go/DSP-18766
 > = styled.div({
 	alignItems: 'center',
 	display: 'flex',
@@ -45,7 +45,7 @@ export const RowStyle: StyledComponent<
 	verticalAlign: 'middle',
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const RowStyleNext: StyledComponent<
 	{
 		as?: React.ElementType;
@@ -53,7 +53,7 @@ export const RowStyleNext: StyledComponent<
 	},
 	DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>,
 	{}
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled -- Ignored via go/DSP-18766
 > = styled.div({
 	alignItems: 'center',
 	display: 'flex',
@@ -65,7 +65,7 @@ export const RowStyleNext: StyledComponent<
 	verticalAlign: 'middle',
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles, @atlaskit/ui-styling-standard/no-dynamic-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const AvatarStyle: StyledComponent<
 	{
 		as?: React.ElementType;
@@ -73,7 +73,7 @@ export const AvatarStyle: StyledComponent<
 	} & AvatarSectionStyleProps,
 	DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>,
 	{}
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles, @atlaskit/ui-styling-standard/no-dynamic-styles -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-dynamic-styles -- Ignored via go/DSP-18766
 > = styled.span<AvatarSectionStyleProps>((props) => ({
 	position: 'relative',
 	flex: 'initial',
@@ -87,7 +87,7 @@ export const AvatarStyle: StyledComponent<
  * centered inside a 36px wrapper, so the loading row and the resolved row
  * line up identically and the row doesn't shift on swap.
  */
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const AvatarSkeletonWrapper: StyledComponent<
 	{
 		as?: React.ElementType;
@@ -95,7 +95,7 @@ export const AvatarSkeletonWrapper: StyledComponent<
 	},
 	DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>,
 	{}
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled -- Ignored via go/DSP-18766
 > = styled.div({
 	display: 'flex',
 	alignItems: 'center',
@@ -104,7 +104,7 @@ export const AvatarSkeletonWrapper: StyledComponent<
 	height: '36px',
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles, @atlaskit/ui-styling-standard/no-dynamic-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const NameSectionStyle: StyledComponent<
 	{
 		as?: React.ElementType;
@@ -112,7 +112,7 @@ export const NameSectionStyle: StyledComponent<
 	} & NameSectionStyleProps,
 	DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>,
 	{}
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles, @atlaskit/ui-styling-standard/no-dynamic-styles -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-dynamic-styles -- Ignored via go/DSP-18766
 > = styled.div<NameSectionStyleProps>((props) => ({
 	flex: 1,
 	minWidth: 0,
@@ -121,7 +121,7 @@ export const NameSectionStyle: StyledComponent<
 	opacity: props.restricted ? '0.5' : 'inherit',
 }));
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const FullNameStyle: StyledComponent<
 	{
 		as?: React.ElementType;
@@ -129,7 +129,7 @@ export const FullNameStyle: StyledComponent<
 	},
 	DetailedHTMLProps<HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>,
 	{}
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled -- Ignored via go/DSP-18766
 > = styled.span({
 	display: 'block',
 	overflow: 'hidden',
@@ -138,7 +138,7 @@ export const FullNameStyle: StyledComponent<
 	color: token('color.text'),
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles, @atlaskit/ui-styling-standard/no-dynamic-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const InfoSectionStyle: StyledComponent<
 	{
 		as?: React.ElementType;
@@ -146,7 +146,7 @@ export const InfoSectionStyle: StyledComponent<
 	} & InfoSectionStyleProps,
 	DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>,
 	{}
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles, @atlaskit/ui-styling-standard/no-dynamic-styles -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-dynamic-styles -- Ignored via go/DSP-18766
 > = styled.div<InfoSectionStyleProps>((props) => ({
 	display: 'flex',
 	flexDirection: 'column',
@@ -155,7 +155,7 @@ export const InfoSectionStyle: StyledComponent<
 	opacity: props.restricted ? '0.5' : 'inherit',
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
 	'&': {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		'& > span': fg('platform-dst-lozenge-tag-badge-visual-uplifts')
 			? {
 					marginRight: token('space.negative.025'),
@@ -168,7 +168,7 @@ export const InfoSectionStyle: StyledComponent<
 	},
 }));
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const TimeStyle: StyledComponent<
 	{
 		as?: React.ElementType;
@@ -176,7 +176,7 @@ export const TimeStyle: StyledComponent<
 	},
 	DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>,
 	{}
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled -- Ignored via go/DSP-18766
 > = styled.div({
 	marginLeft: token('space.250'),
 	flex: 'none',
@@ -186,7 +186,7 @@ export const TimeStyle: StyledComponent<
 
 export const MENTION_ITEM_HEIGHT = 48;
 export const MENTION_ITEM_HEIGHT_REFRESHED = 44;
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles, @atlaskit/ui-styling-standard/no-dynamic-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const MentionItemStyle: StyledComponent<
 	{
 		as?: React.ElementType;
@@ -194,7 +194,7 @@ export const MentionItemStyle: StyledComponent<
 	} & MentionItemStyleProps,
 	DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>,
 	{}
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles, @atlaskit/ui-styling-standard/no-dynamic-styles -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-dynamic-styles -- Ignored via go/DSP-18766
 > = styled.div<MentionItemStyleProps>((props) => ({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 	backgroundColor: props.selected ? token('color.background.selected') : 'transparent',
@@ -208,7 +208,7 @@ export const MentionItemStyle: StyledComponent<
 	cursor: 'pointer',
 }));
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const AccessSectionStyle: StyledComponent<
 	{
 		as?: React.ElementType;
@@ -216,7 +216,7 @@ export const AccessSectionStyle: StyledComponent<
 	},
 	DetailedHTMLProps<HTMLAttributes<HTMLDivElement>, HTMLDivElement>,
 	{}
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled -- Ignored via go/DSP-18766
 > = styled.div({
 	paddingLeft: token('space.050'),
 	color: token('color.text.subtle'),

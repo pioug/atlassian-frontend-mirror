@@ -1,5 +1,3 @@
-/* eslint-disable */
-
 import {
 	type BadgeProps,
 	type CalendarProps,

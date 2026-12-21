@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/volt-strict-mode/no-multiple-exports -- Catalog schema file: one named `XxxSchema` export per component is the entire point (mirrors `../v0_9/schemas.ts`). Shared helper consts (`ActionSchema`, `PathBindingSchema`, …) are intentionally co-located. */
-
 /**
  * Zod schemas for the Agentic Jira v0.9 catalog
  * (`com.atlassian.agentic-jira/v0_9/v1`).

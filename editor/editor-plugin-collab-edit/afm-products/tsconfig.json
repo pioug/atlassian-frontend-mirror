@@ -59,6 +59,9 @@
 			"path": "../../prosemirror-collab/afm-products/tsconfig.json"
 		},
 		{
+			"path": "../../prosemirror-history/afm-products/tsconfig.json"
+		},
+		{
 			"path": "../../../design-system/tokens/afm-products/tsconfig.json"
 		},
 		{

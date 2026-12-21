@@ -1,5 +1,4 @@
 import kebabCase from 'lodash/kebabCase';
-/* eslint-disable @typescript-eslint/no-empty-object-type, @typescript-eslint/no-wrapper-object-types */
 import {
 	type Symbol,
 	type SourceFile,

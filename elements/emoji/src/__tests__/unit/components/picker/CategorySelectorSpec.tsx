@@ -114,7 +114,6 @@ describe('<CategorySelector />', () => {
 			// @ts-expect-error - TS2322 - Value may be undefined.
 			const button: HTMLElement = categoryButtons[i];
 			const categoryKey = CategoryDescriptionMapNew[categoryId].name;
-			// eslint-disable-next-line
 			expect(isMessagesKey(categoryKey)).toBeTruthy();
 			if (isMessagesKey(categoryKey)) {
 				expect(button).toHaveAttribute('aria-label', messages[categoryKey].defaultMessage);
@@ -183,7 +182,6 @@ describe('<CategorySelector />', () => {
 		defaultCategories.forEach((categoryId, i) => {
 			const button = categoryButtons[i];
 			const categoryKey = CategoryDescriptionMapNew[categoryId].name;
-			// eslint-disable-next-line
 			expect(isMessagesKey(categoryKey)).toBeTruthy();
 			if (isMessagesKey(categoryKey)) {
 				expect(button).toHaveAttribute('aria-label', messages[categoryKey].defaultMessage);

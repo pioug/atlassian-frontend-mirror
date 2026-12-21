@@ -36,6 +36,7 @@ Each site below that still has the gap has a `TODO` that links here.
 | `jira/src/packages/work-item/work-item-meatball-menu/src/WorkItemActionsMeatballMenuEntrypoint.tsx`     | Entry-point content; no `role`, so the target is ignored anyway | Yes                     |
 | `jira/src/packages/navigation-apps/project-actions-action-menu/src/MenuContent.tsx`                     | Entry-point content with a loading fallback                     | Via `applyInitialFocus` |
 | `jira/src/packages/timeline/more-actions/src/MoreActionsMenuContent.tsx`                                | Entry-point content with a loading fallback                     | Via `applyInitialFocus` |
+| `jira/src/packages/issue-navigator/issue-operations-meatball-menu/src/DropdownMenuGroup.tsx`            | Entry-point content that shows a spinner until its fetch ends   | Via `applyInitialFocus` |
 | `platform/packages/people-and-teams/team-profilecard/src/ui/components/MoreActions.tsx`                 | Async entry-point item; target set from state in a `useEffect`  | No                      |
 | `platform/packages/people-and-teams/user-profile-card/src/ui/components/HeaderActions.tsx`              | Profile card body is an entry point                             | Yes                     |
 | `confluence/next/packages/content-quick-actions/src/QuickActionsContent.tsx`                            | Lazy content that renders the menu after its query loads        | Yes                     |

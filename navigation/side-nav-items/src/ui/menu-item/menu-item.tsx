@@ -583,11 +583,8 @@ function getTextColor({
  */
 type MenuItemBaseProps<T extends HTMLAnchorElement | HTMLButtonElement> =
 	MenuItemLinkOrButtonCommonProps & {
-		// eslint-disable-next-line @repo/internal/react/consistent-props-definitions
 		ariaControls?: string;
-		// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention, @repo/internal/react/consistent-props-definitions
 		ariaExpanded?: boolean;
-		// eslint-disable-next-line @repo/internal/react/consistent-props-definitions
 		ariaHasPopup?: MenuItemAriaHasPopup;
 		/** Constrained native button attributes used by ButtonMenuItem. */
 		buttonProps?: Pick<

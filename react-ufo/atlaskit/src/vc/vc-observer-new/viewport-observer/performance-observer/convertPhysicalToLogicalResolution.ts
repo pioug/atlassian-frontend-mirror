@@ -8,7 +8,6 @@ export function convertPhysicalToLogicalResolution(rect: DOMRect): DOMRect {
 		return rect;
 	}
 
-	// eslint-disable-next-line compat/compat
 	return new DOMRect(
 		rect.x / window.devicePixelRatio,
 		rect.y / window.devicePixelRatio,

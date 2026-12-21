@@ -1,5 +1,20 @@
 # @atlaskit/reactions
 
+## 37.13.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.13.2
+
+### Patch Changes
+
+- [`9e409a0d8cd13`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9e409a0d8cd13) -
+  Cleanup `feature_gate` `platform_reactions_agent_name_skeleton`. Agent reaction names now always
+  show a skeleton while the agent profile is loading, and the reactions dialog user description
+  always fills the available width.
+
 ## 37.13.1
 
 ### Patch Changes

@@ -6,7 +6,6 @@ import EmojiTypeAhead from '@atlaskit/emoji/emoji-type-ahead';
 import type { EmojiId, OptionalEmojiDescription } from '@atlaskit/emoji/types';
 // Legacy demo layering: layers is deprecated. Use an ADS popup or overlay component
 // to manage layering in application code rather than copying this z-index override.
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
 import { getEmojiResource } from '@atlaskit/util-data-test/get-emoji-resource';
 

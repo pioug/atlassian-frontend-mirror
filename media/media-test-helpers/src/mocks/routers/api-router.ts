@@ -1,4 +1,3 @@
-// eslint-disable-line no-console
 import {
 	Router,
 	KakapoResponse,

@@ -1,5 +1,16 @@
 # @atlaskit/link-create
 
+## 6.30.0
+
+### Minor Changes
+
+- [`4f54da81ec3ee`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4f54da81ec3ee) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 6.29.1
 
 ### Patch Changes

@@ -1,8 +1,6 @@
-import { isNativeElementOpen } from '../internal/is-native-element-open';
 import { canTakeFocus } from './can-take-focus';
 import { focusableElementSelectors } from './focusable-element-selectors';
-import { getNestedLayers } from './get-nested-layers';
-import { isFocusOwningLayer } from './is-focus-owning-layer';
+import { getLayersOutsideTabOrder } from './get-layers-outside-tab-order';
 import type { TFocusableFilter } from './types';
 
 const focusableExclusions = [
@@ -33,12 +31,7 @@ export function getFocusables({
 	container: HTMLElement;
 	filter?: TFocusableFilter;
 }): HTMLElement[] {
-	// Layers whose content is not in this Tab order: they wrap their own Tab, or are closed.
-	const excludedLayers = getNestedLayers({ container }).filter(
-		(layer) =>
-			isFocusOwningLayer({ layer }) ||
-			!(layer instanceof HTMLElement && isNativeElementOpen({ element: layer })),
-	);
+	const excludedLayers = getLayersOutsideTabOrder({ container });
 
 	return Array.from(container.querySelectorAll(focusableSelector)).filter(
 		(element): element is HTMLElement => {

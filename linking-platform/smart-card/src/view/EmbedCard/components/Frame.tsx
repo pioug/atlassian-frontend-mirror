@@ -11,7 +11,6 @@ import React, {
 	useState,
 } from 'react';
 
-// eslint-disable-next-line no-unused-vars
 import { css, jsx } from '@compiled/react';
 import { di } from 'react-magnetic-di';
 
@@ -64,7 +63,6 @@ const iframeStyles = css({
 	height: '100%',
 	position: 'relative',
 	overflow: 'hidden',
-	// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 	borderRadius: token('radius.small', '3px'),
 });
 

@@ -20,7 +20,7 @@ type AvatarsWithPluginStateProps = {
 	editorAnalyticsAPI: EditorAnalyticsAPI | undefined;
 	editorAPI: ExtractInjectionAPI<AvatarGroupPlugin> | undefined;
 	editorView?: EditorView;
-	eventDispatcher?: EventDispatcher;
+	eventDispatcher?: EventDispatcher<unknown>;
 	featureFlags: FeatureFlags;
 } & CollabInviteToEditProps;
 
@@ -77,7 +77,7 @@ const _default_1: React.FC<
 			editorAnalyticsAPI: EditorAnalyticsAPI | undefined;
 			editorAPI: ExtractInjectionAPI<AvatarGroupPlugin> | undefined;
 			editorView?: EditorView;
-			eventDispatcher?: EventDispatcher;
+			eventDispatcher?: EventDispatcher<unknown>;
 			featureFlags: FeatureFlags;
 		} & CollabInviteToEditProps &
 			WrappedComponentProps
@@ -88,7 +88,7 @@ const _default_1: React.FC<
 			editorAnalyticsAPI: EditorAnalyticsAPI | undefined;
 			editorAPI: ExtractInjectionAPI<AvatarGroupPlugin> | undefined;
 			editorView?: EditorView;
-			eventDispatcher?: EventDispatcher;
+			eventDispatcher?: EventDispatcher<unknown>;
 			featureFlags: FeatureFlags;
 		} & CollabInviteToEditProps &
 			WrappedComponentProps

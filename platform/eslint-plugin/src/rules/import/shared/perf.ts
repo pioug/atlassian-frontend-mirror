@@ -3,7 +3,6 @@ import type { FileSystem } from './types';
 export const PERF_ENV_VAR = 'INTERNAL_ESLINT_BARREL_PERF';
 
 function nowMs(): number {
-	// eslint-disable-next-line no-restricted-globals
 	return typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
 }
 

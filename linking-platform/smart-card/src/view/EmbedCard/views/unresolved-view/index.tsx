@@ -32,7 +32,6 @@ const contentStyles = css({
 	paddingBottom: token('space.200'),
 	paddingLeft: token('space.200'),
 	gap: token('space.250'),
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values, @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 	maxWidth: '400px',
 });
 

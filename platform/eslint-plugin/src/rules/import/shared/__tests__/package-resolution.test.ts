@@ -5,9 +5,7 @@ import {
 	parsePackageExports,
 } from '../package-resolution';
 
-// eslint-disable-next-line no-unused-vars
 type DirectoryEntry = import('../types').DirectoryEntry;
-// eslint-disable-next-line no-unused-vars
 type FileSystem = import('../types').FileSystem;
 
 const WORKSPACE_ROOT = '/workspace';

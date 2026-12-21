@@ -5,6 +5,7 @@ import AnalyticsReactContext from '@atlaskit/analytics-next/AnalyticsReactContex
 import { useAnalyticsEvents } from '@atlaskit/analytics-next/useAnalyticsEvents';
 
 import type { AddToolsPromptEventPayload } from '../actions/groups/add-tools-prompt';
+import type { AddTriggersPromptEventPayload } from '../actions/groups/add-triggers-prompt';
 import type { CreateFlowEventPayload } from '../actions/groups/create-flow';
 import { ANALYTICS_CHANNEL } from '../common/ANALYTICS_CHANNEL';
 import { useRovoAgentCSID } from '../common/csid';
@@ -19,7 +20,10 @@ const DefaultActionSubject = 'rovoAgent';
  * Derived from the event payload types in the action group files.
  * To add a new action, update the payload type in the relevant group file.
  */
-type AgentCreateAction = CreateFlowEventPayload['action'] | AddToolsPromptEventPayload['action'];
+type AgentCreateAction =
+	| CreateFlowEventPayload['action']
+	| AddToolsPromptEventPayload['action']
+	| AddTriggersPromptEventPayload['action'];
 
 /** Create flow actions that only fire after a mutation settles. */
 type PostMutationCreateAction = 'createAgentRecord' | 'published';

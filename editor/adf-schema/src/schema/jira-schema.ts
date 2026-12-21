@@ -88,55 +88,55 @@ export default function makeSchema(config: JIRASchemaConfig): Schema<string, str
 /**
  * @deprecated [ED-15676] We have stopped supporting product specific schemas. Use `@atlaskit/adf-schema/schema-default` instead.
  **/
-// eslint-disable-next-line @atlaskit/editor/no-re-export, @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
+// eslint-disable-next-line @atlaskit/editor/no-re-export -- Public compatibility re-export.
 export { isSchemaWithLists } from './is-schema-with-lists';
 /**
  * @deprecated [ED-15676] We have stopped supporting product specific schemas. Use `@atlaskit/adf-schema/schema-default` instead.
  **/
-// eslint-disable-next-line @atlaskit/editor/no-re-export, @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
+// eslint-disable-next-line @atlaskit/editor/no-re-export -- Public compatibility re-export.
 export { isSchemaWithMentions } from './is-schema-with-mentions';
 /**
  * @deprecated [ED-15676] We have stopped supporting product specific schemas. Use `@atlaskit/adf-schema/schema-default` instead.
  **/
-// eslint-disable-next-line @atlaskit/editor/no-re-export, @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
+// eslint-disable-next-line @atlaskit/editor/no-re-export -- Public compatibility re-export.
 export { isSchemaWithEmojis } from './is-schema-with-emojis';
 /**
  * @deprecated [ED-15676] We have stopped supporting product specific schemas. Use `@atlaskit/adf-schema/schema-default` instead.
  **/
-// eslint-disable-next-line @atlaskit/editor/no-re-export, @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
+// eslint-disable-next-line @atlaskit/editor/no-re-export -- Public compatibility re-export.
 export { isSchemaWithLinks } from './is-schema-with-links';
 /**
  * @deprecated [ED-15676] We have stopped supporting product specific schemas. Use `@atlaskit/adf-schema/schema-default` instead.
  **/
-// eslint-disable-next-line @atlaskit/editor/no-re-export, @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
+// eslint-disable-next-line @atlaskit/editor/no-re-export -- Public compatibility re-export.
 export { isSchemaWithAdvancedTextFormattingMarks } from './is-schema-with-advanced-text-formatting-marks';
 /**
  * @deprecated [ED-15676] We have stopped supporting product specific schemas. Use `@atlaskit/adf-schema/schema-default` instead.
  **/
-// eslint-disable-next-line @atlaskit/editor/no-re-export, @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
+// eslint-disable-next-line @atlaskit/editor/no-re-export -- Public compatibility re-export.
 export { isSchemaWithSubSupMark } from './is-schema-with-sub-sup-mark';
 /**
  * @deprecated [ED-15676] We have stopped supporting product specific schemas. Use `@atlaskit/adf-schema/schema-default` instead.
  **/
-// eslint-disable-next-line @atlaskit/editor/no-re-export, @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
+// eslint-disable-next-line @atlaskit/editor/no-re-export -- Public compatibility re-export.
 export { isSchemaWithCodeBlock } from './is-schema-with-code-block';
 /**
  * @deprecated [ED-15676] We have stopped supporting product specific schemas. Use `@atlaskit/adf-schema/schema-default` instead.
  **/
-// eslint-disable-next-line @atlaskit/editor/no-re-export, @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
+// eslint-disable-next-line @atlaskit/editor/no-re-export -- Public compatibility re-export.
 export { isSchemaWithBlockQuotes } from './is-schema-with-block-quotes';
 /**
  * @deprecated [ED-15676] We have stopped supporting product specific schemas. Use `@atlaskit/adf-schema/schema-default` instead.
  **/
-// eslint-disable-next-line @atlaskit/editor/no-re-export, @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
+// eslint-disable-next-line @atlaskit/editor/no-re-export -- Public compatibility re-export.
 export { isSchemaWithMedia } from './is-schema-with-media';
 /**
  * @deprecated [ED-15676] We have stopped supporting product specific schemas. Use `@atlaskit/adf-schema/schema-default` instead.
  **/
-// eslint-disable-next-line @atlaskit/editor/no-re-export, @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
+// eslint-disable-next-line @atlaskit/editor/no-re-export -- Public compatibility re-export.
 export { isSchemaWithTextColor } from './is-schema-with-text-color';
 /**
  * @deprecated [ED-15676] We have stopped supporting product specific schemas. Use `@atlaskit/adf-schema/schema-default` instead.
  **/
-// eslint-disable-next-line @atlaskit/editor/no-re-export, @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
+// eslint-disable-next-line @atlaskit/editor/no-re-export -- Public compatibility re-export.
 export { isSchemaWithTables } from './is-schema-with-tables';

@@ -23,15 +23,16 @@ config. If provided the rule will use the passed in config instead.
 
 ### deprecatedConfig
 
-The following fields can be defined in the config:
+Each deprecated prop maps to entries with the following fields:
 
-- `deprecatedProp`, which is the deprecated props. Each prop has the following fields:
-  - `moduleSpecifier`, which is the module specifier of the package in which the prop was
-    deprecated. For example: `@atlaskit/button`.
-  - `namedSpecifier` **(optional)**, which is an array of named specifiers of the package in which
-    the prop was deprecated. For example: `Button`.
-  - `actionableVersion` **(optional)**, which is the version of the package in which the prop can be
-    actioned on. For example: `1.0.0`.
+- `moduleSpecifier`, which is the module specifier of the package in which the prop was deprecated.
+  For example: `@atlaskit/button`.
+- `namedSpecifiers` **(optional)**, which is an array of named specifiers of the package in which
+  the prop was deprecated. For example: `Button`.
+- `actionableVersion` **(optional)**, which is the version of the package in which the prop can be
+  actioned on. For example: `1.0.0`.
+
+Save this example as `deprecated-apis.json`:
 
 ```json
 {
@@ -44,37 +45,41 @@ The following fields can be defined in the config:
 ```
 
 ```js
-import { configs } from '@atlaskit/eslint-plugin-design-system';
+// eslint.config.cjs
+const { plugin } = require('@atlaskit/eslint-plugin-design-system');
+const deprecatedConfig = require('./deprecated-apis.json');
 
-module.exports = {
-	rules: {
-		'@atlaskit/design-system/no-deprecated-api': [
-			'error',
-			{
-				deprecatedConfig: {
-					cssFn: [
-						{
-							moduleSpecifier: '@atlaskit/menu',
-						},
-					],
-				},
-			},
-		],
+module.exports = [
+	{
+		plugins: { '@atlaskit/design-system': plugin },
+		rules: {
+			'@atlaskit/design-system/no-deprecated-apis': ['error', { deprecatedConfig }],
+		},
 	},
-};
+];
 ```
 
-The plugin also provides a `filterActionableDeprecations` util function that accepts the
-`deprecated APIs config` and your root `package.json` as params and will filter the default
-deprecated APIs config based on the package versions installed.
+Use `filterActionableDeprecations` to filter a custom configuration against the versions listed in
+your root `package.json` dependencies. The helper takes JSON strings and returns a JSON string.
 
 ```js
-import { configs, filterActionableDeprecations } from '@atlaskit/eslint-plugin-design-system';
-import packageJson from './package.json';
+// eslint.config.cjs
+const { plugin, filterActionableDeprecations } = require('@atlaskit/eslint-plugin-design-system');
+const deprecatedConfig = require('./deprecated-apis.json');
+const packageJson = require('./package.json');
+const actionableConfig = JSON.parse(
+	filterActionableDeprecations(JSON.stringify(deprecatedConfig), JSON.stringify(packageJson)),
+);
 
-rules: {
-  '@atlaskit/design-system/no-deprecated-api': ['error', {
-    'deprecatedConfig': filterActionableDeprecations(configs.deprecatedConfig, packageJson),
-  }]
-}
+module.exports = [
+	{
+		plugins: { '@atlaskit/design-system': plugin },
+		rules: {
+			'@atlaskit/design-system/no-deprecated-apis': [
+				'error',
+				{ deprecatedConfig: actionableConfig },
+			],
+		},
+	},
+];
 ```

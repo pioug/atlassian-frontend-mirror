@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-avatar-group
 
+## 40.0.2
+
+### Patch Changes
+
+- [`bbb3eb2bdb97f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bbb3eb2bdb97f) -
+  Type the internal `eventDispatcher` prop as `EventDispatcher<unknown>` instead of `any`. This
+  changes types only, with no runtime change.
+- Updated dependencies
+
 ## 40.0.1
 
 ### Patch Changes

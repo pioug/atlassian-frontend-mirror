@@ -3,6 +3,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 
 import getAppearanceForAppType from '@atlaskit/avatar/get-appearance';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { UserOption } from '../../../components/UserOption';
 import { type LozengeProps, type User } from '../../../types';
@@ -77,6 +78,34 @@ describe('User Option', () => {
 		expect(screen.getByTestId('user-avatar')).toHaveAttribute('data-presence', 'approved');
 		expect(screen.getByTestId('user-avatar')).toHaveAttribute('data-src', user.avatarUrl);
 		await expect(document.body).toBeAccessible();
+	});
+
+	it('renders the name and public name as clipped boxes when the Firefox tab fix gate is on', () => {
+		passGate('platform-user-picker-confdcdev-9336-firefox-tab');
+		renderUserOption();
+
+		expect(screen.getByText(user.name)).toHaveStyle({
+			display: 'inline-block',
+			verticalAlign: 'bottom',
+			maxWidth: '100%',
+			overflow: 'hidden',
+		});
+		expect(screen.getByText('(jbeleren)')).toHaveStyle({
+			display: 'inline',
+			verticalAlign: 'top',
+			overflow: 'hidden',
+		});
+	});
+
+	it('keeps the inline name and public name styles when the Firefox tab fix gate is off', () => {
+		failGate('platform-user-picker-confdcdev-9336-firefox-tab');
+		renderUserOption();
+
+		for (const text of [user.name, '(jbeleren)']) {
+			expect(screen.getByText(text)).toHaveStyle({ display: 'inline', textOverflow: 'ellipsis' });
+			expect(screen.getByText(text)).not.toHaveStyle({ maxWidth: '100%' });
+			expect(screen.getByText(text)).not.toHaveStyle({ verticalAlign: 'top' });
+		}
 	});
 
 	it('renders the same user information in selected state', () => {

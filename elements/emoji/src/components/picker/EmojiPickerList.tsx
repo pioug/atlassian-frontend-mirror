@@ -579,7 +579,6 @@ export const EmojiPickerVirtualListInternal: React.ForwardRefExoticComponent<
 				setCategoriesChanged(true);
 			}
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [
 		allEmojiGroups,
 		buildVirtualItemFromGroup,
@@ -755,7 +754,6 @@ export const EmojiPickerVirtualListInternal: React.ForwardRefExoticComponent<
 		if (rowIndex !== -1) {
 			listRef.current?.focusEmojiPreservingScroll(rowIndex, columnIndex);
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [emojiToDelete]);
 
 	useEffect(() => {
@@ -763,7 +761,6 @@ export const EmojiPickerVirtualListInternal: React.ForwardRefExoticComponent<
 			onRowsRendered({ startIndex: 0 });
 			setCategoriesChanged(false);
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [virtualItems, categoriesChanged]);
 
 	const virtualListHeight = useMemo(() => {

@@ -3,7 +3,6 @@ import React from 'react';
 import { IntlProvider } from 'react-intl';
 
 import { getMockEmojis } from '@atlaskit/editor-test-helpers/mock-emojis';
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
 import { currentUser, getEmojiProvider } from '@atlaskit/util-data-test/get-emoji-provider';
 

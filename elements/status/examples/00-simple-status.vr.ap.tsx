@@ -5,7 +5,7 @@
 
 import { css, jsx } from '@compiled/react';
 
-import { Status, type Color } from '../src/element';
+import { Status, type Color } from '@atlaskit/status/status';
 
 const containerStyles = css({
 	width: '140px',

@@ -1,5 +1,20 @@
 # @atlaskit/editor-core
 
+## 251.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 251.0.2
+
+### Patch Changes
+
+- [`24ce8ca545989`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/24ce8ca545989) -
+  Retire the per-plugin error boundary experiment and keep the existing plugin slot rendering
+  behavior.
+- Updated dependencies
+
 ## 251.0.1
 
 ### Patch Changes

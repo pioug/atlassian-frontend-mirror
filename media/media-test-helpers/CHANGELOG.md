@@ -1,5 +1,11 @@
 # @atlaskit/media-test-helpers
 
+## 43.1.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 43.1.1
 
 ### Patch Changes

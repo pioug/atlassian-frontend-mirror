@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-plugin-fragment",
-	"version": "39.0.0",
+	"version": "39.0.1",
 	"description": "Fragment plugin for @atlaskit/editor-core",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -25,6 +25,7 @@
 	"dependencies": {
 		"@atlaskit/adf-schema": "workspace:^",
 		"@atlaskit/editor-prosemirror": "workspace:^",
+		"@atlaskit/platform-feature-experiments": "workspace:^",
 		"@babel/runtime": "root:*"
 	},
 	"peerDependencies": {
@@ -37,5 +38,10 @@
 		"@atlaskit/editor-common": "workspace:^",
 		"react": "^19.2.0",
 		"react-dom": "^19.2.0"
+	},
+	"platform-feature-flags": {
+		"platform_editor_agentic_inp_batch_2": {
+			"type": "experiment"
+		}
 	}
 }

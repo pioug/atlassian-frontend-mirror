@@ -85,5 +85,4 @@ export { SpanSkeleton } from './components/Skeleton/span-skeleton';
 /** @deprecated No longer supported. Please declare type directly instead. */
 export type Prettify<T> = {
 	[K in keyof T]: T[K];
-	// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 } & {};

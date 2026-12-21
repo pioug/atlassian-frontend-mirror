@@ -27,7 +27,6 @@ export const messages: {
 	};
 	disconnectDialogDisclaimer: {
 		id: string;
-		// eslint-disable-next-line @atlassian/i18n/no-complex-selectors
 		defaultMessage: string;
 		description: string;
 	};
@@ -64,7 +63,6 @@ export const messages: {
 	},
 	disconnectDialogDisclaimer: {
 		id: 'ptc-directory.team-profile-page.team-containers.disconnect-dialog.disclaimer',
-		// eslint-disable-next-line @atlassian/i18n/no-complex-selectors
 		defaultMessage: `{containerType, select,
 			JiraProject {Disconnecting the team from the space might affect work connected to the team within the space.}
 			ConfluenceSpace {Disconnecting the team from the space will not affect any work connected to the team within the space.}

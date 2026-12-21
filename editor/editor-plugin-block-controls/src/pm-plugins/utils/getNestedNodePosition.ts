@@ -30,6 +30,8 @@ export const getNestedNodePosition = ({
 			schema.nodes.taskList,
 			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			schema.nodes.decisionList,
+			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
+			schema.nodes.bodiedRule,
 		])(selection);
 
 		if (parentNodeOfSpecificTypes) {
@@ -37,7 +39,7 @@ export const getNestedNodePosition = ({
 
 			nestedNodePos = ['bulletList', 'orderedList'].includes(parentNodeType)
 				? $pos.before($pos.depth - 1)
-				: ['blockquote', 'taskList', 'decisionList'].includes(parentNodeType)
+				: ['blockquote', 'taskList', 'decisionList', 'bodiedRule'].includes(parentNodeType)
 					? $pos.before()
 					: nestedNodePos;
 		}
@@ -69,11 +71,13 @@ export const getNestedNodeStartingPosition = ({
 			return nestedNodePos;
 		}
 
-		const { bulletList, orderedList, taskList, decisionList, caption } = schema.nodes;
+		const { bulletList, orderedList, taskList, decisionList, caption, bodiedRule } = schema.nodes;
 		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 		const isInList = findParentNodeOfType([bulletList, orderedList, taskList])(selection);
 		// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
-		const isInNodeWithoutDragHandle = findParentNodeOfType([caption, decisionList])(selection);
+		const isInNodeWithoutDragHandle = findParentNodeOfType([caption, decisionList, bodiedRule])(
+			selection,
+		);
 
 		if (isInList) {
 			// Only show drag handle at outermost list parent

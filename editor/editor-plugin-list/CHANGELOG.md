@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-list
 
+## 41.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 41.0.1
 
 ### Patch Changes

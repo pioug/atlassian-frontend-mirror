@@ -1,6 +1,5 @@
 import React, { Component } from 'react';
 
-// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 import PropTypes from 'prop-types';
 
 type AnalyticsData = {
@@ -126,7 +125,6 @@ const withAnalytics = (
 	return class WithAnalytics extends Component<WithAnalyticsProps, WithAnalyticsState> {
 		static displayName = `WithAnalytics(${WrappedComponent.displayName || WrappedComponent.name})`;
 
-		// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 		static contextTypes: {
 			onAnalyticsEvent: PropTypes.Requireable<(...args: any[]) => any>;
 			getParentAnalyticsData: PropTypes.Requireable<(...args: any[]) => any>;

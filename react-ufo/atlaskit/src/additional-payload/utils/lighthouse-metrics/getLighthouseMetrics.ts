@@ -3,7 +3,6 @@ import { PerformanceObserverEntryTypes } from './const';
 import { getTBT } from './tbt';
 import { EntriesBuffer } from './utils/buffer';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function getLighthouseMetrics({ start, stop }: { start: number; stop: number }): {
 	[key: string]: number;
 } {

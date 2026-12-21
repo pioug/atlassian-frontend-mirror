@@ -247,7 +247,8 @@ import { VisuallyHidden } from '@atlaskit/visually-hidden';
 		codeExamples: [
 			{
 				title: 'Using Design Tokens for Colors',
-				code: `import { token } from '@atlaskit/tokens';
+				code: `import { css } from '@compiled/react';
+import { token } from '@atlaskit/tokens';
 
 const styles = css({
   color: token('color.text'),

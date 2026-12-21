@@ -60,10 +60,8 @@ describe('AP', function () {
 
 			function validatorFunction(e) {
 				expect(e.data.type).toEqual('unload');
-				// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 				instance._host.removeEventListener('message', validatorFunction);
 			}
-			// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 			instance._host.addEventListener('message', validatorFunction, false);
 
 			if (typeof Event === 'function') {

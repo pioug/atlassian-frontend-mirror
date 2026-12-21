@@ -86,7 +86,6 @@ const FeatureFlagItems = ({ onUpdate }: { onUpdate: () => void }) => {
 	const flagItems = Object.entries(getMediaFeatureFlags());
 
 	return (
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 		<Stack xcss={featureFlagItemStyles.root}>
 			{flagItems.length > 0 ? (
 				flagItems.map(([key, currentValue]) => {

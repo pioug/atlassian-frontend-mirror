@@ -6,7 +6,6 @@ import { getCurrentInteractionType } from '../interaction-metrics';
 import { getBm3Timings } from './getBm3Timings';
 import type { BM3Marks, BM3TimingsConfig } from './index';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function UFOBM3TimingsToUFO({
 	marks,
 	timings,

@@ -1,6 +1,5 @@
 import React, { type PropsWithChildren } from 'react';
 
-// eslint-disable-next-line @atlassian/testing-library/prefer-atlassian-testing-library -- Platform hook tests use renderHook from @testing-library/react.
 import { renderHook } from '@testing-library/react';
 
 import InteractionContext from '@atlaskit/interaction-context';

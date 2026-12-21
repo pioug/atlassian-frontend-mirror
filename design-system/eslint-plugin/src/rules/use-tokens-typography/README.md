@@ -20,6 +20,7 @@ considered violations.
 ### Incorrect
 
 ```js
+import { css } from '@compiled/react';
 import { fontSize } from '@atlaskit/theme/constants';
 
 css({ fontSize: fontSize() });
@@ -40,6 +41,7 @@ css({
 ### Correct
 
 ```js
+import { css } from '@compiled/react';
 import { token } from '@atlaskit/tokens';
 
 css({ font: token('font.heading.large') });

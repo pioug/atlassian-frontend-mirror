@@ -1,5 +1,21 @@
 # @atlaskit/editor-plugin-type-ahead
 
+## 40.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 40.0.3
+
+### Patch Changes
+
+- [`5d5be4aae43e9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5d5be4aae43e9) -
+  Keep the caret beside `/` or `@` in centred and right-aligned paragraphs when the
+  `platform_editor_slash_command_placeholder` or `platform_editor_mention_typeahead_placeholder`
+  experiment shows an inline preview.
+- Updated dependencies
+
 ## 40.0.2
 
 ### Patch Changes

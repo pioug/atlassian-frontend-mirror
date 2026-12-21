@@ -17,7 +17,6 @@ const footerStyles = css({
 	// Always dark, so not themed: the design's gray, with its gradient.
 	// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 	backgroundColor: '#22272A',
-	// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 	backgroundImage:
 		'linear-gradient(to top, rgba(5, 12, 31, 0.46) 0%, rgba(5, 12, 31, 0.1487) 83%, rgba(5, 12, 31, 0) 100%)',
 	boxSizing: 'border-box',

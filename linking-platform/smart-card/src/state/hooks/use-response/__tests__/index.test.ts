@@ -1,4 +1,3 @@
-// eslint-disable-next-line import/order
 import * as testMocks from '../../use-resolve/__tests__/index.test.mock';
 
 import type { CardContext } from '@atlaskit/link-provider/types';

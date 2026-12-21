@@ -65,7 +65,6 @@ export const TitleBoxWrapper: {
 				backgroundColor: color,
 				display: hidden ? 'none' : undefined,
 			}}
-			// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 			css={[titleBoxWrapperStyles, responsiveStyleMap[breakpoint]]}
 		>
 			{props.children}
@@ -89,7 +88,6 @@ const titleBoxHeaderStyles = css({
 	fontWeight: token('font.weight.semibold'),
 });
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports -- Retain shared module-local Compiled styles across title-box components.
 export const TitleBoxHeader: {
 	(props: TitleBoxHeaderProps): JSX.Element;
 	displayName: string;
@@ -99,7 +97,6 @@ export const TitleBoxHeader: {
 		<div
 			id="titleBoxHeader"
 			data-testid="title-box-header"
-			// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 			css={[titleBoxHeaderStyles, infoStyles, hasIconOverlap && iconOverlapStyle]}
 		>
 			{props.children}
@@ -113,7 +110,6 @@ const titleBoxFooterStyles = css({
 	textOverflow: 'ellipsis',
 });
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports -- Retain shared module-local Compiled styles across title-box components.
 export const TitleBoxFooter: {
 	(props: TitleBoxFooterProps): JSX.Element;
 	displayName: string;
@@ -124,7 +120,6 @@ export const TitleBoxFooter: {
 			id="titleBoxFooter"
 			suppressHydrationWarning={suppressHydrationWarning}
 			data-testid="title-box-footer"
-			// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 			css={[titleBoxFooterStyles, infoStyles, hasIconOverlap && iconOverlapStyle]}
 		>
 			{props.children}
@@ -140,7 +135,6 @@ const titleBoxIconStyles = css({
 	bottom: token('space.050'),
 });
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports -- Retain shared module-local Compiled styles across title-box components.
 export const TitleBoxIcon = (props: any): JSX.Element => {
 	return (
 		<div id="titleBoxIcon" data-testid="title-box-icon" css={[titleBoxIconStyles]}>
@@ -157,8 +151,6 @@ const errorMessageWrapperStyles = css({
 	gap: token('space.025'),
 });
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports -- Retain shared module-local Compiled styles across title-box components.
 export const ErrorMessageWrapper = (props: any): JSX.Element => {
-	// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 	return <div css={errorMessageWrapperStyles}>{props.children}</div>;
 };

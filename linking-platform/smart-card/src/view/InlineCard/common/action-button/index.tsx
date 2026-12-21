@@ -103,7 +103,6 @@ const styles = cssMap({
 	},
 });
 
-/* eslint-enable @compiled/shorthand-property-sorting */
 type ActionButtonProps = ComponentPropsWithRef<typeof Pressable> & {
 	isSlimDesign?: boolean;
 	viewType?: 'default' | 'unauthorised' | 'action';

@@ -2,6 +2,7 @@ import React, { type PropsWithChildren } from 'react';
 
 import { ToolbarDropdownItemSection } from '@atlaskit/editor-toolbar/toolbar-dropdown-item-section';
 import type { RegisterComponent } from '@atlaskit/editor-ui-control-model/types';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { TableMenuComponentsParams } from '../shared/types';
 import { AddRowAboveItem } from './items/AddRowAboveItem';
@@ -9,6 +10,7 @@ import { HeaderRowToggleItem } from './items/HeaderRowToggleItem';
 import { MoveRowDownItem } from './items/MoveRowDownItem';
 import { MoveRowUpItem } from './items/MoveRowUpItem';
 import { NumberedRowsToggleItem } from './items/NumberedRowsToggleItem';
+import { RowBackgroundSection } from './items/RowBackgroundSection';
 import {
 	ROW_MENU,
 	ROW_TOGGLE_SECTION,
@@ -91,9 +93,12 @@ export const getRowMenuComponents = ({ api }: TableMenuComponentsParams): Regist
 				rank: ROW_MENU_SECTION_RANK[ROW_BACKGROUND_SECTION.key],
 			},
 		],
-		component: (props: PropsWithChildren) => (
-			<ToolbarDropdownItemSection hasSeparator>{props.children}</ToolbarDropdownItemSection>
-		),
+		component: (props: PropsWithChildren) =>
+			isExperimentEnabled('platform_editor_table_hide_background_color') ? (
+				<RowBackgroundSection>{props.children}</RowBackgroundSection>
+			) : (
+				<ToolbarDropdownItemSection hasSeparator>{props.children}</ToolbarDropdownItemSection>
+			),
 	},
 	// --- Add / Move section ---
 	{

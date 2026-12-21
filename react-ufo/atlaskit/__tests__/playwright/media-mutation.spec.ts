@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
-
 import { VCObserver } from '../../src/vc/vc-observer';
 import { expect, getClientCalculatedVCRevisions, test, viewports } from './fixtures';
 

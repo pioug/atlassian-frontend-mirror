@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/volt-strict-mode/no-multiple-exports -- Catalog schema file: one named `XxxSchema` export per component is the entire point. Splitting into 13 single-export files would lose the helper consts (e.g. `ActionSchema`, `StringBindingSchema`) that are shared across schemas and intentionally co-located. */
-
 /**
  * Zod schemas for the v0.9 ADS catalog.
  *

@@ -43,6 +43,16 @@ export const RenderMediaViewer = ({
 	fallbackMediaNameFetcher,
 }: RenderMediaViewerProps): React.ReactPortal => {
 	const identifier = getIdentifier(selectedNodeAttrs);
+	const selectedItem =
+		identifier.mediaItemType === 'file'
+			? (items.find(
+					(item) =>
+						item.mediaItemType === 'file' &&
+						item.id === identifier.id &&
+						item.collectionName === identifier.collectionName &&
+						item.occurrenceKey === identifier.occurrenceKey,
+				) ?? identifier)
+			: identifier;
 	const collectionName = isExternalMedia(selectedNodeAttrs) ? '' : selectedNodeAttrs.collection;
 
 	return ReactDOM.createPortal(
@@ -52,7 +62,7 @@ export const RenderMediaViewer = ({
 			// Ignored via go/ees005
 			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 			mediaClientConfig={mediaClientConfig!}
-			selectedItem={identifier}
+			selectedItem={selectedItem}
 			onClose={onClose}
 			extensions={extensions}
 			fallbackMediaNameFetcher={fallbackMediaNameFetcher}

@@ -195,3 +195,52 @@ test('chat opens and closes with motion in every browser but Firefox', async ({
 	const motions = await page.evaluate(() => (window as MotionWindow).chatMotions);
 	expect(motions.length > 0).toBe(browserName !== 'firefox');
 });
+
+test('the top navigation slides with chat in every browser but Firefox', async ({
+	page,
+	browserName,
+}) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await page.visitExample<typeof import('../../../examples/page-layout-chat-panel')>(
+		'design-system',
+		'navigation-system',
+		'page-layout-chat-panel',
+		{ featureFlag: `platform-dst-motion-uplift-panel,${topLayerGates}` },
+	);
+	await page.evaluate(() => {
+		(window as MotionWindow).chatMotions = [];
+		document.onanimationstart = (event) => {
+			const element = event.target as HTMLElement;
+			// Only the navigation's slides count: its hidden action fades, which is not a transform.
+			if (!element.closest('header')) {
+				return;
+			}
+			const animation = element
+				.getAnimations()
+				.find((candidate) => (candidate as CSSAnimation).animationName === event.animationName);
+			const usesTransform = (animation!.effect as KeyframeEffect)
+				.getKeyframes()
+				.some((frame) => 'transform' in frame);
+			if (usesTransform) {
+				(window as MotionWindow).chatMotions.push({ name: event.animationName } as MotionRecord);
+			}
+		};
+	});
+	const slides = () => page.evaluate(() => (window as MotionWindow).chatMotions.length);
+	const settle = () =>
+		page.evaluate(async () => {
+			await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+		});
+	// TopNavMiddle and TopNavEnd each slide once as chat opens, and once more as it closes.
+	// eslint-disable-next-line playwright/no-conditional-in-test -- Firefox has no panel motion, so nothing slides with it.
+	const slidesPerPhase = browserName === 'firefox' ? 0 : 2;
+	await page.getByRole('button', { name: 'Ask Rovo', exact: true }).click();
+	const chat = page.getByRole('region', { name: 'Chat panel', exact: true });
+	await expect(chat).toBeVisible();
+	await settle();
+	expect(await slides()).toBe(slidesPerPhase);
+	await page.getByRole('button', { name: 'Close chat panel', exact: true }).click();
+	await expect(chat).toHaveCount(0);
+	expect(await slides()).toBe(slidesPerPhase * 2);
+});

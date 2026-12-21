@@ -1,5 +1,12 @@
 # @atlaskit/volt-components-entry-point-config
 
+## 0.2.2
+
+### Patch Changes
+
+- [`62ba593758b4c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/62ba593758b4c) -
+  Remove unused lint disable directives.
+
 ## 0.2.1
 
 ### Patch Changes

@@ -5,4 +5,5 @@ export type {
 	Request,
 	CardPluginOptions,
 	CardPluginState,
+	PastedInlineLink,
 } from '@atlaskit/editor-plugin-card/types';

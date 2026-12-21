@@ -146,6 +146,9 @@
 			"path": "../../editor-plugin-extension/afm-products/tsconfig.json"
 		},
 		{
+			"path": "../../editor-plugin-external-state/afm-products/tsconfig.json"
+		},
+		{
 			"path": "../../editor-plugin-feature-flags/afm-products/tsconfig.json"
 		},
 		{
@@ -228,6 +231,12 @@
 		},
 		{
 			"path": "../../editor-plugin-metrics/afm-products/tsconfig.json"
+		},
+		{
+			"path": "../../editor-plugin-node-context/afm-products/tsconfig.json"
+		},
+		{
+			"path": "../../editor-plugin-numbered-headings/afm-products/tsconfig.json"
 		},
 		{
 			"path": "../../editor-plugin-panel/afm-products/tsconfig.json"

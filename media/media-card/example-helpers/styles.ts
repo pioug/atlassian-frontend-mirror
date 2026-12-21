@@ -50,7 +50,6 @@ export const cardDimensionsWrapperStyles: SerializedStyles = css({
 		border: `${token('border.width', '1px')} solid ${token('color.border.bold')}`,
 		margin: token('space.075'),
 		padding: token('space.075'),
-		// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 		borderRadius: token('radius.small', '3px'),
 	},
 });

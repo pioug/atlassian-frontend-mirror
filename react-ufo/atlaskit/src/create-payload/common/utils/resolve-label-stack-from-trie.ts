@@ -1,6 +1,5 @@
 import type { LabelStackTrieLookupTable } from './label-stack-registry';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function resolveLabelStackFromTrie(
 	lookupTable: LabelStackTrieLookupTable,
 	labelStackRef: number,

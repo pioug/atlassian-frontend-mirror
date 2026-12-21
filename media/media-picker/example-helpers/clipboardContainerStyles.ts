@@ -6,8 +6,7 @@ interface ClipboardContainerProps {
 
 export const clipboardContainerStyles = ({
 	isWindowFocused,
-}: // eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
-ClipboardContainerProps): SerializedStyles =>
+}: ClipboardContainerProps): SerializedStyles =>
 	css({
 		padding: '10px',
 		minHeight: '400px',

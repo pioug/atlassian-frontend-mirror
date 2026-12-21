@@ -1,5 +1,4 @@
 /* eslint-disable @repo/internal/deprecations/deprecation-ticket-required -- VOLTC-139 tracks removal of these deprecated re-export shims. */
-/* eslint-disable @atlaskit/design-system/no-deprecated-imports, @typescript-eslint/no-restricted-types -- Preserve existing mention implementation while focus-ring usage is reviewed separately. */
 
 import React from 'react';
 
@@ -82,7 +81,6 @@ const mentionEventMap = {
 	},
 };
 
-// oxlint-disable-next-line eslint/no-redeclare
 const Mention: React.ForwardRefExoticComponent<
 	Omit<OwnProps, keyof WithAnalyticsEventsProps> & React.RefAttributes<any>
 > = React.forwardRef<MentionInternal, OwnProps>((props, ref) => {

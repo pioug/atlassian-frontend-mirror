@@ -4,8 +4,7 @@ import { AtlassianInternalWarning, code, md } from '@atlaskit/docs';
 import { createEditorUseOnlyNotice } from '@atlaskit/editor-common/doc-utils/editor-use-only';
 import { token } from '@atlaskit/tokens';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const _default_1: any = md`
+const _default_1: React.ReactElement = md`
 
   ${createEditorUseOnlyNotice('Editor Plugin Avatar Group', [
 		{ name: 'Editor Core', link: '/packages/editor/editor-core' },

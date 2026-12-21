@@ -2,7 +2,20 @@ import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
 import { addFeatureFlagAccessed } from '@atlaskit/react-ufo/feature-flags-accessed';
 
 import { devOverrides, defaultBooleanExperimentsToTrue } from './dev-overrides-store';
+import {
+	getExperimentValueResolver,
+	warnResolverErrorOnce,
+} from './experiment-value-resolver-store';
 import type { AssurePrimitives } from './types';
+
+const getTypeName = (value: unknown): string => (Array.isArray(value) ? 'array' : typeof value);
+
+// Same type rule as DynamicConfig.get in @atlaskit/feature-gate-js-client.
+function matchesDefaultType<T>(value: unknown, defaultValue: T): value is T {
+	return (
+		value !== null && (defaultValue == null || getTypeName(value) === getTypeName(defaultValue))
+	);
+}
 
 export function expValInternal<T>(
 	experimentName: string,
@@ -12,15 +25,12 @@ export function expValInternal<T>(
 ): AssurePrimitives<T> {
 	// Dev-mode override (platform website dev panel, Gemini VR test harness).
 	if (devOverrides.has(experimentName)) {
-		// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 		const overrideParams = devOverrides.get(experimentName) as Record<string, T>;
 		const overrideValue = overrideParams[param];
 		if (overrideValue !== undefined) {
 			addFeatureFlagAccessed(`${experimentName}:${param}`, overrideValue as never);
-			// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 			return overrideValue as AssurePrimitives<T>;
 		}
-		// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 		return defaultValue as AssurePrimitives<T>;
 	}
 
@@ -30,24 +40,39 @@ export function expValInternal<T>(
 		param === 'isEnabled' &&
 		defaultValue === false
 	) {
-		// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 		return true as AssurePrimitives<T>;
+	}
+
+	const resolver = getExperimentValueResolver();
+	if (typeof resolver === 'function') {
+		let resolvedValue: unknown;
+		try {
+			resolvedValue = resolver(experimentName, param, defaultValue, { fireExperimentExposure });
+		} catch (error) {
+			warnResolverErrorOnce(experimentName, error);
+			// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+			return defaultValue as AssurePrimitives<T>;
+		}
+		// `undefined` means the resolver declined, so fall through to the built-in read.
+		if (resolvedValue !== undefined) {
+			// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+			return (
+				matchesDefaultType(resolvedValue, defaultValue) ? resolvedValue : defaultValue
+			) as AssurePrimitives<T>;
+		}
 	}
 
 	// If Statsig is not initialized, return the default.
 	if (!FeatureGates.initializeCompleted()) {
-		// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 		return defaultValue as AssurePrimitives<T>;
 	}
 
 	// Live Statsig value.
-	// eslint-disable-next-line @atlaskit/platform/use-recommended-utils
 	const value = FeatureGates.getExperimentValue(experimentName, param, defaultValue, {
 		fireExperimentExposure,
 	});
 
 	addFeatureFlagAccessed(`${experimentName}:${param}`, value as never);
 
-	// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 	return value as AssurePrimitives<T>;
 }

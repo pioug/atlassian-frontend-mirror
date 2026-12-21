@@ -13,7 +13,6 @@ export const expVal = (
 		return defaultValue;
 	}
 
-	// eslint-disable-next-line @atlaskit/platform/use-recommended-utils
 	const experimentValue = FeatureGates.getExperimentValue(
 		experimentName,
 		experimentParam,

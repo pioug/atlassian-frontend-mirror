@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
-
 import { expect, test, viewports } from './fixtures';
 
 test.describe('ReactUFO: Revisions - bad replacement node', () => {

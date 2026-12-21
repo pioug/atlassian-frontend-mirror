@@ -1169,8 +1169,8 @@ const calculateDiffDecorationsInner = ({
 					decorationSet,
 					contributors,
 					activeIndexPos,
-					// The stops the step buttons walk, so a stop cannot hold a second tag for one
-					// contributor that navigation can never reach.
+					// The stops the step buttons walk; each stop owns one tag per contributor, hosted
+					// on one of its own members.
 					getScrollableDecorations(decorationSet, tr.doc),
 				)
 			: [],

@@ -13,7 +13,6 @@ import { formatShortcut } from '../../util/format-shortcut';
 import type { Keymap } from '../../util/keymaps';
 
 const tooltipShortcutStyle = css({
-	// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 	borderRadius: token('radius.small', '3px'),
 	backgroundColor: token('color.background.inverse.subtle'),
 	paddingTop: 0,

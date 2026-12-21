@@ -61,7 +61,6 @@ describe('hidden-timing without timings', () => {
 
 describe('hidden-timing with timings which is smaller than 50(SIZE)', () => {
 	it('should return the correct status for the given time period with event-based entries (native entries not inserted)', () => {
-		// eslint-disable-next-line no-restricted-properties
 		const performanceSpy = jest.spyOn(window.performance, 'now');
 		const visibilitySpy = jest.spyOn(window.document, 'visibilityState', 'get');
 		const getEntriesSpy = jest.spyOn(window.performance, 'getEntriesByType');

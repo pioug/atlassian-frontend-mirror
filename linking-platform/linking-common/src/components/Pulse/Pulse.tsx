@@ -16,7 +16,6 @@ const pulseKeyframes = keyframes({
 });
 
 const pulseStyles = css({
-	// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 	borderRadius: token('radius.small', '3px'),
 	boxShadow: `0 0 0 0 ${token('color.background.discovery.bold')}`,
 	animationName: pulseKeyframes,

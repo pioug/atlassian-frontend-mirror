@@ -1,4 +1,3 @@
-import type { NextEditorPlugin } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { RegisterOptions } from '@atlaskit/editor-ui-control-model/create-registry';
 import type { SurfaceIdentifier } from '@atlaskit/editor-ui-control-model/surface-renderer/types';
 import type {
@@ -7,6 +6,12 @@ import type {
 	RegistryListener,
 } from '@atlaskit/editor-ui-control-model/types';
 
+import type { NextEditorPlugin } from '../../types/next-editor-plugin';
+
+/**
+ * editor-core adds this plugin to every editor, so its API is available to all plugins
+ * as an optional `uiControlRegistry` property without declaring it as a dependency.
+ */
 export type UiControlRegistryPlugin = NextEditorPlugin<
 	'uiControlRegistry',
 	{

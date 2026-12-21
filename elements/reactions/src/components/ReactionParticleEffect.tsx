@@ -7,7 +7,6 @@ import { css, jsx } from '@compiled/react';
 
 import ResourcedEmoji from '@atlaskit/emoji/resourced-emoji';
 import type { EmojiProvider, EmojiId } from '@atlaskit/emoji/types';
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
 
 import { RESOURCED_EMOJI_COMPACT_HEIGHT } from '../shared/constants';

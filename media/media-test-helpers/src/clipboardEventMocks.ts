@@ -35,7 +35,6 @@ export class ClipboardMockFile implements Omit<File, 'constructor'> {
 	}
 	stream(): ReadableStream<any> {
 		// IE11 compat
-		// eslint-disable-next-line compat/compat
 		return new ReadableStream({
 			start(controller) {
 				controller.close();

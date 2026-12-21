@@ -76,7 +76,6 @@ const DEFAULT_SELECTOR_CONFIG = {
 	dataVC: true,
 };
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default class VCObserverNew {
 	private selectorConfig: SelectorConfig;
 	private viewportObserver: ViewportObserver | null = null;

@@ -21,7 +21,6 @@ function useFunctionUsageTracking<InputFunctionType extends (...any: any) => any
 				return trackedFunction;
 			}),
 		// isUsed deliberately left out to avoid new tracking fn being generated
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[trackedFunction],
 	);
 

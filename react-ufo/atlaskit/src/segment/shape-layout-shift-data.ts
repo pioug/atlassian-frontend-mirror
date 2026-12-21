@@ -7,7 +7,6 @@ import { num } from './num';
  * with hadRecentInput:true are filtered out before emit), lastInputTime (low analytical value),
  * and currentRect/previousRect from sources (8 floats per source — high cost, low value).
  */
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function shapeLayoutShiftData(data: Record<string, unknown>): Record<string, unknown> {
 	const payload = extractPayload(data);
 	const rawSources = Array.isArray(payload.sources) ? payload.sources : [];

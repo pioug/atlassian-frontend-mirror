@@ -163,15 +163,9 @@ export const T300 = '#00B8D9';
 
 export const T500 = '#008DA6';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { normalizeHexColor } from './normalize-hex-color';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { hexToRgb } from './hex-to-rgb';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { hexToRgba } from './hex-to-rgba';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { rgbToHex } from './rgb-to-hex';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { isRgb } from './is-rgb';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { isHex } from './is-hex';

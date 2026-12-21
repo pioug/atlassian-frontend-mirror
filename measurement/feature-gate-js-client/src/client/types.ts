@@ -111,7 +111,6 @@ export interface FromValuesClientOptions extends BaseClientOptions {
 
 export type OptionsWithDefaults<T extends BaseClientOptions> = T & Required<Pick<T, 'perimeter'>>;
 
-// oxlint-disable-next-line eslint/no-redeclare
 export interface FrontendExperimentsResult extends InitializeValues {
 	clientSdkKey?: string;
 }
@@ -123,7 +122,6 @@ export type CustomAttributes = {
 	[key: string]: string | number | boolean | Array<string>;
 };
 
-// oxlint-disable-next-line eslint/no-redeclare
 export const FeatureGateEnvironment = {
 	Development: 'development',
 	Staging: 'staging',
@@ -133,7 +131,6 @@ export type FeatureGateEnvironment =
 	(typeof FeatureGateEnvironment)[keyof typeof FeatureGateEnvironment];
 
 // If adding new values here, please check FeatureGates.getDefaultPerimeter to make sure it still returns something sensible.
-// oxlint-disable-next-line eslint/no-redeclare eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const PerimeterType = {
 	COMMERCIAL: 'commercial',
 	FEDRAMP_MODERATE: 'fedramp-moderate',
@@ -265,7 +262,6 @@ export interface Provider {
 	getApiKey?: () => string;
 }
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export const NON_BOOLEAN_VALUE = 'non_boolean';
 
 export type FeatureFlagValue =

@@ -3,6 +3,7 @@ import { type IntlShape } from 'react-intl';
 
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import getUserRecommendations from '../../../service/recommendation-client';
 import { type RecommendationRequest } from '../../../types';
@@ -153,18 +154,27 @@ describe('default-value-hydration-client', () => {
 	});
 
 	it.each([
-		['enabled', 'jira', mockExpEnabled, true],
-		['disabled', 'jira', mockExpDisabled, false],
-		['enabled', 'confluence', mockExpEnabled, true],
-		['disabled', 'confluence', mockExpDisabled, false],
-		['enabled', 'people', mockExpEnabled, true],
-		['disabled', 'people', mockExpDisabled, false],
-		['enabled', 'PeOpLe', mockExpEnabled, true],
-		['enabled', 'bitbucket', mockExpEnabled, false],
+		['enabled', 'jira', mockExpEnabled, 'on', true],
+		['enabled', 'jira', mockExpEnabled, 'off', true],
+		['disabled', 'jira', mockExpDisabled, 'on', false],
+		['enabled', 'confluence', mockExpEnabled, 'on', true],
+		['enabled', 'confluence', mockExpEnabled, 'off', true],
+		['disabled', 'confluence', mockExpDisabled, 'on', false],
+		['enabled', 'people', mockExpEnabled, 'on', true],
+		['enabled', 'people', mockExpEnabled, 'off', false],
+		['disabled', 'people', mockExpDisabled, 'on', false],
+		['enabled', 'PeOpLe', mockExpEnabled, 'on', true],
+		['enabled', 'PeOpLe', mockExpEnabled, 'off', false],
+		['enabled', 'bitbucket', mockExpEnabled, 'on', false],
 	] as const)(
-		'serializes agent options when the experiment is %s for %s',
-		async (_, productKey, setExperiment, enabled) => {
+		'serializes agent options when the experiment is %s for %s and include-people gate is %s',
+		async (_, productKey, setExperiment, gate, enabled) => {
 			setExperiment('platform_user_picker_agent_recommendations');
+			if (gate === 'on') {
+				passGate('people-key-for-agent-search');
+			} else {
+				failGate('people-key-for-agent-search');
+			}
 			let requestBody: Record<string, unknown> = {};
 			fetchMock.post(
 				{
@@ -205,6 +215,7 @@ describe('default-value-hydration-client', () => {
 	);
 	it('omits minimumAgents for a typed query', async () => {
 		mockExpEnabled('platform_user_picker_agent_recommendations');
+		passGate('people-key-for-agent-search');
 		let requestBody: Record<string, unknown> = {};
 		fetchMock.post(
 			{

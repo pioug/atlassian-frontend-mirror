@@ -373,7 +373,6 @@ describe('<MediaViewer />', () => {
 
 		// TODO: this test is flaky on pipeline, that's why its skipped for now and needs to be unskipped in the future
 
-		// eslint-disable-next-line @atlassian/a11y/no-commented-a11y-tests
 		/* it('should send analytics when closed with esc key', async () => {
       render(
         <AnalyticsListener channel="media" onEvent={onEvent}>

@@ -93,7 +93,6 @@ export function AIGeneratingOverlay({
 			>
 				<div css={trainStyles} data-testid="ai-generating-overlay-train">
 					{RAINBOW_TRAIN_COLORS.map((color) => (
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- backgroundColor is data-driven from a token array
 						<div
 							key={color}
 							css={trainBlockStyles}

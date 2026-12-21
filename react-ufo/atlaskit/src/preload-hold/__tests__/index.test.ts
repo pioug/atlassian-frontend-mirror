@@ -9,7 +9,6 @@ import { preloadHoldTestUtils } from '../test-utils';
 const { clearPendingPreloadHolds, getPendingPreloadHoldsSize } = preloadHoldTestUtils;
 
 // Hoisted for Jest's mock factory.
-// eslint-disable-next-line no-var, vars-on-top
 var mockHookHolder: {
 	current: ((interactionId: string, ufoName: string, preloadKey?: string) => void) | null;
 };

@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/design-system/ensure-design-token-usage, @atlaskit/design-system/ensure-design-token-usage/preview */
-
 import React from 'react';
 
 import { fireEvent, screen } from '@testing-library/react';

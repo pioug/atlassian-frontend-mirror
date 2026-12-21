@@ -54,7 +54,6 @@ export class LinkMetaStep extends Step {
 		/**
 		 * Omit sourceEvent in history
 		 */
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars
 		const { sourceEvent, ...metadata } = this.metadata;
 		return new LinkMetaStep(this.pos, metadata, true);
 	}

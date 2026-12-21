@@ -61,10 +61,8 @@ interface Props {
 	 * arguments. Typed as a variadic `any[]` to maximise backward compatibility with
 	 * consumers that declared any conceivable signature for this callback.
 	 */
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	onClose: (...args: any[]) => void;
 	/** Optional function that will be called when the cancel button is clicked, in addition to onClose. */
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	onCancel?: (...args: any[]) => void;
 	/** Function that will be called immediately after the submit action  */
 	onSubmit: (formValues: FormFields) => Promise<void>;
@@ -166,7 +164,6 @@ const FeedbackForm = ({
 			: undefined;
 	};
 
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	const handleCancel = (...args: any[]) => {
 		onCancel?.(...args);
 		// Forward every arg the click handler received so consumers retain the full

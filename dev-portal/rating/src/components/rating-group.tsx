@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/design-system/use-visually-hidden */
 /**
  * @jsxRuntime classic
  * @jsx jsx
@@ -6,7 +5,6 @@
 
 import { Children, cloneElement, Fragment, useState } from 'react';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
 import { cssMap, jsx } from '@compiled/react';
 
 import VisuallyHidden from '@atlaskit/visually-hidden/visually-hidden';
@@ -128,14 +126,9 @@ Use "defaultValue" or "value" happy days :-).
 	}
 
 	return (
-		<div
-			data-testid={testId && `${testId}--root`}
-			// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
-			css={styles.container}
-		>
+		<div data-testid={testId && `${testId}--root`} css={styles.container}>
 			{!firstSelectionMade && (
 				<Fragment>
-					{/* eslint-disable-next-line @atlassian/a11y/label-has-for*/}
 					<label htmlFor={`${groupName}--empty`}>Star Rating</label>
 					<VisuallyHidden testId={`input-container${actualValue === undefined ? '-checked' : ''}`}>
 						{/* eslint-disable-next-line @atlaskit/design-system/no-html-radio */}

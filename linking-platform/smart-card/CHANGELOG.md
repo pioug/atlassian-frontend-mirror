@@ -1,5 +1,16 @@
 # @atlaskit/smart-card
 
+## 46.33.0
+
+### Minor Changes
+
+- [`4f54da81ec3ee`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4f54da81ec3ee) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 46.32.7
 
 ### Patch Changes

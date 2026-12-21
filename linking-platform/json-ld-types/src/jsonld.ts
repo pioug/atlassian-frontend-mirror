@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-namespace, import/export */
+/* eslint-disable @typescript-eslint/no-namespace */
 
 import type {
 	Action as ActionSchema,
@@ -477,7 +477,6 @@ export namespace JsonLd {
 			 * For e.g. for a jira issue link/resource, it could be hostname, and issueId
 			 * The values can change for different action and resources hence the type is not strictly defined
 			 */
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			resourceIdentifiers?: Record<string, any>;
 		};
 

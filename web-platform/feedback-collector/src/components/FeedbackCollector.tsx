@@ -107,10 +107,8 @@ export interface Props {
 	 * arguments. Typed as a variadic `any[]` to maximise backward compatibility with
 	 * consumers that declared any conceivable signature for this callback.
 	 */
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	onClose: (...args: any[]) => void;
 	/** Optional function that will be called when the cancel button is clicked, in addition to onClose. */
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	onCancel?: (...args: any[]) => void;
 	/** Function that will be called optimistically after a delay when the feedback is submitted. */
 	onSubmit: (formFields: FormFields) => void;
@@ -209,7 +207,6 @@ export default class FeedbackCollector extends Component<Props> {
 		showTypeField: boolean;
 		showDefaultTextFields: boolean;
 		anonymousFeedback: boolean;
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		onClose: (...args: any[]) => void;
 		onSubmit: () => void;
 	} = {

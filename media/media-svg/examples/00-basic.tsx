@@ -1,9 +1,8 @@
 import React from 'react';
 
 import { MediaClientProvider } from '@atlaskit/media-client-react/media-client-provider';
+import MediaSvg from '@atlaskit/media-svg/media-svg';
 import { createStorybookMediaClientConfig } from '@atlaskit/media-test-helpers/mediaClientProvider';
-
-import MediaSvg from '../src/media-svg';
 
 const mediaClientConfig = createStorybookMediaClientConfig();
 

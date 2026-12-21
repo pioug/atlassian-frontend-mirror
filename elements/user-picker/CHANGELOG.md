@@ -1,5 +1,14 @@
 # @atlaskit/user-picker
 
+## 14.15.4
+
+### Patch Changes
+
+- [`4a59145b01c07`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4a59145b01c07) -
+  Fix keyboard Tab navigation between user pickers in Firefox, where focus could land on option text
+  instead of the next field. Behind feature gate platform-user-picker-confdcdev-9336-firefox-tab.
+- Updated dependencies
+
 ## 14.15.3
 
 ### Patch Changes

@@ -1,4 +1,4 @@
-/* eslint-disable @atlaskit/design-system/no-deprecated-imports, @atlassian/testing-library/prefer-atlassian-testing-library, testing-library/no-container -- Preserve existing mention test coverage while focus-ring usage is reviewed separately. */
+/* eslint-disable @atlaskit/design-system/no-deprecated-imports, testing-library/no-container -- Preserve existing mention test coverage while focus-ring usage is reviewed separately. */
 
 import React from 'react';
 

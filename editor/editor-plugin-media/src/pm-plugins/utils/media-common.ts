@@ -1,4 +1,5 @@
 import type { MediaADFAttrs } from '@atlaskit/adf-schema/media';
+import { getMediaViewerImageLoadMode } from '@atlaskit/editor-common/media/get-media-viewer-image-load-mode';
 import {
 	atTheBeginningOfDoc,
 	endPositionOfParent,
@@ -395,11 +396,28 @@ export const createMediaIdentifierArray = (mediaNodes: ProseMirrorNode[]): any[]
 		}
 
 		const identifier = getIdentifier(attrs as MediaADFAttrs);
+		const sources: string[] | undefined = item.marks.find(
+			(mark) => mark.type.name === 'dataConsumer',
+		)?.attrs.sources;
+		const dataConsumerSource =
+			sources?.find((source) => source.startsWith('remix:')) ?? sources?.[0];
+		const imageLoadMode = getMediaViewerImageLoadMode(dataConsumerSource);
+		const viewerIdentifier =
+			!isExternalImageIdentifier(identifier) && imageLoadMode
+				? { ...identifier, imageLoadMode }
+				: identifier;
 
-		// Add only if not already processed
 		const idKey = isExternalImageIdentifier(identifier) ? identifier.dataURI : identifier.id;
-		if (!mediaIdentifierMap.has(idKey)) {
-			mediaIdentifierMap.set(idKey, identifier);
+		const existingIdentifier = mediaIdentifierMap.get(idKey);
+		if (!existingIdentifier) {
+			mediaIdentifierMap.set(idKey, viewerIdentifier);
+		} else if (
+			!isExternalImageIdentifier(identifier) &&
+			!existingIdentifier.imageLoadMode &&
+			imageLoadMode
+		) {
+			// Keep binary loading even when an unmarked copy appears first.
+			mediaIdentifierMap.set(idKey, { ...existingIdentifier, imageLoadMode });
 		}
 	});
 	return [...mediaIdentifierMap.values()];

@@ -79,7 +79,6 @@ class AP extends PostMessage {
 		$(Util._bind(this, this._autoResizer));
 		this.container = documentContainer;
 		this.size = size;
-		// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 		window.addEventListener('click', (e) => {
 			this._host.postMessage(
 				{
@@ -117,7 +116,6 @@ class AP extends PostMessage {
 		// Asynchronously verify the host frame option with this._top
 		var callback = (e) => {
 			if (e.source === this._top && e.data && typeof e.data.hostFrameOffset === 'number') {
-				// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 				window.removeEventListener('message', callback);
 				if (this._getHostFrame(e.data.hostFrameOffset) !== this._topHost) {
 					const isEmbeddedConfluence = this._isEmbeddedConfluenceUsage();
@@ -132,7 +130,6 @@ class AP extends PostMessage {
 				}
 			}
 		};
-		// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 		window.addEventListener('message', callback);
 
 		this._top.postMessage(

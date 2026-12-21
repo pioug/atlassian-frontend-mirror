@@ -1,5 +1,13 @@
 # @atlaskit/media-ui
 
+## 31.20.2
+
+### Patch Changes
+
+- [`6c55ce030f259`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6c55ce030f259) -
+  Remove unused lint disable directives.
+- Updated dependencies
+
 ## 31.20.1
 
 ### Patch Changes

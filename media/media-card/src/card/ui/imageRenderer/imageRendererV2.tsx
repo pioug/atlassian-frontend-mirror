@@ -61,7 +61,10 @@ export const ImageRenderer = ({
 			if (!cardPreview) {
 				return;
 			}
-			return ufoContext?.hold('img-loading', { isVisualHold: true, type: 'network' });
+			return ufoContext?.hold('img-loading', {
+				isVisualHold: !fg('platform_ufo_loading_state_tst'),
+				type: 'network',
+			});
 		}
 	}, [didRender, cardPreview, ufoContext]);
 

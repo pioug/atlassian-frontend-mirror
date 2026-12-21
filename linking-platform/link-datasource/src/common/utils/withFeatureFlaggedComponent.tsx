@@ -15,7 +15,6 @@ export const withFeatureFlaggedComponent = <P extends object>(
 	return (props: P): React.JSX.Element => {
 		// copied from packages/editor/editor-common/src/utils/withFeatureFlaggedComponent.tsx
 		// Ignored via go/ees005
-		// eslint-disable-next-line react/jsx-props-no-spreading
 		return featureFlagFn() ? <ComponentNext {...props} /> : <ComponentOld {...props} />;
 	};
 };

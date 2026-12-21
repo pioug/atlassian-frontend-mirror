@@ -398,7 +398,6 @@ export const Emoji = (props: Props): JSX.Element => {
 		if (!hasUfoMarked(ufoExp, UfoEmojiTimings.MOUNTED_END)) {
 			ufoExp.mark(UfoEmojiTimings.MOUNTED_END);
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	// TODO: We always prefer render as image as having accessibility issues with sprite representation

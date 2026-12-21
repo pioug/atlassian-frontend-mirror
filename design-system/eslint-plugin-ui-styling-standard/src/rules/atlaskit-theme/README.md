@@ -107,6 +107,7 @@ import Skeleton from '@atlaskit/skeleton';
 
 ```tsx
 import { css, keyframes } from '@compiled/react';
+import { token } from '@atlaskit/tokens';
 
 const shimmer = keyframes({
 	from: { backgroundColor: token('color.skeleton') },

@@ -45,15 +45,29 @@ function getExports(folderPath: string) {
 
 	for (const key in exportsValue) {
 		if (exportsValue.hasOwnProperty(key)) {
+			const exportValue: unknown = exportsValue[key];
+			// Entries with a `publish: null` condition are not published, so the public
+			// editor-plugins package must not re-export them.
+			if (
+				typeof exportValue === 'object' &&
+				exportValue !== null &&
+				'publish' in exportValue &&
+				exportValue.publish === null
+			) {
+				continue;
+			}
+			if (typeof exportValue !== 'string') {
+				throw new Error(
+					`Unsupported value for export "${key}" in ${packageJsonPath}: ${JSON.stringify(exportValue)}`,
+				);
+			}
 			// Normalize the key
 			const normalizedKey = key.startsWith('.') ? key.substring(1) : key;
-			const normalizedValue = exportsValue[key].startsWith('.')
-				? exportsValue[key].substring(1)
-				: exportsValue[key];
+			const normalizedValue = exportValue.startsWith('.') ? exportValue.substring(1) : exportValue;
 			// eslint-disable-next-line @atlassian/perf-linting/no-expensive-split-replace -- Ignored via go/ees017 (to be fixed)
 			const shortenedFolderName = folderName.split('-').slice(2).join('-');
 			// eslint-disable-next-line @atlassian/perf-linting/no-expensive-split-replace -- Ignored via go/ees017 (to be fixed)
-			const newRelativeFilePath = exportsValue[key].replace(
+			const newRelativeFilePath = exportValue.replace(
 				'./src',
 				path.join('src', shortenedFolderName),
 			);

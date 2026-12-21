@@ -56,7 +56,7 @@ const getSizeWithUnit = (value: string | number = '100%') => {
 	return `${value}${unit}`;
 };
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled,@atlaskit/ui-styling-standard/no-exported-styles
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles
 export const Image: ComponentType<
 	ImageProps & ClassAttributes<HTMLImageElement> & ImgHTMLAttributes<HTMLImageElement> & StyledProps
 > = styled.img({
@@ -66,7 +66,7 @@ export const Image: ComponentType<
 	height: (props: ImageProps) => getSizeWithUnit(props.size),
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled,@atlaskit/ui-styling-standard/no-exported-styles
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles
 export const Thumbnail: ComponentType<
 	ThumbnailProps & ClassAttributes<HTMLDivElement> & HTMLAttributes<HTMLDivElement> & StyledProps
 > = styled.div({

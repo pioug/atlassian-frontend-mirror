@@ -1,5 +1,3 @@
-/* eslint-disable @atlassian/testing-library/prefer-atlassian-testing-library -- Emoji tests use the package's existing RTL dependency. */
-
 import React, { Component } from 'react';
 
 import { render, screen, act } from '@testing-library/react';

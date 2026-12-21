@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-unsupported-content
 
+## 39.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 39.0.1
+
+### Patch Changes
+
+- [`a8726d08743a2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a8726d08743a2) -
+  Type the message parameter and the return value of getUnsupportedContent, in place of `any`. This
+  is a type-only change with no runtime effect.
+- Updated dependencies
+
 ## 39.0.0
 
 ### Patch Changes

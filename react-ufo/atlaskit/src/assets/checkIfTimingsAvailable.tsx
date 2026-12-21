@@ -1,6 +1,5 @@
 import type { ResourceEntry } from '../resource-timing/common/types';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function checkIfTimingsAvailable(entry: ResourceEntry): boolean {
 	if (
 		entry.decodedSize === 0 &&

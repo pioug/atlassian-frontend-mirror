@@ -114,12 +114,13 @@ const styles = cssMap({
 	},
 	entering: {
 		// Compiled drops keyframes that are only used inside the feature query below, so name them here.
-		'--n_holdPanelTrack': holdPanelTrack,
+		// Compiled kebab-cases these names, so write them that way for `var()` to match.
+		'--n_hold-panel-track': holdPanelTrack,
 		// Firefox opens and closes the panel without motion; it can skip the entrance while busy.
 		'@supports not (-moz-appearance: none)': {
 			'@media (prefers-reduced-motion: no-preference)': {
 				// Snap once at 30% of the 200ms entrance, without interpolating the page width.
-				animationName: 'var(--n_holdPanelTrack)',
+				animationName: 'var(--n_hold-panel-track)',
 				animationDuration: `calc(${token('motion.duration.medium')} * 0.3)`,
 			},
 		},

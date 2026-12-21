@@ -19,4 +19,3 @@ export default (): React.JSX.Element => (
 		</p>
 	</div>
 );
-/* eslint-enable @atlaskit/design-system/ensure-design-token-usage */

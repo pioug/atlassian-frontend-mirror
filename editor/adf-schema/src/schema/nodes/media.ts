@@ -98,9 +98,6 @@ export const mediaWithLocalId: NodeSpec = createMediaSpec(
 	true,
 );
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { camelCaseToKebabCase } from './camel-case-to-kebab-case';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { copyPrivateAttributes } from './copy-private-attributes';
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { toJSON } from './to-json-2';

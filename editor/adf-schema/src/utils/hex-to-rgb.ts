@@ -1,5 +1,3 @@
-// eslint-disable-line import/no-namespace
-
 import { isHex } from './is-hex';
 
 /**

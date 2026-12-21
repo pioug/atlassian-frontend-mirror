@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/platform/no-direct-document-usage -- ProseMirror schema uses document to build DOM markers */
-
 import { type Slice } from '@atlaskit/editor-prosemirror/model';
 
 import { getFragmentText } from '../utils/document-text/getFragmentText';

@@ -1,4 +1,3 @@
-/* eslint-disable @atlaskit/design-system/use-visually-hidden */
 /**
  * @jsxRuntime classic
  * @jsx jsx
@@ -12,7 +11,6 @@ import {
 	useCallback,
 } from 'react';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
 import { jsx } from '@compiled/react';
 
 import { easeInOut } from '@atlaskit/motion/curves';
@@ -104,7 +102,6 @@ const Rating: ForwardRefExoticComponent<InternalRatingProps & RefAttributes<HTML
 
 			return (
 				<Fragment>
-					{/* eslint-disable-next-line @atlassian/a11y/label-has-for*/}
 					<label
 						{...props}
 						ref={ref}

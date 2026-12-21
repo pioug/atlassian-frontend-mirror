@@ -150,8 +150,9 @@ export class InteractivityCollector<
 				}),
 			);
 		}
-		this.pressObserver = new PressObserver((event, pressStartedAt) =>
-			this.recordPressEnd(event, pressStartedAt),
+		this.pressObserver = new PressObserver(
+			(event) => this.recordPressStart(event),
+			(event, pressStartedAt) => this.recordPressEnd(event, pressStartedAt),
 		);
 		this.snapshotScheduler = new SnapshotScheduler(() => this.onTimer());
 		this.lifecycleObserver = new LifecycleObserver({
@@ -312,14 +313,47 @@ export class InteractivityCollector<
 		});
 	}
 
-	/** Reports the session as ended by `endReason` and lets go of it. */
+	/** Reports the session as ended by `endReason`, without a press still going on, and lets go of it. */
 	private endSession(endReason: EndReason, { immediate }: SnapshotSendHints): void {
+		// First, so a press the browser already holds an entry for is known to have ended.
+		this.interactionObserver.drain();
+		this.leaveOutUnmeasuredLastPress();
 		this.takeSnapshot(endReason, { immediate });
 		if (this.session) {
 			this.lastCollectedInteractionId =
 				this.session.boundary.lastInsideInteractionId ?? this.lastCollectedInteractionId;
 		}
 		this.session = undefined;
+	}
+
+	/**
+	 * A press Event Timing has not measured by the end of the session is still going on: the press
+	 * that started a navigation is measured once the next page has painted. Counted without a
+	 * latency it would read as faster than 16 ms, so it is not counted at all. A press that really
+	 * was that fast is never measured either, and is left out with it.
+	 */
+	private leaveOutUnmeasuredLastPress(): void {
+		const session = this.session;
+		const lastPress = session?.lastPress;
+		if (!session || !lastPress || lastPress.measured) {
+			return;
+		}
+		if (lastPress.pageInteractionCount + lastPress.regionCounts.length === 0) {
+			return;
+		}
+
+		for (const { kind, region } of lastPress.regionCounts) {
+			const regionGroups = session.regionGroups.get(region);
+			regionGroups?.all.uncountTotal();
+			regionGroups?.[kind].uncountTotal();
+		}
+		session.outsideInteractionCount += lastPress.pageInteractionCount;
+		// Back to where it was before the press, unless a snapshot has reported the press: then the
+		// session differs from that snapshot.
+		session.revision = lastPress.emitted
+			? session.revision + 1
+			: session.revision - lastPress.regionCounts.length;
+		session.lastPress = undefined;
 	}
 
 	private onTimer(): void {
@@ -361,15 +395,38 @@ export class InteractivityCollector<
 		}
 	}
 
-	private recordPressEnd(event: Event, pressStartedAt: number | undefined): void {
-		const session = this.session;
-		if (!session || session.boundary.locatePressEnd(event, pressStartedAt) === 'inside') {
+	private recordPressStart(event: Event): void {
+		if (!this.session) {
 			return;
 		}
 
-		// The page counts a pointer press when it ends, so it counted this one during the session.
-		if (interactionEventKind(event.type)?.counts) {
-			session.outsideInteractionCount += 1;
+		this.session.lastPress = {
+			startedAt: event.timeStamp,
+			emitted: false,
+			measured: false,
+			// The page counts a key press when it starts.
+			pageInteractionCount: interactionEventKind(event.type)?.counts ? 1 : 0,
+			regionCounts: [],
+		};
+	}
+
+	private recordPressEnd(event: Event, pressStartedAt: number | undefined): void {
+		const session = this.session;
+		if (!session) {
+			return;
+		}
+
+		// The page counts a pointer press when it ends.
+		const counts = interactionEventKind(event.type)?.counts;
+		if (session.boundary.locatePressEnd(event, pressStartedAt) === 'outside') {
+			if (counts) {
+				session.outsideInteractionCount += 1;
+			}
+			return;
+		}
+
+		if (counts && session.lastPress && pressStartedAt === session.lastPress.startedAt) {
+			session.lastPress.pageInteractionCount += 1;
 		}
 	}
 
@@ -393,6 +450,11 @@ export class InteractivityCollector<
 		regionGroups.all.countTotal();
 		regionGroups[kind].countTotal();
 		session.revision += 1;
+
+		const { lastPress } = session;
+		if (lastPress && event.timeStamp >= lastPress.startedAt) {
+			lastPress.regionCounts.push({ kind, region });
+		}
 	}
 
 	private recordEntries(entries: InteractionEntry[]): void {
@@ -428,6 +490,11 @@ export class InteractivityCollector<
 			if (changed) {
 				session.revision += 1;
 			}
+
+			const { lastPress } = session;
+			if (lastPress && update.type === 'new' && entry.startTime >= lastPress.startedAt) {
+				lastPress.measured = true;
+			}
 		}
 	}
 
@@ -459,6 +526,9 @@ export class InteractivityCollector<
 
 		session.seq += 1;
 		session.emittedRevision = session.revision;
+		if (session.lastPress) {
+			session.lastPress.emitted = true;
+		}
 
 		const now = performance.now();
 		const hiddenMs =

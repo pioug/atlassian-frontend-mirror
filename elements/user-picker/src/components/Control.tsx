@@ -47,7 +47,6 @@ const controlStyles = cssMap({
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-important-styles
 			opacity: '0 !important',
 		},
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors, @atlaskit/ui-styling-standard/no-nested-selectors
 		'&:hover': {
 			borderColor: token('color.border.input'),
 			backgroundColor: token('color.background.input.hovered'),

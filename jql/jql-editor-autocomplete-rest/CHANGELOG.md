@@ -1,5 +1,11 @@
 # @atlaskit/jql-editor-autocomplete-rest
 
+## 4.8.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 4.8.1
 
 ### Patch Changes

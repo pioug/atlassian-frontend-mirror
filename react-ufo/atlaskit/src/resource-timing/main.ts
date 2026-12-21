@@ -42,7 +42,6 @@ function evaluateAccessToResourceTimings(_: string, entry: ResourceEntry) {
 	return !(entry.responseStart === 0 && entry.startTime > entry.responseStart);
 }
 
-// eslint-disable-next-line @typescript-eslint/no-invalid-void-type
 function getSizeObject(size?: number | void) {
 	return size !== undefined ? { size } : null;
 }

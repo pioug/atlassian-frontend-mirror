@@ -1,5 +1,26 @@
 # @atlaskit/prosemirror-history
 
+## 1.6.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 1.6.0
+
+### Minor Changes
+
+- [`2dcaeba1905f6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2dcaeba1905f6) -
+  In collab editors, history now numbers undoable local changes and records position-free ones in
+  weak collections, with no change in behavior. Behind `platform_editor_agent_be_review_undo_exp`,
+  it uses the new optional `unconfirmedOrigins` and `isUnsentStep` fields on
+  `ExternalHistoryTransactionMeta` to rebuild one undo item per surviving unconfirmed change when a
+  rebased native receive carries a backend agent batch, or a batch this tab does not own, so undo
+  keeps working after the receive. A run it cannot frame is recorded as a plain event for an owned
+  batch and left on the ordinary path for an unowned one, and the agent undo diagnostics (now schema
+  v6, with the new `invocation-not-registered` and `local-user-unknown` rejection reasons and an
+  `unconfirmed-run-rebuilt` stage) report why. With the experiment off, nothing changes.
+
 ## 1.5.1
 
 ### Patch Changes

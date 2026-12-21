@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
-
 import { expect, test } from './fixtures';
 
 test.describe('ReactUFO: Error Reporting', () => {

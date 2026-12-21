@@ -1,5 +1,15 @@
 # @atlassian/navigation-system
 
+## 12.3.4
+
+### Patch Changes
+
+- [`3217eed76632f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3217eed76632f) -
+  Behind platform-dst-motion-uplift-panel, the top navigation, the local panel and Main move with
+  the chat panel again as it opens and closes. Their keyframes were named through custom properties
+  whose names did not match after compilation, so the animations did not run.
+- Updated dependencies
+
 ## 12.3.3
 
 ### Patch Changes

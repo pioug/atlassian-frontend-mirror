@@ -276,7 +276,7 @@ type UpdatedDividerAEP = TrackAEP<
 		  }
 		| {
 				alignment: BodiedRuleAlignment;
-				inputMethod: INPUT_METHOD.FLOATING_TB;
+				inputMethod: INPUT_METHOD.FLOATING_TB | INPUT_METHOD.SHORTCUT;
 				previousAlignment: BodiedRuleAlignment;
 		  }
 	),

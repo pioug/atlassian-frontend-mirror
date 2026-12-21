@@ -1,16 +1,30 @@
-import React from 'react';
+import React, { useId, useState } from 'react';
 
+import { Text } from '@atlaskit/primitives/compiled/text';
 import RadioGroup from '@atlaskit/radio/radio-group';
 
-// Radio group with options
 const options = [
-	{ name: 'color', value: 'red', label: 'Red' },
-	{ name: 'color', value: 'blue', label: 'Blue' },
+	{ value: 'red', label: 'Red' },
+	{ value: 'blue', label: 'Blue' },
 ];
 
-export default (): React.JSX.Element => {
-	const [value, setValue] = React.useState('red');
+export default function RadioGroupExample(): React.JSX.Element {
+	const id = useId();
+	const labelId = `${id}-label`;
+	const [value, setValue] = useState('red');
+
 	return (
-		<RadioGroup options={options} value={value} onChange={(e) => setValue(e.currentTarget.value)} />
+		<>
+			<Text as="p" id={labelId}>
+				Choose a color
+			</Text>
+			<RadioGroup
+				labelId={labelId}
+				name={id}
+				options={options}
+				value={value}
+				onChange={(event) => setValue(event.currentTarget.value)}
+			/>
+		</>
 	);
-};
+}

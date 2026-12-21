@@ -36,6 +36,5 @@ export const SimulateSsr = ({
 		}
 	}, [id, hydratePage, serverPage]);
 
-	// eslint-disable-next-line @atlaskit/design-system/prefer-primitives
 	return <div id={id} {...divProps}></div>;
 };

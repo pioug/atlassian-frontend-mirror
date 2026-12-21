@@ -5,7 +5,6 @@
 
 import React, { type ReactNode } from 'react';
 
-// oxlint-disable-next-line typescript(consistent-type-imports) -- `jsx` is the runtime factory required by the classic JSX pragma.
 // eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports -- Ignored via go/DSP-18766
 import { css, jsx } from '@emotion/react';
 
@@ -28,8 +27,23 @@ const AsyncTooltip = React.lazy(() =>
 	),
 );
 
-const wrapper = (isDisabled?: boolean) =>
-	css({
+const wrapper = (isDisabled?: boolean) => {
+	if (fg('platform-user-picker-confdcdev-9336-firefox-tab')) {
+		return css({
+			alignItems: 'center',
+			boxSizing: 'border-box',
+			display: 'flex',
+			outline: 'none',
+			margin: 0,
+			width: '100%',
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
+			cursor: isDisabled ? 'not-allowed' : 'pointer',
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
+			opacity: isDisabled ? token('opacity.disabled') : undefined,
+		});
+	}
+
+	return css({
 		alignItems: 'center',
 		boxSizing: 'border-box',
 		display: 'flex',
@@ -43,6 +57,7 @@ const wrapper = (isDisabled?: boolean) =>
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		opacity: isDisabled ? token('opacity.disabled') : undefined,
 	});
+};
 
 const optionWrapper = css({
 	maxWidth: '100%',
@@ -52,8 +67,31 @@ const optionWrapper = css({
 	paddingLeft: token('space.100'),
 });
 
+const optionWrapperFirefoxTabFix = css({
+	display: 'inline-block',
+	overflow: 'hidden',
+	minWidth: 0,
+	maxWidth: '100%',
+	paddingLeft: token('space.100'),
+});
+
 const getTextStyle = (isSecondary?: boolean) => {
 	const secondaryCssArgs = isSecondary ? { font: token('font.body.small') } : {};
+
+	// `overflowX: 'hidden'` on its own computes `overflow-y` to `auto`. When the text overflows that
+	// box by a pixel, Firefox treats it as a scroll container and makes it a keyboard tab stop, so Tab
+	// from an open picker lands on option text instead of the next field. Clip both axes instead.
+	if (fg('platform-user-picker-confdcdev-9336-firefox-tab')) {
+		return css({
+			margin: 0,
+			maxWidth: '100%',
+			overflow: 'hidden',
+			textOverflow: 'ellipsis',
+			whiteSpace: 'nowrap',
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
+			...secondaryCssArgs,
+		});
+	}
 
 	return css({
 		margin: 0,
@@ -141,7 +179,13 @@ export const AvatarItemOption = ({
 		// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
 		<span css={wrapper(isDisabled)}>
 			{avatar}
-			<div css={optionWrapper}>
+			<div
+				css={
+					fg('platform-user-picker-confdcdev-9336-firefox-tab')
+						? optionWrapperFirefoxTabFix
+						: optionWrapper
+				}
+			>
 				<div>
 					{/* eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766 */}
 					<div css={getTextStyle()}>{primaryText}</div>

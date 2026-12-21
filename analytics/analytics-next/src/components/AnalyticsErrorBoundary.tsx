@@ -14,7 +14,6 @@ export interface AnalyticsErrorBoundaryProps {
 	channel: string;
 	/** React component to be wrapped */
 	children: ReactNode;
-	// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 	data: {};
 	ErrorComponent?: React.ComponentType;
 	onError?: (error: Error, info?: AnalyticsErrorBoundaryErrorInfo) => void;
@@ -28,7 +27,6 @@ type AnalyticsErrorBoundaryState = {
  *  @private https://product-fabric.atlassian.net/browse/AFO-815
  *  @deprecated
  */
-// eslint-disable-next-line @repo/internal/react/no-class-components
 export default class AnalyticsErrorBoundary extends Component<
 	AnalyticsErrorBoundaryProps,
 	AnalyticsErrorBoundaryState

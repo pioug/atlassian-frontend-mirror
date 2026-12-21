@@ -64,7 +64,6 @@ export default class ConfigurableTeamMentionPicker extends React.Component<Props
 				this.setState({ teamMentionConfig: config });
 			}
 		} catch (err) {
-			// eslint-disable-next-line
 			console.error('ERROR: cannot parse JSON', event.target.value);
 		}
 	};

@@ -8,7 +8,6 @@ import ReactDOM from 'react-dom';
 
 // eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
 import { jsx } from '@emotion/react';
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { IntlProvider, injectIntl, type WrappedComponentProps } from 'react-intl';
 
 import withAnalyticsEvents, {

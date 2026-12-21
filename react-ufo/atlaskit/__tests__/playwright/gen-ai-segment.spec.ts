@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
-
 import type { RootSegment } from '../../src/common/react-ufo-payload-schema';
 import type { SegmentItem } from '../../src/create-payload/common/utils';
 import { expect, test } from './fixtures';

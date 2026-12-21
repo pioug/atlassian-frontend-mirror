@@ -25,7 +25,6 @@ import ModalTitle from '@atlaskit/modal-dialog/modal-title';
 import ModalTransition from '@atlaskit/modal-dialog/modal-transition';
 import Portal from '@atlaskit/portal/portal';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-atlaskit-theme
 import { layers } from '@atlaskit/theme/constants';
 import { token } from '@atlaskit/tokens';
 
@@ -358,7 +357,6 @@ const GiveKudosLauncher = (props: GiveKudosDrawerProps) => {
 
 	useEffect(() => {
 		handleCloseDrawerClickedFuncRef.current = handleCloseDrawerClickedFunc;
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [isDirty]);
 
 	const handleCloseDrawerClicked = () => {
@@ -411,7 +409,6 @@ const GiveKudosLauncher = (props: GiveKudosDrawerProps) => {
 				/>
 			</Drawer>
 		);
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [props.recipient?.recipientId, props.isOpen]);
 
 	return (

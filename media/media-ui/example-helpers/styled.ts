@@ -14,7 +14,7 @@ import styled, { type StyledComponent } from '@emotion/styled';
 
 import { token } from '@atlaskit/tokens';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const InputWrapper: StyledComponent<
 	{
 		theme?: Theme;
@@ -26,7 +26,7 @@ export const InputWrapper: StyledComponent<
 	margin: `${token('space.250')} 0`,
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const PreviewList: StyledComponent<
 	{
 		theme?: Theme;
@@ -40,7 +40,7 @@ export const PreviewList: StyledComponent<
 	listStyleType: 'none',
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const PreviewItem: StyledComponent<
 	{
 		theme?: Theme;
@@ -58,7 +58,7 @@ export const PreviewItem: StyledComponent<
 	marginBottom: token('space.100'),
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const Code: StyledComponent<
 	{
 		theme?: Theme;
@@ -74,7 +74,7 @@ export const Code: StyledComponent<
 	font: token('font.code'),
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const CloseButton: StyledComponent<
 	{
 		theme?: Theme;
@@ -89,7 +89,7 @@ export const CloseButton: StyledComponent<
 	cursor: 'pointer',
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const PreviewImageContainer: StyledComponent<
 	{
 		theme?: Theme;
@@ -102,7 +102,7 @@ export const PreviewImageContainer: StyledComponent<
 	marginBottom: token('space.100'),
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const OrientationSelectWrapper: StyledComponent<
 	{
 		theme?: Theme;
@@ -115,7 +115,7 @@ export const OrientationSelectWrapper: StyledComponent<
 	display: 'block',
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const TimeRangeWrapper: StyledComponent<
 	{
 		theme?: Theme;
@@ -127,7 +127,7 @@ export const TimeRangeWrapper: StyledComponent<
 	marginTop: token('space.500'),
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const Container: StyledComponent<
 	{
 		theme?: Theme;
@@ -141,7 +141,7 @@ export const Container: StyledComponent<
 	flexWrap: 'wrap',
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled, @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
+// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles -- Ignored via go/DSP-18766
 export const Group: StyledComponent<
 	{
 		theme?: Theme;

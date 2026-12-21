@@ -22,7 +22,6 @@ interface VRTestCaseOpts {
 const subHeaderCSS = css({
 	// We are keeping this margin as a hardcoded variable as it is not a standard token size and needs
 	// to be thoroughly checked with a designer so that we do not miss an unintended visual change
-	// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage/preview
 	marginTop: '28px',
 	marginBottom: token('space.100'),
 });

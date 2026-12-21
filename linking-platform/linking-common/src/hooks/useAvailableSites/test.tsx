@@ -1,7 +1,6 @@
 import React from 'react';
 
 import { renderHook, waitFor } from '@testing-library/react';
-// eslint-disable-next-line import/no-extraneous-dependencies
 import fetchMock from 'fetch-mock/cjs/client';
 
 import '@atlaskit/link-test-helpers/jest';
@@ -54,8 +53,7 @@ const mockUnitsRolloutSettings = (
 		(_url: string, { body }: RequestInit) =>
 			parseBody(body).operationName === TENANT_CONTEXT_OPERATION
 				? { data: { tenantContexts: orgId ? [{ orgId }] : [] } }
-				: // eslint-disable-next-line @typescript-eslint/naming-convention -- matches the AGG field name
-					{ data: { admin_unitSettings: settings } },
+				: { data: { admin_unitSettings: settings } },
 		{ overwriteRoutes: true },
 	);
 };
@@ -732,8 +730,7 @@ describe('shouldUseUnitCompliantApi', () => {
 				fetchMock.post(AGG_MATCHER, (_url: string, { body }: RequestInit) =>
 					parseBody(body).operationName === TENANT_CONTEXT_OPERATION
 						? response
-						: // eslint-disable-next-line @typescript-eslint/naming-convention -- matches the AGG field name
-							{ data: { admin_unitSettings: { boundaryEnforced: true, endUsersLaunched: true } } },
+						: { data: { admin_unitSettings: { boundaryEnforced: true, endUsersLaunched: true } } },
 				);
 
 				await expect(useUnitCompliantApi(fallbackOrgId)).resolves.toBe(true);

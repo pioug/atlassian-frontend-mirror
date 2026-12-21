@@ -1,9 +1,11 @@
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { PRD_CONFIG } from '../../config';
 import { type UserSearchRequest, type UserSearchResponse } from '../../types';
 import {
 	AGENT_RECOMMENDATION_PRODUCT_KEYS,
+	AGENT_RECOMMENDATION_PRODUCT_KEYS_INCLUDE_PEOPLE,
 	buildAgentRecommendationFields,
 } from './agent-request-fields';
 
@@ -25,7 +27,10 @@ const fetchUserRecommendationsResponse = (
 			includeGroups: request.includeGroups,
 			includeTeams: request.includeTeams,
 			...(request.includeAgents === true &&
-			AGENT_RECOMMENDATION_PRODUCT_KEYS.includes(request.context.productKey.toLowerCase()) &&
+			(fg('people-key-for-agent-search')
+				? AGENT_RECOMMENDATION_PRODUCT_KEYS_INCLUDE_PEOPLE
+				: AGENT_RECOMMENDATION_PRODUCT_KEYS
+			).includes(request.context.productKey.toLowerCase()) &&
 			isExperimentEnabled('platform_user_picker_agent_recommendations')
 				? buildAgentRecommendationFields(request)
 				: {}),

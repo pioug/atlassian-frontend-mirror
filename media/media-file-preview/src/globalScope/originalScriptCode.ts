@@ -80,9 +80,7 @@
 				img.srcset = srcSet;
 			}
 			currData.loadPromise = new Promise<void>(function (resolve, reject) {
-				// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 				img.addEventListener('load', () => resolve());
-				// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 				img.addEventListener('error', () => reject(new Error('Failed to load image')));
 			});
 		}

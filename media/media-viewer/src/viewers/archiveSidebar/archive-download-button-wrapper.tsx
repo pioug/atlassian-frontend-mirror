@@ -5,7 +5,7 @@
 
 import { type MouseEvent } from 'react';
 
-import { jsx, css } from '@compiled/react'; // eslint-disable-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
+import { jsx, css } from '@compiled/react';
 import { useIntl } from 'react-intl';
 
 import { messages } from '@atlaskit/media-ui/messages';
@@ -22,7 +22,6 @@ const archiveDownloadButtonWrapperStyles = css({
 	paddingBottom: '5px',
 	paddingLeft: `${token('space.100')}`,
 	border: 'none',
-	// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 	borderRadius: token('radius.small', '3px'),
 	backgroundColor: 'transparent',
 	color: token('color.icon'),

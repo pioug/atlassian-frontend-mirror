@@ -1,5 +1,12 @@
 # @atlaskit/editor-prosemirror
 
+## 9.1.1
+
+### Patch Changes
+
+- [`0fbfffb578b54`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0fbfffb578b54) -
+  Remove unused lint disable directives.
+
 ## 9.1.0
 
 ### Minor Changes

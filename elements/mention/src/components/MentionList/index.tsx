@@ -77,7 +77,6 @@ export default class MentionList extends React.PureComponent<Props, State> {
 		return this.itemsRefs.get(key);
 	}
 
-	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	UNSAFE_componentWillReceiveProps(nextProps: Props): void {
 		// adjust selection
 		const { mentions } = nextProps;

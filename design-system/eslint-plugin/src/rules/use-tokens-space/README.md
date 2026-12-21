@@ -6,21 +6,24 @@ reported, however no auto-fix will happen.
 
 ### Incorrect
 
-```jsx
+```tsx
+import { css } from '@compiled/react';
+
 const someStyles = css({
-  padding: '8px';
+  padding: '8px',
            ^^^^^
-})
+});
 ```
 
 ### Correct
 
-```jsx
-import { token } from '@atlaskit/tokens'
+```tsx
+import { css } from '@compiled/react';
+import { token } from '@atlaskit/tokens';
 
 const someStyles = css({
-  padding: token('space.100');
-})
+	padding: token('space.100'),
+});
 ```
 
 See the list of available space tokens on the

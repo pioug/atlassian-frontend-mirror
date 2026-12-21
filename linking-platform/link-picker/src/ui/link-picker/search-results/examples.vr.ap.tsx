@@ -24,7 +24,6 @@ const createExample = (props: Partial<SearchResultsProps> = {}): React.Component
 		return (
 			<div
 				style={{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 					border: `${token('border.width', '1px')} solid red`,
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766
 					width: `${LINK_PICKER_WIDTH_IN_PX}px`,
@@ -155,7 +154,6 @@ export const ShowingResultsWhileLoadingResults = (): React.JSX.Element => {
 	}, []);
 
 	return (
-		// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 		<div
 			style={{
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766

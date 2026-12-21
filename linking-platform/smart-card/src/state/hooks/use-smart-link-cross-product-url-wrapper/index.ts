@@ -47,7 +47,6 @@ export const useSmartLinkCrossProductUrlWrapper = ({
 		},
 		// Keep bridge/subproduct in the dependency array so consumers that memoize this callback
 		// refresh when mini-modal context updates from smartLinks to rovo-chat.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[details, effectiveBridge, effectiveProduct, wrapUrl, xpcSubProduct],
 	);
 };

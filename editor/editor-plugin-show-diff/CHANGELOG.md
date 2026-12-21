@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-show-diff
 
+## 39.0.2
+
+### Patch Changes
+
+- [`43413038a5891`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/43413038a5891) -
+  Derive contributor tags from navigation stop membership so each stop shows one tag per
+  contributor, behind `platform_editor_consolidate_tag_hosting_algorithm`.
+- Updated dependencies
+
 ## 39.0.1
 
 ### Patch Changes

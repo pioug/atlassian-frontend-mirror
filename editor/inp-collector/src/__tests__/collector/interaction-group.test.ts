@@ -244,4 +244,14 @@ describe('InteractionGroup', () => {
 			expect(group.snapshot(1)).toMatchObject({ observedCount: 1, maxMs: 208 });
 		});
 	});
+
+	it('no longer counts an interaction that was taken back', () => {
+		const group = new InteractionGroup();
+		group.countTotal();
+		group.countTotal();
+
+		group.uncountTotal();
+
+		expect(group.snapshot()).toMatchObject({ totalCount: 1 });
+	});
 });

@@ -20,7 +20,6 @@ const iconStyles = css({
 	marginRight: token('space.150'),
 	marginBottom: 0,
 	marginLeft: 0,
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 	color: token('color.icon.success'),
 	display: 'flex',
 	alignItems: 'center',

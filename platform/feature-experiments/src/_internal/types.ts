@@ -15,3 +15,11 @@ export type AssurePrimitives<T> = T extends string
 		: T extends boolean
 			? boolean
 			: T;
+
+/** Product experiment reader: exposes only when asked, records access itself, returns `undefined` to decline. */
+export type ExperimentValueResolver = (
+	experimentName: string,
+	param: string,
+	defaultValue: unknown,
+	options: { fireExperimentExposure: boolean },
+) => unknown;

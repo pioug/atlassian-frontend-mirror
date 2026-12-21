@@ -31,6 +31,27 @@ export const shouldShowHeaderColumnToggle = ({
 }): boolean =>
 	isHeaderColumnAllowed === true && isFirstColumn === true && selectedColumnCount === 1;
 
+/**
+ * Whether the header column toggle section is visible for the current selection.
+ * Sections below it use this to decide whether they need a leading separator.
+ */
+export const useIsHeaderColumnToggleVisible = (api: TableMenuComponentsParams['api']): boolean => {
+	const tableMenuContext = useTableMenuContext();
+	const { isHeaderColumnAllowed } = useSharedPluginStateWithSelector(
+		api ?? undefined,
+		['table'],
+		(states) => ({
+			isHeaderColumnAllowed: (states.tableState as TableSharedStateInternal | undefined)
+				?.pluginConfig?.allowHeaderColumn,
+		}),
+	);
+	return shouldShowHeaderColumnToggle({
+		isFirstColumn: tableMenuContext?.isFirstColumn,
+		isHeaderColumnAllowed,
+		selectedColumnCount: tableMenuContext?.selectedColumnCount,
+	});
+};
+
 export const HeaderColumnToggleItem = (
 	props: TableMenuComponentsParams,
 ): React.JSX.Element | null => {

@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
-
 import type { ComponentsLogEntry } from '../../src/common/vc/types';
 import { expect, getClientCalculatedVCRevisions, test, viewports } from './fixtures';
 

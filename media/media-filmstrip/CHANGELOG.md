@@ -1,5 +1,13 @@
 # @atlaskit/media-filmstrip
 
+## 53.1.1
+
+### Patch Changes
+
+- [`6c55ce030f259`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6c55ce030f259) -
+  Remove unused lint disable directives.
+- Updated dependencies
+
 ## 53.1.0
 
 ### Minor Changes

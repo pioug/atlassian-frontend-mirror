@@ -71,13 +71,11 @@ export enum SmartLinkStatus {
  * This determine the styling of the link.
  */
 export enum SmartLinkTheme {
-	// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 	Black = 'black',
 	Link = 'link',
 }
 
 export enum SmartLinkInternalTheme {
-	// eslint-disable-next-line @atlaskit/design-system/ensure-design-token-usage
 	Grey = 'grey',
 }
 

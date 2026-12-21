@@ -3,7 +3,6 @@ import { type EmojiResourceConfig } from '../src/resource';
 export function getEmojiConfig(allowUpload = true): any {
 	let emojiConfig;
 	try {
-		// eslint-disable-next-line @repo/internal/import/no-unresolved
 		emojiConfig = require('../local-config')['default'] as EmojiResourceConfig;
 		if (!emojiConfig) {
 			throw new Error(

@@ -27,7 +27,6 @@ export const ErrorBoundaryModal = ({ active, onClose }: ErrorBoundaryModalProps)
 					shouldScrollInViewport={true}
 					width={`${CREATE_FORM_MAX_WIDTH_IN_PX}px`}
 				>
-					{/* eslint-disable-next-line @atlaskit/design-system/use-modal-title */}
 					<ModalHeader hasCloseButton />
 					<ModalBody>
 						<ErrorBoundaryUI />

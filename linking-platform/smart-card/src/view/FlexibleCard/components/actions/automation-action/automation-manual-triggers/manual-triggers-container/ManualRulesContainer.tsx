@@ -73,7 +73,6 @@ export const ManualRulesContainer = (props: ManualRulesContainerProps): React.JS
 		() =>
 			rules.reduce(
 				(acc: ManualRulesById, rule: ManualRule) => ({
-					// eslint-disable-next-line
 					...acc,
 					[rule.id]: rule,
 				}),

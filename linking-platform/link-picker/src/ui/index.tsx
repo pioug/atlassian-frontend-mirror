@@ -21,7 +21,6 @@ export const DeprecatedLazyLinkPickerExport: MemoExoticComponent<
 > = LazyLinkPicker;
 
 // Must be a default export to be able to support prop docs
-// eslint-disable-next-line import/no-default-export
 const _default_1: MemoExoticComponent<(props: LinkPickerProps) => JSX.Element> =
 	composeLinkPicker(LinkPicker);
 export default _default_1;

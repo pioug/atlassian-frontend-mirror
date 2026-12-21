@@ -1,10 +1,12 @@
 import type { UserSearchRequest } from '../../types';
 
-export const AGENT_RECOMMENDATION_PRODUCT_KEYS: readonly string[] = [
+export const AGENT_RECOMMENDATION_PRODUCT_KEYS_INCLUDE_PEOPLE: readonly string[] = [
 	'jira',
 	'confluence',
 	'people',
 ];
+
+export const AGENT_RECOMMENDATION_PRODUCT_KEYS: readonly string[] = ['jira', 'confluence'];
 
 type AgentRecommendationOptions = Pick<
 	UserSearchRequest,

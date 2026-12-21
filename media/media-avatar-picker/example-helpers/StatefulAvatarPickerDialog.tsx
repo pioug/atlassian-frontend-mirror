@@ -2,7 +2,6 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-/* eslint-disable no-console */
 import React, { type ReactNode } from 'react';
 
 import { jsx, css } from '@compiled/react';

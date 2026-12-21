@@ -14,6 +14,7 @@ import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-e
 
 import { BodiedRuleNodeView, bodiedRuleNodeViewAttribute } from '../node-views/BodiedRuleNodeView';
 import { RuleNodeView } from '../node-views/RuleNodeView';
+import { appendDividerWeightTransaction } from './divider-weight';
 
 const selectRuleOnClick = createSelectionClickHandler(
 	['rule'],
@@ -68,12 +69,14 @@ export const createPlugin = ({ getIntl }: PMPluginFactoryParams): SafePlugin<Dec
 	);
 	const isBodiedRuleEditingEnabled =
 		isBodiedRuleSupported && isExperimentEnabled('platform_editor_lovability_dividers_m2');
+
 	const placeholder = isBodiedRuleEditingEnabled
 		? getIntl().formatMessage(ruleMessages.addText)
 		: '';
 
 	return new SafePlugin<DecorationSet>({
 		key: editingDecorationKey,
+		appendTransaction: isBodiedRuleEditingEnabled ? appendDividerWeightTransaction : undefined,
 		state: {
 			init: (_, state) =>
 				isBodiedRuleEditingEnabled ? getEditingDecorations(state) : DecorationSet.empty,

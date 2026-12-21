@@ -21,7 +21,6 @@ import type { InteractionPlugin } from '@atlaskit/editor-plugin-interaction/inte
 import type { LimitedModePlugin } from '@atlaskit/editor-plugin-limited-mode/limited-mode-plugin-type';
 import type { SelectionPlugin } from '@atlaskit/editor-plugin-selection/selection-plugin-type';
 import type { ToolbarPlugin } from '@atlaskit/editor-plugin-toolbar/toolbar-plugin-type';
-import type { UiControlRegistryPlugin } from '@atlaskit/editor-plugin-ui-control-registry/ui-control-registry-plugin-type';
 import type { UserIntentPlugin } from '@atlaskit/editor-plugin-user-intent/user-intent-plugin-type';
 import type { WidthPlugin } from '@atlaskit/editor-plugin-width/width-plugin-type';
 
@@ -106,7 +105,6 @@ export type TablePluginDependencies = [
 	OptionalPlugin<UserIntentPlugin>,
 	OptionalPlugin<ToolbarPlugin>,
 	OptionalPlugin<FloatingToolbarPlugin>,
-	OptionalPlugin<UiControlRegistryPlugin>,
 	OptionalPlugin<_MarkdownModePluginStub>,
 ];
 

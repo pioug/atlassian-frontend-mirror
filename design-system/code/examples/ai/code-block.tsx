@@ -2,9 +2,10 @@ import React from 'react';
 
 import CodeBlock from '@atlaskit/code/code-block';
 
-const exampleCodeBlock = `export default ({ name }: { name: string }) => <div>Hello {name}</div>;`;
+const snippet = `function formatIssueTitle(key: string, summary: string) {
+  return key + ': ' + summary;
+}`;
 
-const _default_1: React.JSX.Element[] = [
-	<CodeBlock highlight="15" language="tsx" text={exampleCodeBlock} />,
-];
-export default _default_1;
+export default function CodeBlockExample(): React.JSX.Element {
+	return <CodeBlock highlight="2" language="typescript" text={snippet} />;
+}

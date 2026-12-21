@@ -454,7 +454,6 @@ describe('EmojiResource', () => {
 				providers: [],
 			};
 			try {
-				// eslint-disable-next-line no-unused-expressions
 				new EmojiResource(config);
 				expect(true).toEqual(false);
 			} catch (e) {

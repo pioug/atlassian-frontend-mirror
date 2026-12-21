@@ -204,7 +204,6 @@ export class Observers implements BrowserObservers {
 
 			mutations.forEach((mutation: MutationRecordWithTimestamp) => {
 				// patching element if timestamp not automatically added
-				// eslint-disable-next-line no-param-reassign
 				mutation.timestamp =
 					mutation.timestamp === undefined ? performance.now() : mutation.timestamp;
 

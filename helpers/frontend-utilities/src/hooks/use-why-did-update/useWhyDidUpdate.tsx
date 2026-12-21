@@ -70,5 +70,5 @@ export function useWhyDidUpdate(name: string, deps: any[], depsNames?: string[])
 		}
 
 		prevDeps.current = deps;
-	}, deps); // eslint-disable-line react-hooks/exhaustive-deps
+	}, deps);
 }

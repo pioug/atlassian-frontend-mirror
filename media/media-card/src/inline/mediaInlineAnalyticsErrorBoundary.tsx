@@ -59,7 +59,6 @@ const ErrorBoundaryComponent: React.FC<ErrorBoundaryProps> = ({ message, isSelec
 		display: 'inline-flex',
 		gap: token('space.050'),
 		alignItems: 'center',
-		// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 		borderRadius: token('radius.small', '3px'),
 		color: token('color.text'),
 		backgroundColor: token('color.background.neutral'),

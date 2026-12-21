@@ -25,7 +25,6 @@ export const HelpContent: React.FC<HelpLayout & WrappedComponentProps> = (props)
 		if (onLoad) {
 			onLoad();
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	return sideNavTabs?.length ? (

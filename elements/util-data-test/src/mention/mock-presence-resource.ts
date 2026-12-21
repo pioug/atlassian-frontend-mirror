@@ -20,7 +20,6 @@ export class MockPresenceResource extends AbstractPresenceResource {
 		return this.statuses[Math.floor(Math.random() * this.statuses.length)];
 	}
 
-	// eslint-disable-next-line class-methods-use-this
 	private getTime() {
 		const minFormat = new Intl.NumberFormat('us-EN', {
 			minimumIntegerDigits: 2,

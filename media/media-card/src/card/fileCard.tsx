@@ -325,7 +325,6 @@ export const FileCard = ({
 			return fileState;
 		}
 		return prevFileState;
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [fileState]);
 
 	useEffect(() => {
@@ -955,7 +954,6 @@ export const FileCard = ({
 
 	useEffect(() => {
 		return () => {
-			// eslint-disable-next-line react-hooks/exhaustive-deps
 			fireAbortedEventRef.current();
 		};
 	}, [fireAbortedEventRef]);

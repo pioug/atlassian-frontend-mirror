@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-block-type
 
+## 43.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 43.0.1
 
 ### Patch Changes

@@ -1,6 +1,5 @@
 import type { ResourceEntry } from '../resource-timing/common/types';
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function getTypeOfRequest({ name, initiatorType: type }: ResourceEntry): string {
 	let category = 'other';
 	const urlWithoutQuery = name.split('?')[0];

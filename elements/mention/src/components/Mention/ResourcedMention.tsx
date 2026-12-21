@@ -52,7 +52,6 @@ export default class ResourcedMention extends React.PureComponent<Props, State> 
 		this._isMounted = false;
 	}
 
-	// eslint-disable-next-line @atlaskit/platform/no-unsafe-react-apis -- React 19 migration compatibility
 	UNSAFE_componentWillReceiveProps(nextProps: Props): void {
 		const { props } = this;
 		if (props.id !== nextProps.id || props.mentionProvider !== nextProps.mentionProvider) {

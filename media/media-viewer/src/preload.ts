@@ -4,6 +4,7 @@ import { isFileIdentifier } from '@atlaskit/media-client/is-file-identifier';
 import { isImageRepresentationReady } from '@atlaskit/media-client/is-image-representation-ready';
 import type { MediaClient } from '@atlaskit/media-client/media-client';
 import type { MediaTraceContext } from '@atlaskit/media-common/analytics/types';
+import { isImageMimeTypeSupportedByBrowser } from '@atlaskit/media-common/isMimeTypeSupportedByBrowser';
 import type { MediaType } from '@atlaskit/media-common/main-types';
 import { getMediaTypeFromMimeType } from '@atlaskit/media-common/mediaTypeUtils';
 import { sanitiseAnalyticsPayload } from '@atlaskit/media-common/sanitisePayload';
@@ -17,6 +18,7 @@ import {
 } from './analytics/events/operational/preload';
 import { loadMediaViewerChunk } from './chunkLoaders';
 import { loadImageViewerChunk } from './imageViewerChunkLoader';
+import { getMimeEssence } from './utils/getMimeEssence';
 import {
 	getImageViewerRequestParams,
 	IMAGE_VIEWER_FETCH_MAX_RES,
@@ -105,15 +107,14 @@ export type PreloadMediaViewerOptions = {
  *
  * Two things get warmed:
  *  - the lazily loaded viewer chunks, and
- *  - the full resolution image binary, whose in-flight request is kept in
+ *  - the full resolution image rendition, whose in-flight request is kept in
  *    `./warmedImages` for `ImageViewer` to take instead of issuing its own.
  *
  * The image request starts once media-client has resolved the watermark version
  * it carries, because the version is part of the warmed image's key.
  *
- * The image binary is only warmed when the file is known to be a non-SVG image,
- * because `ImageViewer` is the only viewer that makes this request. Callers that
- * know nothing about the file still get the chunk warm-up.
+ * Images requesting `imageLoadMode: 'binary'` that can use the original only warm chunks.
+ * Other images keep their existing rendition warm-ups.
  *
  * Safe to call repeatedly and safe to call for files the user never opens: an
  * image already being warmed is not requested again, a failed image request is not
@@ -155,9 +156,19 @@ export const preloadMediaViewer = ({
 
 	void loadImageViewerChunk().catch(() => {});
 
+	if (identifier.imageLoadMode === 'binary' && fileState?.status !== 'uploading') {
+		const resolvedMimeType =
+			fileState && !isErrorFileState(fileState) ? fileState.mimeType : mimeType;
+		if (!resolvedMimeType || isImageMimeTypeSupportedByBrowser(getMimeEssence(resolvedMimeType))) {
+			// Keep chunk preloading, but avoid downloading a rendition
+			// when the viewer is expected to load the original binary.
+			return;
+		}
+	}
+
 	if (fileState) {
-		// `ImageViewer` renders `fileState.preview` directly when one exists
-		// (typically a local upload preview) without touching the image endpoint.
+		// On the rendition path, `ImageViewer` renders an existing preview directly
+		// without touching the image endpoint.
 		if (!isErrorFileState(fileState) && fileState.preview) {
 			return;
 		}

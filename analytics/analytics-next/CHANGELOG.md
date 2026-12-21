@@ -1,5 +1,12 @@
 # @atlaskit/analytics-next
 
+## 12.6.2
+
+### Patch Changes
+
+- [`7463416daec5a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7463416daec5a) -
+  Preserve the modern analytics context pin in Atlaspack browser and SSR bundles.
+
 ## 12.6.1
 
 ### Patch Changes

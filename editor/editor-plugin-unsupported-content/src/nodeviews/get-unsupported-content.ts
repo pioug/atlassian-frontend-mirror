@@ -1,6 +1,8 @@
-import type { IntlShape } from 'react-intl';
+import type { IntlShape, MessageDescriptor } from 'react-intl';
 
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
+
+type UnsupportedContentMessage = MessageDescriptor & { defaultMessage: string };
 
 /**
  * Resolves the label shown on an unsupported content node.
@@ -11,14 +13,11 @@ import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
  * @see https://hello.jira.atlassian.cloud/jira/browse/EDITOR-8637
  */
 export function getUnsupportedContent(
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	message: any,
+	message: UnsupportedContentMessage,
 	prefix: string,
 	node?: PMNode,
 	intl?: IntlShape,
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-): any {
+): string {
 	const defaultLocale = 'en';
 	let canTranslateToLocale = true;
 	const locale = intl ? intl.locale : defaultLocale;

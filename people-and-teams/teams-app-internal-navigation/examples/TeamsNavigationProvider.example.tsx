@@ -43,7 +43,6 @@ function Inner({
 	useSpaNavigation: boolean;
 }) {
 	const navigate = useCallback((url: string) => {
-		// eslint-disable-next-line no-console
 		console.log('SPA navigation to:', url);
 	}, []);
 

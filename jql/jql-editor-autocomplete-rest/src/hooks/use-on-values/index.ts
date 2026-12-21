@@ -61,7 +61,6 @@ const getValueType = (field: JQLFieldResponse): AutocompleteValueType | void => 
 	}
 	if (
 		field.types.includes(GOAL_FIELD_TYPE) &&
-		// eslint-disable-next-line @atlaskit/platform/use-recommended-utils -- Statsig migration pending for this experiment gate
 		FeatureGates.getExperimentValue('anip-1095-goals-in-harmonised-filter', 'isEnabled', false)
 	) {
 		return 'goal';
@@ -163,7 +162,6 @@ const useOnValues = (
 										valueType === 'unit' ||
 										valueType === 'site' ||
 										(valueType === 'goal' &&
-											// eslint-disable-next-line @atlaskit/platform/use-recommended-utils -- Statsig migration pending for this experiment gate
 											FeatureGates.getExperimentValue(
 												'anip-1095-goals-in-harmonised-filter',
 												'isEnabled',

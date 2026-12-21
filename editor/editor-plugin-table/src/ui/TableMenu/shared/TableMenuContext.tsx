@@ -12,6 +12,8 @@ export type TableMenuContextValue = {
 	canSplitCell?: boolean;
 	editorView?: EditorView;
 	hasMergedCellsInTable?: boolean;
+	/** True when the table config doesn't allow cell background colours. */
+	hideBackgroundColor?: boolean;
 	isFirstColumn?: boolean;
 	isFirstRow?: boolean;
 	isLastColumn?: boolean;

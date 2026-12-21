@@ -94,5 +94,4 @@ export const link: MarkSpec = linkFactory({
 	},
 });
 
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-re-exports -- Public compatibility re-export.
 export { toJSON } from './to-json';

@@ -17,6 +17,7 @@ export const onboardingJiraSpotlight: MigrationGuide = {
 			before: `
 // file1.tsx
 import { JiraSpotlight } from '@atlassian/jira-spotlight/src/ui/jira-spotlight.tsx';
+import { token } from '@atlaskit/tokens';
 
 export const OnboardingSpotlightWrapper = () => {
 	const spotlightId = 'some-unique-identifier'
@@ -62,6 +63,7 @@ export const SomeFeature = () => {
 			after: `
 // file1.tsx
 import { JiraSpotlight } from '@atlassian/jira-spotlight/src/ui/jira-spotlight.tsx';
+import { token } from '@atlaskit/tokens';
 
 export const OnboardingSpotlightWrapper = () => {
 	const spotlightId = 'some-unique-identifier'
@@ -122,6 +124,7 @@ export const SomeFeature = () => {
 			before: `
 // file1.tsx
 import { JiraSpotlight } from '@atlassian/jira-spotlight/src/ui/jira-spotlight.tsx';
+import { token } from '@atlaskit/tokens';
 
 export const OnboardingSpotlightWrapper = () => {
 	const spotlightId = 'some-unique-identifier'
@@ -177,6 +180,7 @@ import { SpotlightDismissControl } from '@atlaskit/spotlight/dismiss-control';
 import { SpotlightFooter } from '@atlaskit/spotlight/footer';
 import { SpotlightHeader } from '@atlaskit/spotlight/header';
 import { SpotlightHeadline } from '@atlaskit/spotlight/headline';
+import { SpotlightMedia } from '@atlaskit/spotlight/media';
 import { SpotlightPrimaryAction } from '@atlaskit/spotlight/primary-action';
 import Image from '@atlaskit/image';
 import { ChoreographedComponent } from '@atlassian/jira-spotlight/src/ui/ChoreographedComponent.tsx';

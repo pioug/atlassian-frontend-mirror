@@ -1,3 +1,6 @@
+import type { Transform } from '@atlaskit/editor-prosemirror/transform';
+import type { Step } from '@atlaskit/editor-prosemirror/transform-override';
+
 export const EXTERNAL_HISTORY_EVENT_META = 'externalHistoryEvent';
 export const EXTERNAL_HISTORY_OUTCOME_META = 'externalHistoryOutcome';
 
@@ -27,6 +30,11 @@ export type ExternalHistoryRejection = {
 		| 'index-translation-failed'
 		| 'interleaved-step'
 		| 'invocation-id-missing'
+		/** The invocation is not registered in this tab, so another tab of the same user may own it. */
+		| 'invocation-not-registered'
+		/** The collaboration plugin has not yet learned this tab's own user id. */
+		| 'local-user-unknown'
+		/** The step belongs to a different user. */
 		| 'not-owned'
 		| 'overlapping-version';
 };
@@ -40,7 +48,30 @@ export type ExternalHistoryTransactionMeta = {
 	// Half-open transform interval [from, to).
 	remoteTransformRange: { from: number; to: number };
 	route: 'direct' | 'rebased';
+	/**
+	 * Rebased route only: true for a step the collab plugin never sends, so it has no queue entry.
+	 * History uses it to tell the run's sent items from items such as a page-setting change.
+	 * History calls it on the inverted steps its items hold. That works because
+	 * `AnalyticsStep.invert` and `ExternalStateStep.invert` return the same class.
+	 */
+	isUnsentStep?: (step: Step) => boolean;
+	/**
+	 * Rebased route only: the `origin` of each entry of `rebasedData.unconfirmedSteps`, in queue
+	 * order. History uses them to find the items that stand for the unconfirmed queue, because the
+	 * collab plugin can merge several local steps into one entry.
+	 */
+	unconfirmedOrigins?: readonly Transform[];
 };
+
+export type UnconfirmedRunRejection =
+	/** Rebased-route meta without `unconfirmedOrigins` or `isUnsentStep`, or with the wrong count. */
+	| 'origins-missing'
+	/** An origin is neither numbered nor position-free. */
+	| 'origin-unknown'
+	/** The walk stopped before reaching an item of the oldest origin. */
+	| 'run-interrupted'
+	/** Fewer sent items than numbered entries. */
+	| 'run-shorter-than-queue';
 
 export type ExternalHistoryOutcomeMeta = {
 	editorInstanceId?: string;
@@ -75,6 +106,8 @@ export type ExternalHistoryPromotionMeta = {
 	promotedEventCount: number;
 	promotedItemCount: number;
 	route: 'direct' | 'rebased';
+	/** Set when a rebased receive was not promoted because the unconfirmed run was unresolved. */
+	unconfirmedRunRejected?: UnconfirmedRunRejection;
 };
 
 export type ExternalHistoryOwnershipOutcomeMeta = {

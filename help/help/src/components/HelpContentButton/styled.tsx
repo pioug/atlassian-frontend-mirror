@@ -26,7 +26,6 @@ const helpContentButtonContainerStyles = css({
 	paddingRight: token('space.100'),
 	paddingBottom: token('space.100'),
 	paddingLeft: token('space.100'),
-	// eslint-disable-next-line @atlaskit/design-system/no-unsafe-design-token-usage
 	borderRadius: token('radius.small', '3px'),
 	border: 'none',
 	background: 'transparent',

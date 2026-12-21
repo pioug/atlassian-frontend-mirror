@@ -1,6 +1,6 @@
 import React, { type ComponentProps, Fragment, type ReactElement } from 'react';
 
-import { IntlProvider } from 'react-intl'; // eslint-disable-line import/no-extraneous-dependencies
+import { IntlProvider } from 'react-intl';
 import { DiProvider } from 'react-magnetic-di';
 
 import { render } from '@atlassian/testing-library/testing-library/react';
@@ -33,7 +33,6 @@ const Provider = ({
 export const renderWithDi = (
 	node: ReactElement,
 	dependencies: any[] = [],
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	options?: RenderOptions & { target?: any },
 ): RenderResult =>
 	render(node, {

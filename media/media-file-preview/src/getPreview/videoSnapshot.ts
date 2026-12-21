@@ -12,9 +12,7 @@ export const takeSnapshot = async (blob: Blob): Promise<string> => {
 			return reject(new Error('failed to play video'));
 		});
 
-		// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 		video.addEventListener('timeupdate', function timeUpdateHandler() {
-			// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 			video.removeEventListener('timeupdate', timeUpdateHandler);
 			video.pause();
 			URL.revokeObjectURL(url);
@@ -39,7 +37,6 @@ export const takeSnapshot = async (blob: Blob): Promise<string> => {
 			resolve(dataURL);
 		});
 
-		// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 		video.addEventListener('error', () => {
 			reject(new Error('failed to load video'));
 			URL.revokeObjectURL(url);

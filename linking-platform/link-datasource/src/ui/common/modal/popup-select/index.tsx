@@ -157,7 +157,6 @@ export const FilterPopupSelect = ({
 		if (status === 'resolved') {
 			sortOptionsOnResolve();
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [status]); // we only want the sortOptionsOnResolve to run when there is a status change
 
 	useEffect(() => {

@@ -11,7 +11,6 @@ import { traceIdKey } from './trace-id-key';
 // DO NOT CALL THIS FUNCTION DIRECTLY!!!!
 // It is only to be called by React UFO libraries for the automatic handling of trace context for experiences.
 // Calling this may cause trace context to be broken
-// eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export function setActiveTrace(traceId: string, spanId: string, type: string): void {
 	if (fg('platform_ufo_enable_otel_context_manager')) {
 		const activeTraceContext: Context = ROOT_CONTEXT.setValue(traceIdKey, traceId)

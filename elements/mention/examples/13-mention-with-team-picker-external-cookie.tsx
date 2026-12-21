@@ -11,7 +11,6 @@ interface DefaultExport {
 }
 
 try {
-	// eslint-disable-next-line @repo/internal/import/no-unresolved, global-require
 	config = (require('../local-config') as DefaultExport).default;
 	if (!config) {
 		throw new Error(
@@ -19,7 +18,6 @@ try {
 		);
 	}
 } catch (e) {
-	// eslint-disable-next-line @repo/internal/import/no-unresolved, global-require
 	config = (require('../local-config-example') as DefaultExport).default;
 }
 

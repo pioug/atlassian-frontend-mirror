@@ -1,4 +1,3 @@
-// eslint-disable-next-line import/no-extraneous-dependencies
 import fs from 'fs';
 import { resolve, dirname } from 'path';
 

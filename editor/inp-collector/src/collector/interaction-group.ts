@@ -57,6 +57,11 @@ export class InteractionGroup {
 		this.totalCount += 1;
 	}
 
+	/** Takes back a `countTotal`. */
+	uncountTotal(): void {
+		this.totalCount = Math.max(0, this.totalCount - 1);
+	}
+
 	/**
 	 * @returns whether the count moved, which is `false` when both latencies fall in the step the
 	 * interaction is already counted in — including when the interaction was measured no slower at

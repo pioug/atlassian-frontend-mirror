@@ -1,4 +1,3 @@
-// eslint-disable-next-line import/no-extraneous-dependencies
 import memoizeOne, { type MemoizedFn } from 'memoize-one';
 
 import type { RowType, HeadCellType, RowCellType } from '@atlaskit/dynamic-table/types';

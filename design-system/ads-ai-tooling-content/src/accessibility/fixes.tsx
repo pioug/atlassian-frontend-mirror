@@ -439,11 +439,14 @@ import { Textfield } from '@atlaskit/textfield';
 			{
 				title: 'Use ADS design tokens',
 				description: 'Use design system tokens that meet contrast requirements',
-				before: `const styles = css({
+				before: `import { css } from '@compiled/react';
+
+const styles = css({
   color: '#999999',
   backgroundColor: '#ffffff',
 });`,
-				after: `import { token } from '@atlaskit/tokens';
+				after: `import { css } from '@compiled/react';
+import { token } from '@atlaskit/tokens';
 
 const styles = css({
   color: token('color.text'),
@@ -818,40 +821,50 @@ return error ? (
 			{
 				title: 'Add skip to main content link',
 				description: 'Provide skip link to main content area',
-				before: `<nav>
-  <ul><!-- navigation items --></ul>
-</nav>
-<main><!-- main content --></main>`,
+				before: `<>
+  <nav>
+    <ul>{/* navigation items */}</ul>
+  </nav>
+  <main>{/* main content */}</main>
+</>;`,
 				after: `import { SkipLinks, SkipLinksItem } from '@atlaskit/skip-links';
 
-<SkipLinks>
-  <SkipLinksItem href="#main-content">
-    Skip to main content
-  </SkipLinksItem>
-</SkipLinks>
-<nav>
-  <ul><!-- navigation items --></ul>
-</nav>
-<main id="main-content"><!-- main content --></main>`,
+<>
+  <SkipLinks>
+    <SkipLinksItem href="#main-content">
+      Skip to main content
+    </SkipLinksItem>
+  </SkipLinks>
+  <nav>
+    <ul>{/* navigation items */}</ul>
+  </nav>
+  <main id="main-content">{/* main content */}</main>
+</>;`,
 				explanation: 'Skip links allow keyboard users to bypass repetitive navigation.',
 			},
 			{
 				title: 'Add multiple skip options',
 				description: 'Provide skip links for different page sections',
-				before: `<header><!-- header content --></header>
-<nav><!-- navigation --></nav>
-<main><!-- main content --></main>`,
-				after: `<SkipLinks>
-  <SkipLinksItem href="#main-content">
-    Skip to main content
-  </SkipLinksItem>
-  <SkipLinksItem href="#navigation">
-    Skip to navigation
-  </SkipLinksItem>
-</SkipLinks>
-<header><!-- header content --></header>
-<nav id="navigation"><!-- navigation --></nav>
-<main id="main-content"><!-- main content --></main>`,
+				before: `<>
+  <header>{/* header content */}</header>
+  <nav>{/* navigation */}</nav>
+  <main>{/* main content */}</main>
+</>;`,
+				after: `import { SkipLinks, SkipLinksItem } from '@atlaskit/skip-links';
+
+<>
+  <SkipLinks>
+    <SkipLinksItem href="#main-content">
+      Skip to main content
+    </SkipLinksItem>
+    <SkipLinksItem href="#navigation">
+      Skip to navigation
+    </SkipLinksItem>
+  </SkipLinks>
+  <header>{/* header content */}</header>
+  <nav id="navigation">{/* navigation */}</nav>
+  <main id="main-content">{/* main content */}</main>
+</>;`,
 				explanation: 'Multiple skip options provide flexibility for different user needs.',
 			},
 		],

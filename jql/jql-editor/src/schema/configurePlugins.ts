@@ -1,5 +1,3 @@
-/* eslint-disable @atlaskit/platform/no-direct-document-usage -- ProseMirror schema uses document to build DOM markers */
-
 import { type MutableRefObject } from 'react';
 
 import mapValues from 'lodash/mapValues';

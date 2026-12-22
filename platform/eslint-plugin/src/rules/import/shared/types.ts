@@ -28,6 +28,23 @@ export interface PackageRegistryCache {
 }
 
 /**
+ * Resolved re-export metadata for an entry-point wrapper file.
+ */
+export interface EntryPointReExport {
+	sourcePath: string;
+	/** Maps source export name → entry-point export name.
+	 * E.g. `export { default as Foo }` → Map { 'default' → 'Foo' }
+	 * Empty for namespace/star re-exports. */
+	nameMap: Map<string, string>;
+	/** Entry-point export names (the re-exported name) re-exported via a `@deprecated`
+	 * named re-export. Used to exclude deprecated shim subpaths as rewrite targets. */
+	deprecatedNames: Set<string>;
+	/** True when this is a `@deprecated` star re-export, which would
+	 * otherwise expose every export of the source file. */
+	deprecatedStar: boolean;
+}
+
+/**
  * Cache structure for file system operations.
  * Contains both package registry cache and workspace root cache.
  */
@@ -66,6 +83,12 @@ export interface FileSystemCache extends Partial<PackageRegistryCache> {
 	sourceFileByPath?: Map<string, { content: string; sourceFile: SourceFile }>;
 
 	/**
+	 * Cache of parsed entry-point wrapper re-exports keyed by absolute file path,
+	 * reused while the file content is unchanged.
+	 */
+	entryPointReExportsByPath?: Map<string, { content: string; reExports: EntryPointReExport[] }>;
+
+	/**
 	 * Cache of parsed barrel exports keyed by barrel file path.
 	 * Stores the barrel file mtime at time of parsing to support invalidation.
 	 */
@@ -76,6 +99,14 @@ export interface FileSystemCache extends Partial<PackageRegistryCache> {
 			exports: Map<string, ExportInfo>;
 		}
 	>;
+
+	/**
+	 * Cache of file paths verified to contain no re-exports from other files
+	 * (keyed by absolute path -> mtimeMs). Allows recursive barrel checks and
+	 * no-barrel-entry-imports to skip TypeScript AST parsing on leaf modules
+	 * without polluting `barrelExportsByPath` for callers that need local exports.
+	 */
+	nonBarrelMtimeByPath?: Map<string, number>;
 
 	/**
 	 * Cache for resolveImportPath results keyed by basedir + importPath.

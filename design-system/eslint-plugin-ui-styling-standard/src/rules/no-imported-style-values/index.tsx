@@ -13,7 +13,6 @@ import {
 	isAllowListedVariable,
 } from '@atlaskit/eslint-utils/allowed-function-calls';
 import { getScope, getSourceCode } from '@atlaskit/eslint-utils/context-compat';
-import { createFastRule } from '@atlaskit/eslint-utils/create-fast-rule';
 import { findVariable } from '@atlaskit/eslint-utils/find-variable';
 import { getSupportedImportNames } from '@atlaskit/eslint-utils/get-supported-import-names';
 import {
@@ -25,6 +24,10 @@ import { isSupportedImportName } from '@atlaskit/eslint-utils/is-supported-impor
 
 import { createLintRule } from '../utils/create-rule';
 import { isTypeWrapper } from '../utils/is-type-wrapper';
+import { mayContainStyleImportText } from '../utils/may-contain-style-import-text';
+
+const EMPTY_IMPORT_NAMES: ReadonlySet<string> = new Set();
+const IDENTIFIER_SELECTOR = esquery.parse('Identifier');
 
 const schema: JSONSchema4 = [
 	{
@@ -136,159 +139,170 @@ const checkIdentifier = (
 	}
 };
 
-const rule: Rule.RuleModule = createLintRule(
-	createFastRule({
-		meta: {
-			name: 'no-imported-style-values',
-			docs: {
-				description: 'Disallows imports of style values',
-				recommended: true,
-				severity: 'error',
-			},
-			messages: {
-				'no-imported-style-values':
-					'Declare and use these styles in the same file. Share a component across files instead of importing css, cssMap, styled, keyframes or xcss values.',
-			},
-			type: 'problem',
-			schema,
+const rule: Rule.RuleModule = createLintRule({
+	meta: {
+		name: 'no-imported-style-values',
+		docs: {
+			description: 'Disallows imports of style values',
+			recommended: true,
+			severity: 'error',
 		},
-		file: (context) => {
-			const importSources = getImportSources(context);
-			const names = getSupportedImportNames(
-				context,
-				['css', 'cssMap', 'keyframes', 'styled', 'xcss'],
-				importSources,
-			);
-			// Without style calls, only style, css and xcss attributes report, and JSX names cannot contain escapes
-			if (names?.size === 0 && !/style|css/.test(getSourceCode(context).text)) {
+		messages: {
+			'no-imported-style-values':
+				'Declare and use these styles in the same file. Share a component across files instead of importing css, cssMap, styled, keyframes or xcss values.',
+		},
+		type: 'problem',
+		schema,
+	},
+	file: (context) => {
+		const { text } = getSourceCode(context);
+		if (!text.includes('import')) {
+			return false;
+		}
+
+		const importSources = getImportSources(context);
+		const names = mayContainStyleImportText(text)
+			? getSupportedImportNames(
+					context,
+					['css', 'cssMap', 'keyframes', 'styled', 'xcss'],
+					importSources,
+				)
+			: EMPTY_IMPORT_NAMES;
+		// Without style calls, only style, css and xcss attributes report, and JSX names cannot contain escapes
+		if (
+			names?.size === 0 &&
+			(!text.includes('<') ||
+				!text.includes('=') ||
+				!text.includes('{') ||
+				!/(?:^|[^\w$-])(?:style|x?css)(?:$|[^\w$-])/.test(text))
+		) {
+			return false;
+		}
+
+		const functionAllowList = getAllowedFunctionCalls(context.options);
+		const keysAllowList = getAllowedDynamicKeys(context.options);
+
+		const checkForIdentifiers = (node: ESTree.Node) => {
+			const matches = esquery.match(node, IDENTIFIER_SELECTOR);
+
+			for (const match of matches) {
+				if (match.type === 'Identifier') {
+					checkIdentifier(match, context, functionAllowList, keysAllowList);
+				}
+			}
+		};
+
+		const isValidCx = (jsxAttribute: ESTree.JSXAttribute, identifier: ESTree.Identifier) => {
+			/**
+			 * We don't want to allow `cx` for `css` (or `style`)
+			 */
+			if (jsxAttribute.name.name !== 'xcss') {
 				return false;
 			}
 
-			const functionAllowList = getAllowedFunctionCalls(context.options);
-			const keysAllowList = getAllowedDynamicKeys(context.options);
+			/**
+			 * Allow `xcss={cx(...)}` through type-only wrappers, but not runtime wrappers.
+			 */
 
-			const checkForIdentifiers = (node: ESTree.Node) => {
-				const matches = esquery(node, 'Identifier');
+			const jsxExpression = jsxAttribute.value;
+			if (jsxExpression?.type !== 'JSXExpressionContainer') {
+				return false;
+			}
 
-				for (const match of matches) {
-					if (match.type === 'Identifier') {
-						checkIdentifier(match, context, functionAllowList, keysAllowList);
+			let callExpression: ESTree.Node = jsxExpression.expression;
+			while (isTypeWrapper(callExpression)) {
+				// ESTree does not model TypeScript wrappers; each has an expression child.
+				callExpression = (callExpression as ESTree.Node & { expression: ESTree.Node }).expression;
+			}
+			if (callExpression?.type !== 'CallExpression') {
+				return false;
+			}
+
+			if (callExpression.callee !== identifier) {
+				return false;
+			}
+
+			return isCxFunction(identifier, getScope(context, identifier).references, importSources);
+		};
+
+		return {
+			importSources,
+			names,
+			checkForIdentifiers,
+			isValidCx,
+			functionAllowList,
+			keysAllowList,
+		};
+	},
+	visit: {
+		// Checking css/cssMap/keyframes/styled/xcss calls
+		CallExpression: (
+			node: CallExpression & Rule.NodeParentExtension,
+			{ importSources, names, checkForIdentifiers },
+			context,
+		) => {
+			if (!isSupportedImportName(names, node.callee)) {
+				return;
+			}
+
+			const { references } = getScope(context, node);
+
+			if (!hasStyleObjectArguments(node.callee, references, importSources)) {
+				return;
+			}
+			node.arguments.forEach(checkForIdentifiers);
+		},
+		JSXAttribute: (
+			jsxAttribute: ESTree.Node,
+			{ isValidCx, functionAllowList, keysAllowList },
+			context,
+		) => {
+			if (
+				jsxAttribute.type !== 'JSXAttribute' ||
+				jsxAttribute.name.type !== 'JSXIdentifier' ||
+				!/^(style|css|xcss)$/.test(jsxAttribute.name.name)
+			) {
+				return;
+			}
+
+			estraverse.traverse(jsxAttribute, {
+				fallback(node) {
+					// estraverse does not know about nodes not in the ESTree standard.
+					// This includes JSX nodes, so we must provide a fallback method to handle them.
+					// Using `fallback: 'iteration'` can cause cycles because it will iterate
+					// over the `parent` attribute on JSX nodes.
+					return Object.keys(node).filter((key) => key !== 'parent');
+				},
+				enter(node, parent) {
+					// Ignore type contexts
+					// Cast required because ESTree is not aware of TypeScript nodes
+					if ((node.type as AST_NODE_TYPES) === 'TSTypeReference') {
+						return estraverse.VisitorOption.Skip;
 					}
-				}
-			};
 
-			const isValidCx = (jsxAttribute: ESTree.JSXAttribute, identifier: ESTree.Identifier) => {
-				/**
-				 * We don't want to allow `cx` for `css` (or `style`)
-				 */
-				if (jsxAttribute.name.name !== 'xcss') {
-					return false;
-				}
+					// Ignore conditions of ternary expressions
+					if (parent?.type === 'ConditionalExpression' && node === parent.test) {
+						return estraverse.VisitorOption.Skip;
+					}
 
-				/**
-				 * Allow `xcss={cx(...)}` through type-only wrappers, but not runtime wrappers.
-				 */
+					// Ignore LHS of logical expressions (&&, ||)
+					if (parent?.type === 'LogicalExpression' && node === parent.left) {
+						return estraverse.VisitorOption.Skip;
+					}
 
-				const jsxExpression = jsxAttribute.value;
-				if (jsxExpression?.type !== 'JSXExpressionContainer') {
-					return false;
-				}
+					if (node.type !== 'Identifier') {
+						return;
+					}
 
-				let callExpression: ESTree.Node = jsxExpression.expression;
-				while (isTypeWrapper(callExpression)) {
-					// ESTree does not model TypeScript wrappers; each has an expression child.
-					callExpression = (callExpression as ESTree.Node & { expression: ESTree.Node }).expression;
-				}
-				if (callExpression?.type !== 'CallExpression') {
-					return false;
-				}
+					if (isValidCx(jsxAttribute, node)) {
+						return;
+					}
 
-				if (callExpression.callee !== identifier) {
-					return false;
-				}
-
-				return isCxFunction(identifier, getScope(context, identifier).references, importSources);
-			};
-
-			return {
-				importSources,
-				names,
-				checkForIdentifiers,
-				isValidCx,
-				functionAllowList,
-				keysAllowList,
-			};
+					checkIdentifier(node, context, functionAllowList, keysAllowList);
+				},
+			});
 		},
-		visit: {
-			// Checking css/cssMap/keyframes/styled/xcss calls
-			CallExpression: (
-				node: CallExpression & Rule.NodeParentExtension,
-				{ importSources, names, checkForIdentifiers },
-				context,
-			) => {
-				if (!isSupportedImportName(names, node.callee)) {
-					return;
-				}
-
-				const { references } = getScope(context, node);
-
-				if (!hasStyleObjectArguments(node.callee, references, importSources)) {
-					return;
-				}
-				node.arguments.forEach(checkForIdentifiers);
-			},
-			JSXAttribute: (
-				jsxAttribute: ESTree.Node,
-				{ isValidCx, functionAllowList, keysAllowList },
-				context,
-			) => {
-				if (
-					jsxAttribute.type !== 'JSXAttribute' ||
-					jsxAttribute.name.type !== 'JSXIdentifier' ||
-					!/^(style|css|xcss)$/.test(jsxAttribute.name.name)
-				) {
-					return;
-				}
-
-				estraverse.traverse(jsxAttribute, {
-					fallback(node) {
-						// estraverse does not know about nodes not in the ESTree standard.
-						// This includes JSX nodes, so we must provide a fallback method to handle them.
-						// Using `fallback: 'iteration'` can cause cycles because it will iterate
-						// over the `parent` attribute on JSX nodes.
-						return Object.keys(node).filter((key) => key !== 'parent');
-					},
-					enter(node, parent) {
-						// Ignore type contexts
-						// Cast required because ESTree is not aware of TypeScript nodes
-						if ((node.type as AST_NODE_TYPES) === 'TSTypeReference') {
-							return estraverse.VisitorOption.Skip;
-						}
-
-						// Ignore conditions of ternary expressions
-						if (parent?.type === 'ConditionalExpression' && node === parent.test) {
-							return estraverse.VisitorOption.Skip;
-						}
-
-						// Ignore LHS of logical expressions (&&, ||)
-						if (parent?.type === 'LogicalExpression' && node === parent.left) {
-							return estraverse.VisitorOption.Skip;
-						}
-
-						if (node.type !== 'Identifier') {
-							return;
-						}
-
-						if (isValidCx(jsxAttribute, node)) {
-							return;
-						}
-
-						checkIdentifier(node, context, functionAllowList, keysAllowList);
-					},
-				});
-			},
-		},
-	}),
-);
+	},
+});
 
 export default rule;

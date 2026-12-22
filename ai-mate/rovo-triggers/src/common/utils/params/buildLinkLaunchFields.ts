@@ -26,7 +26,7 @@ export type LinkLaunchFields = {
 };
 
 // The launch fields the helper carries. It clears the rest, which a direct link honors. To carry
-// another, add it here and have readChatLinkDraftInput keep it from the helper's input.
+// another, add it here and have readChatLinkFields keep it from the helper's input.
 const HELPER_CARRIED_FIELDS = ['prompt', 'skill', 'surface'] as const;
 
 export type HelperCarriedLinkLaunchField = (typeof HELPER_CARRIED_FIELDS)[number];

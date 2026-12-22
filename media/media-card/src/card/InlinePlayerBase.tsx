@@ -85,9 +85,7 @@ export const InlinePlayerBase = ({
 	);
 
 	const onPlay = () => {
-		if (fg('platform_media_resume_video_on_token_expiry')) {
-			fileState && init(fileState);
-		}
+		fileState && init(fileState);
 	};
 
 	const onTimeChanged = onPlay;

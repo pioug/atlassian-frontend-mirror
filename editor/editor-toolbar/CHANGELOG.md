@@ -1,5 +1,14 @@
 # @atlaskit/editor-toolbar
 
+## 2.14.7
+
+### Patch Changes
+
+- [`38d967747e0d8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/38d967747e0d8) -
+  Give selected toolbar dropdown items a higher-contrast text colour on hover, behind the
+  `platform_editor_toolbar_selected_item_contrast` experiment.
+- Updated dependencies
+
 ## 2.14.6
 
 ### Patch Changes

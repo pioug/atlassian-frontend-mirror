@@ -14,7 +14,7 @@ export const anchorMacro: TokenParser = ({ input, position, schema, context }) =
 };
 
 const rawContentProcessor = (
-	_rawAttrs: string,
+	_rawAttrs: string | undefined,
 	_rawContent: string,
 	length: number,
 	_schema: Schema,

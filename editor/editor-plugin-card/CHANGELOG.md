@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-card
 
+## 47.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 47.0.2
 
 ### Patch Changes

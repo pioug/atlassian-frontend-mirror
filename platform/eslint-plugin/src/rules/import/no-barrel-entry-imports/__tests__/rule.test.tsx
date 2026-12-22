@@ -4,7 +4,7 @@ import outdent from 'outdent';
 import { ruleTester as atlaskitRuleTester } from '@atlassian/eslint-utils';
 
 import type { FileSystem } from '../../shared/types';
-import { createRule } from '../index';
+import { createRule, withShortTtlStats } from '../index';
 
 /**
  * Helper to create a mock file system from a map of file paths to contents.
@@ -3261,6 +3261,237 @@ describe('no-barrel-entry-imports', () => {
 					output: `import { useResizingHeight } from '@atlassian/motion-like/use-resizing-height';`,
 				},
 			],
+		});
+	});
+
+	describe('fast-path listener registration and escape soundness', () => {
+		const FAST_PKG_DIR = `${AI_MATE_DIR}/fast-path-pkg`;
+		const FAST_CONSUMER = `${AI_MATE_DIR}/fast-consumer/src/App.tsx`;
+
+		function createFastPathMockFs(): FileSystem {
+			return createMockFileSystem({
+				[`${WORKSPACE_ROOT}/package.json`]: '{}',
+				[`${WORKSPACE_ROOT}/yarn.lock`]: '',
+				[`${WORKSPACE_ROOT}/platform/packages/ai-mate`]: '',
+				[`${FAST_PKG_DIR}/package.json`]: JSON.stringify({
+					name: '@atlassian/fast-path-pkg',
+					exports: {
+						'.': './src/index.ts',
+						'./helper': './src/helper.ts',
+					},
+				}),
+				[`${FAST_PKG_DIR}/src/index.ts`]: `export { helper } from './helper';\n`,
+				[`${FAST_PKG_DIR}/src/helper.ts`]: `export const helper = () => 1;\n`,
+			});
+		}
+
+		const createListenersFor = (
+			code: string,
+			options: unknown[] = [{ applyToImportsFrom: ['platform/packages/ai-mate'] }],
+		): string[] => {
+			const rule = createRule(createFastPathMockFs());
+			return Object.keys(
+				rule.create({
+					filename: FAST_CONSUMER,
+					options,
+					sourceCode: { text: code },
+				} as unknown as Parameters<typeof rule.create>[0]),
+			).sort();
+		};
+
+		it('bails out with no listeners when options have an empty applyToImportsFrom', () => {
+			expect(
+				createListenersFor(`import { helper } from '@atlassian/fast-path-pkg';`, [
+					{ applyToImportsFrom: [] },
+				]),
+			).toEqual([]);
+		});
+
+		it('bails out with no listeners when source cannot contain a scoped module specifier', () => {
+			expect(createListenersFor(`import React from 'react';\nconst x = 1;`)).toEqual([]);
+			expect(createListenersFor(`const { helper } = require('./local');`)).toEqual([]);
+		});
+
+		it('bails out with no listeners when source has @ but neither import nor require', () => {
+			expect(createListenersFor(`/** @deprecated */\nexport const email = 'a@b.com';`)).toEqual([]);
+		});
+
+		it('registers only ImportDeclaration on pure ESM files, even when identifiers contain require as a substring', () => {
+			expect(
+				createListenersFor(outdent`
+					import { helper } from '@atlassian/fast-path-pkg';
+					export const isRequired = true;
+					export const requiresReview = false;
+					export const requiredField = helper();
+				`),
+			).toEqual(['ImportDeclaration']);
+		});
+
+		it('registers CommonJS visitors for standalone require and unicode-escaped require', () => {
+			expect(createListenersFor(`const { helper } = require('@atlassian/fast-path-pkg');`)).toEqual(
+				['MemberExpression', 'VariableDeclarator'],
+			);
+			expect(
+				createListenersFor(outdent`
+					import { helper } from '@atlassian/fast-path-pkg';
+					const other = require ('@atlassian/fast-path-pkg').helper;
+				`),
+			).toEqual(['ImportDeclaration', 'MemberExpression', 'VariableDeclarator']);
+			expect(
+				createListenersFor(`const { helper } = \\u0072equire('@atlassian/fast-path-pkg');`),
+			).toEqual(['MemberExpression', 'VariableDeclarator']);
+		});
+
+		it('registers visitors when @ is encoded via string escape sequences', () => {
+			expect(createListenersFor(`import { helper } from '\\x40atlassian/fast-path-pkg';`)).toEqual([
+				'ImportDeclaration',
+			]);
+			// \u escapes also conservatively enable CommonJS listeners for unicode-escaped `require`
+			expect(
+				createListenersFor(`import { helper } from '\\u0040atlassian/fast-path-pkg';`),
+			).toEqual(['ImportDeclaration', 'MemberExpression', 'VariableDeclarator']);
+			expect(
+				createListenersFor(`import { helper } from '\\u{40}atlassian/fast-path-pkg';`),
+			).toEqual(['ImportDeclaration', 'MemberExpression', 'VariableDeclarator']);
+			expect(
+				createListenersFor(`import { helper } from '\\u{00040}atlassian/fast-path-pkg';`),
+			).toEqual(['ImportDeclaration', 'MemberExpression', 'VariableDeclarator']);
+			expect(
+				createListenersFor(`const { helper } = require('\\100atlassian/fast-path-pkg');`),
+			).toEqual(['MemberExpression', 'VariableDeclarator']);
+		});
+
+		runWithFs('no-barrel-entry-imports - escaped specifiers and require', createFastPathMockFs(), {
+			valid: [
+				{
+					code: `import { helper } from '@atlassian/fast-path-pkg/helper';`,
+					filename: FAST_CONSUMER,
+				},
+			],
+			invalid: [
+				{
+					code: `import { helper } from '\\x40atlassian/fast-path-pkg';`,
+					filename: FAST_CONSUMER,
+					errors: [{ messageId: 'barrelEntryImport' }],
+					output: `import { helper } from '@atlassian/fast-path-pkg/helper';`,
+				},
+				{
+					code: `import { helper } from '\\u0040atlassian/fast-path-pkg';`,
+					filename: FAST_CONSUMER,
+					errors: [{ messageId: 'barrelEntryImport' }],
+					output: `import { helper } from '@atlassian/fast-path-pkg/helper';`,
+				},
+				{
+					code: `import { helper } from '\\u{40}atlassian/fast-path-pkg';`,
+					filename: FAST_CONSUMER,
+					errors: [{ messageId: 'barrelEntryImport' }],
+					output: `import { helper } from '@atlassian/fast-path-pkg/helper';`,
+				},
+				{
+					code: `const h = require/*c*/('@atlassian/fast-path-pkg').helper;`,
+					filename: FAST_CONSUMER,
+					errors: [{ messageId: 'barrelEntryImport' }],
+					output: `const h = require('@atlassian/fast-path-pkg/helper').helper;`,
+				},
+				{
+					code: `const { helper } = \\u0072equire('@atlassian/fast-path-pkg');`,
+					filename: FAST_CONSUMER,
+					errors: [{ messageId: 'barrelEntryImport' }],
+					output: `const { helper } = \\u0072equire('@atlassian/fast-path-pkg/helper');`,
+				},
+				{
+					code: `const { helper } = req\\u{75}ire('\\x40atlassian/fast-path-pkg');`,
+					filename: FAST_CONSUMER,
+					errors: [{ messageId: 'barrelEntryImport' }],
+					output: `const { helper } = req\\u{75}ire('@atlassian/fast-path-pkg/helper');`,
+				},
+			],
+		});
+	});
+
+	describe('withShortTtlStats', () => {
+		it('caches existsSync and statSync within TTL and refreshes after expiry', () => {
+			let currentTime = 1_000;
+			let existsCalls = 0;
+			let statCalls = 0;
+			let fileExists = true;
+			let mtimeMs = 100;
+
+			const baseFs: FileSystem = {
+				existsSync: () => {
+					existsCalls++;
+					return fileExists;
+				},
+				readFileSync: () => '',
+				realpathSync: (p) => p,
+				statSync: () => {
+					statCalls++;
+					return { isFile: () => true, mtimeMs };
+				},
+				readdirSync: () => [],
+				execSync: () => null,
+				cache: {},
+			};
+
+			const cachedFs = withShortTtlStats(baseFs, {
+				ttlMs: 500,
+				maxEntries: 2,
+				now: () => currentTime,
+			});
+
+			expect(cachedFs.existsSync('/a')).toBe(true);
+			expect(cachedFs.existsSync('/a')).toBe(true);
+			expect(existsCalls).toBe(1);
+
+			expect(cachedFs.statSync('/a').mtimeMs).toBe(100);
+			expect(cachedFs.statSync('/a').mtimeMs).toBe(100);
+			expect(statCalls).toBe(1);
+
+			// Advance past TTL: both must refresh from baseFs
+			currentTime = 1_500;
+			fileExists = false;
+			mtimeMs = 200;
+
+			expect(cachedFs.existsSync('/a')).toBe(false);
+			expect(existsCalls).toBe(2);
+			expect(cachedFs.statSync('/a').mtimeMs).toBe(200);
+			expect(statCalls).toBe(2);
+
+			// Exceeding maxEntries bounds memory by clearing before inserting
+			cachedFs.existsSync('/b');
+			cachedFs.existsSync('/c');
+			expect(existsCalls).toBe(4);
+			// '/a' was evicted when '/c' triggered maxEntries clear
+			cachedFs.existsSync('/a');
+			expect(existsCalls).toBe(5);
+		});
+
+		it('does not cache thrown statSync errors', () => {
+			let statCalls = 0;
+			let shouldThrow = true;
+
+			const baseFs: FileSystem = {
+				existsSync: () => false,
+				readFileSync: () => '',
+				realpathSync: (p) => p,
+				statSync: () => {
+					statCalls++;
+					if (shouldThrow) {
+						throw new Error('ENOENT');
+					}
+					return { isFile: () => true, mtimeMs: 42 };
+				},
+				readdirSync: () => [],
+				execSync: () => null,
+				cache: {},
+			};
+
+			const cachedFs = withShortTtlStats(baseFs, { ttlMs: 500, now: () => 1_000 });
+
+			expect(() => cachedFs.statSync('/missing')).toThrow('ENOENT');
+			shouldThrow = false;
+			expect(cachedFs.statSync('/missing').mtimeMs).toBe(42);
+			expect(statCalls).toBe(2);
 		});
 	});
 });

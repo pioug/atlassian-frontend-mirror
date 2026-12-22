@@ -1,5 +1,20 @@
 # @atlaskit/collab-provider
 
+## 48.0.4
+
+### Patch Changes
+
+- [`636e1e41162ea`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/636e1e41162ea) -
+  Keep the NCS-stamped `sessionId` and `timestamp` of `participant:updated` and
+  `participant:telepointer` broadcasts when the payload names another session. An AI provider
+  session that the sender derives from its own session (`<providerId>::<sessionId>`) is still
+  accepted.
+- [`c2e51c82f0d80`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c2e51c82f0d80) -
+  Behind `collab_security_hardening`, wait a random delay of up to 2 seconds before reconnecting
+  after an `io server disconnect`, and cancel it when the channel disconnects. Behind
+  `collab_security_hardening`, clear the cached init payload and initial draft when the provider is
+  destroyed.
+
 ## 48.0.3
 
 ### Patch Changes

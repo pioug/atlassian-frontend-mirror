@@ -10,7 +10,7 @@ import {
 } from './file-system';
 import { isExportNameDeprecatedInFile, isNodeDeprecated } from './jsdoc';
 import { findPackageInRegistry } from './package-registry';
-import type { FileSystem } from './types';
+import type { EntryPointReExport, FileSystem } from './types';
 
 const ENTRY_POINT_FOLDER_NAMES = new Set([
 	'entry-points',
@@ -24,18 +24,35 @@ function isInEntryPointsFolder(filePath: string): boolean {
 	return parts.some((part) => ENTRY_POINT_FOLDER_NAMES.has(part));
 }
 
-interface EntryPointReExport {
-	sourcePath: string;
-	/** Maps source export name → entry-point export name.
-	 * E.g. `export { default as Foo }` → Map { 'default' → 'Foo' }
-	 * Empty for star exports (`export * from`). */
-	nameMap: Map<string, string>;
-	/** Entry-point export names (the re-exported name) re-exported via a `@deprecated`
-	 * named re-export. Used to exclude deprecated shim subpaths as rewrite targets. */
-	deprecatedNames: Set<string>;
-	/** True when this is a `@deprecated export * from '...'` star re-export, which would
-	 * otherwise expose every export of the source file. */
-	deprecatedStar: boolean;
+interface ExportsMapIndex {
+	directByResolvedPath: Map<string, string[]>;
+	entryPointEntries: Array<[string, string]>;
+}
+
+// Derived purely from an exportsMap instance; automatically invalidated when parsePackageExports returns a new Map.
+const exportsMapIndexCache = new WeakMap<Map<string, string>, ExportsMapIndex>();
+
+function getExportsMapIndex(exportsMap: Map<string, string>): ExportsMapIndex {
+	const cached = exportsMapIndexCache.get(exportsMap);
+	if (cached) {
+		return cached;
+	}
+	const directByResolvedPath = new Map<string, string[]>();
+	const entryPointEntries: Array<[string, string]> = [];
+	for (const [exportPath, resolvedPath] of exportsMap) {
+		const paths = directByResolvedPath.get(resolvedPath);
+		if (paths) {
+			paths.push(exportPath);
+		} else {
+			directByResolvedPath.set(resolvedPath, [exportPath]);
+		}
+		if (isInEntryPointsFolder(resolvedPath)) {
+			entryPointEntries.push([exportPath, resolvedPath]);
+		}
+	}
+	const index: ExportsMapIndex = { directByResolvedPath, entryPointEntries };
+	exportsMapIndexCache.set(exportsMap, index);
+	return index;
 }
 
 /**
@@ -52,6 +69,14 @@ function resolveEntryPointReExports({
 	const content = readFileContent({ filePath: entryPointFilePath, fs });
 	if (!content) {
 		return [];
+	}
+
+	if (!fs.cache.entryPointReExportsByPath) {
+		fs.cache.entryPointReExportsByPath = new Map();
+	}
+	const cached = fs.cache.entryPointReExportsByPath.get(entryPointFilePath);
+	if (cached && cached.content === content) {
+		return cached.reExports;
 	}
 
 	try {
@@ -98,6 +123,7 @@ function resolveEntryPointReExports({
 			}
 		}
 
+		fs.cache.entryPointReExportsByPath.set(entryPointFilePath, { content, reExports: results });
 		return results;
 	} catch {
 		return [];
@@ -278,11 +304,10 @@ export function findExportForSourceFile({
 	const deprecatedFallbacks: ExportMatchResult[] = [];
 
 	// --- Phase 1: direct matches (export value === sourceFilePath) ---
+	const index = getExportsMapIndex(exportsMap);
 	const directMatches: ExportMatchResult[] = [];
-	for (const [exportPath, resolvedPath] of exportsMap) {
-		if (resolvedPath !== sourceFilePath) {
-			continue;
-		}
+	const directExportPaths = index.directByResolvedPath.get(sourceFilePath);
+	if (directExportPaths) {
 		// Only a `@deprecated` re-export (a path/shim deprecation) disqualifies this subpath
 		// as a rewrite target. A `@deprecated` on the symbol's local declaration is an API
 		// deprecation that says nothing about which import path to use, so it must not
@@ -291,15 +316,17 @@ export function findExportForSourceFile({
 			fs !== undefined &&
 			sourceExportName !== undefined &&
 			isExportNameDeprecatedInFile({
-				filePath: resolvedPath,
+				filePath: sourceFilePath,
 				exportName: sourceExportName,
 				fs,
 				reExportsOnly: true,
 			});
-		if (deprecated) {
-			deprecatedFallbacks.push({ exportPath });
-		} else {
-			directMatches.push({ exportPath });
+		for (const exportPath of directExportPaths) {
+			if (deprecated) {
+				deprecatedFallbacks.push({ exportPath });
+			} else {
+				directMatches.push({ exportPath });
+			}
 		}
 	}
 	if (directMatches.length > 0) {
@@ -309,48 +336,46 @@ export function findExportForSourceFile({
 	// --- Phase 2: entry-point wrapper re-export matches ---
 	if (fs) {
 		const entryPointMatches: ExportMatchResult[] = [];
-		for (const [exportPath, resolvedPath] of exportsMap) {
-			if (isInEntryPointsFolder(resolvedPath)) {
-				const reExports = resolveEntryPointReExports({
-					entryPointFilePath: resolvedPath,
-					fs,
-				});
-				for (const reExport of reExports) {
-					if (reExport.sourcePath !== sourceFilePath) {
-						continue;
-					}
-					// When the wrapper uses explicit named re-exports (nameMap is populated),
-					// the specific symbol we're looking up must actually appear in that list.
-					// Star re-exports (`export * from '../foo'`) keep an empty nameMap and
-					// continue to match because they expose every export of the source file.
-					// Without this guard, a wrapper that re-exports `from '../types'` but
-					// only lists a subset of names would be picked as a valid target for any
-					// symbol that originates from `../types`, producing imports that fail
-					// to resolve at runtime / typecheck (e.g. `@atlaskit/icon/base-new` being
-					// chosen for `GlyphProps` when only `NewIconProps` / `NewCoreIconProps`
-					// are re-exported there).
-					if (
-						sourceExportName !== undefined &&
-						reExport.nameMap.size > 0 &&
-						!reExport.nameMap.has(sourceExportName)
-					) {
-						continue;
-					}
-					let entryPointExportName: string | undefined;
-					if (sourceExportName !== undefined && reExport.nameMap.has(sourceExportName)) {
-						entryPointExportName = reExport.nameMap.get(sourceExportName);
-					}
-					// The re-export is deprecated when the whole `export * from '...'` is
-					// deprecated, or when the specific re-exported name is.
-					const entryPointName = entryPointExportName ?? sourceExportName;
-					const deprecated =
-						reExport.deprecatedStar ||
-						(entryPointName !== undefined && reExport.deprecatedNames.has(entryPointName));
-					if (deprecated) {
-						deprecatedFallbacks.push({ exportPath, entryPointExportName });
-					} else {
-						entryPointMatches.push({ exportPath, entryPointExportName });
-					}
+		for (const [exportPath, resolvedPath] of index.entryPointEntries) {
+			const reExports = resolveEntryPointReExports({
+				entryPointFilePath: resolvedPath,
+				fs,
+			});
+			for (const reExport of reExports) {
+				if (reExport.sourcePath !== sourceFilePath) {
+					continue;
+				}
+				// When the wrapper uses explicit named re-exports (nameMap is populated),
+				// the specific symbol we're looking up must actually appear in that list.
+				// Star re-exports (`export * from '../foo'`) keep an empty nameMap and
+				// continue to match because they expose every export of the source file.
+				// Without this guard, a wrapper that re-exports `from '../types'` but
+				// only lists a subset of names would be picked as a valid target for any
+				// symbol that originates from `../types`, producing imports that fail
+				// to resolve at runtime / typecheck (e.g. `@atlaskit/icon/base-new` being
+				// chosen for `GlyphProps` when only `NewIconProps` / `NewCoreIconProps`
+				// are re-exported there).
+				if (
+					sourceExportName !== undefined &&
+					reExport.nameMap.size > 0 &&
+					!reExport.nameMap.has(sourceExportName)
+				) {
+					continue;
+				}
+				let entryPointExportName: string | undefined;
+				if (sourceExportName !== undefined && reExport.nameMap.has(sourceExportName)) {
+					entryPointExportName = reExport.nameMap.get(sourceExportName);
+				}
+				// The re-export is deprecated when the whole `export * from '...'` is
+				// deprecated, or when the specific re-exported name is.
+				const entryPointName = entryPointExportName ?? sourceExportName;
+				const deprecated =
+					reExport.deprecatedStar ||
+					(entryPointName !== undefined && reExport.deprecatedNames.has(entryPointName));
+				if (deprecated) {
+					deprecatedFallbacks.push({ exportPath, entryPointExportName });
+				} else {
+					entryPointMatches.push({ exportPath, entryPointExportName });
 				}
 			}
 		}

@@ -22,6 +22,7 @@ import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
 
 import type { AlignmentPlugin, InputMethod } from '../alignmentPluginType';
 import type { AlignmentState } from '../pm-plugins/types';
+import { getCellSelectionAlignment } from '../pm-plugins/utils';
 
 /**
  * Iterates over the commands one after the other,
@@ -62,6 +63,10 @@ export const isAlignable =
 		if (!dispatch && state.selection instanceof CellSelection) {
 			if (!align) {
 				return false;
+			}
+			const cellAlignment = getCellSelectionAlignment(state.selection);
+			if (cellAlignment) {
+				return cellAlignment.isEnabled;
 			}
 
 			// toggleBlockMark returns the result of the last cell, rather than

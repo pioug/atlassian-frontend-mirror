@@ -1,6 +1,6 @@
 import { applyMarks } from '../apply-marks';
 import { createTag } from '../create-tag';
-import type { NodeSerializerOpts } from '../interfaces';
+import type { NodeSerializerOpts, Style } from '../interfaces';
 import { serializeStyle } from '../serialize-style';
 import { createClassName } from '../styles/util';
 
@@ -44,9 +44,7 @@ export default function mediaSingle({ attrs, marks, text, context }: NodeSeriali
 	// If attrs.width comes in as falsey (when the image is inserted and not resized), fallback to auto
 	const computedWidth = attrs.width ? `${width}${widthUnitType}` : 'auto';
 
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	const style: any = {
+	const style: Style = {
 		width: honorWidth ? computedWidth : '100%',
 		'max-width': '100%',
 	};

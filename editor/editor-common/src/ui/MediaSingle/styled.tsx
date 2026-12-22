@@ -19,8 +19,8 @@ import {
 } from '@atlaskit/editor-shared-styles/constants';
 import { token } from '@atlaskit/tokens';
 
-import { nonWrappedLayouts } from '../../utils';
 import { calcBreakoutWidth, calcWideWidth } from '../../utils/breakout';
+import { nonWrappedLayouts } from '../../utils/nonWrappedLayouts';
 import { calcResizedWidth } from './calcResizedWidth';
 import { roundToClosestEvenPxValue } from './roundToClosestEvenPxValue';
 function float(layout: MediaSingleLayout): string {

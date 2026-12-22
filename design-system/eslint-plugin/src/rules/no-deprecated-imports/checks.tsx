@@ -1,12 +1,11 @@
 import type { Rule } from 'eslint';
-import {
-	type ExportNamedDeclaration,
-	type ExportSpecifier,
-	type ImportDeclaration,
-	type ImportDefaultSpecifier,
-	type ImportNamespaceSpecifier,
-	type ImportSpecifier,
-	isNodeOfType,
+import type {
+	ExportNamedDeclaration,
+	ExportSpecifier,
+	ImportDeclaration,
+	ImportDefaultSpecifier,
+	ImportNamespaceSpecifier,
+	ImportSpecifier,
 } from 'eslint-codemod-utils';
 
 import { getConfig } from '../utils/get-deprecated-config';
@@ -15,11 +14,16 @@ import type { DeprecatedImportConfig, DeprecatedJSXAttributeConfig } from '../ut
 import { importNameWithCustomMessageId, pathWithCustomMessageId } from './constants';
 import { getDeprecationIconHandler } from './handlers/icon';
 
+export type CachedDeprecatedImportConfig = {
+	config: DeprecatedImportConfig;
+	deprecatedImportSources: Set<string>;
+	commonPrefix: string;
+	sourceMatchRegex: RegExp | null;
+};
+
 type ReturnObject = {
 	checkImportNode: (node: ImportDeclaration & Rule.NodeParentExtension) => void;
 	checkExportNode: (node: ExportNamedDeclaration & Rule.NodeParentExtension) => void;
-	checkJSXElement: (node: Rule.Node) => void;
-	checkIdentifier: (node: Rule.Node) => void;
 	throwErrors: () => void;
 };
 
@@ -42,32 +46,129 @@ type checkRestrictedPathAndReportArgs =
 			importNames: Map<string, ExportSpecifier>;
 	  };
 
-export const createChecks = (context: Rule.RuleContext): ReturnObject => {
-	const deprecatedIconHandler = getDeprecationIconHandler(context);
+// Any JS string literal containing an escape sequence or line continuation has a quote followed by a backslash on the same line
+const ESCAPED_STRING_LITERAL_REGEX = /['"][^'"\r\n]*\\/;
 
-	const cachedConfig = (() => {
-		const config =
-			(
-				context.options[0] as unknown as {
-					deprecatedConfig: DeprecatedJSXAttributeConfig | DeprecatedImportConfig;
-				}
-			)?.deprecatedConfig || getConfig('imports');
+const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-		if (!isDeprecatedImportConfig(config)) {
-			throw new Error('Config is invalid for deprecated imports');
+const getLongestCommonPrefix = (values: string[]): string => {
+	if (values.length === 0) {
+		return '';
+	}
+	let prefix = values[0]!;
+	for (let i = 1; i < values.length; i++) {
+		const value = values[i]!;
+		let j = 0;
+		const limit = Math.min(prefix.length, value.length);
+		while (j < limit && prefix.charCodeAt(j) === value.charCodeAt(j)) {
+			j++;
 		}
+		prefix = prefix.slice(0, j);
+		if (prefix.length === 0) {
+			return '';
+		}
+	}
+	return prefix;
+};
 
-		return config;
-	})();
+const buildCachedConfig = (
+	rawConfig: DeprecatedJSXAttributeConfig | DeprecatedImportConfig,
+): CachedDeprecatedImportConfig => {
+	if (!isDeprecatedImportConfig(rawConfig)) {
+		throw new Error('Config is invalid for deprecated imports');
+	}
 
-	const deprecatedImportSources = new Set<string>(Object.keys(cachedConfig));
+	const keys = Object.keys(rawConfig);
+	const deprecatedImportSources = new Set<string>(keys);
+
+	if (keys.some((key) => key.length === 0)) {
+		return {
+			config: rawConfig,
+			deprecatedImportSources,
+			commonPrefix: '',
+			sourceMatchRegex: null,
+		};
+	}
+
+	// Drop keys that already contain a shorter key to keep the alternation compact
+	const sortedKeys = [...keys].sort((a, b) => a.length - b.length);
+	const minimalKeys: string[] = [];
+	for (const key of sortedKeys) {
+		if (!minimalKeys.some((shorter) => key.includes(shorter))) {
+			minimalKeys.push(key);
+		}
+	}
+
+	return {
+		config: rawConfig,
+		deprecatedImportSources,
+		commonPrefix: getLongestCommonPrefix(minimalKeys),
+		sourceMatchRegex: new RegExp(minimalKeys.map(escapeRegExp).join('|')),
+	};
+};
+
+let defaultCachedConfig: CachedDeprecatedImportConfig | undefined;
+const customConfigCache = new WeakMap<object, CachedDeprecatedImportConfig>();
+
+export const getCachedDeprecatedImportConfig = (
+	context: Rule.RuleContext,
+): CachedDeprecatedImportConfig => {
+	const customConfig = (
+		context.options[0] as
+			| {
+					deprecatedConfig?: DeprecatedJSXAttributeConfig | DeprecatedImportConfig;
+			  }
+			| undefined
+	)?.deprecatedConfig;
+
+	if (customConfig) {
+		const cached = customConfigCache.get(customConfig);
+		if (cached) {
+			return cached;
+		}
+		const built = buildCachedConfig(customConfig);
+		customConfigCache.set(customConfig, built);
+		return built;
+	}
+
+	if (!defaultCachedConfig) {
+		defaultCachedConfig = buildCachedConfig(getConfig('imports'));
+	}
+	return defaultCachedConfig;
+};
+
+export const mightContainDeprecatedImport = (
+	text: string,
+	cached: CachedDeprecatedImportConfig,
+): boolean => {
+	const { commonPrefix, sourceMatchRegex } = cached;
+	if (sourceMatchRegex === null) {
+		return true;
+	}
+
+	if ((commonPrefix === '' || text.includes(commonPrefix)) && sourceMatchRegex.test(text)) {
+		return true;
+	}
+
+	return text.includes('\\') && ESCAPED_STRING_LITERAL_REGEX.test(text);
+};
+
+export const createChecks = (
+	context: Rule.RuleContext,
+	resolvedConfig: CachedDeprecatedImportConfig = getCachedDeprecatedImportConfig(context),
+): ReturnObject => {
+	const { config: cachedConfig, deprecatedImportSources } = resolvedConfig;
+	let deprecatedIconHandler: ReturnType<typeof getDeprecationIconHandler> | undefined;
 
 	const throwErrors = () => {
-		deprecatedIconHandler.throwErrors();
+		deprecatedIconHandler?.throwErrors();
 	};
 
 	const getHandler = (importSource: string) => {
 		if (importSource.startsWith('@atlaskit/icon')) {
+			if (!deprecatedIconHandler) {
+				deprecatedIconHandler = getDeprecationIconHandler(context);
+			}
 			return deprecatedIconHandler;
 		}
 	};
@@ -158,6 +259,10 @@ export const createChecks = (context: Rule.RuleContext): ReturnObject => {
 	 */
 	const checkImportNode = (node: ImportDeclaration & Rule.NodeParentExtension): void => {
 		const importSource = (node as any).source.value.trim();
+		if (!deprecatedImportSources.has(importSource)) {
+			return;
+		}
+
 		const importNames = new Map<
 			string,
 			ImportSpecifier | ImportDefaultSpecifier | ImportNamespaceSpecifier
@@ -196,6 +301,10 @@ export const createChecks = (context: Rule.RuleContext): ReturnObject => {
 		}
 
 		const importSource = (node.source.value as string).trim();
+		if (!deprecatedImportSources.has(importSource)) {
+			return;
+		}
+
 		const importNames = new Map<string, ExportSpecifier>();
 
 		if ('specifiers' in node) {
@@ -215,27 +324,9 @@ export const createChecks = (context: Rule.RuleContext): ReturnObject => {
 		checkRestrictedPathAndReport({ importSource, type: 'export', node, importNames });
 	};
 
-	/**
-	 * Create a mapping of JSX elements by their name so they can be processed later.
-	 * @param node The JSX node found by ESLint
-	 */
-	const checkJSXElement = (node: Rule.Node): void => {
-		if (!('openingElement' in node) || !isNodeOfType(node.openingElement.name, 'JSXIdentifier')) {
-			return;
-		}
-
-		deprecatedIconHandler.checkJSXElement(node);
-	};
-
-	const checkIdentifier = (node: Rule.Node): void => {
-		deprecatedIconHandler.checkIdentifier(node);
-	};
-
 	return {
 		checkImportNode,
 		checkExportNode,
-		checkJSXElement,
-		checkIdentifier,
 		throwErrors,
 	};
 };

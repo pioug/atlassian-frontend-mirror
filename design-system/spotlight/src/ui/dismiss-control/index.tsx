@@ -6,6 +6,7 @@ import { forwardRef, useContext } from 'react';
 
 import { cssMap, cx, jsx } from '@atlaskit/css';
 import CrossIcon from '@atlaskit/icon/core/cross';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Pressable, type PressableProps } from '@atlaskit/primitives/compiled/pressable';
 import { token } from '@atlaskit/tokens';
 
@@ -22,6 +23,11 @@ const styles = cssMap({
 		},
 		'&:active': {
 			backgroundColor: token('color.background.neutral.bold.pressed'),
+		},
+	},
+	focusRingInverse: {
+		'&:focus-visible': {
+			outlineColor: token('color.border.focused.inverse'),
 		},
 	},
 });
@@ -71,7 +77,10 @@ export const SpotlightDismissControl: React.ForwardRefExoticComponent<
 				onClick={onClick || dismiss}
 				ref={ref}
 				testId={testId}
-				xcss={cx(styles.root)}
+				xcss={cx(
+					styles.root,
+					fg('platform-dst-focus-ring-inverse-on-bold') && styles.focusRingInverse,
+				)}
 				aria-label="Dismiss"
 			>
 				<CrossIcon label="Close" />

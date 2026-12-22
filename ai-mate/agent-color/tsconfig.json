@@ -1,6 +1,17 @@
 {
-	"extends": "./tsconfig.app.json",
+	"extends": "../../../tsconfig.base.json",
+	"include": [
+		"./src/**/*.ts",
+		"./*.docs.tsx",
+		"./package.json",
+		"**/*.test.*"
+	],
+	"exclude": [],
 	"compilerOptions": {
+		"composite": true,
+		"outDir": "../../../tsDist/@atlaskit__agent-color/app",
+		"isolatedDeclarations": true,
+		"noUncheckedIndexedAccess": true,
 		"disableReferencedProjectLoad": true,
 		"disableSolutionSearching": true
 	}

@@ -1,5 +1,12 @@
 # @atlaskit/teams-avatar
 
+## 4.3.1
+
+### Patch Changes
+
+- [`396902f8e6b19`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/396902f8e6b19) -
+  Remove the unused @testing-library/react dev dependency
+
 ## 4.3.0
 
 ### Minor Changes

@@ -694,7 +694,6 @@ export default class Popup extends React.Component<Props, State> {
 				ref={this.handleRef}
 				css={!!anchorName && styles.anchored}
 				style={{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 					position: this.props.clipToScrollParents && this.props.mountTo ? 'fixed' : 'absolute',
 					zIndex: this.popupZIndex,
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766

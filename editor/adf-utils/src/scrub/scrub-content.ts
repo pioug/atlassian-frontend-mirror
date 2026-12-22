@@ -160,6 +160,9 @@ export const scrubAttrs = (nodeType: string, attrs: unknown, offset = 0): any =>
 
 	if (Array.isArray(attrsObj)) {
 		return attrsObj.map((el) => {
+			if (el === null) {
+				return null;
+			}
 			return typeof el === 'object' ? scrubObj(nodeType, el) : scrubAttrs(nodeType, el);
 		});
 	}

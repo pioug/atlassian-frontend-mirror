@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/link",
-	"version": "5.1.8",
+	"version": "5.1.9",
 	"description": "A link takes people to a new location in the app or another website.",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -57,11 +57,17 @@
 		"@atlaskit/docs": "workspace:^",
 		"@atlaskit/heading": "workspace:^",
 		"@atlaskit/section-message": "workspace:^",
+		"@atlassian/feature-flags-test-utils": "workspace:^",
 		"@atlassian/structured-docs-types": "workspace:^",
 		"@atlassian/workbench": "workspace:*",
 		"@testing-library/react": "root:*",
 		"react": "^19.0.0",
 		"react-dom": "^19.0.0"
 	},
-	"homepage": "https://atlassian.design/components/link"
+	"homepage": "https://atlassian.design/components/link",
+	"platform-feature-flags": {
+		"platform-dst-focus-ring-inverse-on-bold": {
+			"type": "boolean"
+		}
+	}
 }

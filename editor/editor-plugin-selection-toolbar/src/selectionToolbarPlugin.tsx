@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { bind } from 'bind-event-listener';
+import { bind, bindAll } from 'bind-event-listener';
 
 import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import type { Command } from '@atlaskit/editor-common/types/command';
@@ -229,9 +229,31 @@ export const selectionToolbarPlugin: SelectionToolbarPlugin = ({ api, config }) 
 								},
 							},
 							view(view) {
+								// Only bounded handles open on click. A previous keyboard selection or
+								// Escape can leave the same user intent without a press in progress.
+								let pressingHandle = false;
+								const clearPress = () => {
+									pressingHandle = false;
+								};
+								const unbindPress = bindAll(
+									view.dom,
+									[
+										{
+											type: 'mousedown',
+											listener: ({ target }) => {
+												pressingHandle =
+													target instanceof Element &&
+													!!target.closest('[data-bounded-table-handle]');
+											},
+										},
+										{ type: 'pointercancel', listener: clearPress },
+									],
+									{ capture: true },
+								);
 								const unbind = bind(view.root, {
 									type: 'mouseup',
 									listener: (event) => {
+										clearPress();
 										// We only want to set selectionStable to true if the editor has focus
 										// to prevent the toolbar from showing when the editor is blurred
 										// due to a click outside the editor.
@@ -269,6 +291,16 @@ export const selectionToolbarPlugin: SelectionToolbarPlugin = ({ api, config }) 
 								const unbindEditorViewFocus = bind(view.dom, {
 									type: 'focus',
 									listener: () => {
+										// WebKit can turn a cell selection into text as a handle refocuses the editor.
+										// Wait for mouseup so the toolbar cannot cover the pressed handle.
+										if (
+											pressingHandle &&
+											'$anchorCell' in view.state.selection &&
+											api?.userIntent?.sharedState.currentState()?.currentUserIntent ===
+												'dragHandleSelected'
+										) {
+											return;
+										}
 										view.dispatch(
 											view.state.tr.setMeta(selectionToolbarPluginKey, { selectionStable: true }),
 										);
@@ -277,6 +309,7 @@ export const selectionToolbarPlugin: SelectionToolbarPlugin = ({ api, config }) 
 
 								return {
 									destroy() {
+										unbindPress();
 										unbind();
 										unbindEditorViewFocus();
 									},

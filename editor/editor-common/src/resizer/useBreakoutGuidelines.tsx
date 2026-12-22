@@ -8,9 +8,7 @@ import {
 	akEditorGutterPaddingDynamic,
 	akEditorGutterPaddingReduced,
 	akEditorFullPageNarrowBreakout,
-	breakoutWideScaleRatio,
 } from '@atlaskit/editor-shared-styles/constants';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { GuidelineConfig } from '../guideline';
 import type { BreakoutMode, EditorContainerWidth } from '../types';
@@ -57,17 +55,7 @@ export function useBreakoutGuidelines(
 		if (!isResizing) {
 			return {};
 		}
-		const { width, lineLength } = widthState || {};
-		const wideCalWithRatio = lineLength
-			? Math.round(lineLength * breakoutWideScaleRatio)
-			: undefined;
-		// When page is full width, lineLength from widthState can be much wider than 760.
-		// But the lineLength variable here is being used like a const 760.
-		// when the page is full width, the calculation of wide is wrong.
-		// Actuall the wide is the wide breakout point, which is
-		const wide = editorExperiment('single_column_layouts', true)
-			? akEditorCalculatedWideLayoutWidth
-			: wideCalWithRatio;
+		const { width } = widthState || {};
 
 		const padding =
 			width && width <= akEditorFullPageNarrowBreakout
@@ -82,25 +70,15 @@ export function useBreakoutGuidelines(
 				? Math.min(layoutCalculatedWidth, akEditorFullWidthLayoutWidth)
 				: undefined;
 		return {
-			wide,
+			wide: akEditorCalculatedWideLayoutWidth,
 			fullWidth,
-			// When page is full width, lineLength from widthState can be much wider than 760.
-			// But the lineLength variable here is being used like a const 760.
-			lineLength: editorExperiment('single_column_layouts', true)
-				? akEditorDefaultLayoutWidth
-				: lineLength,
+			lineLength: akEditorDefaultLayoutWidth,
 		};
 	}, [widthState, isResizing, dynamicFullWidthGuidelineOffset]);
 
 	// calculate snapping width
 	const defaultSnappingWidths: SnappingWidths | null = useMemo(() => {
-		if (
-			!fullWidth ||
-			!wide ||
-			!lineLength ||
-			fullWidth <=
-				(editorExperiment('single_column_layouts', true) ? akEditorDefaultLayoutWidth : lineLength)
-		) {
+		if (!fullWidth || !wide || !lineLength || fullWidth <= akEditorDefaultLayoutWidth) {
 			return null;
 		}
 		if (fullWidth - wide > SNAP_GAP) {

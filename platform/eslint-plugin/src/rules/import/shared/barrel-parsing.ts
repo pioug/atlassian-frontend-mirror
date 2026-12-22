@@ -73,8 +73,113 @@ export function getNamedExportsFromFile({
 	return names;
 }
 
+const RE_EXPORT_CLAUSE_RE =
+	/\bexport(?:\s+(?:type\s*)?)?(?:\*|\{)|\bexport\s+default\b|\bexport(?:\s+type)?\s*\/[/*]/;
+
 /**
- * Check if an export map represents a barrel file (has re-exports from other files)
+ * Cheap syntactic precheck for whether a file can possibly re-export symbols
+ * originating from another file (`export ... from`, `export { imported }`, or
+ * `export default imported`).
+ *
+ * Returns `false` only when `parseBarrelExports` is guaranteed to produce no
+ * `ExportInfo` with `path !== filePath` or `crossPackageSource !== undefined`.
+ */
+export function mayContainReExportsFromOtherFiles(content: string): boolean {
+	if (!content.includes('export')) {
+		return false;
+	}
+	if (!content.includes('from') && !content.includes('\\u')) {
+		return false;
+	}
+	return RE_EXPORT_CLAUSE_RE.test(content) || content.includes('\\u');
+}
+
+function recordNonBarrelMtime({
+	filePath,
+	mtimeMs,
+	fs,
+}: {
+	filePath: string;
+	mtimeMs: number;
+	fs: FileSystem;
+}): void {
+	if (!fs.cache.nonBarrelMtimeByPath) {
+		fs.cache.nonBarrelMtimeByPath = new Map();
+	}
+	fs.cache.nonBarrelMtimeByPath.set(filePath, mtimeMs);
+}
+
+/**
+ * Parse barrel exports only when the target file contains at least one re-export
+ * originating from another file or package. Leaf modules (only local exports, e.g.
+ * `export const`/`export function`) skip TypeScript AST parsing and are memoized
+ * in `fs.cache.nonBarrelMtimeByPath` without polluting `fs.cache.barrelExportsByPath`.
+ *
+ * Returns `null` when the file has no re-exports from other files.
+ */
+export function parseBarrelExportsIfReExporting({
+	barrelFilePath,
+	depth = 0,
+	fs,
+	workspaceRoot,
+	visitedPackages,
+}: {
+	barrelFilePath: string;
+	depth?: number;
+	fs: FileSystem;
+	workspaceRoot?: string;
+	visitedPackages?: Set<string>;
+}): Map<string, ExportInfo> | null {
+	if (depth > MAX_BARREL_DEPTH) {
+		return null;
+	}
+
+	let currentMtimeMs = 0;
+	try {
+		currentMtimeMs = fs.statSync(barrelFilePath).mtimeMs ?? 0;
+	} catch {
+		currentMtimeMs = 0;
+	}
+
+	const cachedNonBarrelMtime = fs.cache.nonBarrelMtimeByPath?.get(barrelFilePath);
+	if (cachedNonBarrelMtime !== undefined && cachedNonBarrelMtime === currentMtimeMs) {
+		return null;
+	}
+
+	const cachedBarrel = fs.cache.barrelExportsByPath?.get(barrelFilePath);
+	if (!cachedBarrel || cachedBarrel.mtimeMs !== currentMtimeMs) {
+		const content = readFileContent({ filePath: barrelFilePath, fs });
+		if (!content || !mayContainReExportsFromOtherFiles(content)) {
+			recordNonBarrelMtime({ filePath: barrelFilePath, mtimeMs: currentMtimeMs, fs });
+			return null;
+		}
+	}
+
+	const exportMap = parseBarrelExports({
+		barrelFilePath,
+		depth,
+		fs,
+		workspaceRoot,
+		visitedPackages,
+	});
+	if (
+		exportMap.size > 0 &&
+		hasReExportsFromOtherFiles({
+			exportMap,
+			sourceFilePath: barrelFilePath,
+		})
+	) {
+		return exportMap;
+	}
+
+	recordNonBarrelMtime({ filePath: barrelFilePath, mtimeMs: currentMtimeMs, fs });
+	return null;
+}
+
+const hasReExportsByMap = new WeakMap<Map<string, ExportInfo>, boolean>();
+
+/**
+ * Check if an export map represents a barrel file (has re-exports from other files or packages)
  */
 export function hasReExportsFromOtherFiles({
 	exportMap,
@@ -83,7 +188,19 @@ export function hasReExportsFromOtherFiles({
 	exportMap: Map<string, ExportInfo>;
 	sourceFilePath: string;
 }): boolean {
-	return Array.from(exportMap.values()).some((info) => info.path !== sourceFilePath);
+	const cached = hasReExportsByMap.get(exportMap);
+	if (cached !== undefined) {
+		return cached;
+	}
+	let hasReExports = false;
+	for (const info of exportMap.values()) {
+		if (info.path !== sourceFilePath || info.crossPackageSource !== undefined) {
+			hasReExports = true;
+			break;
+		}
+	}
+	hasReExportsByMap.set(exportMap, hasReExports);
+	return hasReExports;
 }
 
 /**
@@ -244,19 +361,13 @@ function processExportWithModuleSpecifier({
 	}
 
 	// Always trace through nested barrels and cross-package exports to find the ultimate source
-	const potentialNestedExports = parseBarrelExports({
+	const nestedExports = parseBarrelExportsIfReExporting({
 		barrelFilePath: resolvedSource,
 		depth: depth + 1,
 		fs,
 		workspaceRoot,
 		visitedPackages: newVisitedPackages,
 	});
-	const nestedExports = hasReExportsFromOtherFiles({
-		exportMap: potentialNestedExports,
-		sourceFilePath: resolvedSource,
-	})
-		? potentialNestedExports
-		: null;
 
 	if (statement.exportClause) {
 		if (ts.isNamedExports(statement.exportClause)) {
@@ -309,19 +420,13 @@ function getExportInfoFromImportedBinding({
 	depth: number;
 	visitedPackages?: Set<string>;
 }): ExportInfo {
-	const potentialNestedExports = parseBarrelExports({
+	const nestedExports = parseBarrelExportsIfReExporting({
 		barrelFilePath: resolvedSource,
 		depth: depth + 1,
 		fs,
 		workspaceRoot,
 		visitedPackages,
 	});
-	const nestedExports = hasReExportsFromOtherFiles({
-		exportMap: potentialNestedExports,
-		sourceFilePath: resolvedSource,
-	})
-		? potentialNestedExports
-		: null;
 	const nestedExport = nestedExports?.get(nameInSource);
 
 	if (nestedExport) {

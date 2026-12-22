@@ -1,5 +1,12 @@
 # @atlaskit/teams-client
 
+## 6.5.2
+
+### Patch Changes
+
+- [`da22af212e6ab`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/da22af212e6ab) -
+  Remove the unused @atlaskit/feature-gate-js-client dev dependency
+
 ## 6.5.1
 
 ### Patch Changes

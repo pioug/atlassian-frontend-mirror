@@ -1,8 +1,13 @@
 {
-	"extends": "./tsconfig.app.json",
+	"extends": "../../../tsconfig.base.json",
+	"include": ["./src/**/*.tsx", "**/*.tsx"],
+	"exclude": [],
 	"compilerOptions": {
+		"composite": true,
+		"outDir": "../../../tsDist/@atlaskit__cli-output/app",
+		"isolatedDeclarations": true,
+		"noUncheckedIndexedAccess": true,
 		"disableReferencedProjectLoad": true,
-		"disableSolutionSearching": true,
-		"noUncheckedIndexedAccess": true
+		"disableSolutionSearching": true
 	}
 }

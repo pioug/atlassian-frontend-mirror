@@ -1,5 +1,13 @@
 # @atlaskit/editor-plugin-rule
 
+## 39.0.4
+
+### Patch Changes
+
+- [`f3a26991ac146`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f3a26991ac146) -
+  [ux] [EDITOR-11074] select the divider label text with Ctrl+A or Cmd+A under
+  `platform_editor_lovability_dividers_m2`.
+
 ## 39.0.3
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @atlaskit/smart-hooks
 
+## 2.30.0
+
+### Minor Changes
+
+- [`cda07edc794d9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cda07edc794d9) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
 ## 2.29.0
 
 ### Minor Changes

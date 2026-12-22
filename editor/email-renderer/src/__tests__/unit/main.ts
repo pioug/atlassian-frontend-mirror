@@ -156,12 +156,10 @@ describe('EmailSerializer', () => {
 
 			expect(result).toContain('src="cid:csg-icon-info"');
 			expect(embeddedImages).toHaveLength(1);
-			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
-			expect(embeddedImages[0].contentId).toBe('csg-icon-info');
-			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
-			expect(embeddedImages[0].contentType).toBe('image/png');
-			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
-			expect(embeddedImages[0].data.length).toBeGreaterThan(0);
+			const [image] = embeddedImages;
+			expect(image?.contentId).toBe('csg-icon-info');
+			expect(image?.contentType).toBe('image/png');
+			expect(image?.data.length).toBeGreaterThan(0);
 		});
 
 		it('should list each distinct icon only once', () => {

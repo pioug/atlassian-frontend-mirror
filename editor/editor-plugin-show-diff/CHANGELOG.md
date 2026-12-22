@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-show-diff
 
+## 39.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 39.0.3
+
+### Patch Changes
+
+- [`228b5c9bdb482`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/228b5c9bdb482) -
+  Keep deleted text and list item content fully opaque to improve contrast under the
+  `platform_editor_show_diff_deleted_contrast` experiment.
+- Updated dependencies
+
 ## 39.0.2
 
 ### Patch Changes

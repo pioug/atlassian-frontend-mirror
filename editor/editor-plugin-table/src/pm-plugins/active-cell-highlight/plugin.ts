@@ -5,16 +5,13 @@ import type {
 	Transaction,
 } from '@atlaskit/editor-prosemirror/state';
 import { PluginKey } from '@atlaskit/editor-prosemirror/state';
-import { Decoration, DecorationSet } from '@atlaskit/editor-prosemirror/view';
+import { DecorationSet } from '@atlaskit/editor-prosemirror/view';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
 import { findCellClosestToPos } from '@atlaskit/editor-tables/utils';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type { PluginInjectionAPI } from '../../types';
-import { TableCssClassName as ClassName } from '../../types';
 import { ACTIVE_CURSOR_CELL_ATTR } from './constants';
 import { ActiveCellHighlightOverlayView } from './overlay-view';
 
@@ -34,11 +31,6 @@ type ActiveCellHighlightStateField = {
 		newState: EditorState,
 	) => ActiveCellHighlightState;
 	init: (config: unknown, state: EditorState) => ActiveCellHighlightState;
-};
-
-const EMPTY_STATE: ActiveCellHighlightState = {
-	cellPos: -1,
-	decorationSet: DecorationSet.empty,
 };
 
 export const activeCellHighlightPluginKey: PluginKey<ActiveCellHighlightState> =
@@ -61,54 +53,6 @@ const getActiveCellPos = (state: EditorState): number => {
 	}
 };
 
-/** Builds the decoration state highlighting the cell at `cellPos`. */
-const buildState = (cellPos: number, state: EditorState): ActiveCellHighlightState => {
-	if (cellPos === -1) {
-		return EMPTY_STATE;
-	}
-
-	try {
-		const cell = state.doc.nodeAt(cellPos);
-		if (!cell) {
-			return EMPTY_STATE;
-		}
-
-		const decoration = Decoration.node(cellPos, cellPos + cell.nodeSize, {
-			class: ClassName.ACTIVE_CURSOR_CELL,
-		});
-
-		return {
-			cellPos,
-			decorationSet: DecorationSet.create(state.doc, [decoration]),
-		};
-	} catch {
-		return EMPTY_STATE;
-	}
-};
-
-/** Keep the highlight on the whole active cell after document edits. */
-const mapOrRebuildActiveCellHighlight = (
-	tr: Transaction | ReadonlyTransaction,
-	prev: ActiveCellHighlightState,
-	newState: EditorState,
-	nextCellPos: number,
-): ActiveCellHighlightState => {
-	const decorationSet = prev.decorationSet.map(tr.mapping, newState.doc);
-	const decorations = decorationSet.find();
-	const cell = nextCellPos === -1 ? null : newState.doc.nodeAt(nextCellPos);
-	if (
-		cell &&
-		decorations.length === 1 &&
-		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
-		decorations[0].from === nextCellPos &&
-		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
-		decorations[0].to === nextCellPos + cell.nodeSize
-	) {
-		return { cellPos: nextCellPos, decorationSet, hasHadInteraction: true };
-	}
-	return { ...buildState(nextCellPos, newState), hasHadInteraction: true };
-};
-
 const hasHadInteraction = (api: PluginInjectionAPI | undefined): boolean => {
 	// The interaction plugin is optional - when absent, default to treating the editor as
 	// interacted.
@@ -123,18 +67,9 @@ const hasHadInteraction = (api: PluginInjectionAPI | undefined): boolean => {
 const createStateField = (api: PluginInjectionAPI | undefined): ActiveCellHighlightStateField => ({
 	init: (_config, state) => {
 		const interacted = hasHadInteraction(api);
-		if (
-			fg('platform_editor_table_q4_inp_fix') ||
-			isExperimentEnabled('platform_editor_table_active_cell_dom_toggle')
-		) {
-			return {
-				cellPos: interacted ? getActiveCellPos(state) : -1,
-				decorationSet: DecorationSet.empty,
-				hasHadInteraction: interacted,
-			};
-		}
 		return {
-			...(interacted ? buildState(getActiveCellPos(state), state) : EMPTY_STATE),
+			cellPos: interacted ? getActiveCellPos(state) : -1,
+			decorationSet: DecorationSet.empty,
 			hasHadInteraction: interacted,
 		};
 	},
@@ -158,24 +93,10 @@ const createStateField = (api: PluginInjectionAPI | undefined): ActiveCellHighli
 
 		const nextCellPos = getActiveCellPos(newState);
 
-		if (
-			fg('platform_editor_table_q4_inp_fix') ||
-			isExperimentEnabled('platform_editor_table_active_cell_dom_toggle')
-		) {
-			if (nextCellPos === prev.cellPos && !isFirstInteraction) {
-				return prev;
-			}
-			return { cellPos: nextCellPos, decorationSet: DecorationSet.empty, hasHadInteraction: true };
-		}
-
-		if (tr.docChanged && expValEquals('platform_editor_table_q4_loveability', 'isEnabled', true)) {
-			return mapOrRebuildActiveCellHighlight(tr, prev, newState, nextCellPos);
-		}
 		if (nextCellPos === prev.cellPos && !isFirstInteraction) {
 			return prev;
 		}
-
-		return { ...buildState(nextCellPos, newState), hasHadInteraction: true };
+		return { cellPos: nextCellPos, decorationSet: DecorationSet.empty, hasHadInteraction: true };
 	},
 });
 
@@ -240,8 +161,6 @@ export const createPlugin = (api?: PluginInjectionAPI): SafePlugin<ActiveCellHig
 					new ActiveCellHighlightOverlayView(view, (state) =>
 						activeCellHighlightPluginKey.getState(state),
 					)
-			: isExperimentEnabled('platform_editor_table_active_cell_dom_toggle')
-				? (view) => new ActiveCellHighlightView(view)
-				: undefined,
+			: (view) => new ActiveCellHighlightView(view),
 	});
 };

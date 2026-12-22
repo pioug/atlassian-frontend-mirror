@@ -11,7 +11,6 @@ import {
 	akEditorUnitZIndex,
 } from '@atlaskit/editor-shared-styles/constants';
 import { akEditorTableContainerBg } from '@atlaskit/editor-shared-styles/consts';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
@@ -29,7 +28,7 @@ import { getTableZIndexes } from './sticky-header-z-index';
 const activeCursorCellIsEntry = (): string =>
 	fg('platform_editor_table_q4_inp_fix')
 		? ''
-		: `, ${isExperimentEnabled('platform_editor_table_active_cell_dom_toggle') ? `:is(.${ClassName.ACTIVE_CURSOR_CELL}, [${ACTIVE_CURSOR_CELL_ATTR}])` : `.${ClassName.ACTIVE_CURSOR_CELL}`}`;
+		: `, :is(.${ClassName.ACTIVE_CURSOR_CELL}, [${ACTIVE_CURSOR_CELL_ATTR}])`;
 
 const roundedTableCellCornerStyles = (): SerializedStyles => css`
 	.${ClassName.TABLE_NODE_WRAPPER} > table {
@@ -146,8 +145,7 @@ const roundedTableCellCornerInteractionOverlayStyles = (): SerializedStyles => c
 const roundedTableInteractionOverlayStyles = (): SerializedStyles => css`
 	.${ClassName.TABLE_NODE_WRAPPER} > table {
 		${
-			!fg('platform_editor_table_q4_inp_fix') &&
-			isExperimentEnabled('platform_editor_table_active_cell_dom_toggle')
+			!fg('platform_editor_table_q4_inp_fix')
 				? `
 		/* Match interaction states at rest: a cell border-colour change relayouts the table. */
 		> tbody > tr > td[data-reaches-bottom],
@@ -168,8 +166,8 @@ const roundedTableInteractionOverlayStyles = (): SerializedStyles => css`
 		/* Active-cell highlight base properties (replaces activeCellHighlightStyles).
 		   width/height: auto overrides the base cell ::after which uses width: 100%; height: 100%,
 		   so that left/right/top/bottom determine the size instead. */
-		td.${ClassName.TABLE_CELL}${isExperimentEnabled('platform_editor_table_active_cell_dom_toggle') ? `:is(.${ClassName.ACTIVE_CURSOR_CELL}, [${ACTIVE_CURSOR_CELL_ATTR}])` : `.${ClassName.ACTIVE_CURSOR_CELL}`}::after,
-		th.${ClassName.TABLE_HEADER_CELL}${isExperimentEnabled('platform_editor_table_active_cell_dom_toggle') ? `:is(.${ClassName.ACTIVE_CURSOR_CELL}, [${ACTIVE_CURSOR_CELL_ATTR}])` : `.${ClassName.ACTIVE_CURSOR_CELL}`}::after {
+		td.${ClassName.TABLE_CELL}:is(.${ClassName.ACTIVE_CURSOR_CELL}, [${ACTIVE_CURSOR_CELL_ATTR}])::after,
+		th.${ClassName.TABLE_HEADER_CELL}:is(.${ClassName.ACTIVE_CURSOR_CELL}, [${ACTIVE_CURSOR_CELL_ATTR}])::after {
 			border: 1px solid ${token('color.border.selected')};
 			box-shadow: ${token('elevation.shadow.raised')};
 			content: '';

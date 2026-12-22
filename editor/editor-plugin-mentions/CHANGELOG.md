@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-mentions
 
+## 44.0.2
+
+### Patch Changes
+
+- [`c924f904509f1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c924f904509f1) -
+  Reduce the gap between mention results from 8 px to 2 px for the mention picker spacing experiment
+  when email search is enabled.
+- Updated dependencies
+
 ## 44.0.1
 
 ### Patch Changes

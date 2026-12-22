@@ -109,11 +109,7 @@ export const TitleBlock = ({
 			hideTooltip={hideTitleTooltip}
 			maxLines={maxLines}
 			onMouseDown={onMouseDown}
-			target={
-				fg('confluence_ep_shim_macro_links_v2')
-					? (anchorTarget ?? cardContext?.navigation?.target)
-					: anchorTarget
-			}
+			target={anchorTarget ?? cardContext?.navigation?.target}
 			theme={ui?.theme}
 			anchorRef={anchorRef}
 			{...overrideText}

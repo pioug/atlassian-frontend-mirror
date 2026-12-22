@@ -1,5 +1,15 @@
 # @atlaskit/editor-synced-block-renderer
 
+## 37.0.3
+
+### Patch Changes
+
+- [`f2f0433f55964`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f2f0433f55964) -
+  Underline the links in synced block error messages so they can be told apart from the surrounding
+  text without relying on colour, behind the `platform_synced_block_error_link_underline`
+  experiment.
+- Updated dependencies
+
 ## 37.0.2
 
 ### Patch Changes

@@ -24,6 +24,7 @@ const documentation: StructuredContentSource = {
 				'Do not render the menu open (isOpen or defaultOpen) inside another layer that opens at the same time (for example, a modal that opens with the menu already open, or a submenu that is open when its parent menu opens). Open the menu on a user action, after its parent layer has opened.',
 				'Disabled triggers are not supported (see Button a11y)',
 				'Use Select for search/select; Checkbox for multiple from list; Radio for short single choice',
+				'Follow the Layering foundation guideline for the rules that every layer shares: stacking order, focus, Escape, position in the document and close timing.',
 			],
 			contentGuidelines: [
 				'Logical order (e.g. most selected first); group with uppercase section title',
@@ -35,7 +36,7 @@ const documentation: StructuredContentSource = {
 			],
 			accessibilityGuidelines: [
 				'Avoid truncation—ensure max width does not cut off labels',
-				'Focus lock when open; keyboard open should focus first item',
+				'DropdownMenu manages focus and its keys: the arrow keys move through the items, Escape closes the menu, and focus returns to the trigger. Do not add your own focus or key handling for this.',
 				'Nested menu: maximum two layers',
 				'In modal use shouldRenderToParent for focus and voicing',
 				'Provide clear labels for dropdown triggers',

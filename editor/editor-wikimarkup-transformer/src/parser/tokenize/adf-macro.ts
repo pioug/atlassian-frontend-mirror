@@ -14,7 +14,7 @@ export const adfMacro: TokenParser = ({ input, position, schema, context }) => {
 };
 
 const rawContentProcessor = (
-	_rawAttrs: string,
+	_rawAttrs: string | undefined,
 	rawContent: string,
 	length: number,
 	schema: Schema,

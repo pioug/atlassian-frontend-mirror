@@ -3,7 +3,7 @@ import type * as ESTree from 'eslint-codemod-utils';
 
 import { getSourceCode } from '@atlaskit/eslint-utils/context-compat';
 
-type StyleFunctionName = 'css' | 'cssMap' | 'keyframes' | 'styled' | 'xcss';
+import { getStyleImports, type StyleFunctionName } from './style-imports';
 
 export type StyleCall = {
 	importSource: string;
@@ -11,14 +11,7 @@ export type StyleCall = {
 	styleFunction: StyleFunctionName;
 };
 
-const styleFunctionNames = new Set<StyleFunctionName>([
-	'css',
-	'cssMap',
-	'keyframes',
-	'styled',
-	'xcss',
-]);
-const defaultStyledImportSources = new Set(['@emotion/styled', 'styled' + '-components']);
+const EMPTY_STYLE_CALLS: readonly StyleCall[] = [];
 const styleCallsBySourceCode = new WeakMap<object, readonly StyleCall[]>();
 
 /**
@@ -41,69 +34,40 @@ export function getStyleCalls(context: Rule.RuleContext): readonly StyleCall[] {
 }
 
 function buildStyleCallIndex(sourceCode: SourceCode): readonly StyleCall[] {
-	const styleCalls: StyleCall[] = [];
-	const seenCalls = new Set<ESTree.CallExpression>();
-	const { scopeManager } = sourceCode;
-	if (!scopeManager) {
-		return styleCalls;
+	const styleImports = getStyleImports(sourceCode);
+	if (styleImports.length === 0) {
+		return EMPTY_STYLE_CALLS;
 	}
 
-	for (const statement of sourceCode.ast.body) {
-		if (statement.type !== 'ImportDeclaration' || typeof statement.source.value !== 'string') {
+	const { scopeManager } = sourceCode;
+	if (!scopeManager) {
+		return EMPTY_STYLE_CALLS;
+	}
+
+	const styleCalls: StyleCall[] = [];
+	const seenCalls = new Set<ESTree.CallExpression>();
+
+	for (const { importSource, specifier, styleFunction } of styleImports) {
+		const [variable] = scopeManager.getDeclaredVariables(specifier);
+		if (!variable) {
 			continue;
 		}
 
-		const importSource = statement.source.value;
-		for (const specifier of statement.specifiers) {
-			const styleFunction = getStyleFunctionFromSpecifier(specifier, importSource);
-			if (!styleFunction) {
+		for (const reference of variable.references) {
+			const call = getStyleCall(
+				reference.identifier as ESTree.Identifier & Rule.NodeParentExtension,
+				styleFunction,
+			);
+			if (!call || seenCalls.has(call)) {
 				continue;
 			}
 
-			const [variable] = scopeManager.getDeclaredVariables(specifier);
-			if (!variable) {
-				continue;
-			}
-
-			for (const reference of variable.references) {
-				const call = getStyleCall(
-					reference.identifier as ESTree.Identifier & Rule.NodeParentExtension,
-					styleFunction,
-				);
-				if (!call || seenCalls.has(call)) {
-					continue;
-				}
-
-				seenCalls.add(call);
-				styleCalls.push({ importSource, node: call, styleFunction });
-			}
+			seenCalls.add(call);
+			styleCalls.push({ importSource, node: call, styleFunction });
 		}
 	}
 
 	return styleCalls;
-}
-
-function getStyleFunctionFromSpecifier(
-	specifier: ESTree.ImportDeclaration['specifiers'][number],
-	importSource: string,
-): StyleFunctionName | null {
-	if (
-		specifier.type === 'ImportSpecifier' &&
-		specifier.imported.type === 'Identifier' &&
-		styleFunctionNames.has(specifier.imported.name as StyleFunctionName)
-	) {
-		return specifier.imported.name as StyleFunctionName;
-	}
-
-	if (specifier.type !== 'ImportDefaultSpecifier') {
-		return null;
-	}
-
-	if (styleFunctionNames.has(specifier.local.name as StyleFunctionName)) {
-		return specifier.local.name as StyleFunctionName;
-	}
-
-	return defaultStyledImportSources.has(importSource) ? 'styled' : null;
 }
 
 function getStyleCall(

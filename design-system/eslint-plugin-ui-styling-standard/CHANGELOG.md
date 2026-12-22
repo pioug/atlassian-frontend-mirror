@@ -1,5 +1,14 @@
 # @atlaskit/eslint-plugin-ui-styling-standard
 
+## 3.0.9
+
+### Patch Changes
+
+- [`bd548064fc59a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bd548064fc59a) -
+  Defer scopeManager and comment lookups behind sound fast-path bailouts across ui-styling-standard
+  rules to speed up Oxlint and ESLint runs on non-style files.
+- Updated dependencies
+
 ## 3.0.8
 
 ### Patch Changes

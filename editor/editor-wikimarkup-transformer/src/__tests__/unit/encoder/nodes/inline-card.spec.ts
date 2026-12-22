@@ -3,6 +3,7 @@ import { doc, inlineCard, p } from '@atlaskit/editor-test-helpers/doc-builder';
 
 import { inlines } from '../../../../encoder/nodes/inlines';
 import { WikiMarkupTransformer } from '../../../../index';
+import type { Context } from '../../../../interfaces';
 
 describe('wiki smart card encoding', () => {
 	const url = 'https://example.com/guide';
@@ -39,7 +40,7 @@ describe('ADF round trip / inline-card', () => {
 				),
 			)(defaultSchema);
 			const wiki = transformer.encode(node);
-			const context: any = {
+			const context: Context = {
 				conversion: {
 					inlineCardConversion: {
 						'EX-522': 'https://product-fabric.atlassian.net/browse/EX-522',

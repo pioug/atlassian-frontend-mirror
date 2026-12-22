@@ -3,12 +3,15 @@ import { dirname } from 'path';
 import type { TSESTree } from '@typescript-eslint/utils';
 import type { Rule } from 'eslint';
 
-import { createFastRule } from '@atlaskit/eslint-utils/create-fast-rule';
 import { PACKAGE_NAMES } from '@atlaskit/volt-components-entry-point-config/package-names';
 
-import { parseBarrelExports } from '../shared/barrel-parsing';
-import { DEFAULT_TARGET_FOLDERS, findWorkspaceRoot, isRelativeImport } from '../shared/file-system';
-import { findPackageInRegistry, isPackageInApplyToImportsFrom } from '../shared/package-registry';
+import { parseBarrelExportsIfReExporting } from '../shared/barrel-parsing';
+import { DEFAULT_TARGET_FOLDERS, findWorkspaceRoot } from '../shared/file-system';
+import {
+	createApplyToImportsFromMatcher,
+	findPackageInRegistry,
+	getPackageRegistryMap,
+} from '../shared/package-registry';
 import {
 	findCrossPackageBridgeExportPath,
 	findExportForSourceFile,
@@ -59,8 +62,95 @@ type AugmentedSpecifier = ImportSpecifierNode & { importKind?: 'type' | 'value' 
  */
 const asRuleNode = (node: TSESTree.Node): Rule.Node => node as unknown as Rule.Node;
 
-// Whether a package directory is in the applyToImportsFrom folders, by folder list and then by workspace root and package directory
-const inScopeByFolders = new WeakMap<string[], Map<string, boolean>>();
+// Pre-filtered map of in-scope packageName -> packageDir, derived from the package registry Map.
+// Keyed weakly by the registry Map so any yarn.lock-triggered rebuild automatically invalidates it.
+const inScopePackagesByRegistry = new WeakMap<
+	Map<string, string>,
+	WeakMap<string[], Map<string, Map<string, string>>>
+>();
+
+function getInScopePackages({
+	workspaceRoot,
+	fs,
+	applyToImportsFrom,
+	migratePendingConsumers,
+}: {
+	workspaceRoot: string;
+	fs: FileSystem;
+	applyToImportsFrom: string[];
+	migratePendingConsumers: boolean;
+}): Map<string, string> {
+	const registryMap = getPackageRegistryMap({ workspaceRoot, fs });
+	let byFolders = inScopePackagesByRegistry.get(registryMap);
+	if (!byFolders) {
+		byFolders = new WeakMap();
+		inScopePackagesByRegistry.set(registryMap, byFolders);
+	}
+	let byConfig = byFolders.get(applyToImportsFrom);
+	if (!byConfig) {
+		byConfig = new Map();
+		byFolders.set(applyToImportsFrom, byConfig);
+	}
+	const configKey = `${migratePendingConsumers ? '1' : '0'}\0${workspaceRoot}`;
+	let inScope = byConfig.get(configKey);
+	if (!inScope) {
+		inScope = new Map();
+		const isInScopeDir = createApplyToImportsFromMatcher({ workspaceRoot, applyToImportsFrom });
+		for (const [packageName, packageDir] of registryMap) {
+			if (!migratePendingConsumers && isAwaitingConsumerMigration(packageName)) {
+				continue;
+			}
+			if (isInScopeDir(packageDir)) {
+				inScope.set(packageName, packageDir);
+			}
+		}
+		byConfig.set(configKey, inScope);
+	}
+	return inScope;
+}
+
+// Fast-path source text checks. Every matched import/require specifier must start with '@'
+// (U+0040 = 0x40 = 0o100), and every CommonJS require() must have an Identifier callee named
+// 'require' (either the standalone word 'require' or containing a JS \u unicode escape).
+const ESCAPED_AT_SIGN_RE = /\\(?:x40|u0040|u\{0*40\}|100)/i;
+const REQUIRE_WORD_RE = /\brequire\b/;
+
+function mayContainScopedModuleSpecifier(text: string): boolean {
+	return text.includes('@') || (text.includes('\\') && ESCAPED_AT_SIGN_RE.test(text));
+}
+
+function mayContainRequireCall(text: string): boolean {
+	if (text.includes('require') && REQUIRE_WORD_RE.test(text)) {
+		return true;
+	}
+	return text.includes('\\u');
+}
+
+function parseScopedPackagePath(
+	importPath: string,
+): { packageName: string; subPath: string } | null {
+	if (importPath.charCodeAt(0) !== 64 /* '@' */) {
+		return null;
+	}
+	const firstSlash = importPath.indexOf('/');
+	if (firstSlash <= 1 || firstSlash === importPath.length - 1) {
+		return null;
+	}
+	const secondSlash = importPath.indexOf('/', firstSlash + 1);
+	if (secondSlash === firstSlash + 1) {
+		return null;
+	}
+	return {
+		packageName: secondSlash === -1 ? importPath : importPath.slice(0, secondSlash),
+		subPath: secondSlash === -1 ? '' : importPath.slice(secondSlash),
+	};
+}
+
+function getSourceText(context: Rule.RuleContext): string | undefined {
+	// @ts-ignore - Jira's ESLint v10 types expose sourceCode, platform still checks with ESLint v9.
+	const sourceCode = context.sourceCode ?? context.getSourceCode?.();
+	return typeof sourceCode?.text === 'string' ? sourceCode.text : undefined;
+}
 
 const isAwaitingConsumerMigration = (packageName: string): boolean => {
 	const packageReadiness = PACKAGE_NAMES[packageName as keyof typeof PACKAGE_NAMES];
@@ -284,61 +374,35 @@ function resolveImportContextFromModulePath({
 	importPath,
 	workspaceRoot,
 	fs,
-	applyToImportsFrom,
-	migratePendingConsumers,
+	inScopePackages,
+	preferImportedPackageSubpath,
 }: {
 	importPath: string;
 	workspaceRoot: string;
 	fs: FileSystem;
-	applyToImportsFrom: string[];
-	migratePendingConsumers: boolean;
+	inScopePackages: Map<string, string>;
+	preferImportedPackageSubpath: boolean;
 }): ImportContext | null {
-	// Skip relative imports - this rule is for cross-package imports
-	if (isRelativeImport(importPath)) {
+	if (inScopePackages.size === 0) {
 		return null;
 	}
 
-	// Extract the base package name (without subpath)
-	// e.g., "@atlassian/conversation-assistant-instrumentation" from
-	// "@atlassian/conversation-assistant-instrumentation" or
-	// "@atlassian/conversation-assistant-instrumentation/controllers/analytics"
-	const packageNameMatch = importPath.match(/^(@[^/]+\/[^/]+)/);
-	if (!packageNameMatch) {
+	// Only scoped package imports (`@scope/pkg` or `@scope/pkg/subpath`) can match
+	const parsedPackage = parseScopedPackagePath(importPath);
+	if (!parsedPackage) {
 		return null;
 	}
 
-	const packageName = packageNameMatch[1];
-	// @ts-expect-error - TS18048 - Value is possibly undefined.
-	const subPath = importPath.slice(packageName.length); // e.g., "" or "/controllers/analytics"
+	const { packageName, subPath } = parsedPackage;
 
-	// Stage 1 preserves deprecated shims. Enforce direct consumer imports only after Stage 2.
-	// @ts-expect-error - TS2345 - Argument type is not assignable.
-	if (!migratePendingConsumers && isAwaitingConsumerMigration(packageName)) {
-		return null;
-	}
-
-	// Find the package (resolution is not constrained by applyToImportsFrom)
-	// @ts-expect-error - TS2322 - Type is not assignable.
-	const packageDir = findPackageInRegistry({ packageName, workspaceRoot, fs });
+	const packageDir = inScopePackages.get(packageName);
 	if (!packageDir) {
-		return null;
-	}
-
-	// Only check imports from packages in our applyToImportsFrom folders
-	const inScope = inScopeByFolders.get(applyToImportsFrom) ?? new Map<string, boolean>();
-	inScopeByFolders.set(applyToImportsFrom, inScope);
-	const scopeKey = `${workspaceRoot}\0${packageDir}`;
-	const isInScope =
-		inScope.get(scopeKey) ??
-		isPackageInApplyToImportsFrom({ packageDir, workspaceRoot, applyToImportsFrom });
-	inScope.set(scopeKey, isInScope);
-	if (!isInScope) {
 		return null;
 	}
 
 	// Get the exports map for this package
 	const exportsMap = parsePackageExports({ packageDir, fs });
-	if (exportsMap.size === 0) {
+	if (exportsMap.size === 0 || (preferImportedPackageSubpath && exportsMap.size <= 1)) {
 		return null;
 	}
 
@@ -352,20 +416,19 @@ function resolveImportContextFromModulePath({
 		return null;
 	}
 
-	// Parse the entry file to find where each export originates
+	// Parse the entry file only if it can contain re-exports from other files
 	// Pass workspaceRoot to enable cross-package re-export resolution
-	const exportMap = parseBarrelExports({
+	const exportMap = parseBarrelExportsIfReExporting({
 		barrelFilePath: entryFilePath,
 		fs,
 		workspaceRoot,
 	});
-	if (exportMap.size === 0) {
+	if (!exportMap) {
 		return null;
 	}
 
 	return {
 		importPath,
-		// @ts-expect-error - TS2322 - Type is not assignable.
 		packageName,
 		currentExportPath,
 		exportsMap,
@@ -381,14 +444,14 @@ function resolveImportContext({
 	node,
 	workspaceRoot,
 	fs,
-	applyToImportsFrom,
-	migratePendingConsumers,
+	inScopePackages,
+	preferImportedPackageSubpath,
 }: {
 	node: ImportDeclarationNode;
 	workspaceRoot: string;
 	fs: FileSystem;
-	applyToImportsFrom: string[];
-	migratePendingConsumers: boolean;
+	inScopePackages: Map<string, string>;
+	preferImportedPackageSubpath: boolean;
 }): ImportContext | null {
 	if (!node.source || typeof node.source.value !== 'string') {
 		return null;
@@ -398,8 +461,8 @@ function resolveImportContext({
 		importPath: node.source.value,
 		workspaceRoot,
 		fs,
-		applyToImportsFrom,
-		migratePendingConsumers,
+		inScopePackages,
+		preferImportedPackageSubpath,
 	});
 }
 
@@ -581,6 +644,22 @@ function classifySpecifiers({
 				continue;
 			}
 
+			// Get the file that the current export path resolves to before searching exportsMap.
+			// If the current export already points directly to the symbol's source file, no rewrite
+			// is needed and we can skip scanning package.json exports / entry-point wrappers.
+			const currentExportResolvedFile = exportsMap.get(currentExportPath);
+			if (
+				currentExportResolvedFile !== undefined &&
+				currentExportResolvedFile === exportInfo.path
+			) {
+				unmappedSpecifiers.push({
+					spec: spec as AugmentedSpecifier,
+					targetExportPath: null,
+					kind,
+				});
+				continue;
+			}
+
 			// Find if there's a package.json export that points to this source file
 			const sourceExportName = exportInfo.originalName ?? nameInSource;
 			const matchResult = findExportForSourceFile({
@@ -599,22 +678,10 @@ function classifySpecifiers({
 						: matchResult.entryPointExportName;
 			}
 
-			// Get the file that the current export path resolves to
-			const currentExportResolvedFile = exportsMap.get(currentExportPath);
-
 			// Skip if:
 			// 1. No target export path found
 			// 2. Target is same as current (no change needed)
-			// 3. Current export path already resolves to the same file as the source
-			//    (handles multiple exports pointing to same file - avoid no-op changes)
-			const currentExportAlreadyPointsToSourceFile =
-				currentExportResolvedFile !== undefined && currentExportResolvedFile === exportInfo.path;
-
-			if (
-				targetExportPath &&
-				targetExportPath !== currentExportPath &&
-				!currentExportAlreadyPointsToSourceFile
-			) {
+			if (targetExportPath && targetExportPath !== currentExportPath) {
 				if (!specifiersByTarget.has(targetExportPath)) {
 					specifiersByTarget.set(targetExportPath, []);
 				}
@@ -1134,16 +1201,14 @@ function handleRequireMemberExpression({
 	context,
 	workspaceRoot,
 	fs,
-	applyToImportsFrom,
-	migratePendingConsumers,
+	inScopePackages,
 	preferImportedPackageSubpath,
 }: {
 	node: TSESTree.MemberExpression;
 	context: Rule.RuleContext;
 	workspaceRoot: string;
 	fs: FileSystem;
-	applyToImportsFrom: string[];
-	migratePendingConsumers: boolean;
+	inScopePackages: Map<string, string>;
 	preferImportedPackageSubpath: boolean;
 }): void {
 	if (node.computed || node.property.type !== 'Identifier') {
@@ -1157,11 +1222,11 @@ function handleRequireMemberExpression({
 
 	const modulePath = (reqCall.arguments[0] as TSESTree.StringLiteral).value;
 	const importContext = resolveImportContextFromModulePath({
-		migratePendingConsumers,
 		importPath: modulePath,
 		workspaceRoot,
 		fs,
-		applyToImportsFrom,
+		inScopePackages,
+		preferImportedPackageSubpath,
 	});
 	if (!importContext) {
 		return;
@@ -1243,16 +1308,14 @@ function handleRequireDestructuringDeclarator({
 	context,
 	workspaceRoot,
 	fs,
-	applyToImportsFrom,
-	migratePendingConsumers,
+	inScopePackages,
 	preferImportedPackageSubpath,
 }: {
 	node: TSESTree.VariableDeclarator;
 	context: Rule.RuleContext;
 	workspaceRoot: string;
 	fs: FileSystem;
-	applyToImportsFrom: string[];
-	migratePendingConsumers: boolean;
+	inScopePackages: Map<string, string>;
 	preferImportedPackageSubpath: boolean;
 }): void {
 	if (node.id.type !== 'ObjectPattern' || !node.init || node.init.type !== 'CallExpression') {
@@ -1265,11 +1328,11 @@ function handleRequireDestructuringDeclarator({
 
 	const modulePath = (initCall.arguments[0] as TSESTree.StringLiteral).value;
 	const importContext = resolveImportContextFromModulePath({
-		migratePendingConsumers,
 		importPath: modulePath,
 		workspaceRoot,
 		fs,
-		applyToImportsFrom,
+		inScopePackages,
+		preferImportedPackageSubpath,
 	});
 	if (!importContext) {
 		return;
@@ -1403,33 +1466,30 @@ function handleImportDeclaration({
 	context,
 	workspaceRoot,
 	fs,
-	applyToImportsFrom,
-	migratePendingConsumers,
+	inScopePackages,
 	preferImportedPackageSubpath,
 }: {
 	node: ImportDeclarationNode;
 	context: Rule.RuleContext;
 	workspaceRoot: string;
 	fs: FileSystem;
-	applyToImportsFrom: string[];
-	migratePendingConsumers: boolean;
+	inScopePackages: Map<string, string>;
 	preferImportedPackageSubpath: boolean;
 }): void {
+	// Skip side-effect imports (`import '@scope/pkg'`) before resolving package metadata
+	if (node.specifiers.length === 0) {
+		return;
+	}
+
 	// Resolve import context (validates and extracts package/export info)
-	// applyToImportsFrom is used here to filter which packages the rule applies to
 	const importContext = resolveImportContext({
 		node,
 		workspaceRoot,
 		fs,
-		applyToImportsFrom,
-		migratePendingConsumers,
+		inScopePackages,
+		preferImportedPackageSubpath,
 	});
 	if (!importContext) {
-		return;
-	}
-
-	// Check each imported specifier to see if we can find a more specific export
-	if (node.specifiers.length === 0) {
 		return;
 	}
 
@@ -1524,50 +1584,200 @@ const withStatsOncePerFile = (fs: FileSystem): FileSystem => {
 	};
 };
 
+const DEFAULT_STAT_CACHE_TTL_MS = 500;
+const DEFAULT_STAT_CACHE_MAX_ENTRIES = 10_000;
+
+/**
+ * Wraps a FileSystem with a short-TTL, bounded cache for `existsSync` and `statSync`.
+ * Avoids repeating identical kernel stat calls across thousands of files during batch
+ * CLI lint runs while preserving sub-second freshness and bounded memory in long-lived
+ * IDE language servers. Thrown `statSync` errors are never cached.
+ */
+export function withShortTtlStats(
+	fs: FileSystem,
+	{
+		ttlMs = DEFAULT_STAT_CACHE_TTL_MS,
+		maxEntries = DEFAULT_STAT_CACHE_MAX_ENTRIES,
+		now = Date.now,
+	}: {
+		ttlMs?: number;
+		maxEntries?: number;
+		now?: () => number;
+	} = {},
+): FileSystem {
+	const existsCache = new Map<string, { value: boolean; expiresAt: number }>();
+	const statCache = new Map<
+		string,
+		{ value: ReturnType<FileSystem['statSync']>; expiresAt: number }
+	>();
+	return {
+		...fs,
+		existsSync: (path) => {
+			const currentTime = now();
+			const cached = existsCache.get(path);
+			if (cached && currentTime < cached.expiresAt) {
+				return cached.value;
+			}
+			const result = fs.existsSync(path);
+			if (existsCache.size >= maxEntries) {
+				existsCache.clear();
+			}
+			existsCache.set(path, { value: result, expiresAt: currentTime + ttlMs });
+			return result;
+		},
+		statSync: (path) => {
+			const currentTime = now();
+			const cached = statCache.get(path);
+			if (cached && currentTime < cached.expiresAt) {
+				return cached.value;
+			}
+			const result = fs.statSync(path);
+			if (statCache.size >= maxEntries) {
+				statCache.clear();
+			}
+			statCache.set(path, { value: result, expiresAt: currentTime + ttlMs });
+			return result;
+		},
+	};
+}
+
+const cachedRealFileSystem: FileSystem = withShortTtlStats(realFileSystem);
+
 /**
  * Factory function to create the ESLint rule with a given file system.
  * This enables testing with mock file systems.
  */
 export function createRule(fs: FileSystem): Rule.RuleModule {
-	return createFastRule({
+	const useSharedTtlFs = fs === cachedRealFileSystem;
+	return {
 		meta: ruleMeta,
-		file: (context) => {
+		create(context: Rule.RuleContext): Rule.RuleListener {
 			const options: RuleOptions = context.options[0] || noOptions;
-			const applyToImportsFrom =
-				applyToImportsFromByOptions.get(options) ?? resolveApplyToImportsFromOptions(options);
-			applyToImportsFromByOptions.set(options, applyToImportsFrom);
-			const fileFs = withStatsOncePerFile(fs);
-			return {
-				applyToImportsFrom,
-				preferImportedPackageSubpath: options.preferImportedPackageSubpath ?? true,
-				migratePendingConsumers: options.migratePendingConsumers ?? false,
-				workspaceRoot: findWorkspaceRoot({
-					startPath: dirname(context.filename),
-					fs: fileFs,
-					applyToImportsFrom,
-				}),
-				fs: fileFs,
+			let applyToImportsFrom = applyToImportsFromByOptions.get(options);
+			if (!applyToImportsFrom) {
+				applyToImportsFrom = resolveApplyToImportsFromOptions(options);
+				applyToImportsFromByOptions.set(options, applyToImportsFrom);
+			}
+			if (applyToImportsFrom.length === 0) {
+				return {};
+			}
+
+			const sourceText = getSourceText(context);
+			let visitImports = true;
+			let visitCommonJs = true;
+			if (sourceText !== undefined) {
+				if (!mayContainScopedModuleSpecifier(sourceText)) {
+					return {};
+				}
+				visitImports = sourceText.includes('import');
+				visitCommonJs = mayContainRequireCall(sourceText);
+				if (!visitImports && !visitCommonJs) {
+					return {};
+				}
+			}
+
+			const preferImportedPackageSubpath = options.preferImportedPackageSubpath ?? true;
+			const migratePendingConsumers = options.migratePendingConsumers ?? false;
+			let fileState:
+				| { fs: FileSystem; workspaceRoot: string; inScopePackages: Map<string, string> }
+				| undefined;
+
+			const ensureFileState = () => {
+				if (!fileState) {
+					const fileFs = useSharedTtlFs ? fs : withStatsOncePerFile(fs);
+					const workspaceRoot =
+						fileFs.cache.gitRepoRoot ??
+						findWorkspaceRoot({
+							startPath: dirname(context.filename),
+							fs: fileFs,
+							applyToImportsFrom,
+						});
+					const inScopePackages = getInScopePackages({
+						workspaceRoot,
+						fs: fileFs,
+						applyToImportsFrom,
+						migratePendingConsumers,
+					});
+					fileState = { fs: fileFs, workspaceRoot, inScopePackages };
+				}
+				return fileState;
 			};
+
+			const listener: Rule.RuleListener = {};
+
+			if (visitImports) {
+				listener.ImportDeclaration = (rawNode) => {
+					const node = rawNode as unknown as ImportDeclarationNode;
+					if (
+						node.specifiers.length === 0 ||
+						!node.source ||
+						typeof node.source.value !== 'string' ||
+						node.source.value.charCodeAt(0) !== 64 /* '@' */
+					) {
+						return;
+					}
+					const state = ensureFileState();
+					handleImportDeclaration({
+						...state,
+						preferImportedPackageSubpath,
+						node,
+						context,
+					});
+				};
+			}
+
+			if (visitCommonJs) {
+				listener.MemberExpression = (rawNode) => {
+					const node = rawNode as unknown as TSESTree.MemberExpression;
+					if (node.computed || node.property.type !== 'Identifier') {
+						return;
+					}
+					const reqCall = unwrapToRequireCall(node.object as TSESTree.Expression);
+					if (!reqCall) {
+						return;
+					}
+					const modulePath = (reqCall.arguments[0] as TSESTree.StringLiteral).value;
+					if (modulePath.charCodeAt(0) !== 64 /* '@' */) {
+						return;
+					}
+					const state = ensureFileState();
+					handleRequireMemberExpression({
+						...state,
+						preferImportedPackageSubpath,
+						node,
+						context,
+					});
+				};
+
+				listener.VariableDeclarator = (rawNode) => {
+					const node = rawNode as unknown as TSESTree.VariableDeclarator;
+					if (
+						node.id.type !== 'ObjectPattern' ||
+						!node.init ||
+						node.init.type !== 'CallExpression' ||
+						!isPlainRequireCall(node.init)
+					) {
+						return;
+					}
+					const modulePath = (node.init.arguments[0] as TSESTree.StringLiteral).value;
+					if (modulePath.charCodeAt(0) !== 64 /* '@' */) {
+						return;
+					}
+					const state = ensureFileState();
+					handleRequireDestructuringDeclarator({
+						...state,
+						preferImportedPackageSubpath,
+						node,
+						context,
+					});
+				};
+			}
+
+			return listener;
 		},
-		visit: {
-			ImportDeclaration: (rawNode, state, context) =>
-				handleImportDeclaration({ ...state, node: rawNode as ImportDeclarationNode, context }),
-			MemberExpression: (rawNode, state, context) =>
-				handleRequireMemberExpression({
-					...state,
-					node: rawNode as TSESTree.MemberExpression,
-					context,
-				}),
-			VariableDeclarator: (rawNode, state, context) =>
-				handleRequireDestructuringDeclarator({
-					...state,
-					node: rawNode as TSESTree.VariableDeclarator,
-					context,
-				}),
-		},
-	});
+	};
 }
 
-const rule: Rule.RuleModule = createRule(realFileSystem);
+const rule: Rule.RuleModule = createRule(cachedRealFileSystem);
 
 export default rule;

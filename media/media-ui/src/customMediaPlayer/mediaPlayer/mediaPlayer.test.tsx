@@ -1620,7 +1620,7 @@ describe('<MediaPlayer />', () => {
 
 	sourceTypes.forEach((sourceType) => {
 		describe('with save last watch time feature', () => {
-			it(`should continue play from last watch time for the same ${sourceType} with more than 60 seconds left to play`, async () => {
+			it(`should continue play from last watch time for the same ${sourceType}`, async () => {
 				const { simulateCanPlay, simulateTimeUpdate } = setup({
 					lastWatchTimeConfig: {
 						contentId: 'some-unique-id',
@@ -1651,7 +1651,7 @@ describe('<MediaPlayer />', () => {
 				expect(mediaPlayer.currentTime).toBe(1);
 			});
 
-			it(`should not set defaultTime for the same ${sourceType} with a total duration less than equal to 60 seconds`, () => {
+			it(`should continue play from last watch time for the same ${sourceType} with a total duration less than equal to 60 seconds`, () => {
 				const { simulateCanPlay, simulateTimeUpdate } = setup({
 					lastWatchTimeConfig: {
 						contentId: 'some-very-unique-id',
@@ -1679,10 +1679,10 @@ describe('<MediaPlayer />', () => {
 				simulateLoadedData2();
 
 				const mediaPlayer = container2.querySelector(sourceType) as HTMLMediaElement;
-				expect(mediaPlayer.currentTime).toBe(0);
+				expect(mediaPlayer.currentTime).toBe(1);
 			});
 
-			it(`should reset defaultTime for the same ${sourceType} when we are within 60 seconds of the end`, () => {
+			it(`should continue play from last watch time for the same ${sourceType} when we are within 60 seconds of the end`, () => {
 				const setupProps = {
 					lastWatchTimeConfig: {
 						contentId: 'some-super-unique-id',
@@ -1709,7 +1709,7 @@ describe('<MediaPlayer />', () => {
 				const mediaPlayer2 = container2.querySelector(sourceType) as HTMLMediaElement;
 				expect(mediaPlayer2.currentTime).toBe(10);
 
-				// We are now within 60 seconds of the end. Should reset to 0
+				// We are now within 60 seconds of the end. Should still save 30 seconds
 				simulateTimeUpdate(30);
 				const {
 					container: container3,
@@ -1723,7 +1723,7 @@ describe('<MediaPlayer />', () => {
 				simulateLoadedData3();
 
 				const mediaPlayer3 = container3.querySelector(sourceType) as HTMLMediaElement;
-				expect(mediaPlayer3.currentTime).toBe(0);
+				expect(mediaPlayer3.currentTime).toBe(30);
 			});
 
 			it(`should start from beginning for a different ${sourceType} regardless of play time`, () => {

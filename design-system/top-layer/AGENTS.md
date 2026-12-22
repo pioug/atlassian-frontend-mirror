@@ -109,6 +109,11 @@ const [state, setState] = useState<TState>({ type: 'idle' });
 
 ## Using the layers
 
+- The rules for people who use the layers (the six key rules, and the specifics for open, close,
+  focus, Escape and React timing) are in the ADS Layering guideline. Its source is
+  `platform/packages/design-system/structured-docs/guidelines/layering.md`, and agents get it
+  through the `atlassian-design-system` skill. When a change here, or a decision in `notes/`,
+  changes how consumers use a layer, update that file in the same pull request.
 - Keep a `Popover` or `Dialog` mounted, and open and close it with `isOpen`. Do not mount it only
   while it is open (`{isOpen && <Popover isOpen />}`): then it cannot play its exit animation, keep
   its content while it closes, or call `onExitFinish`. Examples and docs must show the mounted

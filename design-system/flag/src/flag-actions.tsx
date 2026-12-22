@@ -135,6 +135,15 @@ const appearanceBoldButtonStyles = css({
 	},
 });
 
+// Bold flags sit on bold backgrounds, where the default focus ring is too low contrast.
+// Warning flags are left out: neither new focus ring token meets 3:1 on warning.bold in both themes.
+const appearanceBoldFocusRingStyles = css({
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Doubled class beats the custom theme button's focus ring styles.
+	'&&:focus-visible': {
+		outlineColor: token('color.border.focused.inverse'),
+	},
+});
+
 const appearanceNormalActionsContainerStyles = css({
 	transform: 'translateX(-2px)',
 });
@@ -146,6 +155,8 @@ const FlagActions: FC<FlagActionsProps> = (props) => {
 	}
 
 	const isBold = appearance !== DEFAULT_APPEARANCE;
+	const hasInverseFocusRing =
+		isBold && appearance !== 'warning' && fg('platform-dst-focus-ring-inverse-on-bold');
 
 	return (
 		<span
@@ -188,6 +199,7 @@ const FlagActions: FC<FlagActionsProps> = (props) => {
 								actionColorStyles[appearance],
 								buttonStyles,
 								isBold ? appearanceBoldButtonStyles : appearanceNormalButtonStyles,
+								hasInverseFocusRing && appearanceBoldFocusRingStyles,
 							]}
 						>
 							{action.content}
@@ -206,6 +218,7 @@ const FlagActions: FC<FlagActionsProps> = (props) => {
 								actionColorStyles[appearance],
 								buttonStylesOld,
 								!isBold && appearanceNormalButtonStyles,
+								hasInverseFocusRing && appearanceBoldFocusRingStyles,
 							]}
 						>
 							{action.content}

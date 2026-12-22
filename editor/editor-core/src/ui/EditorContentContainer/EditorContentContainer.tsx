@@ -8556,9 +8556,7 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 					: fg('platform-component-visual-refresh')
 						? editorContentStyles.statusStylesMixin_fg_platform_component_visual_refresh_with_search_match
 						: editorContentStyles.statusStylesMixin_without_fg_platform_component_visual_refresh_with_search_match,
-				isStatusStylesTeam26 &&
-					isExperimentEnabled('platform_status_lozenge_fractional_zoom_fix') &&
-					editorContentStyles.statusStylesTeam26TextTrim,
+				isStatusStylesTeam26 && editorContentStyles.statusStylesTeam26TextTrim,
 				isStatusStylesTeam26 && editorContentStyles.statusStylesNamedAccent,
 				editorContentStyles.statusStylesHexAccent,
 				editorContentStyles.deletedStatusStrikeStyles,

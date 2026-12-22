@@ -12,7 +12,8 @@ import {
 } from '@atlaskit/editor-prosemirror/utils';
 
 import { GapCursorSelection, Side } from '../selection';
-import { isEmptyParagraph, isListItemNode } from '../utils';
+import { isEmptyParagraph } from '../utils/isEmptyParagraph';
+import { isListItemNode } from '../utils/isListItemNode';
 
 /** Builds an insertion transaction using the editor state and position supplied by the host. */
 export type InsertContentCallback = (

@@ -79,9 +79,7 @@ export const monospace: TokenParser = ({ input, position, schema, context }) => 
 	);
 
 	return commonFormatter(input, position, schema, {
-		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		opening: openingSymbol,
-		// @ts-expect-error TS2322 (FUN-1770 migration; preserve existing behavior)
 		closing: closingSymbol,
 		context,
 		rawContentProcessor,

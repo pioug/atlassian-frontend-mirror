@@ -684,7 +684,13 @@ export function buildDeletedDecorationMarkerVariableSimple(colors: DiffColorSche
 /** Marker and direct-content variables for deleted list items. */
 export function buildDeletedListItemMarkerVariable(colors: DiffColorScheme): string {
 	return convertToInlineCss({
-		'--diff-decoration-content-opacity': '0.8',
+		// Dimming the list item's content drops the deleted text inside it below the WCAG AA 4.5:1
+		// contrast ratio on a tinted background, such as a table cell. See `deletedGlyphOpacity`.
+		'--diff-decoration-content-opacity': isExperimentEnabled(
+			'platform_editor_show_diff_deleted_contrast',
+		)
+			? '1'
+			: '0.8',
 		'--diff-decoration-marker-color': borderAccent(colors.deleteColor),
 	});
 }
@@ -744,7 +750,7 @@ function deletedGlyphOpacity(colors: DiffColorScheme, state: 'default' | 'new' |
 	// Dimming the glyph drops deleted text, and anything rendered inside deleted content (mentions,
 	// dates, lozenges, placeholders), below the WCAG AA 4.5:1 contrast ratio. The accent text token
 	// and strikethrough already distinguish deleted content, so keep it opaque.
-	if (isExperimentEnabled('a11y_remediation_pipeline_2')) {
+	if (isExperimentEnabled('platform_editor_show_diff_deleted_contrast')) {
 		return 1;
 	}
 

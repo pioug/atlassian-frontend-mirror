@@ -18,7 +18,6 @@ import VideoSkipForwardTenIcon from '@atlaskit/icon/core/video-skip-forward-ten'
 import SoundIcon from '@atlaskit/icon/core/volume-high';
 import type { NumericalCardDimensions } from '@atlaskit/media-common/main-types';
 import type { MediaFeatureFlags } from '@atlaskit/media-common/types';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Flex } from '@atlaskit/primitives/compiled/flex';
 import Spinner from '@atlaskit/spinner/spinner';
@@ -106,7 +105,6 @@ export type Action = () => void;
 
 const MEDIUM_VIDEO_MAX_WIDTH = 400;
 const SMALL_VIDEO_MAX_WIDTH = 160;
-const MINIMUM_DURATION_BEFORE_SAVING_TIME = 60;
 const VIEWED_TRACKING_SECS = 2;
 
 /* Styles */
@@ -344,16 +342,10 @@ export class CustomMediaPlayerBase extends Component<
 		return this.timeSaver.defaultTime;
 	};
 
-	private onCurrentTimeChange = (currentTime: number, duration: number) => {
+	private onCurrentTimeChange = (currentTime: number) => {
 		// We rely on the saved time when switching to the new source URL
 		// so we need to save it irrespective of elapsed time or video length
-		if (fg('platform_media_resume_video_on_token_expiry')) {
-			this.timeSaver.defaultTime = currentTime;
-		} else if (duration - currentTime > MINIMUM_DURATION_BEFORE_SAVING_TIME) {
-			this.timeSaver.defaultTime = currentTime;
-		} else {
-			this.timeSaver.defaultTime = 0;
-		}
+		this.timeSaver.defaultTime = currentTime;
 	};
 
 	private renderCurrentTime = ({ currentTime, duration }: VideoState) => (
@@ -853,17 +845,13 @@ export class CustomMediaPlayerBase extends Component<
 							const skipBackward = (skipAmount = defaultSkipAmount) => {
 								const newTime = videoState.currentTime - skipAmount;
 								actions.navigate(Math.max(newTime, 0));
-								if (fg('platform_media_resume_video_on_token_expiry')) {
-									this.props?.onTimeChanged?.();
-								}
+								this.props?.onTimeChanged?.();
 							};
 
 							const skipForward = (skipAmount = defaultSkipAmount) => {
 								const newTime = videoState.currentTime + skipAmount;
 								actions.navigate(Math.min(newTime, videoState.duration));
-								if (fg('platform_media_resume_video_on_token_expiry')) {
-									this.props?.onTimeChanged?.();
-								}
+								this.props?.onTimeChanged?.();
 							};
 
 							const shortcuts = this.renderShortcuts({

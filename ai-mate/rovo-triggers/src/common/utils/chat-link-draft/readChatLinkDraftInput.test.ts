@@ -154,4 +154,22 @@ describe('readChatLinkDraftInput', () => {
 	it('rejects a URL that is not a string', () => {
 		expect(readChatLinkDraftInput({ url: { href: '/wiki' }, prompt: 'hello' })).toBeUndefined();
 	});
+
+	it('reads a URL that only opens the skill browser as an empty draft', () => {
+		expect(
+			readChatLinkDraftInput({
+				url: '/wiki/home?rovoChatPathway=chat&rovoChatSkill=:browse&rovoChatSurface=sidebar',
+			}),
+		).toEqual({ prompt: '', skill: ':browse', surface: 'sidebar' });
+	});
+
+	it('rejects a URL that names a skill and has no prompt', () => {
+		expect(
+			readChatLinkDraftInput({ url: '/wiki/home?rovoChatPathway=chat&rovoChatSkill=get-insights' }),
+		).toBeUndefined();
+	});
+
+	it('still requires a prompt from typed fields that ask for the skill browser', () => {
+		expect(readChatLinkDraftInput({ prompt: '', skill: ':browse' })).toBeUndefined();
+	});
 });

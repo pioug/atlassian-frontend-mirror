@@ -21,7 +21,7 @@ import { QuickInsertPreviewContent } from './QuickInsertPreviewContent';
 const PREVIEW_WIDTH = 264;
 // Reserve both padding edges and one heading line before falling back to the viewport.
 const PREVIEW_MINIMUM_HEIGHT = 12 + 20 + 12;
-const getPreviewSize = (surface: HTMLElement) => {
+const getPreviewSize = ({ surface }: { surface: HTMLElement }) => {
 	// A constrained panel can wrap onto more lines than fit its previous measured height.
 	const height = (surface.firstElementChild ?? surface).scrollHeight;
 	return {
@@ -136,11 +136,10 @@ export const QuickInsertHoverPreview = ({
 			<EditorPopup
 				anchor={referenceElement}
 				getSize={getPreviewSize}
-				isOpen
 				placement="inline-end"
 				pointerEvents="none"
 			>
-				{(size) => renderPanel(undefined, size)}
+				{({ size }) => renderPanel(undefined, size)}
 			</EditorPopup>
 		);
 	}

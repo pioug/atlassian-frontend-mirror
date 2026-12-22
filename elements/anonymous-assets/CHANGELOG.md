@@ -1,5 +1,12 @@
 # @atlassian/anonymous-assets
 
+## 2.20.2
+
+### Patch Changes
+
+- [`b6d9d06e5a71d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b6d9d06e5a71d) -
+  Resolve imported image URLs when consumed so server prewarm does not capture the asset base.
+
 ## 2.20.1
 
 ### Patch Changes

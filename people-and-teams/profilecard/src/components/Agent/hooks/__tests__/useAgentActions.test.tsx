@@ -4,12 +4,16 @@ import { useRovoPostMessageToPubsub } from '@atlaskit/rovo-triggers/post-message
 import { navigateToTeamsApp } from '@atlaskit/teams-app-config/utils/teams-app-navigation/navigate-to-teams-app';
 
 import { encodeParamsToUrl } from '../../../../util/url';
+import { fetchActivationId } from '../fetchActivationId';
+import { fetchDuplicateAgentMutation } from '../fetchDuplicateAgentMutation';
 import { useAgentUrlActions } from '../useAgentUrlActions';
 
 const mockFireEvent = jest.fn();
 jest.mock('@atlaskit/rovo-triggers/post-message-to-pubsub');
 jest.mock('@atlaskit/teams-app-config/utils/teams-app-navigation/navigate-to-teams-app');
 jest.mock('../../../../util/url');
+jest.mock('../fetchActivationId');
+jest.mock('../fetchDuplicateAgentMutation');
 
 jest.mock('@atlaskit/teams-app-internal-analytics/use-analytics-events', () => ({
 	...jest.requireActual('@atlaskit/teams-app-internal-analytics/use-analytics-events'),
@@ -156,22 +160,59 @@ describe('useAgentUrlActions', () => {
 	});
 
 	describe('onDuplicateAgent', () => {
-		it('should open the correct URL and fire analytics event', () => {
+		const location = window.location;
+		const assign = jest.fn();
+
+		beforeEach(() => {
+			Object.defineProperty(window, 'location', { value: { ...location, assign }, writable: true });
+		});
+
+		afterEach(() => {
+			Object.defineProperty(window, 'location', { value: location, writable: true });
+		});
+
+		it('opens the returned draft and records the duplicate click', async () => {
+			jest.mocked(fetchActivationId).mockResolvedValueOnce('activation-id');
+			jest.mocked(fetchDuplicateAgentMutation).mockResolvedValueOnce({
+				success: true,
+				newAgentAri: 'ari:new/agent',
+			});
 			const { result } = renderHook(() => useAgentUrlActions({ cloudId, source }));
-			const { onDuplicateAgent } = result.current;
 
-			const agentId = 'test-agent-id';
-			onDuplicateAgent(agentId);
+			await expect(result.current.onDuplicateAgent('test-agent-id')).resolves.toBe(true);
 
-			expect(windowOpenSpy).toHaveBeenCalledWith(
-				'https://atlassian-studio.stg-east.frontend.public.atl-paas.net/s/cloudId/agents/enrich/rovo/agents/test-agent-id?redirect=%2Fcreate',
-				'_blank',
-				'noopener, noreferrer',
+			expect(fetchDuplicateAgentMutation).toHaveBeenCalledWith(
+				'ari:cloud:rovo::agent/activation/activation-id/test-agent-id',
+			);
+			expect(assign).toHaveBeenCalledWith(
+				expect.stringContaining('/s/cloudId/agents/ari%3Anew%2Fagent/v/draft/details'),
 			);
 			expect(mockFireEvent).toHaveBeenCalledWith(
 				`ui.${duplicateAgentAnalyticsEvent.actionSubject}.${duplicateAgentAnalyticsEvent.action}.${duplicateAgentAnalyticsEvent.actionSubjectId}`,
 				duplicateAgentAnalyticsEvent.attributes,
 			);
+		});
+
+		it('stays on the page when there is no activation ID', async () => {
+			jest.mocked(fetchActivationId).mockResolvedValueOnce(null);
+			const { result } = renderHook(() => useAgentUrlActions({ cloudId, source }));
+
+			await expect(result.current.onDuplicateAgent('test-agent-id')).resolves.toBe(false);
+
+			expect(fetchDuplicateAgentMutation).not.toHaveBeenCalled();
+			expect(windowOpenSpy).not.toHaveBeenCalled();
+			expect(assign).not.toHaveBeenCalled();
+		});
+
+		it('stays on the page when the duplicate fails', async () => {
+			jest.mocked(fetchActivationId).mockResolvedValueOnce('activation-id');
+			jest.mocked(fetchDuplicateAgentMutation).mockResolvedValueOnce({ success: false });
+			const { result } = renderHook(() => useAgentUrlActions({ cloudId, source }));
+
+			await expect(result.current.onDuplicateAgent('test-agent-id')).resolves.toBe(false);
+
+			expect(windowOpenSpy).not.toHaveBeenCalled();
+			expect(assign).not.toHaveBeenCalled();
 		});
 	});
 

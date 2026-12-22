@@ -17,7 +17,6 @@ import { useIntl } from 'react-intl';
 import { Box } from '@atlaskit/primitives/box';
 // eslint-disable-next-line @atlaskit/design-system/no-emotion-primitives -- to be migrated to @atlaskit/primitives/compiled – go/akcss
 import { xcss } from '@atlaskit/primitives/xcss/xcss';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import { expValEqualsNoExposure } from '@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
@@ -446,9 +445,7 @@ const ResizerNext: ForwardRefRenderFunction<forwardRefType, PropsWithChildren<Re
 			<span className={resizerZoneClassName} ref={(ref) => childrenDOMRef && childrenDOMRef(ref)}>
 				{children}
 			</span>
-			{labelComponent && editorExperiment('single_column_layouts', true) && (
-				<Box xcss={resizerLabelStyles}>{labelComponent}</Box>
-			)}
+			{labelComponent && <Box xcss={resizerLabelStyles}>{labelComponent}</Box>}
 		</Resizable>
 	);
 };

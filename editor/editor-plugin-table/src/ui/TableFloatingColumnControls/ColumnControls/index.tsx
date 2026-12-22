@@ -316,6 +316,9 @@ export const ColumnControls = ({
 				<DragHandle
 					api={api}
 					isDragMenuTarget={!isHover}
+					isRegisteredMenuOpen={
+						activeTableMenu?.type === 'column' && activeTableMenu.index === indexes[0]
+					}
 					direction="column"
 					tableLocalId={localId || ''}
 					indexes={indexes}

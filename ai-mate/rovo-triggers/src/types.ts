@@ -474,10 +474,18 @@ export type ChatLinkDraftSurface = Extract<RovoChatOpenMode, 'sidebar' | 'mini-m
 /**
  * What an in-product message hands to Chat to open a link's draft without a page reload: either
  * the configured button URL, or the link's fields by their exact names. Chat reads a URL with the
- * same rules as a direct link and ignores anything else sent alongside it.
+ * same rules as a direct link. Of the other fields sent alongside it, Chat reads only `isChatLink`.
  */
 export type ChatLinkDraftInput =
-	| { url: string }
+	| {
+			url: string;
+			/**
+			 * The caller already knows the URL opens Rovo Chat, as an Ask Rovo button's does, so it is read
+			 * as a Chat link without `rovoChatPathway=chat`. Without it the URL needs that pathway, since
+			 * other pathways carry a prompt too.
+			 */
+			isChatLink?: true;
+	  }
 	| {
 			prompt: string;
 			/** Skill selector from rovoChatSkill. The helper requires a nonblank prompt. */

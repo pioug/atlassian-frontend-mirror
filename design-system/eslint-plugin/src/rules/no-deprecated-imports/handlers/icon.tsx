@@ -8,9 +8,11 @@ import {
 	literal,
 } from 'eslint-codemod-utils';
 
+import { getSourceCode } from '@atlaskit/eslint-utils/context-compat';
 import coreIconLabMetadata from '@atlaskit/icon-lab/metadata';
 import coreIconMetadata from '@atlaskit/icon/metadata-core';
 
+import { forEachChildNode, type VisitorKeys } from '../../utils/for-each-child-node';
 import type { DeprecatedImportConfigEntry } from '../../utils/types';
 import { pathWithCustomMessageId } from '../constants';
 
@@ -36,8 +38,6 @@ type DeprecationIconHandler = (context: Rule.RuleContext) => {
 		importSource: string;
 		config: DeprecatedImportConfigEntry;
 	}) => void;
-	checkJSXElement: (node: JSXElement) => void;
-	checkIdentifier: (node: Rule.Node) => void;
 	throwErrors: () => void;
 };
 
@@ -49,7 +49,7 @@ type DeprecationIconHandler = (context: Rule.RuleContext) => {
  */
 export const getDeprecationIconHandler: DeprecationIconHandler = (context: Rule.RuleContext) => {
 	const jsxElements: Map<string, JSXElement[]> = new Map();
-	const identifiers: Map<string, (Identifier & Rule.NodeParentExtension)[]> = new Map();
+	const identifierContainers: Map<string, Rule.Node[]> = new Map();
 	const importErrors: ImportIconDeprecationErrorListAuto = {};
 	const exportErrors: ExportIconDeprecationErrorListAuto = {};
 
@@ -127,9 +127,72 @@ export const getDeprecationIconHandler: DeprecationIconHandler = (context: Rule.
 		}
 	};
 
+	const collectIconUsages = () => {
+		const sourceCode = getSourceCode(context);
+		const visitorKeys = sourceCode.visitorKeys as VisitorKeys | undefined;
+
+		const visit = (node: Rule.Node | null | undefined, parent: Rule.Node | null) => {
+			if (!node || typeof node !== 'object') {
+				return;
+			}
+
+			const { type } = node;
+			if (type === 'JSXElement') {
+				const jsxNode = node as unknown as JSXElement;
+				if (
+					'openingElement' in jsxNode &&
+					isNodeOfType(jsxNode.openingElement.name, 'JSXIdentifier')
+				) {
+					const iconName = jsxNode.openingElement.name.name;
+					const importSource = iconNameToImportSource.get(iconName);
+					if (importSource) {
+						const existing = jsxElements.get(importSource);
+						if (existing) {
+							existing.push(jsxNode);
+						} else {
+							jsxElements.set(importSource, [jsxNode]);
+						}
+					}
+				}
+			} else if (type === 'Identifier') {
+				if (parent?.type === 'JSXExpressionContainer') {
+					const iconName = (node as unknown as Identifier).name;
+					const importSource = iconNameToImportSource.get(iconName);
+					if (importSource) {
+						const existing = identifierContainers.get(importSource);
+						if (existing) {
+							existing.push(parent);
+						} else {
+							identifierContainers.set(importSource, [parent]);
+						}
+					}
+				}
+				return;
+			} else if (type === 'Literal') {
+				return;
+			}
+
+			forEachChildNode(node, visitorKeys, (child) => {
+				visit(child, node);
+			});
+		};
+
+		visit(sourceCode.ast as unknown as Rule.Node, null);
+	};
+
 	const throwErrors = () => {
 		const shouldTurnOffAutoFixer = getConfigFlag('turnOffAutoFixer', false);
-		for (const [importSource, error] of Object.entries(importErrors)) {
+		const importEntries = Object.entries(importErrors);
+		let hasCollectedUsages = false;
+
+		const ensureUsagesCollected = () => {
+			if (!hasCollectedUsages && iconNameToImportSource.size > 0) {
+				hasCollectedUsages = true;
+				collectIconUsages();
+			}
+		};
+
+		for (const [importSource, error] of importEntries) {
 			if (importSource.includes('/migration/')) {
 				const [_location, _, _migration, name] = importSource.split('/').slice(1);
 				// @ts-expect-error - FUN-1770 TS18048: noUncheckedIndexedAccess diagnostics at this line
@@ -140,6 +203,7 @@ export const getDeprecationIconHandler: DeprecationIconHandler = (context: Rule.
 				if (replacement && error.data?.unfixable === 'false') {
 					const newIconName = getIconComponentName(replacement.name);
 					if (!shouldTurnOffAutoFixer) {
+						ensureUsagesCollected();
 						addAutoFix(
 							error,
 							importSource,
@@ -163,6 +227,7 @@ export const getDeprecationIconHandler: DeprecationIconHandler = (context: Rule.
 				if (replacement) {
 					const newIconName = getIconComponentName(replacement.name);
 					if (!shouldTurnOffAutoFixer) {
+						ensureUsagesCollected();
 						addAutoFix(
 							error,
 							importSource,
@@ -189,7 +254,7 @@ export const getDeprecationIconHandler: DeprecationIconHandler = (context: Rule.
 		error.fix = (fixer) => {
 			const fixes: Rule.Fix[] = [];
 
-			//Find and update all usages of this icon in JSX with the replacement icon
+			// Find and update all usages of this icon in JSX with the replacement icon
 			const jsxUsageNodes = jsxElements.get(importSource);
 			if (jsxUsageNodes) {
 				for (const usageNode of jsxUsageNodes) {
@@ -197,11 +262,11 @@ export const getDeprecationIconHandler: DeprecationIconHandler = (context: Rule.
 				}
 			}
 
-			//Find and update all usages of this icon in identifiers with the replacement icon
-			const usageNodes = identifiers.get(importSource);
-			if (usageNodes) {
-				for (const usageNode of usageNodes) {
-					fixes.push(fixer.replaceText(usageNode.parent, `{${newIconName}}`));
+			// Find and update all usages of this icon in identifiers with the replacement icon
+			const usageContainers = identifierContainers.get(importSource);
+			if (usageContainers) {
+				for (const containerNode of usageContainers) {
+					fixes.push(fixer.replaceText(containerNode, `{${newIconName}}`));
 				}
 			}
 
@@ -216,45 +281,9 @@ export const getDeprecationIconHandler: DeprecationIconHandler = (context: Rule.
 		};
 	};
 
-	const checkJSXElement = (node: JSXElement) => {
-		if (!('openingElement' in node) || !isNodeOfType(node.openingElement.name, 'JSXIdentifier')) {
-			return;
-		}
-
-		const iconName = node.openingElement.name.name;
-		const importSource = iconNameToImportSource.get(iconName);
-
-		if (importSource) {
-			if (jsxElements.has(importSource)) {
-				jsxElements.get(importSource)?.push(node);
-			} else {
-				jsxElements.set(importSource, [node]);
-			}
-		}
-	};
-
-	const checkIdentifier = (node: Rule.Node) => {
-		if (node.type !== 'Identifier' || node.parent.type !== 'JSXExpressionContainer') {
-			return;
-		}
-
-		const iconName = node.name;
-		const importSource = iconNameToImportSource.get(iconName);
-
-		if (importSource) {
-			if (identifiers.has(importSource)) {
-				identifiers.get(importSource)?.push(node);
-			} else {
-				identifiers.set(importSource, [node]);
-			}
-		}
-	};
-
 	return {
 		createImportError,
 		createExportError,
-		checkJSXElement,
-		checkIdentifier,
 		throwErrors,
 	};
 };

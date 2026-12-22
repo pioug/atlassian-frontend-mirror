@@ -1,12 +1,15 @@
 import type { Property } from 'estree';
 import { isNesting, isPseudo } from 'postcss-selector-parser';
 
+import { getSourceCode } from '@atlaskit/eslint-utils/context-compat';
 import { importSources } from '@atlaskit/eslint-utils/schema';
 
 import { createLintRuleWithTypedConfig } from '../utils/create-rule-with-typed-config';
 import { isSimpleSelector } from '../utils/is-simple-selector';
+import { mayContainStyleImportText } from '../utils/may-contain-style-import-text';
 import { parseSelector } from '../utils/parse-selector';
 import { getStyleCalls } from '../utils/style-calls';
+import { getStyleImports } from '../utils/style-imports';
 import { walkStyleCallProperties } from '../utils/walk-style-call-properties';
 
 type TypeScriptExpression = { type: string; expression?: TypeScriptExpression };
@@ -81,47 +84,55 @@ const rule: import('eslint').Rule.RuleModule = createLintRuleWithTypedConfig({
 			},
 		},
 	},
-	create(context, { importSources }) {
-		return {
-			Program() {
-				for (const styleCall of getStyleCalls(context)) {
-					if (!importSources.includes(styleCall.importSource)) {
-						continue;
-					}
-					walkStyleCallProperties(styleCall, ({ key, value }) => {
-						if (value.type !== 'ObjectExpression') {
-							return;
-						}
-
-						const selectorText = getCssSelector(key);
-						if (selectorText === null || selectorText.includes('@')) {
-							return;
-						}
-						if (
-							isSimpleSelector(selectorText, {
-								allowBareNesting: true,
-								allowLeadingPseudo: true,
-							})
-						) {
-							return;
-						}
-
-						try {
-							const selectorList = parseSelector(context, selectorText);
-
-							if (!selectorList.nodes.every(isAllowedSelector)) {
-								context.report({
-									messageId: 'no-nested-selectors',
-									node: key,
-								});
-							}
-						} catch {
-							// `no-unsafe-selectors` reports unparsable selectors.
-						}
-					});
+	file(context, { importSources }) {
+		return mayContainStyleImportText(getSourceCode(context).text) && { importSources };
+	},
+	visit: {
+		Program(_node, { importSources }, context) {
+			if (
+				!getStyleImports(getSourceCode(context)).some((entry) =>
+					importSources.includes(entry.importSource),
+				)
+			) {
+				return;
+			}
+			for (const styleCall of getStyleCalls(context)) {
+				if (!importSources.includes(styleCall.importSource)) {
+					continue;
 				}
-			},
-		};
+				walkStyleCallProperties(styleCall, ({ key, value }) => {
+					if (value.type !== 'ObjectExpression') {
+						return;
+					}
+
+					const selectorText = getCssSelector(key);
+					if (selectorText === null || selectorText.includes('@')) {
+						return;
+					}
+					if (
+						isSimpleSelector(selectorText, {
+							allowBareNesting: true,
+							allowLeadingPseudo: true,
+						})
+					) {
+						return;
+					}
+
+					try {
+						const selectorList = parseSelector(context, selectorText);
+
+						if (!selectorList.nodes.every(isAllowedSelector)) {
+							context.report({
+								messageId: 'no-nested-selectors',
+								node: key,
+							});
+						}
+					} catch {
+						// `no-unsafe-selectors` reports unparsable selectors.
+					}
+				});
+			}
+		},
 	},
 });
 

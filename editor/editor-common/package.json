@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-common",
-	"version": "143.2.0",
+	"version": "143.5.0",
 	"description": "A package that contains common classes and components for editor and renderer",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -82,6 +82,9 @@
 		"./editor-analytics": "./src/editor-analytics/index.ts",
 		"./editor-popup": "./src/editor-popup/EditorPopup.tsx",
 		"./editor-popup/is-enabled": "./src/editor-popup/is-editor-popup-enabled.ts",
+		"./editor-popup/is-enabled-no-exposure": "./src/editor-popup/is-editor-popup-enabled-no-exposure.ts",
+		"./editor-popup/mount": "./src/editor-popup/get-popup-mount.ts",
+		"./editor-popup/support": "./src/editor-popup/supports-editor-popup.ts",
 		"./element-browser": "./src/element-browser/index.ts",
 		"./emoji": "./src/emoji/index.ts",
 		"./error-boundary": "./src/ui/ErrorBoundary/index.tsx",

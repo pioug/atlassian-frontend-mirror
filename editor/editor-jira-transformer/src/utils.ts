@@ -13,6 +13,7 @@ import { Fragment } from '@atlaskit/editor-prosemirror/model';
 import type { Mark, Node as PMNode, Schema, NodeType } from '@atlaskit/editor-prosemirror/model';
 
 import { mapImageToEmoji } from './emojiHelper';
+import { getMarkType, getNodeType } from './schema-type';
 
 const WHITESPACE_ONLY_REGEX = /^\s*$/u;
 
@@ -21,11 +22,10 @@ const WHITESPACE_ONLY_REGEX = /^\s*$/u;
  * in a block node if necessary.
  */
 export function ensureBlocks(fragment: Fragment, schema: Schema, nodeType?: NodeType): Fragment {
+	const paragraph = getNodeType(schema, 'paragraph');
 	// If all the nodes are inline, we want to wrap in a single paragraph.
-	// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-	if (schema.nodes.paragraph.validContent(fragment)) {
-		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-		return Fragment.fromArray([schema.nodes.paragraph.createChecked({}, fragment)]);
+	if (paragraph.validContent(fragment)) {
+		return Fragment.fromArray([paragraph.createChecked({}, fragment)]);
 	}
 
 	// Either all the nodes are blocks, or a mix of inline and blocks.
@@ -42,16 +42,18 @@ export function ensureBlocks(fragment: Fragment, schema: Schema, nodeType?: Node
 		(fragment.firstChild.type === schema.nodes.bulletList ||
 			fragment.firstChild.type === schema.nodes.orderedList)
 	) {
-		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-		blockNodes.push(schema.nodes.paragraph.createAndFill() as PMNode);
+		const emptyParagraph = paragraph.createAndFill();
+		if (emptyParagraph === null) {
+			throw new TypeError('Cannot create an empty paragraph');
+		}
+		blockNodes.push(emptyParagraph);
 	}
 
 	fragment.forEach((child) => {
 		if (child.isBlock) {
 			blockNodes.push(child);
 		} else {
-			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-			blockNodes.push(schema.nodes.paragraph.createChecked({}, child));
+			blockNodes.push(paragraph.createChecked({}, child));
 		}
 	});
 
@@ -99,46 +101,37 @@ export function convert(
 				if (!isSchemaWithAdvancedTextFormattingMarks(schema)) {
 					return null;
 				}
-				// Ignored via go/ees005
-				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-				return addMarks(content, [schema.marks.strike!.create()]);
+				return addMarks(content, [getMarkType(schema, 'strike').create()]);
 			case 'B':
-				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-				return addMarks(content, [schema.marks.strong.create()]);
+				return addMarks(content, [getMarkType(schema, 'strong').create()]);
 			case 'EM':
-				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-				return addMarks(content, [schema.marks.em.create()]);
+				return addMarks(content, [getMarkType(schema, 'em').create()]);
 			case 'TT':
 				if (!isSchemaWithAdvancedTextFormattingMarks(schema)) {
 					return null;
 				}
-				// Ignored via go/ees005
-				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-				return addMarks(content, [schema.marks.code!.create()]);
+				return addMarks(content, [getMarkType(schema, 'code').create()]);
 			case 'SUB':
 			case 'SUP':
 				if (!isSchemaWithSubSupMark(schema)) {
 					return null;
 				}
 				const type = tag === 'SUB' ? 'sub' : 'sup';
-				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-				return addMarks(content, [schema.marks.subsup.create({ type })]);
+				return addMarks(content, [getMarkType(schema, 'subsup').create({ type })]);
 			case 'INS':
-				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-				return addMarks(content, [schema.marks.underline.create()]);
+				return addMarks(content, [getMarkType(schema, 'underline').create()]);
 			case 'FONT':
 				if (!isSchemaWithTextColor(schema)) {
 					return null;
 				}
 				const color = normalizeHexColor(node.getAttribute('color'), '#333333');
-				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-				return color ? addMarks(content, [schema.marks.textColor.create({ color })]) : content;
+				return color
+					? addMarks(content, [getMarkType(schema, 'textColor').create({ color })])
+					: content;
 			// Nodes
 			case 'A':
 				if (node.className === 'user-hover' && isSchemaWithMentions(schema)) {
-					// Ignored via go/ees005
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-					return schema.nodes.mention!.createChecked({
+					return getNodeType(schema, 'mention').createChecked({
 						id: node.getAttribute('rel'),
 						text: node.textContent,
 					});
@@ -153,8 +146,9 @@ export function convert(
 				}
 				const href = node.getAttribute('href');
 				const title = node.getAttribute('title');
-				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-				return href ? addMarks(content, [schema.marks.link.create({ href, title })]) : content;
+				return href
+					? addMarks(content, [getMarkType(schema, 'link').create({ href, title })])
+					: content;
 
 			case 'SPAN':
 				/**
@@ -175,9 +169,7 @@ export function convert(
 					const link = node.getElementsByTagName('a')[0];
 					if (jiraKey && link) {
 						return addMarks(Fragment.from(schema.text(jiraKey)), [
-							// Ignored via go/ees005
-							// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-							schema.marks.link!.create({
+							getMarkType(schema, 'link').create({
 								href: link.getAttribute('href'),
 								title: link.getAttribute('title'),
 							}),
@@ -202,8 +194,7 @@ export function convert(
 						const width = parseInt(dataNode.getAttribute('data-width') || '', 10);
 						const height = parseInt(dataNode.getAttribute('data-height') || '', 10);
 
-						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-						return schema.nodes.media.createChecked({
+						return getNodeType(schema, 'media').createChecked({
 							id,
 							type,
 							collection,
@@ -219,8 +210,8 @@ export function convert(
 			case 'IMG':
 				if (node.parentElement && node.parentElement.className.match('jira-issue-macro-key')) {
 					return null;
-				} else if (node.className === 'emoticon') {
-					const emojiResult = mapImageToEmoji(node as HTMLImageElement);
+				} else if (node instanceof HTMLImageElement && node.className === 'emoticon') {
+					const emojiResult = mapImageToEmoji(node);
 					if (emojiResult) {
 						return schema.text(emojiResult);
 					}
@@ -234,28 +225,23 @@ export function convert(
 			case 'H6':
 				const level = Number(tag.charAt(1));
 				const supportedMarks = [schema.marks.link].filter((mark) => !!mark);
-				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-				return schema.nodes.heading.createChecked(
+				const heading = getNodeType(schema, 'heading');
+				return heading.createChecked(
 					// @see ED-4708
 					{ level: level === 6 ? 5 : level },
-					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-					schema.nodes.heading.validContent(content)
+					heading.validContent(content)
 						? content
 						: // Ignored via go/ees005
 							// eslint-disable-next-line @typescript-eslint/no-explicit-any
 							ensureInline(schema, content, supportedMarks as any),
 				);
 			case 'BR':
-				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-				return schema.nodes.hardBreak.createChecked();
+				return getNodeType(schema, 'hardBreak').createChecked();
 			case 'HR':
-				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-				return schema.nodes.rule.createChecked();
+				return getNodeType(schema, 'rule').createChecked();
 			case 'P':
 				if (node.firstElementChild && isMedia(node.firstElementChild)) {
 					// Filter out whitespace text nodes
-
-					const { mediaSingle, mediaGroup, paragraph } = schema.nodes;
 
 					const mediaArray: Array<PMNode> = [];
 					const contentArray: Array<PMNode> = [];
@@ -272,14 +258,14 @@ export function convert(
 					});
 
 					if (hasNonMediaChildren && contentArray.length) {
-						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-						fragmentArray.push(paragraph.createChecked({}, contentArray));
+						fragmentArray.push(getNodeType(schema, 'paragraph').createChecked({}, contentArray));
 					}
 
 					if (isSchemaWithMedia(schema) && mediaArray.length) {
-						const mediaNodeType = isMediaSingle(node.firstElementChild) ? mediaSingle : mediaGroup;
-						// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-						fragmentArray.push(mediaNodeType.createChecked({}, mediaArray));
+						const mediaNodeName = isMediaSingle(node.firstElementChild)
+							? 'mediaSingle'
+							: 'mediaGroup';
+						fragmentArray.push(getNodeType(schema, mediaNodeName).createChecked({}, mediaArray));
 					}
 
 					if (fragmentArray.length) {
@@ -289,30 +275,22 @@ export function convert(
 					return null;
 				}
 
-				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-				return schema.nodes.paragraph.createChecked({}, content);
+				return getNodeType(schema, 'paragraph').createChecked({}, content);
 		}
 
 		// lists
 		if (isSchemaWithLists(schema)) {
 			switch (tag) {
 				case 'UL':
-					// Ignored via go/ees005
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-					return schema.nodes.bulletList!.createChecked({}, content);
+					return getNodeType(schema, 'bulletList').createChecked({}, content);
 				case 'OL':
-					// Ignored via go/ees005
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-					return schema.nodes.orderedList!.createChecked({}, content);
+					return getNodeType(schema, 'orderedList').createChecked({}, content);
 				case 'LI':
-					// Ignored via go/ees005
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-					const compatibleContent = schema.nodes.listItem!.validContent(content)
+					const listItem = getNodeType(schema, 'listItem');
+					const compatibleContent = listItem.validContent(content)
 						? content
-						: ensureBlocks(content, schema, schema.nodes.listItem);
-					// Ignored via go/ees005
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-					return schema.nodes.listItem!.createChecked({}, compatibleContent);
+						: ensureBlocks(content, schema, listItem);
+					return listItem.createChecked({}, compatibleContent);
 			}
 		}
 
@@ -336,9 +314,7 @@ export function convert(
 							node.className === 'preformatted panel' ? 'plain' : pre.className.split('-')[1];
 
 						const textContent = (pre.textContent || '').replace(/\r\n/gu, '\n');
-						// Ignored via go/ees005
-						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-						return schema.nodes.codeBlock!.createChecked(
+						return getNodeType(schema, 'codeBlock').createChecked(
 							{ language },
 							textContent ? schema.text(textContent) : undefined,
 						);
@@ -351,41 +327,29 @@ export function convert(
 
 		if (isSchemaWithBlockQuotes(schema) && tag === 'BLOCKQUOTE') {
 			const blockquoteContent =
-				// Ignored via go/ees005
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
-				content && (content as any).content.length
-					? content
-					: // @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-						schema.nodes.paragraph.createChecked();
-			// Ignored via go/ees005
-			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-			return schema.nodes.blockquote!.createChecked({}, blockquoteContent);
+				content.childCount > 0 ? content : getNodeType(schema, 'paragraph').createChecked();
+			return getNodeType(schema, 'blockquote').createChecked({}, blockquoteContent);
 		}
 
 		// table
 		if (isSchemaWithTables(schema)) {
 			switch (tag) {
 				case 'TABLE':
-					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-					return schema.nodes.table.createChecked({}, content);
+					return getNodeType(schema, 'table').createChecked({}, content);
 				case 'TR':
-					// Ignored via go/ees005
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-					return schema.nodes.tableRow!.createChecked({}, content);
+					return getNodeType(schema, 'tableRow').createChecked({}, content);
 				case 'TD':
-					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-					const tdContent = schema.nodes.tableCell.validContent(content)
+					const tableCell = getNodeType(schema, 'tableCell');
+					const tdContent = tableCell.validContent(content)
 						? content
 						: ensureBlocks(content, schema);
-					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-					return schema.nodes.tableCell.createChecked({}, tdContent);
+					return tableCell.createChecked({}, tdContent);
 				case 'TH':
-					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-					const thContent = schema.nodes.tableHeader.validContent(content)
+					const tableHeader = getNodeType(schema, 'tableHeader');
+					const thContent = tableHeader.validContent(content)
 						? content
 						: ensureBlocks(content, schema);
-					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-					return schema.nodes.tableHeader.createChecked({}, thContent);
+					return tableHeader.createChecked({}, thContent);
 			}
 		}
 	}
@@ -397,24 +361,19 @@ export function convert(
  */
 export function bfsOrder(root: Node): Node[] {
 	const inqueue = [root];
-	const outqueue = [] as Node[];
+	const outqueue: Node[] = [];
 
 	let elem;
 	// Ignored via go/ees005
 	while ((elem = inqueue.shift())) {
 		outqueue.push(elem);
-		let childIndex;
-		for (childIndex = 0; childIndex < elem.childNodes.length; childIndex++) {
-			const child = elem.childNodes[childIndex];
-			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+		for (const child of Array.from(elem.childNodes)) {
 			switch (child.nodeType) {
 				case Node.ELEMENT_NODE:
 				case Node.TEXT_NODE:
-					// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 					inqueue.push(child);
 					break;
 				default:
-					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 					// eslint-disable-next-line no-console
 					console.error(`Not pushing: ${child.nodeType} ${child.nodeName}`);
 			}
@@ -459,16 +418,12 @@ function isMedia(node: Node): boolean {
 }
 
 function isMediaSingle(node: Node): boolean {
-	if (isMedia(node)) {
-		// Ignored via go/ees005
-		// eslint-disable-next-line @atlaskit/editor/no-as-casting
-		const dataNode = (node as HTMLElement).querySelector('[data-media-services-id]');
+	if (node instanceof HTMLElement && isMedia(node)) {
+		const dataNode = node.querySelector('[data-media-services-id]');
 		if (dataNode instanceof HTMLElement) {
 			const width = parseInt(dataNode.getAttribute('data-width') || '', 10);
 			const height = parseInt(dataNode.getAttribute('data-height') || '', 10);
-			// Ignored via go/ees005
-			// eslint-disable-next-line @atlaskit/editor/no-as-casting
-			if ((node.parentNode as HTMLElement).classList.contains('mediaSingle') && width && height) {
+			if (node.parentElement?.classList.contains('mediaSingle') && width && height) {
 				return true;
 			}
 		}

@@ -1,5 +1,17 @@
 # @atlaskit/editor-plugin-type-ahead
 
+## 40.0.5
+
+### Patch Changes
+
+- [`b73f7bd4d5a12`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b73f7bd4d5a12) -
+  Under `platform_editor_table_inp`, let the Insert elements dialog take focus directly when View
+  more is selected from the slash menu.
+- [`c924f904509f1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c924f904509f1) -
+  Reduce the gap between mention results from 8 px to 2 px for the mention picker spacing experiment
+  when email search is enabled.
+- Updated dependencies
+
 ## 40.0.4
 
 ### Patch Changes

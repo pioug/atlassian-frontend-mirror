@@ -1,8 +1,6 @@
 import type { IntlShape } from 'react-intl';
 
 import { isAdvancedLayoutsEnabled } from '@atlaskit/editor-common/advanced-layouts/is-advanced-layouts-enabled';
-import { isSingleColumnLayoutAllowed } from '@atlaskit/editor-common/advanced-layouts/is-single-column-layout-allowed';
-import { resolveAdvancedLayouts } from '@atlaskit/editor-common/advanced-layouts/resolve-advanced-layouts';
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import { expandedState } from '@atlaskit/editor-common/expand';
 import { messages as blockControlsMessages } from '@atlaskit/editor-common/messages/block-controls';
@@ -503,10 +501,7 @@ export const moveNode =
 				tr,
 				$handlePos,
 				$handlePos.pos + sourceNode.nodeSize,
-				isSingleColumnLayoutAllowed(
-					api.blockControls.sharedState.currentState()?.allowAdvancedLayouts ??
-						resolveAdvancedLayouts(),
-				),
+				api.blockControls.sharedState.currentState()?.allowSingleColumnLayout ?? false,
 			);
 			const mappedTo = tr.mapping.map(to);
 			tr.insert(mappedTo, fragment)

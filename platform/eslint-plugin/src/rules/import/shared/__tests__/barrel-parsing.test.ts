@@ -1,4 +1,4 @@
-import { parseBarrelExports } from '../barrel-parsing';
+import { mayContainReExportsFromOtherFiles, parseBarrelExports } from '../barrel-parsing';
 import type { DirectoryEntry, FileSystem } from '../types';
 
 function createMockFs(files: Record<string, string>) {
@@ -165,5 +165,60 @@ describe('barrel-parsing / parseBarrelExports caching', () => {
 		expect(exports2).not.toBe(exports1);
 		expect(exports2.get('bar')?.path).toBe('/repo/bar.ts');
 		expect(mock.counters.readFileSync).toBeGreaterThan(readsAfterFirst);
+	});
+
+	it('skips parsing leaf nested modules and invalidates non-barrel cache when mtime changes', () => {
+		const barrelFilePath = '/repo/index.ts';
+		const mock = createMockFs({
+			[barrelFilePath]: "export { foo } from './foo';\n",
+			'/repo/foo.ts': "import React from 'react';\nexport const foo = () => React;\n",
+			'/repo/deep.ts': 'export const foo = 2;\n',
+		});
+
+		const exports1 = parseBarrelExports({ barrelFilePath, fs: mock.fs });
+		expect(exports1.get('foo')?.path).toBe('/repo/foo.ts');
+		// Leaf module recorded in nonBarrelMtimeByPath without polluting barrelExportsByPath
+		expect(mock.fs.cache.nonBarrelMtimeByPath?.get('/repo/foo.ts')).toBe(100);
+		expect(mock.fs.cache.barrelExportsByPath?.has('/repo/foo.ts')).toBe(false);
+
+		// Turn '/repo/foo.ts' into a nested barrel and bump mtimes
+		mock.setContent('/repo/foo.ts', "export { foo } from './deep';\n");
+		mock.setMtimeMs('/repo/foo.ts', 200);
+		mock.setMtimeMs(barrelFilePath, 200);
+
+		const exports2 = parseBarrelExports({ barrelFilePath, fs: mock.fs });
+		expect(exports2.get('foo')?.path).toBe('/repo/deep.ts');
+	});
+});
+
+describe('barrel-parsing / mayContainReExportsFromOtherFiles', () => {
+	it('returns false for leaf files with only local declarations', () => {
+		expect(
+			mayContainReExportsFromOtherFiles(
+				"import React from 'react';\nexport const Foo = () => null;\nexport type Bar = string;\n",
+			),
+		).toBe(false);
+		expect(mayContainReExportsFromOtherFiles('export function helper() { return 1; }\n')).toBe(
+			false,
+		);
+	});
+
+	it('returns true for re-export forms, local forwarded exports, comments, and unicode escapes', () => {
+		expect(mayContainReExportsFromOtherFiles("export { Foo } from './foo';")).toBe(true);
+		expect(mayContainReExportsFromOtherFiles("export type { Foo } from './foo';")).toBe(true);
+		expect(mayContainReExportsFromOtherFiles(['export', '*', 'from', "'./foo';"].join(' '))).toBe(
+			true,
+		);
+		expect(mayContainReExportsFromOtherFiles("export{Foo}from'./foo';")).toBe(true);
+		expect(mayContainReExportsFromOtherFiles("import Foo from './foo';\nexport default Foo;")).toBe(
+			true,
+		);
+		expect(mayContainReExportsFromOtherFiles("import { Foo } from './foo';\nexport { Foo };")).toBe(
+			true,
+		);
+		expect(mayContainReExportsFromOtherFiles("export /* comment */ { Foo } from './foo';")).toBe(
+			true,
+		);
+		expect(mayContainReExportsFromOtherFiles("export { Foo } fr\\u006fm './foo';")).toBe(true);
 	});
 });

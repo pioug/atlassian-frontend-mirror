@@ -1,18 +1,15 @@
 import { useCallback } from 'react';
 
 import { getATLContextUrl } from '@atlaskit/atlassian-context/get-atl-context-url';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { useRovoPostMessageToPubsub } from '@atlaskit/rovo-triggers/post-message-to-pubsub';
 import { navigateToTeamsApp } from '@atlaskit/teams-app-config/utils/teams-app-navigation/navigate-to-teams-app';
 import { useAnalyticsEvents } from '@atlaskit/teams-app-internal-analytics/use-analytics-events';
 
 import { encodeParamsToUrl } from '../../../util/url';
-import { getAtlassianStudioAgentDuplicateUrl } from '../utils/getAtlassianStudioAgentDuplicateUrl';
 import { getAtlassianStudioAgentEditUrl } from '../utils/getAtlassianStudioAgentEditUrl';
 import { getStudioPath } from '../utils/getStudioPath';
 import { fetchActivationId } from './fetchActivationId';
 import { fetchDuplicateAgentMutation } from './fetchDuplicateAgentMutation';
-import { fetchHasVersionCapability } from './fetchHasVersionCapability';
 import { firstCharUpper } from './firstCharUpper';
 import { ROVO_PARAM_PREFIX } from './useAgentActions';
 
@@ -40,7 +37,7 @@ export const useAgentUrlActions = ({
 }): {
 	onEditAgent: (agentId: string) => void;
 	onCopyAgent: (agentId: string) => void;
-	onDuplicateAgent: (agentId: string) => Promise<void>;
+	onDuplicateAgent: (agentId: string) => Promise<boolean>;
 	onOpenChat: (agentId: string, agentName: string) => void;
 	onConversationStarter: ({ agentId, prompt }: { agentId: string; prompt: string }) => void;
 	onViewFullProfile: (agentId: string) => void;
@@ -76,53 +73,30 @@ export const useAgentUrlActions = ({
 	};
 
 	const onDuplicateAgent = useCallback(
-		async (agentId: string): Promise<void> => {
+		async (agentId: string): Promise<boolean> => {
 			fireEvent('ui.button.clicked.duplicateAgentButton', {
 				agentId,
 				source,
 			});
 
-			const legacyDuplicateUrl = getAtlassianStudioAgentDuplicateUrl(cloudId, agentId, email);
-
-			// When versioning FG is off, use legacy duplicate flow
-			if (!fg('rovo_agent_versioning_enabled')) {
-				window.open(legacyDuplicateUrl, '_blank', 'noopener, noreferrer');
-				return;
-			}
-
-			// Check if versioning migration has completed for this site
-			const hasVersionCapability = await fetchHasVersionCapability(cloudId);
-			if (!hasVersionCapability) {
-				// Opening in same tab because, we cannot open in new tab after async operation, because browsers prevent `.open` after certain duration
-				window.location.assign(legacyDuplicateUrl);
-				return;
-			}
-
-			// Resolve agent ARI (profilecard doesn't have agentAri, so fetch activationId)
 			const activationId = await fetchActivationId(cloudId);
 			if (!activationId) {
-				// Opening in same tab because, we cannot open in new tab after async operation, because browsers prevent `.open` after certain duration
-				window.location.assign(legacyDuplicateUrl);
-				return;
+				return false;
 			}
 			const agentAri = `ari:cloud:rovo::agent/activation/${activationId}/${agentId}`;
-
-			// Call BE mutation to duplicate the agent
 			const result = await fetchDuplicateAgentMutation(agentAri);
-			if (result.success && result.newAgentAri) {
-				// Opening in same tab because, we cannot open in new tab after async operation, because browsers prevent `.open` after certain duration
-				window.location.assign(
-					getStudioPath(
-						`/s/${cloudId}/agents/${encodeURIComponent(result.newAgentAri)}/v/draft/details`,
-					),
-				);
-			} else {
-				// Fallback to legacy on error
-				// Opening in same tab because, we cannot open in new tab after async operation, because browsers prevent `.open` after certain duration
-				window.location.assign(legacyDuplicateUrl);
+			if (!result.success || !result.newAgentAri) {
+				return false;
 			}
+
+			window.location.assign(
+				getStudioPath(
+					`/s/${cloudId}/agents/${encodeURIComponent(result.newAgentAri)}/v/draft/details`,
+				),
+			);
+			return true;
 		},
-		[cloudId, email, fireEvent, source],
+		[cloudId, fireEvent, source],
 	);
 
 	const onConversationStarter = ({

@@ -1,5 +1,19 @@
 # @atlaskit/editor-plugin-date
 
+## 41.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 41.0.2
+
+### Patch Changes
+
+- [`d547846e567f0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d547846e567f0) -
+  Clean up the platform_editor_date_picker_calendar_week_start feature gate. The date picker always
+  lets Calendar derive the first day of the week from the locale.
+
 ## 41.0.1
 
 ### Patch Changes

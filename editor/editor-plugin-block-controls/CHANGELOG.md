@@ -1,5 +1,32 @@
 # @atlaskit/editor-plugin-block-controls
 
+## 41.0.5
+
+### Patch Changes
+
+- [`ff78d6ec45e7a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ff78d6ec45e7a) -
+  Behind experiment `platform_editor_bughunt_move_down_empty_line_atom`, "Move node down"
+  (Ctrl+Shift+ArrowDown) now moves a divider past an empty line below it, and an empty line past a
+  divider below it (or past an empty heading or code block). Previously any node without content
+  counted as an empty line, so the move was a no-op.
+- [`12e46590a4ce6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/12e46590a4ce6) -
+  FFCLEANUP-175086: Remove the `single_column_layouts` experiment
+  (`platform_editor_single_column_layout`) and add an `allowSingleColumnLayout` option to the layout
+  plugin. It is off when not set, and only takes effect when advanced layouts are on. The Confluence
+  presets turn it on, so Confluence keeps single column layouts, the resizer label, the breakout
+  guidelines and the table full-width label. Other products stay as they are until they set the
+  option.
+
+  Migration: consumers that read `editorExperiment('single_column_layouts')` or use
+  `eeTest('single_column_layouts', …)` should pass `allowSingleColumnLayout: true` to the layout
+  plugin instead, and read `isSingleColumnLayoutEnabled(state)` from
+  `@atlaskit/editor-common/advanced-layouts/is-single-column-layout-enabled`.
+  `isSingleColumnLayoutAllowed(allowAdvancedLayouts)` now also takes the option as a second
+  argument, `isSingleColumnLayoutAllowed(allowAdvancedLayouts, allowSingleColumnLayout = false)`, so
+  calls that pass only `allowAdvancedLayouts` now return `false`.
+
+- Updated dependencies
+
 ## 41.0.4
 
 ### Patch Changes

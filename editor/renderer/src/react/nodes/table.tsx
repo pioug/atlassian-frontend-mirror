@@ -14,12 +14,12 @@ import { TableSharedCssClassName } from '@atlaskit/editor-common/styles';
 import { tableMarginTop } from '@atlaskit/editor-common/styles/table';
 import { isTableInContentMode } from '@atlaskit/editor-common/table/content-mode';
 import { SortOrder } from '@atlaskit/editor-common/types';
+import { createCompareNodes } from '@atlaskit/editor-common/utils/compareNodes';
+import { compose } from '@atlaskit/editor-common/utils/compose';
 import {
 	convertProsemirrorTableNodeToArrayOfRows,
 	hasMergedCell,
-} from '@atlaskit/editor-common/utils';
-import { createCompareNodes } from '@atlaskit/editor-common/utils/compareNodes';
-import { compose } from '@atlaskit/editor-common/utils/compose';
+} from '@atlaskit/editor-common/utils/table';
 import type { Diff } from '@atlaskit/editor-common/utils/types';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import {
@@ -27,6 +27,7 @@ import {
 	akEditorFullWidthLayoutWidth,
 	akEditorMaxWidthLayoutWidth,
 } from '@atlaskit/editor-shared-styles/constants';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
@@ -904,10 +905,25 @@ export class TableContainer extends React.Component<
 						data-table-local-id={tableNode?.attrs.localId}
 						data-table-width={tableNode?.attrs.width}
 						data-vc="table-node-wrapper"
-						tabIndex={this.props.isPerformanceModeActive ? 0 : undefined}
-						role={this.props.isPerformanceModeActive ? 'region' : undefined}
+						// The wrapper scrolls horizontally when the table is wider than its container, so it
+						// has to be reachable by keyboard.
+						tabIndex={
+							this.props.isPerformanceModeActive ||
+							isExperimentEnabled('platform_renderer_table_scroll_region_a11y')
+								? 0
+								: undefined
+						}
+						role={
+							this.props.isPerformanceModeActive ||
+							isExperimentEnabled('platform_renderer_table_scroll_region_a11y')
+								? 'region'
+								: undefined
+						}
 						aria-label={
-							this.props.isPerformanceModeActive ? this.props.scrollRegionLabel : undefined
+							this.props.isPerformanceModeActive ||
+							isExperimentEnabled('platform_renderer_table_scroll_region_a11y')
+								? this.props.scrollRegionLabel
+								: undefined
 						}
 						onScroll={
 							(this.props.isPerformanceModeActive || this.props.stickyHeaders) &&
@@ -1309,9 +1325,11 @@ const TableWithWidth = (
 	const { isTopLevelRenderer, isPerformanceModeActive = false } = useRendererContext();
 	const intl = React.useContext(IntlContext);
 	const isInsideOfNestedRenderer = isTopLevelRenderer === false;
-	const scrollRegionLabel = isPerformanceModeActive
-		? (intl?.formatMessage(messages.tableScrollRegion) ?? messages.tableScrollRegion.defaultMessage)
-		: undefined;
+	const scrollRegionLabel =
+		isPerformanceModeActive || isExperimentEnabled('platform_renderer_table_scroll_region_a11y')
+			? (intl?.formatMessage(messages.tableScrollRegion) ??
+				messages.tableScrollRegion.defaultMessage)
+			: undefined;
 
 	const colWidthsSum =
 		// eslint-disable-next-line @atlassian/perf-linting/no-expensive-computations-in-render -- Ignored via go/ees017 (to be fixed)

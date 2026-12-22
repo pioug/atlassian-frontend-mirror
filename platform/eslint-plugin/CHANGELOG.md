@@ -1,5 +1,14 @@
 # @atlaskit/eslint-plugin-platform
 
+## 6.3.3
+
+### Patch Changes
+
+- [`0a1e17d2901f3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0a1e17d2901f3) -
+  Add sound source-text fast paths and bounded resolution caching to no-barrel-entry-imports and
+  no-external-network-in-tests to improve Oxlint and ESLint performance.
+- Updated dependencies
+
 ## 6.3.2
 
 ### Patch Changes

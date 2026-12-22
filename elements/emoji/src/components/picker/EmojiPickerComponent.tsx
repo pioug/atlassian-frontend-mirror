@@ -250,6 +250,8 @@ export interface PickerRefHandler {
 }
 
 export interface Props {
+	/** The containing popup owns the dialog role, accessible name, and initial focus. */
+	hasOwningPopup?: boolean;
 	/**
 	 * The current Confluence page content id. When provided (and the
 	 * `confluence_ai_generated_emojis` experiment is on), enables the
@@ -273,6 +275,7 @@ export interface Props {
 }
 
 const EmojiPickerComponent = ({
+	hasOwningPopup = false,
 	onSelection,
 	onPickerRef,
 	hideToneSelector,
@@ -966,9 +969,9 @@ const EmojiPickerComponent = ({
 			]}
 			ref={setPickerRef}
 			data-emoji-picker-container
-			role="dialog"
-			aria-label={formatMessage(messages.emojiPickerTitle)}
-			aria-modal={true}
+			role={hasOwningPopup ? undefined : 'dialog'}
+			aria-label={hasOwningPopup ? undefined : formatMessage(messages.emojiPickerTitle)}
+			aria-modal={hasOwningPopup ? undefined : true}
 		>
 			<div
 				role={fg('platform_ally_emoji_fixes_various') ? undefined : 'presentation'}
@@ -1005,7 +1008,7 @@ const EmojiPickerComponent = ({
 						resultsCount={visibleEmojis.length}
 						contentId={contentId}
 						fireAnalytics={fireAnalytics}
-						focusSearch={shouldFocusSearch.current}
+						focusSearch={!hasOwningPopup && shouldFocusSearch.current}
 					/>
 				)}
 				{!(isSearchOnTop && isUploadOrDeleteOpen) && (

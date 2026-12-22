@@ -2,15 +2,22 @@ import type { Dispatch } from '@atlaskit/editor-common/event-dispatcher';
 import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import type { EditorState, ReadonlyTransaction } from '@atlaskit/editor-prosemirror/state';
 import { PluginKey } from '@atlaskit/editor-prosemirror/state';
+import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
 
 import { isAlignable } from '../editor-commands';
 import type { AlignmentPluginState } from './types';
-import { getActiveAlignment } from './utils';
+import { getActiveAlignment, getCellSelectionAlignment } from './utils';
 
 function createInitialPluginState(
 	editorState: EditorState,
 	pluginConfig: AlignmentPluginState,
 ): AlignmentPluginState {
+	if (editorState.selection instanceof CellSelection) {
+		const alignment = getCellSelectionAlignment(editorState.selection);
+		if (alignment) {
+			return alignment;
+		}
+	}
 	return {
 		align: getActiveAlignment(editorState) || pluginConfig.align,
 		isEnabled: true,

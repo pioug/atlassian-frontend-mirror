@@ -1,4 +1,3 @@
-import { isSingleColumnLayoutAllowed } from '@atlaskit/editor-common/advanced-layouts/is-single-column-layout-allowed';
 import { resolveAdvancedLayouts } from '@atlaskit/editor-common/advanced-layouts/resolve-advanced-layouts';
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import { logException } from '@atlaskit/editor-common/monitoring/error';
@@ -113,7 +112,7 @@ const moveToExistingLayout = (
 			tr,
 			tr.doc.resolve(from),
 			sourceContentEndPos,
-			isSingleColumnLayoutAllowed(allowAdvancedLayouts),
+			api?.blockControls?.sharedState.currentState()?.allowSingleColumnLayout ?? false,
 		);
 		insertToDestinationNoWidthUpdate(tr, tr.mapping.map(to), sourceContent);
 
@@ -395,10 +394,7 @@ export const moveToLayout =
 					tr,
 					$sourceFrom,
 					sourceTo,
-					isSingleColumnLayoutAllowed(
-						api.blockControls?.sharedState.currentState()?.allowAdvancedLayouts ??
-							resolveAdvancedLayouts(),
-					),
+					api.blockControls?.sharedState.currentState()?.allowSingleColumnLayout ?? false,
 				);
 				const mappedTo = tr.mapping.map(to);
 

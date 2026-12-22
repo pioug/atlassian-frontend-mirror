@@ -1,6 +1,6 @@
 import type { ResolvedPos } from '@atlaskit/editor-prosemirror/model';
 
-import { isListNode } from '../utils';
+import { isListNode } from '../utils/isListNode';
 
 export const numberNestedLists = (resolvedPos: ResolvedPos): number => {
 	let count = 0;

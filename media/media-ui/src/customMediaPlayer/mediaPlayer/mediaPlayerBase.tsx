@@ -18,7 +18,6 @@ import VideoSkipBackwardTenIcon from '@atlaskit/icon/core/video-skip-backward-te
 import VideoSkipForwardTenIcon from '@atlaskit/icon/core/video-skip-forward-ten';
 import SoundIcon from '@atlaskit/icon/core/volume-high';
 import type { MediaTraceContext } from '@atlaskit/media-common/analytics/types';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Flex } from '@atlaskit/primitives/compiled/flex';
 import Spinner from '@atlaskit/spinner/spinner';
@@ -91,7 +90,6 @@ export interface CustomMediaPlayerState {
 
 export type Action = () => void;
 
-const MINIMUM_DURATION_BEFORE_SAVING_TIME = 60;
 const VIEWED_TRACKING_SECS = 2;
 
 export const breakpoints = {
@@ -369,16 +367,10 @@ class _MediaPlayerBase extends Component<MediaPlayerBaseOwnProps, CustomMediaPla
 		return this.timeSaver.defaultTime;
 	};
 
-	private onCurrentTimeChange = (currentTime: number, duration: number) => {
+	private onCurrentTimeChange = (currentTime: number) => {
 		// We rely on the saved time when switching to the new source URL
 		// so we need to save it irrespective of elapsed time or video length
-		if (fg('platform_media_resume_video_on_token_expiry')) {
-			this.timeSaver.defaultTime = currentTime;
-		} else if (duration - currentTime > MINIMUM_DURATION_BEFORE_SAVING_TIME) {
-			this.timeSaver.defaultTime = currentTime;
-		} else {
-			this.timeSaver.defaultTime = 0;
-		}
+		this.timeSaver.defaultTime = currentTime;
 	};
 
 	// @ts-expect-error - TS2722 - Cannot invoke an object which is possibly 'undefined'.

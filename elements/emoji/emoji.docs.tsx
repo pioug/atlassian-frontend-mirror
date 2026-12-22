@@ -101,12 +101,6 @@ const documentation: StructuredContentSource = {
 						'Legacy demo using deprecated layer constants and local helpers. Use an ADS popup or overlay to manage application layering.',
 					source: `${packagePath}/examples/03-standard-emoji-typeahead.tsx`,
 				},
-				{
-					name: 'Typeahead in a message input',
-					description:
-						'The input owns its value and keyboard commands while the user chooses an emoji.',
-					source: `${packagePath}/examples/ai/typeahead-input.tsx`,
-				},
 			],
 		},
 		{

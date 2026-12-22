@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { isAdvancedLayoutsEnabled } from '@atlaskit/editor-common/advanced-layouts/is-advanced-layouts-enabled';
+import { isSingleColumnLayoutEnabled } from '@atlaskit/editor-common/advanced-layouts/is-single-column-layout-enabled';
 import {
 	BLOCK_CONTROLS_LEFT_GROUP,
 	BLOCK_CONTROLS_LEFT_SECTION,
@@ -449,6 +450,7 @@ export const blockControlsPlugin: BlockControlsPlugin = ({ api, config }) => {
 				blockMenuOptions: key.getState(editorState)?.blockMenuOptions ?? undefined,
 				activeNode: key.getState(editorState)?.activeNode ?? undefined,
 				allowAdvancedLayouts: isAdvancedLayoutsEnabled(editorState),
+				allowSingleColumnLayout: isSingleColumnLayoutEnabled(editorState),
 				activeDropTargetNode: key.getState(editorState)?.activeDropTargetNode ?? undefined,
 				isDragging: key.getState(editorState)?.isDragging ?? false,
 				isPMDragging: key.getState(editorState)?.isPMDragging ?? false,

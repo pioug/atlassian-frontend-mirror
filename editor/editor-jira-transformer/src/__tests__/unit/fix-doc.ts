@@ -76,10 +76,10 @@ const attachments = `<span class="image-wrap" style="">
   </a>
 </span>`;
 
-function getBody(html: string): HTMLBodyElement {
+function getBody(html: string): HTMLElement {
 	const dom = new DOMParser().parseFromString(html, 'text/html');
 	const fixedDOM = fixDoc(dom);
-	return fixedDOM.querySelector('body')!;
+	return fixedDOM.body;
 }
 
 // @see https://extranet.atlassian.com/pages/viewpage.action?pageId=3280965835
@@ -129,9 +129,7 @@ describe('fixDoc', () => {
 	it('should maintain the position of other nodes', () => {
 		const body = getBody(`<p>Hello</p><p>foo<br>${attachments}<br>bar</p><p>World!</p>`);
 		expect(body.children.length).toEqual(5);
-		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
-		expect(body.children[0].textContent).toEqual('Hello');
-		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
-		expect(body.children[4].textContent).toEqual('World!');
+		expect(body.children[0]?.textContent).toEqual('Hello');
+		expect(body.children[4]?.textContent).toEqual('World!');
 	});
 });

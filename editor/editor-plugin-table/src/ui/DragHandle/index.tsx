@@ -7,11 +7,16 @@ import type { WithIntlProps, WrappedComponentProps } from 'react-intl';
 import { injectIntl } from 'react-intl';
 
 import { getBrowserInfo } from '@atlaskit/editor-common/browser';
+import { isEditorPopupEnabledNoExposure } from '@atlaskit/editor-common/editor-popup/is-enabled-no-exposure';
+import { supportsEditorPopup } from '@atlaskit/editor-common/editor-popup/support';
 import { messages } from '@atlaskit/editor-common/messages/table';
+import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import { TextSelection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { findTable } from '@atlaskit/editor-tables';
+import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
 import { TableMap } from '@atlaskit/editor-tables/table-map';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { draggable } from '@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter';
 import { setCustomNativeDragPreview } from '@atlaskit/pragmatic-drag-and-drop/utils/set-custom-native-drag-preview';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
@@ -46,6 +51,7 @@ type DragHandleProps = {
 	hoveredCell?: CellHoverMeta;
 	indexes: number[];
 	isDragMenuTarget: boolean; // this is identify which current handle component is
+	isRegisteredMenuOpen?: boolean;
 	onBlur?: FocusEventHandler;
 	onClick?: MouseEventHandler;
 	onFocus?: FocusEventHandler;
@@ -65,6 +71,7 @@ type DragHandleProps = {
 const DragHandleComponent = ({
 	api,
 	isDragMenuTarget,
+	isRegisteredMenuOpen = false,
 	tableLocalId,
 	direction = 'row',
 	appearance = 'default',
@@ -90,10 +97,36 @@ const DragHandleComponent = ({
 	} = editorView;
 
 	const { isDragMenuOpen = false } = getDnDPluginState(state);
+	const isRegisteredMenu = expValEquals('platform_editor_table_menu_updates', 'isEnabled', true);
+	// The handle lives inside this editor. Its ref isn't attached on the first render.
+	const isBoundedMenu =
+		isRegisteredMenu && supportsEditorPopup(editorView.dom) && isEditorPopupEnabledNoExposure();
+	// The menu stays registered but is hidden while the selection spans the whole table.
+	const isBoundedMenuVisible =
+		isBoundedMenu &&
+		isRegisteredMenuOpen &&
+		selection instanceof CellSelection &&
+		!(selection.isColSelection() && selection.isRowSelection());
+	const isExpanded = isDragMenuTarget && (isDragMenuOpen || isBoundedMenuVisible);
 	const [isHovered, setIsHovered] = useState(false);
 
 	const isRow = direction === 'row';
 	const isColumn = direction === 'column';
+
+	const isTableMenuExpansionTracked =
+		isExperimentEnabled('platform_editor_table_menu_updates') &&
+		isExperimentEnabled('platform_editor_table_menu_fixes') &&
+		!isBoundedMenu;
+	// Without an api the hook doesn't subscribe, so handles skip table state updates when untracked.
+	const { activeTableMenuType } = useSharedPluginStateWithSelector(
+		isTableMenuExpansionTracked ? api : undefined,
+		['table'],
+		(states) => ({
+			activeTableMenuType: (states.tableState as TableSharedStateInternal | undefined)
+				?.activeTableMenu?.type,
+		}),
+	);
+	const isTableMenuOpen = isDragMenuTarget && activeTableMenuType === direction;
 
 	const hasMergedCells = useMemo(() => {
 		const table = findTable(selection);
@@ -163,7 +196,61 @@ const DragHandleComponent = ({
 		hasMergedCells,
 	};
 
+	// What a drag reads when it starts. Kept in a ref so that the handle registers once: registering
+	// again removes and re-adds the `draggable` attribute.
+	const dragArgsRef = useRef({ hasMergedCells, tableLocalId, direction, indexes });
 	useEffect(() => {
+		dragArgsRef.current = { hasMergedCells, tableLocalId, direction, indexes };
+	});
+
+	useEffect(() => {
+		if (!isExperimentEnabled('platform_editor_inp_fixes')) {
+			return;
+		}
+		const dragHandleDivRefCurrent = dragHandleDivRef.current;
+		if (!dragHandleDivRefCurrent) {
+			return;
+		}
+		const browser = getBrowserInfo();
+
+		return draggable({
+			element: dragHandleDivRefCurrent,
+			canDrag: () => !dragArgsRef.current.hasMergedCells,
+			getInitialData() {
+				const { tableLocalId, direction, indexes } = dragArgsRef.current;
+				return {
+					localId: tableLocalId,
+					type: `table-${direction}`,
+					indexes,
+				};
+			},
+			onGenerateDragPreview: ({ nativeSetDragImage }) => {
+				setCustomNativeDragPreview({
+					getOffset: ({ container }) => {
+						const rect = container.getBoundingClientRect();
+						if (browser.safari) {
+							// Safari composites on-screen text into the snapshot, so the container goes off-screen,
+							// by less than its width or no preview is generated. See ED-21442.
+							container.style.left = `-${rect.width - 0.0001}px`;
+						}
+						return dragArgsRef.current.direction === 'row'
+							? { x: 12, y: rect.height / 2 }
+							: { x: rect.width / 2 + 4, y: 12 };
+					},
+					render: function render({ container }) {
+						setPreviewContainer(container);
+						return () => setPreviewContainer(null);
+					},
+					nativeSetDragImage,
+				});
+			},
+		});
+	}, []);
+
+	useEffect(() => {
+		if (isExperimentEnabled('platform_editor_inp_fixes')) {
+			return;
+		}
 		const dragHandleDivRefCurrent = dragHandleDivRef.current;
 		const browser = getBrowserInfo();
 
@@ -210,6 +297,47 @@ const DragHandleComponent = ({
 		}
 	}, [tableLocalId, direction, indexes, isRow, editorView.state.selection, hasMergedCells]);
 
+	// Returns focus to the editor so copying table selections still works. We cannot call
+	// preventDefault on mousedown for this, as that cancels native dragstart events.
+	// `pressedButton` is the button that received the mouseup, captured synchronously by the caller
+	// because `event.currentTarget` is cleared once the event has been dispatched.
+	const returnFocusToEditor = useCallback(
+		(pressedButton: HTMLElement) => {
+			// This component checks the experiment on mouseup (not in render), so only users who click a
+			// handle are exposed by it.
+			if (!isExperimentEnabled('platform_editor_table_inp')) {
+				editorView.focus();
+				return;
+			}
+			// Already focused: nothing to restore, so skip the focus flip and its style recalculation.
+			if (editorView.hasFocus()) {
+				return;
+			}
+			// Defer until after the next paint (rAF runs before it, the timeout after it) so the focused
+			// class is not flipped back inside the frame that INP measures. Only refocus if focus is still
+			// on the body or on the button that was pressed, so we do not steal focus from the menu the
+			// click opened or from another handle or editor the user has moved on to. Repeated clicks are
+			// safe: once the first callback has refocused, the later ones see the editor focused and do
+			// nothing.
+			requestAnimationFrame(() => {
+				setTimeout(() => {
+					if (editorView.isDestroyed || editorView.hasFocus()) {
+						return;
+					}
+					const { activeElement } = document;
+					const isFocusParked =
+						!activeElement ||
+						activeElement === document.body ||
+						pressedButton.contains(activeElement);
+					if (isFocusParked) {
+						editorView.focus();
+					}
+				}, 0);
+			});
+		},
+		[editorView],
+	);
+
 	const showDragMenuAnchorId = isRow ? 'drag-handle-button-row' : 'drag-handle-button-column';
 	const browser = getBrowserInfo();
 
@@ -253,6 +381,36 @@ const DragHandleComponent = ({
 		});
 	}, [api]);
 
+	const handleMouseUp: MouseEventHandler<HTMLButtonElement> = (event) => {
+		// Keep copy/paste working without cancelling mousedown, which would prevent dragging.
+		returnFocusToEditor(event.currentTarget);
+		if (event.shiftKey) {
+			keepActiveDragMenuOrHideToolbar();
+		} else if (!isBoundedMenu) {
+			toggleDragMenu?.('mouse', event, isRegisteredMenu ? indexes[0] : undefined);
+		}
+	};
+
+	const handleClick: MouseEventHandler<HTMLButtonElement> = (event) => {
+		// Select before opening. A lost click after mouseup must not leave a menu without a selection.
+		onClick?.(event);
+		if (isBoundedMenu && !event.shiftKey) {
+			// Assistive technology can activate a button without a pointer or key event.
+			toggleDragMenu?.(event.detail === 0 ? 'keyboard' : 'mouse', event, indexes[0]);
+		}
+	};
+
+	const handleKeyDown: React.KeyboardEventHandler<HTMLButtonElement> = (event) => {
+		if (event.key !== 'Enter' && event.key !== ' ') {
+			return;
+		}
+		if (isBoundedMenu) {
+			// Handle the key before the editor consumes it and suppress the duplicate click.
+			event.preventDefault();
+		}
+		toggleDragMenu?.('keyboard', undefined, isRegisteredMenu ? indexes[0] : undefined);
+	};
+
 	return (
 		<>
 			<button
@@ -278,10 +436,8 @@ const DragHandleComponent = ({
 				}}
 				onMouseUp={(e) => {
 					// should toggle menu if current drag menu open.
-					// return focus to editor so copying table selections whilst still works, i cannot call e.preventDefault in a mousemove event as this stops dragstart events from firing
-					// -> this is bad for a11y but is the current standard new copy/paste keyboard shortcuts should be introduced instead
-					editorView.focus();
-					if (expValEquals('platform_editor_table_menu_updates', 'isEnabled', true)) {
+					returnFocusToEditor(e.currentTarget);
+					if (isRegisteredMenu) {
 						// New menu: close the open row/column menu (and show the selection toolbar).
 						closeActiveDragMenuAndShowToolbar();
 					} else if (isDragMenuOpen) {
@@ -304,8 +460,9 @@ const DragHandleComponent = ({
 					alignSelf: isColumn ? 'none' : 'center',
 				}}
 				data-testid="table-drag-handle-button"
+				data-bounded-table-handle={isBoundedMenu ? '' : undefined}
 				aria-label={formatMessage(isRow ? messages.rowDragHandle : messages.columnDragHandle)}
-				aria-expanded={isDragMenuOpen && isDragMenuTarget ? 'true' : 'false'}
+				aria-expanded={isTableMenuExpansionTracked ? isTableMenuOpen : isExpanded}
 				aria-haspopup="menu"
 				onMouseOver={(e) => {
 					setIsHovered(true);
@@ -317,30 +474,9 @@ const DragHandleComponent = ({
 				}}
 				onFocus={onFocus}
 				onBlur={onBlur}
-				onMouseUp={(e) => {
-					// return focus to editor so copying table selections whilst still works, i cannot call e.preventDefault in a mousemove event as this stops dragstart events from firing
-					// -> this is bad for a11y but is the current standard new copy/paste keyboard shortcuts should be introduced instead
-					editorView.focus();
-					if (e.shiftKey) {
-						keepActiveDragMenuOrHideToolbar();
-						return;
-					}
-					if (expValEquals('platform_editor_table_menu_updates', 'isEnabled', true)) {
-						toggleDragMenu && toggleDragMenu('mouse', e, indexes[0]);
-					} else {
-						toggleDragMenu && toggleDragMenu('mouse', e);
-					}
-				}}
-				onClick={onClick}
-				onKeyDown={(e) => {
-					if (e.key === 'Enter' || e.key === ' ') {
-						if (expValEquals('platform_editor_table_menu_updates', 'isEnabled', true)) {
-							toggleDragMenu && toggleDragMenu('keyboard', undefined, indexes[0]);
-						} else {
-							toggleDragMenu && toggleDragMenu('keyboard');
-						}
-					}
-				}}
+				onMouseUp={handleMouseUp}
+				onClick={handleClick}
+				onKeyDown={handleKeyDown}
 			>
 				{appearance !== 'placeholder' ? (
 					//  cannot block pointer events in Firefox as it breaks Dragging functionality

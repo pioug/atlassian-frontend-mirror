@@ -21,12 +21,12 @@ const documentation: StructuredContentSource = {
 			usageGuidelines: [
 				'Use NotificationIndicator to alert users to new or unread notifications.',
 				'Typically placed within a navigation bar or header.',
-				'Automatically fetches and updates the notification count using a provided provider.',
+				'Pass your application’s notification log provider as a promise when mounting the indicator. It uses the resolved provider to load the unread count.',
 			],
 			examples: [
 				{
 					name: 'Basic',
-					description: 'Standard notification indicator display.',
+					description: 'Shows a badge with five unread notifications from a mock provider.',
 					source: `${packagePath}/examples/00-basic.tsx`,
 				},
 			],

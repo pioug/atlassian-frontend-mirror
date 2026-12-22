@@ -6,6 +6,7 @@ import React, { useCallback, useContext } from 'react';
 
 // eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
 import { css, jsx } from '@emotion/react';
+import { useIntl } from 'react-intl';
 
 import IconButton from '@atlaskit/button/icon/button';
 import Popup from '@atlaskit/editor-common/Popup';
@@ -16,12 +17,19 @@ import withReactEditorViewOuterListeners from '@atlaskit/editor-common/ui-react/
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import type { NamedPluginStatesFromInjectionAPI } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { EmojiPicker } from '@atlaskit/emoji/emoji-picker';
+import { EmojiPicker, emojiPickerTitle } from '@atlaskit/emoji/emoji-picker';
 import type { EmojiId } from '@atlaskit/emoji/types';
 import EmojiAddIcon from '@atlaskit/icon/core/emoji-add';
+import { componentWithFG } from '@atlaskit/platform-feature-flags-react/component-with-fg';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+import { Popup as ADSPopup } from '@atlaskit/popup/popup';
+import type { TriggerProps } from '@atlaskit/popup/types';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
 import type { FloatingToolbarPlugin } from '../floatingToolbarPluginType';
+
+const tooltipProps = { position: 'top' } as const;
+const popupOffset: [number, number] = [0, 10];
 
 const emojiPickerButtonWrapperVisualRefresh = css({
 	position: 'relative',
@@ -57,6 +65,16 @@ const EmojiPickerWithProvider = (props: EmojiPickerWithProviderProps) => {
 		return null;
 	}
 
+	if (fg('platform-dst-top-layer')) {
+		return (
+			<EmojiPicker
+				hasOwningPopup
+				emojiProvider={Promise.resolve(emojiProvider)}
+				onSelection={props.updateEmoji}
+			/>
+		);
+	}
+
 	return (
 		<EmojiPicker
 			emojiProvider={Promise.resolve(emojiProvider)}
@@ -74,7 +92,7 @@ const EMOJI_PICKER_MAX_WIDTH = 352;
 
 const EmojiPickerWithListener = withReactEditorViewOuterListeners(EmojiPickerWithProvider);
 
-type EmojiPickerButtonReturnType = (props: {
+type EmojiPickerButtonProps = {
 	className?: string;
 	editorView?: EditorView;
 	idx?: number;
@@ -86,9 +104,9 @@ type EmojiPickerButtonReturnType = (props: {
 	providerFactory?: ProviderFactory;
 	setDisableParentScroll?: (disable: boolean) => void;
 	title?: string;
-}) => JSX.Element;
+};
 
-export const EmojiPickerButton: EmojiPickerButtonReturnType = (props) => {
+const LegacyEmojiPickerButton = (props: EmojiPickerButtonProps) => {
 	const buttonRef = React.useRef<HTMLButtonElement>(null);
 	const [isPopupOpen, setIsPopupOpen] = React.useState(false);
 
@@ -190,3 +208,77 @@ export const EmojiPickerButton: EmojiPickerButtonReturnType = (props) => {
 		</div>
 	);
 };
+
+const TopLayerEmojiPickerButton = ({
+	editorView,
+	idx,
+	isSelected,
+	onChange,
+	pluginInjectionApi,
+	setDisableParentScroll,
+	title,
+}: EmojiPickerButtonProps) => {
+	const { formatMessage } = useIntl();
+	const [isPopupOpen, setIsPopupOpen] = React.useState(false);
+
+	React.useEffect(() => {
+		setDisableParentScroll?.(isPopupOpen);
+	}, [isPopupOpen, setDisableParentScroll]);
+
+	const togglePopup = useCallback(() => setIsPopupOpen(!isPopupOpen), [isPopupOpen]);
+	const closePopup = useCallback(() => setIsPopupOpen(false), []);
+	const updateEmoji = useCallback(
+		(emoji: EmojiId) => {
+			editorView?.focus();
+			onChange?.(emoji);
+			closePopup();
+		},
+		[closePopup, editorView, onChange],
+	);
+
+	const pickerTitle = formatMessage(emojiPickerTitle);
+	const renderContent = useCallback(
+		() => (
+			<EmojiPickerWithProvider pluginInjectionApi={pluginInjectionApi} updateEmoji={updateEmoji} />
+		),
+		[pluginInjectionApi, updateEmoji],
+	);
+
+	const renderTrigger = useCallback(
+		(triggerProps: TriggerProps) => (
+			<IconButton
+				appearance="subtle"
+				key={idx}
+				onClick={togglePopup}
+				ref={triggerProps.ref}
+				aria-controls={triggerProps['aria-controls']}
+				aria-expanded={triggerProps['aria-expanded']}
+				aria-haspopup={triggerProps['aria-haspopup']}
+				isSelected={isSelected}
+				label={title || pickerTitle}
+				spacing="compact"
+				isTooltipDisabled={false}
+				tooltip={tooltipProps}
+				icon={EmojiAddIcon}
+			/>
+		),
+		[idx, togglePopup, isSelected, title, pickerTitle],
+	);
+
+	return (
+		<ADSPopup
+			role="dialog"
+			label={pickerTitle}
+			isOpen={isPopupOpen}
+			onClose={closePopup}
+			shouldFitViewport
+			placement="bottom-start"
+			offset={popupOffset}
+			trigger={renderTrigger}
+			content={renderContent}
+		/>
+	);
+};
+
+export const EmojiPickerButton: (props: EmojiPickerButtonProps) => React.ReactNode =
+	componentWithFG('platform-dst-top-layer', TopLayerEmojiPickerButton, LegacyEmojiPickerButton);

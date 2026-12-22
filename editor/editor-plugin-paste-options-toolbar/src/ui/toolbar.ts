@@ -14,6 +14,7 @@ import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorFloatingPanelZIndex } from '@atlaskit/editor-shared-styles/constants';
 import ClipboardIcon from '@atlaskit/icon/core/clipboard';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import {
 	changeToMarkdownWithAnalytics,
@@ -37,6 +38,7 @@ import type { PasteOptionsPluginState, Position } from '../types/types';
 import { pasteOptionsPluginKey, ToolbarDropdownOption } from '../types/types';
 
 const TOP_LEVEL_LIST_NODE_NAMES = ['bulletList', 'orderedList', 'taskList'];
+const PASTE_OPTIONS_POPUP_MIN_WIDTH = 175;
 
 /**
  * Pasting markdown lists leaves the cursor at doc > list > listItem > paragraph, so the
@@ -84,6 +86,11 @@ export const isToolbarVisible = (
 	return false;
 };
 
+const getADSToolbarId = (
+	pluginState: PasteOptionsPluginState,
+	useADSMenu = fg('platform-dst-new-menu'),
+) => (useADSMenu ? pluginState.toolbarId : undefined);
+
 export const getToolbarMenuConfig = (
 	pluginState: PasteOptionsPluginState,
 	intl: IntlShape,
@@ -117,12 +124,16 @@ export const getToolbarMenuConfig = (
 		},
 	];
 
+	const useADSMenu = fg('platform-dst-new-menu');
 	return {
-		id: PASTE_TOOLBAR_ITEM_CLASS,
+		id: getADSToolbarId(pluginState, useADSMenu) ?? PASTE_TOOLBAR_ITEM_CLASS,
 		icon: ClipboardIcon,
 		type: 'dropdown',
 		testId: PASTE_OPTIONS_TEST_ID,
 		title: intl.formatMessage(messages.pasteOptions),
+		// The older ADS popup can shrink to the width of the icon-only toolbar.
+		dropdownWidth:
+			useADSMenu && !fg('platform-dst-top-layer') ? PASTE_OPTIONS_POPUP_MIN_WIDTH : undefined,
 		options,
 		onToggle: onToggleHandler,
 	};
@@ -142,6 +153,7 @@ export const buildToolbar = (
 	const validNodes = Object.values(schema.nodes);
 
 	const pluginState = pasteOptionsPluginKey.getState(state);
+	const toolbarId = getADSToolbarId(pluginState);
 	const menu: FloatingToolbarItem<Command> = getToolbarMenuConfig(
 		pluginState,
 		intl,
@@ -153,7 +165,7 @@ export const buildToolbar = (
 		title: intl.formatMessage(messages.pasteOptions),
 		nodeType: validNodes,
 		zIndex: akEditorFloatingPanelZIndex,
-		className: PASTE_TOOLBAR_CLASS,
+		className: toolbarId ? `${PASTE_TOOLBAR_CLASS} ${toolbarId}` : PASTE_TOOLBAR_CLASS,
 		items: [menu],
 		align: 'right',
 		onPositionCalculated,

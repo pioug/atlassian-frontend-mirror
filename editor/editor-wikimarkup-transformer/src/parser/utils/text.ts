@@ -28,7 +28,7 @@ export const getSurroundingSymbols = (
 	trimmedInput: string,
 	openingText: string,
 	closingText: string,
-): Record<string, string> => {
+): { closingSymbol: string; openingSymbol: string } => {
 	const openingSymbol = trimmedInput.startsWith(`{${openingText}}`)
 		? `{${openingText}}`
 		: openingText;

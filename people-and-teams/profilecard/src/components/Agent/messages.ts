@@ -21,6 +21,16 @@ export const messages: {
 		defaultMessage: string;
 		description: string;
 	};
+	agentDuplicateErrorFlagTitle: {
+		id: string;
+		defaultMessage: string;
+		description: string;
+	};
+	agentDuplicateErrorFlagDescription: {
+		id: string;
+		defaultMessage: string;
+		description: string;
+	};
 	aiDisclaimer: {
 		id: string;
 		defaultMessage: string;
@@ -46,6 +56,16 @@ export const messages: {
 		id: 'profilecard.agent-profile-card.delete-agent-error-flag-description',
 		defaultMessage: 'Something went wrong while deleting the agent. Try again in a few moments.',
 		description: 'Flag message description displayed when there is an error deleting agent',
+	},
+	agentDuplicateErrorFlagTitle: {
+		id: 'profilecard.agent-profile-card.duplicate-agent-error-flag-title',
+		defaultMessage: 'Couldn’t duplicate agent',
+		description: 'Flag message title displayed when there is an error duplicating an agent',
+	},
+	agentDuplicateErrorFlagDescription: {
+		id: 'profilecard.agent-profile-card.duplicate-agent-error-flag-description',
+		defaultMessage: 'Try again in a few moments.',
+		description: 'Flag message description displayed when there is an error duplicating an agent',
 	},
 	aiDisclaimer: {
 		id: 'profilecard.agent-profile-card.ai-disclaimer',

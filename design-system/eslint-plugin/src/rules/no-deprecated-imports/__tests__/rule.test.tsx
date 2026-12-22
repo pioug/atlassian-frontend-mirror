@@ -1,3 +1,5 @@
+import type { Rule } from 'eslint';
+
 import { babelRuleTester as tester } from '@atlassian/eslint-utils/test-utils/rule-testers';
 
 import { getConfig } from '../../utils/get-deprecated-config';
@@ -154,11 +156,42 @@ describe('no-deprecated-imports', () => {
 			{
 				code: `import Table from '@atlaskit/table'`,
 			},
+			{
+				code: `import Button from '@atlaskit/button/new'; const re = /\\d+/; const line = 'a\\nb';`,
+			},
+			{
+				code: `import { nonDeprecatedExport } from '@atlaskit/theme';`,
+			},
 		],
 		invalid: [
 			{
 				code: `import * as _ from '@atlaskit/global-navigation';`,
 				errors: [{ messageId: pathWithCustomMessageId }],
+			},
+			{
+				code: `import * as _ from '@atlaskit/global-\\x6eavigation';`,
+				errors: [{ messageId: pathWithCustomMessageId }],
+			},
+			{
+				code: `import * as _ from '@atlaskit/global-\\u006eavigation';`,
+				errors: [{ messageId: pathWithCustomMessageId }],
+			},
+			{
+				code: `export { default as nav } from '@atlaskit/global-\\x6eavigation';`,
+				errors: [{ messageId: pathWithCustomMessageId }],
+			},
+			{
+				code: `import * as _ from ' @atlaskit/global-navigation ';`,
+				errors: [{ messageId: pathWithCustomMessageId }],
+			},
+			{
+				code: `import _ from 'foo.bar+baz';`,
+				errors: [{ messageId: pathWithCustomMessageId }],
+				options: [
+					{
+						deprecatedConfig: JSON.parse('{"foo.bar+baz":{"message":"special chars."}}'),
+					},
+				],
 			},
 			{
 				code: `import _ from 'foo';`,
@@ -225,6 +258,90 @@ describe('no-deprecated-imports', () => {
 	});
 	tester.run('deprecated icons', rule, {
 		valid: [],
-		invalid: [...invalidDeprecatedIconTests],
+		invalid: [
+			...invalidDeprecatedIconTests,
+			{
+				name: 'Deprecated core icon with turnOffAutoFixer enabled does not autofix',
+				code: `import ActivityIcon from '@atlaskit/icon/core/activity';
+
+		<ActivityIcon spacing="spacious" color="currentColor" />`,
+				errors: [{ messageId: pathWithCustomMessageId }],
+				options: [
+					{
+						turnOffAutoFixer: true,
+						deprecatedConfig: {
+							'@atlaskit/icon/core/activity': {
+								message:
+									'The icon "activity" is deprecated in favour of "dashboard" from "@atlaskit/icon/core"',
+							},
+						},
+					},
+				],
+			},
+			{
+				name: 'Deprecated icon used as both JSXElement and JSXExpressionContainer identifier autofixes all usages',
+				code: `
+		import { IconButton } from '@atlaskit/button/new';
+		import ActivityIcon from '@atlaskit/icon/core/activity';
+
+		<>
+			<ActivityIcon />
+			<IconButton icon={ActivityIcon} label="activity" />
+		</>
+		`,
+				output: `
+		import { IconButton } from '@atlaskit/button/new';
+		import DashboardIcon from '@atlaskit/icon/core/dashboard';
+
+		<>
+			<DashboardIcon />
+			<IconButton icon={DashboardIcon} label="activity" />
+		</>
+		`,
+				errors: [{ messageId: pathWithCustomMessageId }],
+				options: [
+					{
+						deprecatedConfig: {
+							'@atlaskit/icon/core/activity': {
+								message:
+									'The icon "activity" is deprecated in favour of "dashboard" from "@atlaskit/icon/core"',
+							},
+						},
+					},
+				],
+			},
+		],
+	});
+
+	it('bails out via createOnce before() when no deprecated source or escaped string appears', () => {
+		const createOnce = (
+			rule as Rule.RuleModule & {
+				createOnce: (context: Rule.RuleContext) => { before: () => boolean };
+			}
+		).createOnce;
+
+		let currentText = '';
+		const context = {
+			options: [],
+			sourceCode: {
+				get text() {
+					return currentText;
+				},
+			},
+		} as unknown as Rule.RuleContext;
+
+		const listener = createOnce(context);
+
+		currentText = `import React from 'react'; import Button from '@atlaskit/button/new';`;
+		expect(listener.before()).toBe(false);
+
+		currentText = `const re = /\\d+/; const template = \`hello\\nworld\`;`;
+		expect(listener.before()).toBe(false);
+
+		currentText = `import _ from '@atlaskit/global-navigation';`;
+		expect(listener.before()).toBe(true);
+
+		currentText = `import _ from '@atlaskit/global-\\x6eavigation';`;
+		expect(listener.before()).toBe(true);
 	});
 });

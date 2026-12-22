@@ -31,10 +31,11 @@ describe('Jira round trip / emoji', () => {
 
 	const findEmojiConfig = (markup: string) => {
 		const emojiId = wikiToAdfEmojiMapping[markup];
-		if (emojiId) {
-			return adfEmojiItems[emojiId];
+		const emojiConfig = emojiId ? adfEmojiItems[emojiId] : undefined;
+		if (emojiConfig === undefined) {
+			throw new TypeError('No emoji found!');
 		}
-		throw new TypeError('No emoji found!');
+		return emojiConfig;
 	};
 
 	describe('WikiMarkup Transformer', () => {
@@ -48,13 +49,10 @@ describe('Jira round trip / emoji', () => {
 				doc(
 					p(
 						'just an smiley face ',
-						// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 						emojiNode(findEmojiConfig(':)'))(),
 						' and another one ',
-						// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 						emojiNode(findEmojiConfig(':-('))(),
 						' and finally ',
-						// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 						emojiNode(findEmojiConfig(':D'))(),
 					),
 				),
@@ -72,25 +70,18 @@ describe('Jira round trip / emoji', () => {
 					p(
 						'some smiley faces here:',
 						hardBreak(),
-						// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 						emojiNode(findEmojiConfig(':-)'))(),
 						hardBreak(),
-						// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 						emojiNode(findEmojiConfig(':-('))(),
 						hardBreak(),
-						// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 						emojiNode(findEmojiConfig(':)'))(),
 						hardBreak(),
-						// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 						emojiNode(findEmojiConfig(';-)'))(),
 						hardBreak(),
-						// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 						emojiNode(findEmojiConfig(':D'))(),
 						hardBreak(),
-						// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 						emojiNode(findEmojiConfig(':P'))(),
 						hardBreak(),
-						// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 						emojiNode(findEmojiConfig(':p'))(),
 					),
 				),
@@ -105,7 +96,6 @@ describe('Jira round trip / emoji', () => {
 				defaultSchema,
 				WIKI_NOTATION,
 				doc(
-					// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 					p(emojiNode(findEmojiConfig('(!)'))(), ' Warning', emojiNode(findEmojiConfig('(!)'))()),
 				),
 			);
@@ -118,7 +108,6 @@ describe('Jira round trip / emoji', () => {
 				WIKI_NOTATION,
 				defaultSchema,
 				WIKI_NOTATION,
-				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
 				doc(p(emojiNode(findEmojiConfig('(i)'))(), ' &nbsp;')),
 			);
 		});

@@ -128,7 +128,7 @@ const highlightedMentionNodeContext: MetaDataContext = {
 };
 
 const render = (
-	doc: any,
+	doc: unknown,
 	serializerOptions: Partial<EmailSerializerOpts> = {},
 	context?: MetaDataContext,
 	schemaStage?: string,
@@ -145,7 +145,7 @@ const render = (
 		context,
 	);
 	const node = document.createElement('div');
-	node.innerHTML = result!;
+	node.innerHTML = result;
 	return {
 		result:
 			node.firstChild instanceof Element

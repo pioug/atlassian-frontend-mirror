@@ -4,8 +4,9 @@
  */
 import { forwardRef } from 'react';
 
-import { cssMap, jsx } from '@atlaskit/css';
+import { cssMap, cx, jsx } from '@atlaskit/css';
 import ShowMoreHorizontalIcon from '@atlaskit/icon/core/show-more-horizontal';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Pressable, type PressableProps } from '@atlaskit/primitives/compiled/pressable';
 import { token } from '@atlaskit/tokens';
 
@@ -22,6 +23,11 @@ const styles = cssMap({
 		'&:active': {
 			backgroundColor: token('color.background.neutral.bold.pressed'),
 			transition: token('motion.button.pressed'),
+		},
+	},
+	focusRingInverse: {
+		'&:focus-visible': {
+			outlineColor: token('color.border.focused.inverse'),
 		},
 	},
 });
@@ -51,7 +57,15 @@ export const SpotlightShowMoreControl: React.ForwardRefExoticComponent<
 > = forwardRef<HTMLButtonElement, SpotlightShowMoreControlProps>(
 	({ onClick, testId }: SpotlightShowMoreControlProps, ref) => {
 		return (
-			<Pressable xcss={styles.rootMotion} onClick={onClick} ref={ref} testId={testId}>
+			<Pressable
+				xcss={cx(
+					styles.rootMotion,
+					fg('platform-dst-focus-ring-inverse-on-bold') && styles.focusRingInverse,
+				)}
+				onClick={onClick}
+				ref={ref}
+				testId={testId}
+			>
 				<ShowMoreHorizontalIcon label="Show more" />
 			</Pressable>
 		);

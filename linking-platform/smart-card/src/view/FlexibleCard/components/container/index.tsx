@@ -10,7 +10,6 @@ import React from 'react';
 import { css, cssMap, jsx } from '@compiled/react';
 import { di } from 'react-magnetic-di';
 
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import { SmartLinkSize } from '../../../../constants';
@@ -65,10 +64,10 @@ const getLayeredLink = (
 			onClick={onClick}
 			onAuxClick={onAuxClick}
 			onContextMenu={onContextMenu}
-			target={fg('confluence_ep_shim_macro_links_v2') ? (target ?? navigation?.target) : target}
+			target={target ?? navigation?.target}
 			testId={testId}
 			text={title || text || linkTitle?.text}
-			url={fg('confluence_ep_shim_macro_links_v2') ? (navigation?.url ?? url) : url}
+			url={navigation?.url ?? url}
 		/>
 	);
 };

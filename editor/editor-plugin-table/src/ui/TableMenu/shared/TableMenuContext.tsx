@@ -20,6 +20,7 @@ export type TableMenuContextValue = {
 	isLastRow?: boolean;
 	selectedColumnCount?: number;
 	selectedRowCount?: number;
+	submenuRef?: React.RefObject<HTMLDivElement>;
 	surface: MenuType;
 };
 

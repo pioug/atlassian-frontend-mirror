@@ -7,6 +7,8 @@ import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
 import { ShadowObserver } from '@atlaskit/editor-common/OverflowShadow/shadowObserver';
 import { TableSharedCssClassName } from '@atlaskit/editor-common/styles';
 import { renderWithIntl } from '@atlaskit/editor-test-helpers/rtl';
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { fireEvent } from '@atlassian/testing-library/fire-event';
 import { screen } from '@atlassian/testing-library/screen';
 
@@ -52,6 +54,26 @@ const table = (active: boolean, syncedBlock = false) => (
 
 afterEach(() => {
 	jest.restoreAllMocks();
+});
+
+describe('scroll region outside Performance Mode', () => {
+	const getWrapper = () => screen.getByText('Body').closest('table')!.parentElement!;
+
+	it('makes the table wrapper a labelled, focusable region when the experiment is on', () => {
+		mockExpEnabled('platform_renderer_table_scroll_region_a11y');
+		renderWithIntl(table(false));
+		expect(getWrapper()).toHaveAttribute('tabindex', '0');
+		expect(getWrapper()).toHaveAttribute('role', 'region');
+		expect(getWrapper()).toHaveAttribute('aria-label', 'Table scroll region');
+	});
+
+	it('leaves the table wrapper as it was when the experiment is off', () => {
+		mockExpDisabled('platform_renderer_table_scroll_region_a11y');
+		renderWithIntl(table(false));
+		expect(getWrapper()).not.toHaveAttribute('tabindex');
+		expect(getWrapper()).not.toHaveAttribute('role');
+		expect(getWrapper()).not.toHaveAttribute('aria-label');
+	});
 });
 
 it('omits cloned headers, shadow sentinels, and dimension observations in Performance Mode', () => {

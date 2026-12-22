@@ -12,7 +12,6 @@ import type {
 } from 'estree-jsx';
 
 import { getScope, getSourceCode } from '@atlaskit/eslint-utils/context-compat';
-import { createFastRule } from '@atlaskit/eslint-utils/create-fast-rule';
 import { hasImportDeclaration } from '@atlaskit/eslint-utils/has-import-declaration';
 import { isEmotion, isStyledComponents } from '@atlaskit/eslint-utils/is-supported-import';
 
@@ -361,72 +360,69 @@ const fixPropsObjectUsages = (
 	return fixers;
 };
 
-const rule: Rule.RuleModule = createLintRule(
-	createFastRule({
-		meta: {
-			name: 'convert-props-syntax',
-			docs: {
-				description:
-					'Convert props syntax that is unsupported by `styled-components@<4` or @emotion/styled to props syntax that is supported. This is useful when used in conjunction with `no-styled-tagged-template-expression`, as output from the latter may use props syntax unsupported by those libraries.',
-				recommended: true,
-				severity: 'error',
-			},
-			fixable: 'code',
-			messages: {
-				'unsupported-prop-syntax':
-					'This syntax is not supported by styled-components@<4 or @emotion/styled and will fail at runtime!\n\nTo fix this, you can either migrate this to `@compiled/react`, or use the autofixer to switch the syntax from the `styled.div({ property: (props) => props.value })` syntax to the `styled.div(props => ({ property: props.value }))` syntax.',
-
-				'unsupported-prop-syntax-no-autofixer':
-					'This syntax is not supported by styled-components@<4 or @emotion/styled and will fail at runtime!\n\nTo fix this, you can either migrate this to `@compiled/react`, or manually migrate the syntax from the `styled.div({ property: (props) => props.value })` syntax to the `styled.div(props => ({ property: props.value }))` syntax.\n\nCheck out the rule documentation for examples.',
-			},
-			type: 'problem',
+const rule: Rule.RuleModule = createLintRule({
+	meta: {
+		name: 'convert-props-syntax',
+		docs: {
+			description:
+				'Convert props syntax that is unsupported by `styled-components@<4` or @emotion/styled to props syntax that is supported. This is useful when used in conjunction with `no-styled-tagged-template-expression`, as output from the latter may use props syntax unsupported by those libraries.',
+			recommended: true,
+			severity: 'error',
 		},
-		// Only callees imported from styled-components or an @emotion/ package report, and a source can only spell those otherwise through an escape
-		file: (context) =>
-			/styled-components|@emotion\/|\\/.test(getSourceCode(context).text) &&
-			hasImportDeclaration(context, ({ source }) =>
-				/^(styled-components$|@emotion\/)/.test(String(source.value)),
-			) &&
-			{},
-		visit: {
-			CallExpression: (node: CallExpression, _state, context) => {
-				const { references } = getScope(context, node);
+		fixable: 'code',
+		messages: {
+			'unsupported-prop-syntax':
+				'This syntax is not supported by styled-components@<4 or @emotion/styled and will fail at runtime!\n\nTo fix this, you can either migrate this to `@compiled/react`, or use the autofixer to switch the syntax from the `styled.div({ property: (props) => props.value })` syntax to the `styled.div(props => ({ property: props.value }))` syntax.',
 
-				// Rule should ignore .attrs() calls
-				if (
-					node.callee.type === 'MemberExpression' &&
-					node.callee.property.type === 'Identifier' &&
-					node.callee.property.name === 'attrs'
-				) {
-					return;
-				}
-
-				const callee = node.callee.type === 'MemberExpression' ? node.callee.object : node.callee;
-
-				if (!isStyledComponents(callee, references) && !isEmotion(callee, references)) {
-					return;
-				}
-
-				/**
-				 * We only want to lint the second set of arguments in the following cases:
-				 *
-				 * 1. styled(BaseComponent)({ ... })
-				 * 2. styled(BaseComponent)``
-				 */
-				if (
-					// Using this type assertion to cast into a more useful type
-					// For some reason the estree types are missing useful things like `parent`
-					isNodeOfType(node, 'CallExpression') &&
-					(node.parent?.type === 'CallExpression' ||
-						node.parent?.type === 'TaggedTemplateExpression')
-				) {
-					return;
-				}
-
-				lintArguments(context, node.arguments);
-			},
+			'unsupported-prop-syntax-no-autofixer':
+				'This syntax is not supported by styled-components@<4 or @emotion/styled and will fail at runtime!\n\nTo fix this, you can either migrate this to `@compiled/react`, or manually migrate the syntax from the `styled.div({ property: (props) => props.value })` syntax to the `styled.div(props => ({ property: props.value }))` syntax.\n\nCheck out the rule documentation for examples.',
 		},
-	}),
-);
+		type: 'problem',
+	},
+	// Only callees imported from styled-components or an @emotion/ package report, and a source can only spell those otherwise through an escape
+	file: (context) =>
+		/styled-components|@emotion\/|\\/.test(getSourceCode(context).text) &&
+		hasImportDeclaration(context, ({ source }) =>
+			/^(styled-components$|@emotion\/)/.test(String(source.value)),
+		) &&
+		{},
+	visit: {
+		CallExpression: (node: CallExpression, _state, context) => {
+			const { references } = getScope(context, node);
+
+			// Rule should ignore .attrs() calls
+			if (
+				node.callee.type === 'MemberExpression' &&
+				node.callee.property.type === 'Identifier' &&
+				node.callee.property.name === 'attrs'
+			) {
+				return;
+			}
+
+			const callee = node.callee.type === 'MemberExpression' ? node.callee.object : node.callee;
+
+			if (!isStyledComponents(callee, references) && !isEmotion(callee, references)) {
+				return;
+			}
+
+			/**
+			 * We only want to lint the second set of arguments in the following cases:
+			 *
+			 * 1. styled(BaseComponent)({ ... })
+			 * 2. styled(BaseComponent)``
+			 */
+			if (
+				// Using this type assertion to cast into a more useful type
+				// For some reason the estree types are missing useful things like `parent`
+				isNodeOfType(node, 'CallExpression') &&
+				(node.parent?.type === 'CallExpression' || node.parent?.type === 'TaggedTemplateExpression')
+			) {
+				return;
+			}
+
+			lintArguments(context, node.arguments);
+		},
+	},
+});
 
 export default rule;

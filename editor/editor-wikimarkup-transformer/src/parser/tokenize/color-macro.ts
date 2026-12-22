@@ -19,7 +19,7 @@ export const colorMacro: TokenParser = ({ input, position, schema, context }) =>
 };
 
 const rawContentProcessor = (
-	rawAttrs: string,
+	rawAttrs: string | undefined,
 	rawContent: string,
 	length: number,
 	schema: Schema,

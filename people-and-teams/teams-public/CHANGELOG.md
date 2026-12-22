@@ -1,5 +1,13 @@
 # @atlaskit/teams-public
 
+## 3.29.2
+
+### Patch Changes
+
+- [`0879e285e1fc7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0879e285e1fc7) -
+  Remove the unused @atlassian/feature-flags-test-utils dev dependency
+- Updated dependencies
+
 ## 3.29.1
 
 ### Patch Changes

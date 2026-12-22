@@ -15,7 +15,6 @@ import { act, render } from '@testing-library/react';
 
 import { APIError } from '@atlaskit/linking-common/api-error';
 import type { CardStore } from '@atlaskit/linking-common/store';
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { SmartCardContext as Context } from '..';
 import type { CardContext } from '..';
@@ -87,30 +86,24 @@ describe('Provider', () => {
 		);
 	});
 
-	it.each([true, false])(
-		'gates callback inheritance, changes, and removal (enabled=%s)',
-		(enabled) => {
-			if (enabled) passGate('confluence_ep_shim_macro_links_v2');
-			else failGate('confluence_ep_shim_macro_links_v2');
-			const inspect = jest.fn((_context?: CardContext) => null);
-			const first = (url: string) => ({ url });
-			const second = (url: string) => ({ url: `${url}/updated` });
-			const renderProviders = (linkNavigation?: CardProviderProps['linkNavigation']) => (
-				<SmartCardProvider linkNavigation={linkNavigation}>
-					<SmartCardProvider linkNavigation={undefined}>
-						<Context.Consumer>{inspect}</Context.Consumer>
-					</SmartCardProvider>
+	it('inherits changes to the parent navigation callback and clears it on removal', () => {
+		const inspect = jest.fn((_context?: CardContext) => null);
+		const first = (url: string) => ({ url });
+		const second = (url: string) => ({ url: `${url}/updated` });
+		const renderProviders = (linkNavigation?: CardProviderProps['linkNavigation']) => (
+			<SmartCardProvider linkNavigation={linkNavigation}>
+				<SmartCardProvider linkNavigation={undefined}>
+					<Context.Consumer>{inspect}</Context.Consumer>
 				</SmartCardProvider>
-			);
-			const { rerender } = render(renderProviders(first));
-			for (const callback of [first, second, undefined]) {
-				rerender(renderProviders(callback));
-				const context = inspect.mock.calls.at(-1)?.[0];
-				expect(context?.linkNavigation).toBe(enabled ? callback : undefined);
-				if (!enabled) expect(context).not.toHaveProperty('linkNavigation');
-			}
-		},
-	);
+			</SmartCardProvider>
+		);
+		const { rerender } = render(renderProviders(first));
+		expect(inspect.mock.calls.at(-1)?.[0]?.linkNavigation).toBe(first);
+		rerender(renderProviders(second));
+		expect(inspect.mock.calls.at(-1)?.[0]?.linkNavigation).toBe(second);
+		rerender(renderProviders());
+		expect(inspect.mock.calls.at(-1)?.[0]).not.toHaveProperty('linkNavigation');
+	});
 
 	it('lets a nested provider inherit, override, or clear click attribution', () => {
 		const inspect = jest.fn((_context?: CardContext) => null);
@@ -136,7 +129,6 @@ describe('Provider', () => {
 	});
 
 	it('lets a child override the parent callback', () => {
-		passGate('confluence_ep_shim_macro_links_v2');
 		const inspect = jest.fn(() => null);
 		const child = (url: string) => ({ url });
 		render(

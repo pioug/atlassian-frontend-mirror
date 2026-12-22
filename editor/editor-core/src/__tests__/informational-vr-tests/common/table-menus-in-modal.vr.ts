@@ -4,10 +4,20 @@ import { snapshotInformational } from '@af/visual-regression';
 
 import { TableEditorDialog } from './table-menus-in-modal.fixtures.vr.ap';
 
-for (const menu of ['cell', 'row', 'column'] as const) {
+for (const [menu, bounded] of [
+	['cell', false],
+	['row', false],
+	['column', false],
+	['row', true],
+	['column', true],
+] as const) {
 	snapshotInformational(TableEditorDialog, {
-		description: `Open ${menu} menu in a horizontally scrolled table dialog`,
-		featureFlags: { 'platform-dst-top-layer': true, 'platform-dst-new-menu': false },
+		description: `Open ${bounded ? 'bounded ' : ''}${menu} menu in a horizontally scrolled table dialog`,
+		featureFlags: {
+			'platform-dst-top-layer': true,
+			'platform-dst-new-menu': false,
+			platform_editor_contextual_menu_bounds: bounded,
+		},
 		drawsOutsideBounds: true,
 		prepare: async (page: Page) => {
 			const dialog = page.getByRole('dialog', { name: 'Table editor' });

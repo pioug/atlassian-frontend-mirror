@@ -44,8 +44,8 @@ import {
 import type { QuickSearchResult, SearchProvider } from '../../../provider-factory';
 import type { Command, LinkInputType } from '../../../types';
 import { Announcer, PanelTextInput } from '../../../ui';
-import { normalizeUrl } from '../../../utils';
 import { getBrowserInfo } from '../../../utils/browser';
+import { normalizeUrl } from '../../../utils/normalizeUrl';
 import LinkSearchList from '../../LinkSearch/LinkSearchList';
 import { container, narrowContainerWidth, inputWrapper } from '../../LinkSearch/ToolbarComponents';
 import { transformTimeStamp } from '../../LinkSearch/transformTimeStamp';

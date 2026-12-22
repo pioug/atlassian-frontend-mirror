@@ -1,5 +1,12 @@
 # @atlaskit/teams-app-internal-analytics
 
+## 2.6.1
+
+### Patch Changes
+
+- [`0f9b652bc7876`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0f9b652bc7876) -
+  Remove the unused @testing-library/user-event dev dependency
+
 ## 2.6.0
 
 ### Minor Changes

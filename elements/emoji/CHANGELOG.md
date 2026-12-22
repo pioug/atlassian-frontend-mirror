@@ -1,5 +1,29 @@
 # @atlaskit/emoji
 
+## 73.16.1
+
+### Patch Changes
+
+- [`b35ba13c5868a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b35ba13c5868a) -
+  Split EmojiUploadPicker.tsx into smaller modules. No behaviour or export changes.
+- [`838befe73b78c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/838befe73b78c) -
+  Split EmojiPickerList.tsx into smaller modules and a hook. No behaviour or export changes.
+- [`7fad61ee3cd8d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7fad61ee3cd8d) -
+  Split EmojiActions.tsx into smaller modules. No behaviour or export changes.
+- [`7cfaca5c61462`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7cfaca5c61462) -
+  Split EmojiResource.ts: provider loading and shared state move to an internal base class,
+  EmojiResourceBase. EmojiResource keeps the same public and protected members and exports.
+- Updated dependencies
+
+## 73.16.0
+
+### Minor Changes
+
+- [`f1bf16af9e4d3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f1bf16af9e4d3) -
+  Use ADS Popup for the new Editor toolbar’s Emoji button and the panel toolbar’s Add emoji button
+  when `platform-dst-top-layer` is enabled. Set `hasOwningPopup` on EmojiPicker when its popup
+  provides the dialog semantics and manages initial focus.
+
 ## 73.15.5
 
 ### Patch Changes

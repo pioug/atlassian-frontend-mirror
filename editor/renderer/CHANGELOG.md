@@ -1,5 +1,29 @@
 # @atlaskit/renderer
 
+## 163.0.7
+
+### Patch Changes
+
+- Updated dependencies
+
+## 163.0.6
+
+### Patch Changes
+
+- [`57659a25fb76e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/57659a25fb76e) -
+  Import list, table and analytics helpers from their specific editor-common entrypoints to avoid
+  loading unrelated editor utilities when rendering content.
+- Updated dependencies
+
+## 163.0.5
+
+### Patch Changes
+
+- [`6469781b07d0c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6469781b07d0c) -
+  Make the renderer's table scroll wrapper a labelled, keyboard-focusable region outside Performance
+  Mode, behind the `platform_renderer_table_scroll_region_a11y` experiment.
+- Updated dependencies
+
 ## 163.0.4
 
 ### Patch Changes

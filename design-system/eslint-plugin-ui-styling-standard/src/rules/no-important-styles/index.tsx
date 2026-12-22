@@ -6,7 +6,9 @@ import { importSources } from '@atlaskit/eslint-utils/schema';
 
 import { createLintRuleWithTypedConfig } from '../utils/create-rule-with-typed-config';
 import { isTypeWrapper } from '../utils/is-type-wrapper';
+import { mayContainStyleImportText } from '../utils/may-contain-style-import-text';
 import { getStyleCalls } from '../utils/style-calls';
+import { getStyleImports } from '../utils/style-imports';
 
 const rule: import('eslint').Rule.RuleModule = createLintRuleWithTypedConfig({
 	meta: {
@@ -28,33 +30,39 @@ const rule: import('eslint').Rule.RuleModule = createLintRuleWithTypedConfig({
 			},
 		},
 	},
-	create(context, { importSources }) {
+	file(context, { importSources }) {
 		const sourceCode = getSourceCode(context);
-		if (!sourceCode.text.includes('important')) {
-			return {};
+		if (!sourceCode.text.includes('important') || !mayContainStyleImportText(sourceCode.text)) {
+			return false;
 		}
 
-		return {
-			Program() {
-				const { text } = sourceCode;
-				const reportedValues = new Set<ESTree.Node>();
-				let importantIndex = text.indexOf('important');
+		return { importSources, sourceCode };
+	},
+	visit: {
+		Program(_node, { importSources, sourceCode }, context) {
+			if (
+				!getStyleImports(sourceCode).some((entry) => importSources.includes(entry.importSource))
+			) {
+				return;
+			}
+			const { text } = sourceCode;
+			const reportedValues = new Set<ESTree.Node>();
+			let importantIndex = text.indexOf('important');
 
-				while (importantIndex !== -1) {
-					const value = findStyleValue(sourceCode, importantIndex);
-					if (
-						value &&
-						!reportedValues.has(value) &&
-						isImportant(value) &&
-						isInSupportedStyleCall(context, value, importSources)
-					) {
-						reportedValues.add(value);
-						context.report({ node: value, messageId: 'no-important-styles' });
-					}
-					importantIndex = text.indexOf('important', importantIndex + 9);
+			while (importantIndex !== -1) {
+				const value = findStyleValue(sourceCode, importantIndex);
+				if (
+					value &&
+					!reportedValues.has(value) &&
+					isImportant(value) &&
+					isInSupportedStyleCall(context, value, importSources)
+				) {
+					reportedValues.add(value);
+					context.report({ node: value, messageId: 'no-important-styles' });
 				}
-			},
-		};
+				importantIndex = text.indexOf('important', importantIndex + 9);
+			}
+		},
 	},
 });
 

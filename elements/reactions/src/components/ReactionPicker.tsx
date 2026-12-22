@@ -2,44 +2,34 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import React, {
-	type PropsWithChildren,
-	useCallback,
-	useLayoutEffect,
-	useRef,
-	useState,
-} from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import { css, cssMap, jsx } from '@compiled/react';
-import { FormattedMessage } from 'react-intl';
 
 import EmojiPicker from '@atlaskit/emoji/emoji-picker';
-import type { OnEmojiEvent, PickerSize, EmojiProvider } from '@atlaskit/emoji/types';
-import Heading from '@atlaskit/heading/heading';
+import type { OnEmojiEvent } from '@atlaskit/emoji/types';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import {
-	Popper,
-	type PopperProps,
-	type PopperChildrenProps,
-	type Placement,
-} from '@atlaskit/popper/main';
+import { type PopperChildrenProps } from '@atlaskit/popper/main';
 import { Manager } from '@atlaskit/popper/manager';
 import { Reference } from '@atlaskit/popper/reference';
 import Portal from '@atlaskit/portal/portal';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { layers } from '@atlaskit/theme/constants';
-import { token } from '@atlaskit/tokens';
 
-import { useCloseManagerV2 } from '../hooks/useCloseManager';
 import { useDelayedState } from '../hooks/useDelayedState';
-import { useFocusTrap } from '../hooks/useFocusTrap';
-import { messages } from '../shared/i18n';
 import { getReactionPickerPopperModifiers } from '../shared/reaction-picker-popper-modifiers';
-import { type ReactionSource } from '../types';
 import { PickerRender } from '../ufo';
-import { RepositionOnUpdate } from './RepositionOnUpdate';
-import { Selector, type SelectorProps } from './Selector';
-import { defaultAddReactionTooltip, Trigger, type TriggerProps } from './Trigger';
+import { PICKER_CONTROL_ID, PopperWrapper } from './ReactionPickerPopperWrapper';
+import type { ReactionPickerProps } from './ReactionPickerProps';
+import { Selector } from './Selector';
+import { defaultAddReactionTooltip, Trigger } from './Trigger';
+
+export {
+	PopperWrapper,
+	RENDER_REACTIONPICKERPANEL_TESTID,
+	type PopperWrapperProps,
+} from './ReactionPickerPopperWrapper';
+export type { ReactionPickerProps } from './ReactionPickerProps';
 
 const isReadingOrderInlineEnabled = (): boolean =>
 	fg('a11y_reactions_reading_order') || fg('a11y_reactions_reading_order_other_apps');
@@ -52,34 +42,6 @@ const pickerStyle = css({
 	},
 });
 
-const popupWrapperStyle = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
-	':focus': {
-		outline: 'none',
-	},
-});
-
-const popupStyle = css({
-	backgroundColor: token('elevation.surface.overlay'),
-	borderRadius: token('radius.small', '3px'),
-	boxShadow: token('elevation.shadow.overlay'),
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766
-	'&> div': {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
-		boxShadow: undefined,
-		marginBottom: token('space.050'),
-	},
-});
-
-const visuallyHiddenStyle = css({
-	clip: 'rect(1px, 1px, 1px, 1px)',
-	height: '1px',
-	overflow: 'hidden',
-	position: 'absolute',
-	whiteSpace: 'nowrap',
-	width: '1px',
-});
-
 const additionalStyles = cssMap({
 	selectorContainer: {
 		display: 'flex',
@@ -90,112 +52,6 @@ const additionalStyles = cssMap({
  * Test id for wrapper ReactionPicker div
  */
 export const RENDER_REACTIONPICKER_TESTID = 'reactionPicker-testid';
-
-/**
- * Test id for ReactionPicker panel div
- */
-export const RENDER_REACTIONPICKERPANEL_TESTID = 'reactionPickerPanel-testid';
-
-/**
- * Emoji Picker Controller Id for Accessibility Labels
- */
-const PICKER_CONTROL_ID = 'emoji-picker';
-const PICKER_LABEL_ID = 'emoji-picker-label';
-
-export interface ReactionPickerProps
-	extends
-		Pick<SelectorProps, 'pickerQuickReactionEmojiIds'>,
-		Partial<Pick<TriggerProps, 'tooltipContent' | 'miniMode'>> {
-	/**
-	 * Optional Show the "more emoji" selector icon for choosing emoji beyond the default list of emojis (defaults to false)
-	 */
-	allowAllEmojis?: boolean;
-	/**
-	 * Optional class name
-	 */
-	className?: string;
-	/**
-	 * Optional content identifier forwarded to content-aware emoji picker experiences
-	 */
-	contentId?: string;
-	/**
-	 * Enable/Disable the button to be clickable (defaults to false)
-	 */
-	disabled?: boolean;
-	/**
-	 * Optional emoji picker size to control the size of emoji picker
-	 */
-	emojiPickerSize?: PickerSize;
-	/**
-	 * Provider for loading emojis
-	 */
-	emojiProvider: Promise<EmojiProvider>;
-	/** Whether a selection should focus its reaction button instead of the trigger. */
-	focusSelectedReaction?: (emojiId: string) => boolean;
-	/**
-	 * Optional prop for hoverable reaction picker
-	 */
-	hoverableReactionPicker?: boolean;
-	/**
-	 * Optional prop to set a delay for the reaction picker when it opens/closes on hover
-	 */
-	hoverableReactionPickerDelay?: number;
-	/**
-	 * Optional prop to say if the reactions component is in a list
-	 */
-	isListItem?: boolean;
-	/**
-	 * Optional event handler when the emoji picker is clicked outside and closed
-	 */
-	onCancel?: () => void;
-	/**
-	 * Optional event handler when the emoji picker is opened
-	 */
-	onOpen?: () => void;
-	/**
-	 * Event callback when an emoji button is selected
-	 * @param emojiId emoji unique id
-	 * @param source source where the reaction was picked (either the initial default reactions or the custom reactions picker)
-	 */
-	onSelection: (emojiId: string, source: ReactionSource) => void;
-	/**
-	 * Optional event handler when the custom emoji picker icon is selected
-	 */
-	onShowMore?: () => void;
-	/**
-	 * Optional prop for controlling the picker location
-	 */
-	reactionPickerPlacement?: Placement;
-	/**
-	 * Optional zIndex for the reaction picker popper
-	 */
-	reactionPickerPopperZIndex?: number;
-	/**
-	 * Optional prop to set the strategy of the reaction picker popup
-	 */
-	reactionPickerStrategy?: PopperProps<{}>['strategy'];
-	/**
-	 * Optional prop for controlling icon inside Trigger
-	 */
-	reactionPickerTriggerIcon?: React.ReactNode;
-	/**
-	 * Optional prop for controlling text of the trigger button
-	 */
-	reactionPickerTriggerText?: string;
-	/**
-	 * Optional prop for displaying text to add a reaction
-	 */
-	showAddReactionText?: boolean;
-	/**
-	 * Optional prop for using an opaque button background instead of a transparent background
-	 */
-	showOpaqueBackground?: boolean;
-
-	/**
-	 * Optional prop for applying subtle styling to reaction summary and picker
-	 */
-	subtleReactionsSummaryAndPicker?: boolean;
-}
 
 /**
  * Picker component for adding reactions
@@ -569,88 +425,3 @@ export const ReactionPicker: React.MemoExoticComponent<
 		</div>
 	);
 });
-
-export interface PopperWrapperProps {
-	isOpen: boolean;
-	onClose: () => void;
-	popperModifiers?: PopperProps<{}>['modifiers'];
-	settings: {
-		popperPlacement: Placement;
-		showFullPicker: boolean;
-	};
-	triggerRef: HTMLDivElement | HTMLButtonElement | null;
-	zIndex?: number;
-}
-
-// Same gap as the `offset` modifier in `ReactionPicker`.
-const topLayerOffset: [number, number] = [0, 4];
-
-export const PopperWrapper = (props: PropsWithChildren<PopperWrapperProps>): JSX.Element => {
-	const { triggerRef, settings, isOpen, onClose, children, popperModifiers, zIndex } = props;
-	const [popupRef, setPopupRef] = useState<HTMLDivElement | null>(null);
-	/**
-	 * add focus lock to popup
-	 */
-	useFocusTrap({ initialFocusRef: null, targetRef: popupRef });
-
-	/**
-	 * Custom hook triggers when user clicks outside the reactions picker
-	 */
-	useCloseManagerV2(
-		popupRef,
-		triggerRef,
-		(callbackType) => {
-			onClose();
-			if (popupRef && callbackType === 'ESCAPE') {
-				requestAnimationFrame(() => triggerRef?.focus());
-			}
-		},
-		true,
-		isOpen,
-	);
-	return (
-		<Popper
-			placement={settings.popperPlacement}
-			modifiers={popperModifiers}
-			// The top-layer Popper ignores `modifiers`, so it takes the picker's 4px gap from `offset`.
-			offset={fg('platform-dst-top-layer') ? topLayerOffset : undefined}
-		>
-			{({ ref, style, update }) => {
-				return (
-					<div
-						role="dialog"
-						aria-modal="false"
-						aria-labelledby={PICKER_LABEL_ID}
-						id={PICKER_CONTROL_ID}
-						data-testid={RENDER_REACTIONPICKERPANEL_TESTID}
-						style={{
-							zIndex,
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
-							...style,
-						}}
-						ref={(node: HTMLDivElement) => {
-							if (node) {
-								if (typeof ref === 'function') {
-									ref(node);
-								} else {
-									(ref as React.MutableRefObject<HTMLElement>).current = node;
-								}
-								setPopupRef(node);
-							}
-						}}
-						css={popupWrapperStyle}
-					>
-						<div css={visuallyHiddenStyle}>
-							<Heading as="h2" size="small" id={PICKER_LABEL_ID}>
-								<FormattedMessage {...messages.popperWrapperLabel} />
-							</Heading>
-						</div>
-						<RepositionOnUpdate update={update} settings={settings}>
-							<div css={[popupStyle]}>{children}</div>
-						</RepositionOnUpdate>
-					</div>
-				);
-			}}
-		</Popper>
-	);
-};

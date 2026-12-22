@@ -1,4 +1,7 @@
+import type { Rule } from 'eslint';
 import { isNodeOfType, type Node } from 'eslint-codemod-utils';
+
+import { getSourceCode } from '@atlaskit/eslint-utils/context-compat';
 
 import { createLintRule } from '../utils/create-rule';
 
@@ -10,7 +13,7 @@ const isXcssProp = (propName: string): propName is `${string}Xcss` | `xcss` => {
 	return propName.endsWith('Xcss');
 };
 
-const rule: import('eslint').Rule.RuleModule = createLintRule({
+const rule: Rule.RuleModule = createLintRule({
 	meta: {
 		name: 'no-classname-prop',
 		docs: {
@@ -24,51 +27,53 @@ const rule: import('eslint').Rule.RuleModule = createLintRule({
 		},
 		type: 'problem',
 	},
-	create(context) {
-		return {
-			JSXAttribute(node: Node) {
-				if (!isNodeOfType(node, 'JSXAttribute')) {
+	file: (context) => {
+		const { text } = getSourceCode(context);
+		return text.includes('className') && text.includes('<') && {};
+	},
+	visit: {
+		JSXAttribute: (node: Node, _state, context) => {
+			if (!isNodeOfType(node, 'JSXAttribute')) {
+				return;
+			}
+
+			if (node.name.name !== 'className' || !node.value) {
+				// Ignore, we can't parse this—it either isn't a `className` prop or has no value.
+				return;
+			}
+
+			if (isNodeOfType(node.value, 'JSXExpressionContainer')) {
+				/**
+				 * We're basically looking for `className={xcss}` and nothing else…
+				 */
+				let propValueName: string | null = null;
+				if (isNodeOfType(node.value.expression, 'Identifier')) {
+					// eg. `className={xcss}`
+					propValueName = node.value.expression.name;
+				} else if (
+					isNodeOfType(node.value.expression, 'MemberExpression') &&
+					isNodeOfType(node.value.expression.property, 'Identifier')
+				) {
+					// eg. `className={props.xcss}`
+					propValueName = node.value.expression.property.name;
+				} else if (
+					isNodeOfType(node.value.expression, 'MemberExpression') &&
+					isNodeOfType(node.value.expression.property, 'Literal') &&
+					typeof node.value.expression.property.value === 'string'
+				) {
+					// eg. `className={props['xcss']}`
+					propValueName = node.value.expression.property.value;
+				}
+
+				if (propValueName && isXcssProp(propValueName)) {
+					// Ignore, it's valid to have `className={xcss}`
+					// We just assume people have this typed correctly, eg. they're not using `xcss?: any`
 					return;
 				}
+			}
 
-				if (node.name.name !== 'className' || !node.value) {
-					// Ignore, we can't parse this—it either isn't a `className` prop or has no value.
-					return;
-				}
-
-				if (isNodeOfType(node.value, 'JSXExpressionContainer')) {
-					/**
-					 * We're basically looking for `className={xcss}` and nothing else…
-					 */
-					let propValueName: string | null = null;
-					if (isNodeOfType(node.value.expression, 'Identifier')) {
-						// eg. `className={xcss}`
-						propValueName = node.value.expression.name;
-					} else if (
-						isNodeOfType(node.value.expression, 'MemberExpression') &&
-						isNodeOfType(node.value.expression.property, 'Identifier')
-					) {
-						// eg. `className={props.xcss}`
-						propValueName = node.value.expression.property.name;
-					} else if (
-						isNodeOfType(node.value.expression, 'MemberExpression') &&
-						isNodeOfType(node.value.expression.property, 'Literal') &&
-						typeof node.value.expression.property.value === 'string'
-					) {
-						// eg. `className={props['xcss']}`
-						propValueName = node.value.expression.property.value;
-					}
-
-					if (propValueName && isXcssProp(propValueName)) {
-						// Ignore, it's valid to have `className={xcss}`
-						// We just assume people have this typed correctly, eg. they're not using `xcss?: any`
-						return;
-					}
-				}
-
-				context.report({ node, messageId: 'no-classname-prop' });
-			},
-		};
+			context.report({ node, messageId: 'no-classname-prop' });
+		},
 	},
 });
 

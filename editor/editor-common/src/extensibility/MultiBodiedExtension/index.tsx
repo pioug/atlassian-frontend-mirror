@@ -27,7 +27,8 @@ import {
 	removeMarginsAndBorder,
 	sharedMultiBodiedExtensionStyles,
 } from '../../ui/MultiBodiedExtension';
-import { calculateBreakoutStyles, getExtensionLozengeData } from '../../utils';
+import { calculateBreakoutStyles } from '../../utils/breakout';
+import { getExtensionLozengeData } from '../../utils/macro';
 import ExtensionLozenge from '../Extension/Lozenge';
 import { ExtensionFloatingLabel } from '../Extension/Lozenge/ExtensionFloatingLabel';
 import type { ExtensionsPluginInjectionAPI, MacroInteractionDesignFeatureFlags } from '../types';

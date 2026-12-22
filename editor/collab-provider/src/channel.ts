@@ -48,8 +48,27 @@ import type {
 
 const INITIAL_TOKEN_RETRY_DELAY_MS = 1000;
 const MAX_TOKEN_RETRY_DELAY_MS = 30000;
+const MAX_SERVER_DISCONNECT_RECONNECT_JITTER_MS = 2000;
 
 const logger = createLogger('Channel', 'green');
+
+/**
+ * NCS stamps each broadcast with the session ID of the socket that sent it. A payload may only
+ * name that session, or an AI provider session that the sender derives from it
+ * (`<providerId>::<sessionId>`), so one participant cannot speak for another session.
+ */
+const getSenderSessionId = <T extends string | undefined>(
+	envelopeSessionId: T,
+	payloadSessionId: unknown,
+): T | string => {
+	if (typeof payloadSessionId !== 'string') {
+		return envelopeSessionId;
+	}
+	if (!envelopeSessionId || payloadSessionId.endsWith(`::${envelopeSessionId}`)) {
+		return payloadSessionId;
+	}
+	return envelopeSessionId;
+};
 
 export class Channel extends Emitter<ChannelEvent> {
 	private readonly RATE_LIMIT_TYPE_NONE = 0;
@@ -75,6 +94,7 @@ export class Channel extends Emitter<ChannelEvent> {
 	private tokenRetryDelayMs = INITIAL_TOKEN_RETRY_DELAY_MS;
 	private network: Network | null = null;
 	private disconnectTimer?: ReturnType<typeof setTimeout>;
+	private serverDisconnectReconnectTimer?: ReturnType<typeof setTimeout>;
 
 	private readonly rateLimitWindowDurationMs: number = 60000;
 	private rateLimitWindowStartMs: number = 0;
@@ -239,10 +259,21 @@ export class Channel extends Emitter<ChannelEvent> {
 		this.socket.on('recovery:required', (data: ChannelEvent['recovery:required']) => {
 			this.emit('recovery:required', data);
 		});
-		this.socket.on('participant:telepointer', ({ timestamp, data }: BroadcastIncomingPayload) => {
-			// data is TelepointerPayload without timestamp
-			this.emit('participant:telepointer', { timestamp, ...data });
-		});
+		this.socket.on(
+			'participant:telepointer',
+			({ sessionId, timestamp, data }: BroadcastIncomingPayload) => {
+				// data is TelepointerPayload without timestamp
+				if (!fg('collab_security_hardening')) {
+					this.emit('participant:telepointer', { timestamp, ...data });
+					return;
+				}
+				this.emit('participant:telepointer', {
+					...data,
+					sessionId: getSenderSessionId(sessionId, data?.sessionId),
+					timestamp,
+				});
+			},
+		);
 		this.socket.on('presence:joined', (data: PresencePayload) => {
 			this.emit('presence:joined', data);
 		});
@@ -260,11 +291,16 @@ export class Channel extends Emitter<ChannelEvent> {
 				data,
 				clientId,
 			}: PresencePayload & { data: { userId: string } }) => {
+				if (!fg('collab_security_hardening')) {
+					this.emit('participant:updated', { sessionId, timestamp, clientId, ...data });
+					return;
+				}
+				// NCS does not stamp clientId, so the payload value still takes precedence.
 				this.emit('participant:updated', {
-					sessionId,
-					timestamp,
 					clientId,
 					...data,
+					sessionId: getSenderSessionId(sessionId, data?.sessionId),
+					timestamp,
 				});
 			},
 		);
@@ -285,18 +321,21 @@ export class Channel extends Emitter<ChannelEvent> {
 			this.emit('disconnect', { reason });
 			if (reason === socketIOReasons.IO_SERVER_DISCONNECT && this.socket) {
 				// The disconnection was initiated by the server, we need to reconnect manually.
-				try {
-					this.socket.connect();
-				} catch (error) {
-					this.analyticsHelper?.sendErrorEvent(error, 'Error while reconnecting the channel');
-					const reconnectionError: ReconnectionError = {
-						message: 'Caught error during reconnection',
-						data: {
-							status: 500,
-							code: INTERNAL_ERROR_CODE.RECONNECTION_ERROR,
+				if (fg('collab_security_hardening')) {
+					// Spread the reconnects, so a server that drops every client is not hit by all of them at once.
+					const socket = this.socket;
+					this.clearServerDisconnectReconnect();
+					this.serverDisconnectReconnectTimer = setTimeout(
+						() => {
+							this.serverDisconnectReconnectTimer = undefined;
+							if (this.socket === socket) {
+								this.reconnectAfterServerDisconnect(socket);
+							}
 						},
-					};
-					this.emit('error', reconnectionError);
+						Math.floor(Math.random() * MAX_SERVER_DISCONNECT_RECONNECT_JITTER_MS),
+					);
+				} else {
+					this.reconnectAfterServerDisconnect(this.socket);
 				}
 			}
 		});
@@ -432,6 +471,8 @@ export class Channel extends Emitter<ChannelEvent> {
 		// `xhr polling error` needs to retry.
 		const errorData = (error as InternalError).data;
 		if (errorData) {
+			// A pending jittered reconnect must not reopen a connection the server rejected.
+			this.clearServerDisconnectReconnect();
 			this.socket?.close();
 		}
 		const connectionError: ConnectionError = {
@@ -487,6 +528,27 @@ export class Channel extends Emitter<ChannelEvent> {
 	private cancelTokenAuth() {
 		clearTimeout(this.tokenRetryTimer);
 		return ++this.tokenAuthGeneration;
+	}
+
+	private reconnectAfterServerDisconnect(socket: Socket) {
+		try {
+			socket.connect();
+		} catch (error) {
+			this.analyticsHelper?.sendErrorEvent(error, 'Error while reconnecting the channel');
+			const reconnectionError: ReconnectionError = {
+				message: 'Caught error during reconnection',
+				data: {
+					status: 500,
+					code: INTERNAL_ERROR_CODE.RECONNECTION_ERROR,
+				},
+			};
+			this.emit('error', reconnectionError);
+		}
+	}
+
+	private clearServerDisconnectReconnect() {
+		clearTimeout(this.serverDisconnectReconnectTimer);
+		this.serverDisconnectReconnectTimer = undefined;
 	}
 
 	private reportTokenAcquisitionError(reason: TokenAcquisitionError['data']['meta']['reason']) {
@@ -841,6 +903,8 @@ export class Channel extends Emitter<ChannelEvent> {
 				() => {
 					logger('visibilitychange: closing connection');
 					this.cancelTokenAuth();
+					// A pending jittered reconnect must not reopen the connection of a hidden tab.
+					this.clearServerDisconnectReconnect();
 					this.socket?.close();
 				},
 				disconnectDelay || disconnectDelay === 0 ? disconnectDelay * 1000 : 60 * 1000,
@@ -858,6 +922,7 @@ export class Channel extends Emitter<ChannelEvent> {
 
 	disconnect(): void {
 		this.cancelTokenAuth();
+		this.clearServerDisconnectReconnect();
 		this.unsubscribeAll();
 		this.cleanupAutoDisconnect();
 		this.network?.destroy();

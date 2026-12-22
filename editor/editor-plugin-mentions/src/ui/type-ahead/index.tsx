@@ -196,13 +196,14 @@ const makeMentionToTypeaheadItem =
 		useRefreshedItemHeight: boolean;
 	}) =>
 	(mention: MentionDescription): TypeAheadItem => {
-		const itemHeight = isExperimentEnabled('platform_editor_mentions_email_search')
+		const emailSearch = isExperimentEnabled('platform_editor_mentions_email_search');
+		const itemHeight = emailSearch
 			? PICKER_ITEM_HEIGHT
 			: useRefreshedItemHeight
 				? MENTION_ITEM_HEIGHT_REFRESHED
 				: MENTION_ITEM_HEIGHT;
-		const customComponentHeight = isExperimentEnabled('platform_editor_mentions_email_search')
-			? itemHeight + 8
+		const customComponentHeight = emailSearch
+			? itemHeight + (isExperimentEnabled('platform_editor_mention_picker_spacing') ? 2 : 8)
 			: itemHeight;
 
 		if (isAgentMentionLoadErrorEnabled(mention)) {

@@ -4,7 +4,7 @@
  */
 
 import type { JSX } from 'react';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 import { getDocument } from '@atlaskit/browser-apis';
 import Button from '@atlaskit/button/default/button';
@@ -32,40 +32,48 @@ const bodyStyles = css({
 const emojiProvider = getEmojiProvider({ currentUser }, getMockEmojis);
 const mentionProvider = Promise.resolve(mentionResourceProvider);
 
-function ExampleEditor() {
+// The panel’s floating toolbar must mount inside the modal for its emoji button to be interactive.
+// Keep the default example mounted to the body to exercise popup consumers that override the mount.
+function ExampleEditor({ newToolbar = false }: { newToolbar?: boolean }) {
 	return (
 		<Editor
 			appearance="comment"
 			allowDate
+			allowPanel={newToolbar ? { allowCustomPanel: true, allowCustomPanelEdit: true } : undefined}
+			initialPluginConfiguration={
+				newToolbar ? { toolbarPlugin: { enableNewToolbarExperience: true } } : undefined
+			}
 			allowStatus
 			quickInsert
 			emojiProvider={emojiProvider}
 			mentionProvider={mentionProvider}
-			popupsMountPoint={getDocument()?.body}
+			popupsMountPoint={newToolbar ? undefined : getDocument()?.body}
 		/>
 	);
 }
 
 export default (): JSX.Element => {
-	const [isOpen, setIsOpen] = useState(false);
-	const openModal = useCallback(() => setIsOpen(true), []);
-	const closeModal = useCallback(() => setIsOpen(false), []);
+	const [toolbar, setToolbar] = useState<'default' | 'new'>();
+	const closeModal = () => setToolbar(undefined);
 
 	return (
 		<div css={bodyStyles}>
-			{!isOpen && <ExampleEditor />}
-			<Button appearance="primary" onClick={openModal}>
+			{!toolbar && <ExampleEditor />}
+			<Button appearance="primary" onClick={() => setToolbar('default')}>
 				Open modal
 			</Button>
 
+			{toolbar !== 'default' && (
+				<Button onClick={() => setToolbar('new')}>Open with new toolbar</Button>
+			)}
 			<ModalTransition>
-				{isOpen && (
+				{toolbar && (
 					<Modal onClose={closeModal} width="large">
 						<ModalHeader hasCloseButton>
 							<ModalTitle>Editor inside Modal</ModalTitle>
 						</ModalHeader>
 						<ModalBody>
-							<ExampleEditor />
+							<ExampleEditor newToolbar={toolbar === 'new'} />
 						</ModalBody>
 						<ModalFooter>
 							<Button appearance="subtle" onClick={closeModal}>

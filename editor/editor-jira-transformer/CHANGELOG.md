@@ -1,5 +1,13 @@
 # @atlaskit/editor-jira-transformer
 
+## 47.0.1
+
+### Patch Changes
+
+- [`6c348beb61742`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6c348beb61742) -
+  Replace unchecked type escapes (@ts-expect-error, non-null assertions, as casts) with checked
+  types. No runtime behaviour change.
+
 ## 47.0.0
 
 ### Patch Changes

@@ -112,8 +112,7 @@ function Component({
 	const { state, actions, config, renderers, error, isPreviewPanelAvailable, openPreviewPanel } =
 		useSmartLink(id, url, appearance);
 	const { linkNavigation, getNavigationIdParam } = useSmartLinkContext();
-	const resolveNavigation =
-		fg('confluence_ep_shim_macro_links_v2') && isFlexibleUi ? linkNavigation : undefined;
+	const resolveNavigation = isFlexibleUi ? linkNavigation : undefined;
 	const ari = getObjectAri(state.details);
 	const name = getObjectName(state.details);
 	const definitionId = getDefinitionId(state.details);

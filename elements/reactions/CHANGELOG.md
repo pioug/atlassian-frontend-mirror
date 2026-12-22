@@ -1,5 +1,18 @@
 # @atlaskit/reactions
 
+## 37.13.4
+
+### Patch Changes
+
+- [`1a3446995947d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1a3446995947d) -
+  Split Reactions.tsx into smaller modules and hooks. No behaviour or export changes.
+- [`2ea61e9aa4eb2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2ea61e9aa4eb2) -
+  Split ReactionPicker.tsx into smaller modules. No behaviour or export changes.
+- [`72446251cc904`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/72446251cc904) -
+  Move the store's ufoExperiences out of MemoryReactionsStore.ts into its own module. No behaviour
+  or export changes.
+- Updated dependencies
+
 ## 37.13.3
 
 ### Patch Changes

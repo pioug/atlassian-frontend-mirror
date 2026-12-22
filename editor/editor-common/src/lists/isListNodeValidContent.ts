@@ -1,7 +1,7 @@
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import { Fragment } from '@atlaskit/editor-prosemirror/model';
 
-import { isListItemNode } from '../utils';
+import { isListItemNode } from '../utils/isListItemNode';
 
 export function isListNodeValidContent(node: PMNode): boolean {
 	const { bulletList } = node.type.schema.nodes;

@@ -1,5 +1,21 @@
 # @atlaskit/eslint-plugin-design-system
 
+## 16.23.3
+
+### Patch Changes
+
+- [`817d430460aa8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/817d430460aa8) -
+  Collapse createLintRule(createFastRule(...)) calls into a single createLintRule overload across
+  fast rules.
+
+## 16.23.2
+
+### Patch Changes
+
+- [`3a89d8b577f3c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3a89d8b577f3c) -
+  Add file-level fast paths and call-anchored/lazy AST traversal to use-tokens-shape and
+  no-deprecated-imports rules to reduce Oxlint/ESLint execution time with identical diagnostics.
+
 ## 16.23.1
 
 ### Patch Changes

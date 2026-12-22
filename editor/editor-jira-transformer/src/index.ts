@@ -11,6 +11,7 @@ import type { Schema } from '@atlaskit/editor-prosemirror/model';
 
 import fixDoc from './fix-doc';
 import parseHtml from './parse-html';
+import { getNodeType } from './schema-type';
 import { bfsOrder, convert, ensureBlocks } from './utils';
 
 const FRAGMENT_HREF_REGEX = /^#/u;
@@ -70,33 +71,26 @@ export class JIRATransformer implements Transformer<string> {
 
 	parse(html: string): PMNode {
 		const convertedNodes = new WeakMap<Node, Fragment | PMNode | null | undefined>();
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-		const dom = fixDoc(parseHtml(html)).querySelector('body')!;
+		const dom = fixDoc(parseHtml(html)).body;
 		const nodes = bfsOrder(dom);
 
 		// JIRA encodes empty content as a single nbsp
-		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
-		if (nodes.length === 1 && nodes[0].textContent === '\xa0') {
-			const schemaNodes = this.schema.nodes;
-			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-			return schemaNodes.doc.createChecked({}, schemaNodes.paragraph.createChecked());
+		if (nodes.length === 1 && nodes[0]?.textContent === '\xa0') {
+			const paragraph = getNodeType(this.schema, 'paragraph');
+			return getNodeType(this.schema, 'doc').createChecked({}, paragraph.createChecked());
 		}
 
 		// Process through nodes in reverse (so deepest child elements are first).
-		for (let i = nodes.length - 1; i >= 0; i--) {
-			const node = nodes[i];
+		for (const node of nodes.slice().reverse()) {
 			// for tables we take tbody content, because tbody is not in schema so the whole bfs thing wouldn't work
 			const targetNode =
-				// Ignored via go/ees005
-				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-				node instanceof Element && node.tagName.toUpperCase() === 'TABLE' ? node.firstChild! : node;
-			// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
+				node instanceof Element && node.tagName.toUpperCase() === 'TABLE' ? node.firstChild : node;
+			if (targetNode === null) {
+				throw new TypeError('Cannot parse a table that has no child nodes');
+			}
 			const content = this.getContent(targetNode, convertedNodes);
-			// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 			const candidate = convert(content, node, this.schema);
 			if (typeof candidate !== 'undefined') {
-				// @ts-expect-error - TS2345: noUncheckedIndexedAccess may make this indexed value undefined.
 				convertedNodes.set(node, candidate);
 			}
 		}
@@ -105,13 +99,12 @@ export class JIRATransformer implements Transformer<string> {
 
 		// Dangling inline nodes can't be directly inserted into a document, so
 		// we attempt to wrap in a paragraph.
-		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
-		const compatibleContent = this.schema.nodes.doc.validContent(content)
+		const docType = getNodeType(this.schema, 'doc');
+		const compatibleContent = docType.validContent(content)
 			? content
 			: ensureBlocks(content, this.schema);
 
-		// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
-		return this.schema.nodes.doc.createChecked({}, compatibleContent);
+		return docType.createChecked({}, compatibleContent);
 	}
 
 	/*
@@ -122,11 +115,7 @@ export class JIRATransformer implements Transformer<string> {
 		convertedNodes: WeakMap<Node, Fragment | PMNode | null | undefined>,
 	): Fragment {
 		let fragment = Fragment.fromArray([]);
-		let childIndex;
-
-		for (childIndex = 0; childIndex < node.childNodes.length; childIndex++) {
-			const child = node.childNodes[childIndex];
-			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
+		for (const child of Array.from(node.childNodes)) {
 			const thing = convertedNodes.get(child);
 			if (thing instanceof Fragment || thing instanceof PMNode) {
 				fragment = fragment.append(Fragment.from(thing));
@@ -137,25 +126,6 @@ export class JIRATransformer implements Transformer<string> {
 	}
 
 	private encodeNode(node: PMNode): DocumentFragment | Text | HTMLElement {
-		const {
-			blockquote,
-			bulletList,
-			codeBlock,
-			hardBreak,
-			heading,
-			listItem,
-			mention,
-			emoji,
-			orderedList,
-			paragraph,
-			rule,
-			mediaInline,
-			mediaGroup,
-			mediaSingle,
-			media,
-			table,
-		} = this.schema.nodes;
-
 		// We compare node type names in this method rather than
 		// node types directly as the node comparision fails.
 
@@ -173,88 +143,76 @@ export class JIRATransformer implements Transformer<string> {
 		// upgrade.
 		if (node.isText) {
 			return this.encodeText(node);
-			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-		} else if (node.type.name === heading.name) {
+		} else if (this.isNodeNamed(node, 'heading')) {
 			return this.encodeHeading(node);
-			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-		} else if (node.type.name === rule.name) {
+		} else if (this.isNodeNamed(node, 'rule')) {
 			return this.encodeHorizontalRule();
-			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-		} else if (node.type.name === paragraph.name) {
+		} else if (this.isNodeNamed(node, 'paragraph')) {
 			return this.encodeParagraph(node);
-			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-		} else if (node.type.name === hardBreak.name) {
+		} else if (this.isNodeNamed(node, 'hardBreak')) {
 			return this.encodeHardBreak();
 		}
 
 		if (isSchemaWithLists(this.schema)) {
-			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-			if (node.type.name === bulletList.name) {
+			if (this.isNodeNamed(node, 'bulletList')) {
 				return this.encodeBulletList(node);
-				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-			} else if (node.type.name === orderedList.name) {
+			} else if (this.isNodeNamed(node, 'orderedList')) {
 				return this.encodeOrderedList(node);
-				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-			} else if (node.type.name === listItem.name) {
+			} else if (this.isNodeNamed(node, 'listItem')) {
 				return this.encodeListItem(node);
 			}
 		}
 
-		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-		if (isSchemaWithMentions(this.schema) && node.type.name === mention.name) {
+		if (isSchemaWithMentions(this.schema) && this.isNodeNamed(node, 'mention')) {
 			return this.encodeMention(node, this.customEncoders.mention);
 		}
 
-		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-		if (isSchemaWithEmojis(this.schema) && node.type.name === emoji.name) {
+		if (isSchemaWithEmojis(this.schema) && this.isNodeNamed(node, 'emoji')) {
 			return this.encodeEmoji(node);
 		}
 
-		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-		if (isSchemaWithCodeBlock(this.schema) && node.type.name === codeBlock.name) {
+		if (isSchemaWithCodeBlock(this.schema) && this.isNodeNamed(node, 'codeBlock')) {
 			return this.encodeCodeBlock(node);
 		}
 
-		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-		if (isSchemaWithBlockQuotes(this.schema) && node.type.name === blockquote.name) {
+		if (isSchemaWithBlockQuotes(this.schema) && this.isNodeNamed(node, 'blockquote')) {
 			return this.encodeBlockQuote(node);
 		}
 
 		if (isSchemaWithMedia(this.schema)) {
-			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-			if (node.type.name === mediaGroup.name) {
+			if (this.isNodeNamed(node, 'mediaGroup')) {
 				return this.encodeMediaGroup(node);
-				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-			} else if (node.type.name === mediaSingle.name) {
+			} else if (this.isNodeNamed(node, 'mediaSingle')) {
 				return this.encodeMediaSingle(node);
-				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-			} else if (node.type.name === media.name || node.type.name === mediaInline.name) {
+			} else if (this.isNodeNamed(node, 'media') || this.isNodeNamed(node, 'mediaInline')) {
 				return this.encodeMedia(node);
 			}
 		}
 
-		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-		if (isSchemaWithTables(this.schema) && node.type.name === table.name) {
+		if (isSchemaWithTables(this.schema) && this.isNodeNamed(node, 'table')) {
 			return this.encodeTable(node);
 		}
 
 		throw new Error(`Unexpected node '${node.type.name}' for HTML encoding`);
 	}
 
+	/**
+	 * Compares by name (see encodeNode). The lookup throws when the schema has no node with this name.
+	 */
+	private isNodeNamed(node: PMNode, name: string): boolean {
+		return node.type.name === getNodeType(this.schema, name).name;
+	}
+
 	private makeDocument() {
 		const doc = document.implementation.createHTMLDocument('');
 		doc.body = doc.createElement('body');
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-		doc.documentElement!.appendChild(doc.body);
+		doc.documentElement.appendChild(doc.body);
 		return doc;
 	}
 
 	private encodeFragment(fragment: Fragment) {
 		const documentFragment = this.doc.createDocumentFragment();
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-		fragment.forEach((node) => documentFragment.appendChild(this.encodeNode(node)!));
+		fragment.forEach((node) => documentFragment.appendChild(this.encodeNode(node)));
 		return documentFragment;
 	}
 
@@ -362,9 +320,8 @@ export class JIRATransformer implements Transformer<string> {
 		elem.setAttribute('class', 'alternate');
 		elem.setAttribute('type', 'disc');
 		elem.appendChild(this.encodeFragment(node.content));
-		for (let index = 0; index < elem.childElementCount; index++) {
-			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
-			elem.children[index].setAttribute('data-parent', 'ul');
+		for (const item of Array.from(elem.children)) {
+			item.setAttribute('data-parent', 'ul');
 		}
 
 		return elem;
@@ -373,9 +330,8 @@ export class JIRATransformer implements Transformer<string> {
 	private encodeOrderedList(node: PMNode) {
 		const elem = this.doc.createElement('ol');
 		elem.appendChild(this.encodeFragment(node.content));
-		for (let index = 0; index < elem.childElementCount; index++) {
-			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
-			elem.children[index].setAttribute('data-parent', 'ol');
+		for (const item of Array.from(elem.children)) {
+			item.setAttribute('data-parent', 'ol');
 		}
 		return elem;
 	}
@@ -389,9 +345,7 @@ export class JIRATransformer implements Transformer<string> {
 					childNode.type === this.schema.nodes.bulletList ||
 					childNode.type === this.schema.nodes.orderedList
 				) {
-					// Ignored via go/ees005
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-					const list = this.encodeNode(childNode)!;
+					const list = this.encodeNode(childNode);
 
 					/**
 					 * Changing type for nested list:
@@ -402,7 +356,7 @@ export class JIRATransformer implements Transformer<string> {
 					if (list instanceof HTMLElement && list.tagName === 'UL') {
 						list.setAttribute('type', 'circle');
 
-						[].forEach.call(list.querySelectorAll('ul'), (ul: HTMLUListElement) => {
+						list.querySelectorAll('ul').forEach((ul) => {
 							ul.setAttribute('type', 'square');
 						});
 					}

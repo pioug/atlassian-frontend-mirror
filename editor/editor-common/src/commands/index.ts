@@ -10,6 +10,7 @@ import type {
 import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
 import { NodeSelection, Selection, TextSelection } from '@atlaskit/editor-prosemirror/state';
 import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { HeadingLevelsAndNormalText } from '../types/block-type';
 import type { Command } from '../types/command';
@@ -273,8 +274,14 @@ export const toggleBlockMark =
 		const toggleBlockMarkOnRange = createToggleBlockMarkOnRange(markType, getAttrs, allowedBlocks);
 
 		if (state.selection instanceof CellSelection) {
+			const combineCellResults =
+				markType === state.schema.marks.alignment &&
+				isExperimentEnabled('platform_editor_bughunt_cell_selection_align');
 			state.selection.forEachCell((cell, pos) => {
-				markApplied = toggleBlockMarkOnRange(pos, pos + cell.nodeSize, tr, state);
+				const cellMarkApplied = toggleBlockMarkOnRange(pos, pos + cell.nodeSize, tr, state);
+				// Without the experiment only the last visited cell decides the result, so a final
+				// cell with no eligible block (e.g. a code block) discards changes made to the others.
+				markApplied = combineCellResults ? cellMarkApplied || markApplied : cellMarkApplied;
 			});
 		} else {
 			const { from, to } = state.selection;
@@ -315,8 +322,12 @@ export const toggleBlockMarkNext =
 
 		const { selection } = tr;
 		if (selection instanceof CellSelection) {
+			const combineCellResults =
+				markType === tr.doc.type.schema.marks.alignment &&
+				isExperimentEnabled('platform_editor_bughunt_cell_selection_align');
 			selection.forEachCell((cell, pos) => {
-				markApplied = toggleBlockMarkOnRange(pos, pos + cell.nodeSize, tr);
+				const cellMarkApplied = toggleBlockMarkOnRange(pos, pos + cell.nodeSize, tr);
+				markApplied = combineCellResults ? cellMarkApplied || markApplied : cellMarkApplied;
 			});
 		} else {
 			const { from, to } = selection;

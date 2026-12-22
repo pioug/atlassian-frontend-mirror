@@ -1,5 +1,33 @@
 # @atlaskit/rovo-triggers
 
+## 14.10.0
+
+### Minor Changes
+
+- [`7ca33adb95e06`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7ca33adb95e06) -
+  Adds `sendChatLink` under `@atlaskit/rovo-triggers/chat-link-send`. An in-product button passes
+  its configured Rovo Chat link and its `usePublish` function, and the helper sends the link's
+  prompt and skill and requests the panel the link names. The host product decides the panel Chat
+  opens in. A skill is sent as one skill chip followed by the prompt as written.
+  `rovoChatSkill=:browse` with no prompt opens the skill browser in place through the draft helper,
+  and Chat opens without it when nothing on the page takes it. The caller reads
+  `rovo_chat_campaign_new_params` and calls the helper only while it is on. The button opens Chat,
+  so its URL is read as a Chat link whatever its `rovoChatPathway`. A URL that cannot be read opens
+  Chat empty. Its events are marked `consumeOnce`, so one Chat sends the message when Chat moves to
+  another panel.
+
+  `openChatLinkDraft` now accepts a button URL that only opens the skill browser, and takes
+  `{ loadLink: false }` as a second argument to return `'blocked'` instead of loading the link. Its
+  URL input takes an optional `isChatLink: true`, which reads the URL as a Chat link without
+  `rovoChatPathway=chat`. Chat reads the same field when it rechecks the input.
+
+## 14.9.5
+
+### Patch Changes
+
+- [`498bde5f25fa1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/498bde5f25fa1) -
+  Simplify nested conditionals in chat input while preserving behavior.
+
 ## 14.9.4
 
 ### Patch Changes

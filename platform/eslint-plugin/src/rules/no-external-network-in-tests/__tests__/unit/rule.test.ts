@@ -852,6 +852,85 @@ describe('no-external-network-in-tests', () => {
 					'/repo/confluence/next/packages/ssr-app/src/helpers/__tests__/interceptor-test.ts',
 				errors: [error('x')],
 			},
+			{
+				name: 'uppercase URL scheme',
+				code: `await fetch('HTTPS://API.EXAMPLE.COM/users');`,
+				filename: TEST_FILE,
+				errors: [error('api.example.com')],
+			},
+			{
+				name: 'uppercase WebSocket scheme',
+				code: `const socket = new WebSocket('WSS://REALTIME.EXAMPLE.COM');`,
+				filename: TEST_FILE,
+				errors: [error('realtime.example.com')],
+			},
+			{
+				name: 'escaped slashes in string literal',
+				code: `await fetch('https:\\/\\/api.example.com/users');`,
+				filename: TEST_FILE,
+				errors: [error('api.example.com')],
+			},
+			{
+				name: 'escaped colon in string literal',
+				code: `await fetch('http\\://api.example.com/users');`,
+				filename: TEST_FILE,
+				errors: [error('api.example.com')],
+			},
+			{
+				name: 'hex-escaped scheme separator',
+				code: `await fetch('http:\\x2f\\x2fapi.example.com/users');`,
+				filename: TEST_FILE,
+				errors: [error('api.example.com')],
+			},
+			{
+				name: 'hex-escaped colon',
+				code: `await fetch('http\\x3a//api.example.com/users');`,
+				filename: TEST_FILE,
+				errors: [error('api.example.com')],
+			},
+			{
+				name: 'unicode-escaped scheme separator',
+				code: `await fetch('http\\u003a\\u002f\\u002fapi.example.com/users');`,
+				filename: TEST_FILE,
+				errors: [error('api.example.com')],
+			},
+			{
+				name: 'code-point unicode-escaped scheme separator',
+				code: `await fetch('http\\u{3a}\\u{02f}\\u{2f}api.example.com/users');`,
+				filename: TEST_FILE,
+				errors: [error('api.example.com')],
+			},
+			{
+				name: 'octal-escaped scheme separator (non-strict script)',
+				code: `fetch('http\\072\\057\\057api.example.com/users');`,
+				filename: TEST_FILE,
+				parserOptions: { sourceType: 'script' },
+				errors: [error('api.example.com')],
+			},
+			{
+				name: 'hex-escaped scheme prefix',
+				code: `await fetch('\\x68ttp://api.example.com/users');`,
+				filename: TEST_FILE,
+				errors: [error('api.example.com')],
+			},
+			{
+				name: 'line continuation inside scheme',
+				code: "await fetch('htt\\\np://api.example.com/users');",
+				filename: TEST_FILE,
+				errors: [error('api.example.com')],
+			},
+			{
+				name: 'line continuation inside scheme separator',
+				code: "await fetch('http:\\\n//api.example.com/users');",
+				filename: TEST_FILE,
+				errors: [error('api.example.com')],
+			},
+			{
+				name: 'escaped scheme separator in template literal',
+				code: `await fetch(\`https:\\u002f\\u002fapi.example.com/\${id}\`);`,
+				filename: TEST_FILE,
+				errors: [error('api.example.com')],
+			},
 		],
 	});
 });
@@ -862,4 +941,103 @@ it('ignores folders above the working directory, such as a CI clone under /build
 		Object.keys(rule.create({ filename, cwd } as unknown as Parameters<typeof rule.create>[0]));
 	expect(create(`${cwd}/src/packages/foo/src/foo-test.tsx`)).not.toHaveLength(0);
 	expect(create(`${cwd}/build/ci/remote-int-test.mjs`)).toHaveLength(0);
+});
+
+describe('fast-path bailout and createOnce lifecycle', () => {
+	const cwd = '/repo';
+	const testFilename = `${cwd}/platform/packages/foo/src/__tests__/unit/index.test.ts`;
+
+	const createKeysFor = (code: string) =>
+		Object.keys(
+			rule.create({
+				filename: testFilename,
+				cwd,
+				sourceCode: { text: code },
+			} as unknown as Parameters<typeof rule.create>[0]),
+		);
+
+	it('bails out with empty listeners for test files that cannot contain an external URL scheme', () => {
+		expect(createKeysFor(`await fetch('/rest/api/3/issue');`)).toEqual([]);
+		expect(createKeysFor(`// a comment\nawait fetch('//cdn.example.com/a.js');`)).toEqual([]);
+		expect(createKeysFor(`const mail = 'mailto:user@example.com';`)).toEqual([]);
+		expect(createKeysFor(`const fileUrl = 'file:///tmp/test.json';`)).toEqual([]);
+		expect(createKeysFor(`const winPath = 'C:\\\\Users\\\\dev\\\\file.txt';`)).toEqual([]);
+	});
+
+	it('registers listeners when source text contains an http/ws scheme or escaped separator', () => {
+		expect(createKeysFor(`await fetch('https://api.example.com');`).length).toBeGreaterThan(0);
+		expect(createKeysFor(`new WebSocket('WS://example.com');`).length).toBeGreaterThan(0);
+		expect(createKeysFor(`await fetch('https:\\/\\/api.example.com');`).length).toBeGreaterThan(0);
+		expect(createKeysFor(`await fetch('http\\x3a//api.example.com');`).length).toBeGreaterThan(0);
+		expect(createKeysFor("await fetch('http:\\\n//api.example.com');").length).toBeGreaterThan(0);
+	});
+
+	it('supports Oxlint createOnce lifecycle, listener forwarding, and per-file state reset', () => {
+		const ruleWithCreateOnce = rule as typeof rule & {
+			createOnce: (context: {
+				filename: string;
+				cwd: string;
+				sourceCode?: { text: string };
+				report: (descriptor: unknown) => void;
+			}) => {
+				before: () => boolean;
+				after: () => void;
+				CallExpression: (node: unknown) => void;
+				'Program:exit': (node: unknown) => void;
+			};
+		};
+		expect(typeof ruleWithCreateOnce.createOnce).toBe('function');
+
+		const reports: unknown[] = [];
+		const mutableContext = {
+			filename: testFilename,
+			cwd,
+			sourceCode: { text: `await fetch('/relative');` },
+			report: (descriptor: unknown) => reports.push(descriptor),
+		};
+		const visitor = ruleWithCreateOnce.createOnce(mutableContext);
+
+		// Skipped because there is no external URL scheme
+		expect(visitor.before()).toBe(false);
+
+		const makeFetchCall = (url: string) => ({
+			type: 'CallExpression',
+			callee: { type: 'Identifier', name: 'fetch' },
+			arguments: [{ type: 'Literal', value: url }],
+		});
+
+		// File 1: mocked via enableFetchMocks() -> listener runs but reports nothing
+		mutableContext.sourceCode = {
+			text: `enableFetchMocks();\nawait fetch('https://api.example.com/1');`,
+		};
+		expect(visitor.before()).toBe(true);
+		visitor.CallExpression({
+			type: 'CallExpression',
+			callee: { type: 'Identifier', name: 'enableFetchMocks' },
+			arguments: [],
+		});
+		visitor.CallExpression(makeFetchCall('https://api.example.com/1'));
+		visitor['Program:exit']({});
+		visitor.after();
+		expect(reports).toEqual([]);
+
+		// File 2: unmocked fetch -> proves file 1's mock state was reset and reports fire
+		mutableContext.sourceCode = { text: `await fetch('https://api.example.com/2');` };
+		expect(visitor.before()).toBe(true);
+		const unmockedNode = makeFetchCall('https://api.example.com/2');
+		visitor.CallExpression(unmockedNode);
+		visitor['Program:exit']({});
+		visitor.after();
+		expect(reports).toEqual([
+			{
+				node: unmockedNode.arguments[0],
+				messageId: 'externalRequest',
+				data: { host: 'api.example.com' },
+			},
+		]);
+
+		// Skipped on a non-test file even with an external URL
+		mutableContext.filename = `${cwd}/platform/packages/foo/src/index.ts`;
+		expect(visitor.before()).toBe(false);
+	});
 });

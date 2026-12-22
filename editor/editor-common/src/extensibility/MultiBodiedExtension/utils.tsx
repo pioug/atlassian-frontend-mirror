@@ -4,7 +4,7 @@ import { ACTION_SUBJECT, EVENT_TYPE } from '../../analytics';
 import type { ACTION, AnalyticsDispatch } from '../../analytics';
 import type { EventDispatcher } from '../../event-dispatcher';
 import { createDispatch } from '../../event-dispatcher';
-import { analyticsEventKey } from '../../utils';
+import { analyticsEventKey } from '../../utils/analytics';
 
 type AnalyticsActionTypes =
 	| ACTION.ADD_CHILD

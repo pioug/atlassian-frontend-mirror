@@ -9,7 +9,6 @@ type GlobalExperimentVars = {
 };
 
 const getGlobalVar = (): GlobalExperimentVars =>
-	// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 	(typeof window !== 'undefined' ? window : globalThis) as unknown as GlobalExperimentVars;
 
 export function getExperimentValueResolver(): ExperimentValueResolver | null | undefined {

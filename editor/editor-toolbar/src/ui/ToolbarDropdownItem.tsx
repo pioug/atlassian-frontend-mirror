@@ -5,6 +5,7 @@ import { cssMap, cx } from '@atlaskit/css';
 import { DropdownItem } from '@atlaskit/dropdown-menu/dropdown-item';
 import type { DropdownItemProps } from '@atlaskit/dropdown-menu/types';
 import type { CustomItemComponentProps } from '@atlaskit/menu/types';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Anchor } from '@atlaskit/primitives/compiled/anchor';
 import { Box } from '@atlaskit/primitives/compiled/box';
@@ -74,6 +75,13 @@ const styles = cssMap({
 			backgroundColor: token('color.background.selected.pressed'),
 		},
 	},
+	// color.text.selected on color.background.selected.hovered is 3.91:1, below the 4.5:1 minimum.
+	// ADS menu items switch to color.text.accent.blue on hover for the same reason.
+	selectedHoverContrast: {
+		'&:hover': {
+			color: token('color.text.accent.blue'),
+		},
+	},
 	elemAfterText: {
 		marginLeft: token('space.075'),
 	},
@@ -134,6 +142,10 @@ const CustomDropdownMenuItemButton = forwardRef<
 			xcss={cx(
 				styles.toolbarDropdownItem,
 				ariaDisabled ? styles.disabled : ariaPressed ? styles.selected : styles.enabled,
+				!ariaDisabled &&
+					ariaPressed &&
+					isExperimentEnabled('platform_editor_toolbar_selected_item_contrast') &&
+					styles.selectedHoverContrast,
 			)}
 			onClick={onClick}
 			onBlur={onBlur}
@@ -233,6 +245,10 @@ const CustomDropdownMenuItemAnchor = forwardRef<
 				styles.toolbarDropdownItem,
 				styles.anchor,
 				ariaDisabled ? styles.disabled : ariaPressed ? styles.selected : styles.enabled,
+				!ariaDisabled &&
+					ariaPressed &&
+					isExperimentEnabled('platform_editor_toolbar_selected_item_contrast') &&
+					styles.selectedHoverContrast,
 			)}
 			onClick={onClick}
 			onBlur={onBlur}

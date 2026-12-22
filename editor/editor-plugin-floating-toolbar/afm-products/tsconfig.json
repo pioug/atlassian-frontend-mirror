@@ -98,6 +98,9 @@
 			"path": "../../../platform/feature-flags-react/afm-products/tsconfig.json"
 		},
 		{
+			"path": "../../../design-system/popup/afm-products/tsconfig.json"
+		},
+		{
 			"path": "../../../design-system/primitives/afm-products/tsconfig.json"
 		},
 		{

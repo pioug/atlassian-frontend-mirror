@@ -7,13 +7,9 @@ import {
 	checkLinkLaunchGateAndCancelIfDisabled,
 	hasPendingLinkHydration,
 	isLinkLaunchInput,
+	type LinkLaunchRecordWithBrowse,
 } from '../params/link-launch';
-import {
-	type LinkLaunchRecord,
-	now,
-	reportLinkLaunchOutcome,
-	toOriginId,
-} from '../params/link-launch-outcome';
+import { now, reportLinkLaunchOutcome, toOriginId } from '../params/link-launch-outcome';
 import { type ChatLinkDraftFields, readChatLinkDraftInput } from './readChatLinkDraftInput';
 
 /**
@@ -78,9 +74,13 @@ export const acceptChatLinkDraft = (
 	const surface = fields.surface ?? 'default';
 	const originId = toOriginId(fields.atlOrigin);
 	const startedAt = now();
-	const record: LinkLaunchRecord = {
+	// A button URL that only opens the skill browser has an empty draft. It is recorded the way
+	// the same direct link is.
+	const browseOnly = fields.prompt === '';
+	const record: LinkLaunchRecordWithBrowse = {
 		entry: 'helper',
-		requestedDraft: true,
+		requestedDraft: !browseOnly,
+		...(browseOnly && { browseOnly }),
 		requestedOpen: true,
 		requestedSurface: surface,
 		appliedOpen: true,

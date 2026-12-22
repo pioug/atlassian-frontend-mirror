@@ -17,7 +17,7 @@ export const quoteMacro: TokenParser = ({ input, position, schema, context }) =>
 };
 
 export const rawContentProcessor = (
-	_rawAttrs: string,
+	_rawAttrs: string | undefined,
 	rawContent: string,
 	length: number,
 	schema: Schema,

@@ -31,7 +31,6 @@ export const testMultivariateOverrides: EditorExperimentOverridesMultivariate = 
 };
 
 export const testBooleanOverrides: EditorExperimentOverridesBoolean = {
-	single_column_layouts: false,
 	platform_editor_table_q4_loveability: false,
 	platform_editor_table_menu_updates: false,
 	'cwr-staging-area-close-as-minimize-button': false,

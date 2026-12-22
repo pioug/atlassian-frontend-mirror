@@ -1,5 +1,12 @@
 # @atlaskit/people-teams-ui-public
 
+## 5.2.5
+
+### Patch Changes
+
+- [`7fe67e94943eb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7fe67e94943eb) -
+  Remove the unused @atlassian/feature-flags-test-utils dev dependency
+
 ## 5.2.4
 
 ### Patch Changes

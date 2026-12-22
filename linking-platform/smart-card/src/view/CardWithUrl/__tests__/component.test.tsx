@@ -11,7 +11,6 @@ import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import { UnAuthClient } from '@atlaskit/link-test-helpers/smart-card/mocks/clients';
 import type { ProductType } from '@atlaskit/linking-common/types';
 import type { SmartLinkResponse } from '@atlaskit/linking-types/smart-link';
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { fireEvent, render } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
 
@@ -776,11 +775,8 @@ describe('embedded Flexible Card destinations', () => {
 
 	const setup = (
 		props: Partial<React.ComponentProps<typeof CardWithUrl>> = {},
-		enabled = true,
 		linkNavigation: Navigation | null = policy,
 	) => {
-		if (enabled) passGate('confluence_ep_shim_macro_links_v2');
-		else failGate('confluence_ep_shim_macro_links_v2');
 		const client = new CardClient();
 		const renderCard = () => (
 			<IntlProvider locale="en">
@@ -836,18 +832,14 @@ describe('embedded Flexible Card destinations', () => {
 		).toHaveLength(1);
 	});
 
-	it.each(['gate disabled', 'no callback', 'inline', 'block'] as const)(
-		'keeps existing behavior: %s',
+	it.each(['no callback', 'inline', 'block'] as const)(
+		'opens the original link without applying the navigation policy (%s)',
 		(mode) => {
 			const props =
 				mode === 'inline' || mode === 'block'
 					? { appearance: mode, ui: undefined, children: undefined }
 					: {};
-			const { links } = setup(
-				props,
-				mode !== 'gate disabled',
-				mode === 'no callback' ? null : policy,
-			);
+			const { links } = setup(props, mode === 'no callback' ? null : policy);
 			links.forEach((link) => expect(link).toHaveAttribute('href', original));
 			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			fireEvent.click(links[0]);

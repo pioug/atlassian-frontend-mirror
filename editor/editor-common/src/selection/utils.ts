@@ -9,7 +9,7 @@ import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/stat
 import { NodeSelection, TextSelection, type Selection } from '@atlaskit/editor-prosemirror/state';
 import { findTable, isTableSelected } from '@atlaskit/editor-tables/utils';
 
-import { isListNode } from '../utils';
+import { isListNode } from '../utils/isListNode';
 import { endPositionOfParent } from './endPositionOfParent';
 import { GapCursorSelection } from './gap-cursor/selection';
 import { isMultiBlockRange } from './isMultiBlockRange';

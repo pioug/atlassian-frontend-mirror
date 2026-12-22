@@ -32,12 +32,16 @@
 		"./package.json",
 		"./src/types/compiled-shims.d.ts"
 	],
-	"exclude": ["**/*.docs.tsx"],
+	"exclude": [
+		"**/*.docs.tsx"
+	],
 	"compilerOptions": {
 		"noUncheckedIndexedAccess": true,
 		"composite": true,
 		"outDir": "../../../tsDist/@atlaskit__editor-core/app",
-		"types": ["@types/testing-library__jest-dom"],
+		"types": [
+			"@types/testing-library__jest-dom"
+		],
 		"isolatedDeclarations": true
 	},
 	"references": [
@@ -183,9 +187,6 @@
 			"path": "../editor-plugin-context-panel/tsconfig.app.json"
 		},
 		{
-			"path": "../editor-plugin-copy-button/tsconfig.app.json"
-		},
-		{
 			"path": "../editor-plugin-custom-autoformat/tsconfig.app.json"
 		},
 		{
@@ -223,9 +224,6 @@
 		},
 		{
 			"path": "../editor-plugin-grid/tsconfig.app.json"
-		},
-		{
-			"path": "../editor-plugin-guideline/tsconfig.app.json"
 		},
 		{
 			"path": "../editor-plugin-help-dialog/tsconfig.app.json"
@@ -508,9 +506,6 @@
 		},
 		{
 			"path": "../../platform/experiment-test-utils/tsconfig.app.json"
-		},
-		{
-			"path": "../../platform/feature-flag-storybook-utils/tsconfig.app.json"
 		},
 		{
 			"path": "../../platform/feature-flags-test-utils/tsconfig.app.json"

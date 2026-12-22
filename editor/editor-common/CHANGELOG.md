@@ -1,5 +1,61 @@
 # @atlaskit/editor-common
 
+## 143.5.0
+
+### Minor Changes
+
+- [`12e46590a4ce6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/12e46590a4ce6) -
+  FFCLEANUP-175086: Remove the `single_column_layouts` experiment
+  (`platform_editor_single_column_layout`) and add an `allowSingleColumnLayout` option to the layout
+  plugin. It is off when not set, and only takes effect when advanced layouts are on. The Confluence
+  presets turn it on, so Confluence keeps single column layouts, the resizer label, the breakout
+  guidelines and the table full-width label. Other products stay as they are until they set the
+  option.
+
+  Migration: consumers that read `editorExperiment('single_column_layouts')` or use
+  `eeTest('single_column_layouts', …)` should pass `allowSingleColumnLayout: true` to the layout
+  plugin instead, and read `isSingleColumnLayoutEnabled(state)` from
+  `@atlaskit/editor-common/advanced-layouts/is-single-column-layout-enabled`.
+  `isSingleColumnLayoutAllowed(allowAdvancedLayouts)` now also takes the option as a second
+  argument, `isSingleColumnLayoutAllowed(allowAdvancedLayouts, allowSingleColumnLayout = false)`, so
+  calls that pass only `allowAdvancedLayouts` now return `false`.
+
+### Patch Changes
+
+- [`5039df79cf808`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5039df79cf808) -
+  Fix text alignment and the toolbar indicator when selected table cells include blocks that cannot
+  be aligned, behind experiment `platform_editor_bughunt_cell_selection_align`.
+- Updated dependencies
+
+## 143.4.0
+
+### Minor Changes
+
+- [`68ba3d14ea425`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/68ba3d14ea425) -
+  EDITOR-10973: Behind the platform_editor_ai_review_toolbar_opens_panel experiment, the toolbar
+  Review button opens the product's suggestions sidebar instead of starting a review, in products
+  that supply `onShowSidebar`. `onShowSidebar` now receives the entry point that opened the sidebar.
+  Adds the `primaryToolbar` right rail entry point and the `primaryToolbarPanel` review entry point,
+  which carries a review session id.
+
+### Patch Changes
+
+- [`d3c815986157c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d3c815986157c) -
+  Use direct imports for shared Editor utilities within `editor-common` to reduce dependencies on
+  the utility barrel.
+
+## 143.3.0
+
+### Minor Changes
+
+- [`ab132a7f72bfa`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ab132a7f72bfa) -
+  Keep row and column actions within reach near the toolbar. Return focus to the table handle when
+  its menu closes.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 143.2.0
 
 ### Minor Changes

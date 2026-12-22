@@ -4,7 +4,8 @@
  */
 import { forwardRef, type ReactNode } from 'react';
 
-import { cssMap, jsx } from '@atlaskit/css';
+import { cssMap, cx, jsx } from '@atlaskit/css';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Anchor } from '@atlaskit/primitives/compiled/anchor';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
@@ -27,6 +28,11 @@ const styles = cssMap({
 		'&:active': {
 			backgroundColor: token('color.background.neutral.bold.pressed'),
 			textDecoration: 'none',
+		},
+	},
+	focusRingInverse: {
+		'&:focus-visible': {
+			outlineColor: token('color.border.focused.inverse'),
 		},
 	},
 });
@@ -96,7 +102,10 @@ export const SpotlightSecondaryLink: React.ForwardRefExoticComponent<
 			aria-label={ariaLabel}
 			ref={ref}
 			testId={testId}
-			xcss={styles.root}
+			xcss={cx(
+				styles.root,
+				fg('platform-dst-focus-ring-inverse-on-bold') && styles.focusRingInverse,
+			)}
 			href={href}
 			target={target}
 			rel={rel}

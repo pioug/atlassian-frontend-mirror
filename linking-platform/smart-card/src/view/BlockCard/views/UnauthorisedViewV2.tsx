@@ -68,11 +68,21 @@ type IllustrationName = 'figma' | 'general' | 'google-drive' | 'onedrive' | 'sla
 // statically, like the current card's default image, so every consumer of the card bundles all
 // five while the experiment runs.
 const illustrations: Record<IllustrationName, string> = {
-	figma: figmaIllustration,
-	general: generalIllustration,
-	'google-drive': googleDriveIllustration,
-	onedrive: onedriveIllustration,
-	slack: slackIllustration,
+	get figma() {
+		return figmaIllustration;
+	},
+	get general() {
+		return generalIllustration;
+	},
+	get 'google-drive'() {
+		return googleDriveIllustration;
+	},
+	get onedrive() {
+		return onedriveIllustration;
+	},
+	get slack() {
+		return slackIllustration;
+	},
 };
 
 // Extension keys with a dedicated illustration. Everything else falls back to the default.

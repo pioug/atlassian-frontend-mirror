@@ -23,13 +23,11 @@ import withOuterListeners from '@atlaskit/editor-common/with-outer-listeners';
 import { akEditorFloatingDialogZIndex } from '@atlaskit/editor-shared-styles/constants';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { componentWithFG } from '@atlaskit/platform-feature-flags-react/component-with-fg';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 import VisuallyHidden from '@atlaskit/visually-hidden/visually-hidden';
 
 import type { DateType } from '../../types';
 import DatePickerInput from './date-picker-input';
-import { getDFLocale } from './utils/getDFLocale';
 
 const PopupWithListeners = componentWithFG(
 	'platform-dst-top-layer',
@@ -139,11 +137,6 @@ class DatePicker extends React.Component<Props & WrappedComponentProps, State> {
 			return null;
 		}
 
-		// Calendar derives the first day of the week from `locale` when `weekStartDay` is undefined.
-		const defaultWeekStartDay = fg('platform_editor_date_picker_calendar_week_start')
-			? undefined
-			: getDFLocale(intl.locale)?.options?.weekStartsOn;
-
 		return (
 			<PopupWithListeners
 				// Ignored via go/ees005
@@ -187,7 +180,7 @@ class DatePicker extends React.Component<Props & WrappedComponentProps, State> {
 								year={year}
 								selected={selected}
 								ref={this.handleRef}
-								weekStartDay={weekStartDay ?? defaultWeekStartDay}
+								weekStartDay={weekStartDay}
 								testId={'datepicker'}
 								locale={intl.locale}
 							/>

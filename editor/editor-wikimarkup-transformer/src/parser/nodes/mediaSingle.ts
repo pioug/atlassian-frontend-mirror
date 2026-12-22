@@ -36,9 +36,7 @@ export default function getMediaSingleNodeView(
 		mediaNodeAttrs.height = context?.defaults?.media?.height ?? defaultHeight;
 	}
 
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	const mediaSingleAttrs: any = { layout: 'center' };
+	const mediaSingleAttrs: { layout: string; width?: number } = { layout: 'center' };
 
 	if (attrs.width && attrs.width.endsWith('%')) {
 		const parsed = parseInt(attrs.width, 10);

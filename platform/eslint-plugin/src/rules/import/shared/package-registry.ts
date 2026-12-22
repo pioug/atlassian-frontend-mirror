@@ -236,6 +236,40 @@ export function findPackageInRegistry({
 }
 
 /**
+ * Return the full packageName -> packageDir registry map after ensuring the cache is
+ * populated and fresh for `workspaceRoot`.
+ */
+export function getPackageRegistryMap({
+	workspaceRoot,
+	fs,
+}: {
+	workspaceRoot: string;
+	fs: FileSystem;
+}): Map<string, string> {
+	ensureCachePopulated({ workspaceRoot, fs });
+	return fs.cache.packageNameToDir ?? new Map();
+}
+
+/**
+ * Build a reusable predicate matching package directories within `applyToImportsFrom`.
+ * Pre-joins target paths once and checks an exact-match `Set` first (O(1) fast path for
+ * exact package folders like `debarrelPackageFolders`) before falling back to prefix checks.
+ */
+export function createApplyToImportsFromMatcher({
+	workspaceRoot,
+	applyToImportsFrom = DEFAULT_TARGET_FOLDERS,
+}: {
+	workspaceRoot: string;
+	applyToImportsFrom?: string[];
+}): (packageDir: string) => boolean {
+	const targetPaths = applyToImportsFrom.map((folder) => join(workspaceRoot, folder));
+	const exactTargetPaths = new Set(targetPaths);
+	return (packageDir: string): boolean =>
+		exactTargetPaths.has(packageDir) ||
+		targetPaths.some((targetPath) => packageDir.startsWith(targetPath));
+}
+
+/**
  * Check if a package is within one of the applyToImportsFrom folders.
  * This can be used to quickly filter out packages that shouldn't be checked.
  */

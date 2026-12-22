@@ -1,7 +1,9 @@
+import { isEmptyParagraph } from '@atlaskit/editor-common/utils';
 import type { ResolvedPos } from '@atlaskit/editor-prosemirror/model';
 import { NodeSelection } from '@atlaskit/editor-prosemirror/state';
 import type { Selection, Transaction } from '@atlaskit/editor-prosemirror/state';
 import { findTable, isTableSelected } from '@atlaskit/editor-tables/utils';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { createPreservedSelection } from '../../pm-plugins/utils/selection';
 
@@ -95,6 +97,19 @@ export const getPosWhenMoveNodeDown = ({
 
 	const nodeAfter = tr.doc.nodeAt(nodeAfterPos);
 	const nodeAtCurrentPos = tr.doc.nodeAt($currentNodePos.pos);
+
+	if (isExperimentEnabled('platform_editor_bughunt_move_down_empty_line_atom')) {
+		// Only empty paragraphs are empty lines. A divider, an empty heading or an empty code block
+		// also has no content, but moving one past an empty line (or an empty line past one) must
+		// still move it.
+		// if move empty line down to another empty line, move to the position of the next empty line
+		if (isEmptyParagraph(nodeAtCurrentPos) && isEmptyParagraph(nodeAfter)) {
+			return nodeAfterPos;
+		}
+		// if not the last node, move to the end of the next node
+		return nodeAfter ? nodeAfterPos + nodeAfter.nodeSize : -1;
+	}
+
 	// if move empty line down to another empty line, move to the position of the next empty line
 	if (
 		nodeAtCurrentPos?.content.size === 0 &&

@@ -16,12 +16,9 @@ describe('wiki list parsing', () => {
 
 		expect(getType('*#')).toBe('orderedList');
 		expect(builder.type).toBe('orderedList');
-		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
-		expect(list.childCount).toBe(2);
-		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
-		expect(list.firstChild?.textContent).toBe('FirstContinuation');
-		// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
-		expect(list.lastChild?.textContent).toBe('Second');
+		expect(list?.childCount).toBe(2);
+		expect(list?.firstChild?.textContent).toBe('FirstContinuation');
+		expect(list?.lastChild?.textContent).toBe('Second');
 	});
 });
 

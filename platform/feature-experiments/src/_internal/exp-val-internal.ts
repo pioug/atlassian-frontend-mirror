@@ -50,12 +50,10 @@ export function expValInternal<T>(
 			resolvedValue = resolver(experimentName, param, defaultValue, { fireExperimentExposure });
 		} catch (error) {
 			warnResolverErrorOnce(experimentName, error);
-			// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 			return defaultValue as AssurePrimitives<T>;
 		}
 		// `undefined` means the resolver declined, so fall through to the built-in read.
 		if (resolvedValue !== undefined) {
-			// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 			return (
 				matchesDefaultType(resolvedValue, defaultValue) ? resolvedValue : defaultValue
 			) as AssurePrimitives<T>;

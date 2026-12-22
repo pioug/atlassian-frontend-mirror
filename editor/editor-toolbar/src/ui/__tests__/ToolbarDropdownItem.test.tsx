@@ -2,6 +2,8 @@ import React from 'react';
 
 import { fireEvent } from '@testing-library/react';
 
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
@@ -190,6 +192,51 @@ describe.each([false, true])(
 		});
 	},
 );
+
+describe('selected item hover contrast', () => {
+	const hoverColour = [
+		'color',
+		'var(--ds-text-accent-blue,#1558bc)',
+		{ target: ':hover' },
+	] as const;
+
+	const renderItem = (props: { href?: string; isSelected: boolean }) => {
+		render(
+			<div role="menu">
+				<ToolbarDropdownItem href={props.href} isSelected={props.isSelected}>
+					Item
+				</ToolbarDropdownItem>
+			</div>,
+		);
+		return screen.getByRole('menuitem', { name: 'Item' });
+	};
+
+	beforeEach(() => {
+		// The editor's own item styles only apply to the legacy menu.
+		failGate('platform-dst-new-menu');
+	});
+
+	it.each([
+		['button', undefined],
+		['anchor', 'https://www.atlassian.com'],
+	])('gives a selected %s item a hover text colour when the experiment is on', (_, href) => {
+		mockExpEnabled('platform_editor_toolbar_selected_item_contrast');
+		expect(renderItem({ href, isSelected: true })).toHaveCompiledCss(...hoverColour);
+	});
+
+	it.each([
+		['button', undefined],
+		['anchor', 'https://www.atlassian.com'],
+	])('leaves a selected %s item as it was when the experiment is off', (_, href) => {
+		mockExpDisabled('platform_editor_toolbar_selected_item_contrast');
+		expect(renderItem({ href, isSelected: true })).not.toHaveCompiledCss(...hoverColour);
+	});
+
+	it('leaves an item that is not selected as it was when the experiment is on', () => {
+		mockExpEnabled('platform_editor_toolbar_selected_item_contrast');
+		expect(renderItem({ isSelected: false })).not.toHaveCompiledCss(...hoverColour);
+	});
+});
 
 describe('Toolbar menu detection', () => {
 	beforeEach(() => {

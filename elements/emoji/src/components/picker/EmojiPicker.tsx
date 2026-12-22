@@ -13,8 +13,11 @@ import withAnalyticsEvents, {
 import type { GetAICreditStatus } from '../../credit-check';
 import type { OnEmojiEvent, PickerSize } from '../../types';
 import { type Props as LoadingProps } from '../common/LoadingEmojiComponent';
+import { messages } from '../i18n';
 import type { PickerRefHandler } from './EmojiPickerComponent';
 import { EmojiPickerInternal } from './EmojiPickerInternal';
+
+export const emojiPickerTitle: typeof messages.emojiPickerTitle = messages.emojiPickerTitle;
 
 export interface Props extends LoadingProps {
 	/**
@@ -25,6 +28,8 @@ export interface Props extends LoadingProps {
 	contentId?: string;
 	/** Optional product-owned credit check for AI generation only. */
 	getAICreditStatus?: GetAICreditStatus;
+	/** The containing popup owns the dialog role, accessible name, and initial focus. */
+	hasOwningPopup?: boolean;
 	/**
 	 * Flag to disable tone selector.
 	 */

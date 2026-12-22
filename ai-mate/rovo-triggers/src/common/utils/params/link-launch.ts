@@ -32,6 +32,9 @@ export type LinkLaunchSurface = 'sidebar' | 'mini-modal' | 'default';
 
 export type LinkSkillFallback = 'skill-unavailable' | 'skill-timeout';
 
+/** A launch's record, and whether the launch only opens the skill browser. */
+export type LinkLaunchRecordWithBrowse = LinkLaunchRecord & { browseOnly?: boolean };
+
 /**
  * Why Chat did not finish a launch it took as the link asked, or `none` when it did. The catalog
  * describes each. The surface reasons are for a launch Chat finished in another surface.
@@ -166,7 +169,7 @@ let hydratedApprovedPrompt: string | undefined;
 let hostRoute: ReturnType<typeof getHostRoute> | undefined;
 let deadline: ReturnType<typeof setTimeout> | undefined;
 // What the current launch asked for, until Chat settles it and records its outcome once.
-let launchRecord: (LinkLaunchRecord & { browseOnly?: boolean }) | undefined;
+let launchRecord: LinkLaunchRecordWithBrowse | undefined;
 // The draft the editor claimed and has not yet reported inserting.
 let claimedDraft: AbortSignal | undefined;
 // The last link recorded while the URL cleanup gate is off, a mode that tracks no launch, until
@@ -552,7 +555,7 @@ export function reportLegacyLinkLaunch(
  */
 export function beginLinkLaunchFromPrompt(
 	launch: string | HelperLinkLaunchInput,
-	record?: LinkLaunchRecord,
+	record?: LinkLaunchRecordWithBrowse,
 	input?: unknown,
 ): void {
 	// Rebuilt here, so a caller cannot bypass the helper's rules.
@@ -780,15 +783,16 @@ export function beginLinkDraft(conversationId: string, skill?: string): AbortSig
 	cancelIfHostRouteChanged();
 	draft?.controller.abort();
 	const controller = new AbortController();
+	let draftSkill: DraftSkill | undefined;
+	if (skill === BROWSE_SKILLS) {
+		draftSkill = { browse: true };
+	} else if (skill) {
+		draftSkill = { slug: skill, deadline: Date.now() + SKILL_TIMEOUT_MS };
+	}
 	draft = {
 		conversationId,
 		controller,
-		skill:
-			skill === BROWSE_SKILLS
-				? { browse: true }
-				: skill
-					? { slug: skill, deadline: Date.now() + SKILL_TIMEOUT_MS }
-					: undefined,
+		skill: draftSkill,
 		fromHelper: hydratedFromHelper,
 		approvedPrompt: hydratedApprovedPrompt,
 	};

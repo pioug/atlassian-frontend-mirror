@@ -170,8 +170,8 @@ const selectedCellBorderStyles = (): SerializedStyles => css`
 			fg('platform_editor_table_q4_inp_fix')
 				? ''
 				: `,
-		> td.${ClassName.TABLE_CELL}${isExperimentEnabled('platform_editor_table_active_cell_dom_toggle') ? `:is(.${ClassName.ACTIVE_CURSOR_CELL}, [${ACTIVE_CURSOR_CELL_ATTR}])` : `.${ClassName.ACTIVE_CURSOR_CELL}`}::after,
-		> th.${ClassName.TABLE_HEADER_CELL}${isExperimentEnabled('platform_editor_table_active_cell_dom_toggle') ? `:is(.${ClassName.ACTIVE_CURSOR_CELL}, [${ACTIVE_CURSOR_CELL_ATTR}])` : `.${ClassName.ACTIVE_CURSOR_CELL}`}::after`
+		> td.${ClassName.TABLE_CELL}:is(.${ClassName.ACTIVE_CURSOR_CELL}, [${ACTIVE_CURSOR_CELL_ATTR}])::after,
+		> th.${ClassName.TABLE_HEADER_CELL}:is(.${ClassName.ACTIVE_CURSOR_CELL}, [${ACTIVE_CURSOR_CELL_ATTR}])::after`
 		} {
 			border-color: ${token('color.border.selected')};
 		}
@@ -406,8 +406,7 @@ const baseTableStylesWithoutSharedStyle = (props: {
 		}
 
 		${
-			expValEquals('platform_editor_table_q4_loveability', 'isEnabled', true) &&
-			isExperimentEnabled('platform_editor_table_active_cell_dom_toggle')
+			expValEquals('platform_editor_table_q4_loveability', 'isEnabled', true)
 				? `
 		th.${ClassName.TABLE_HEADER_CELL}::after {
 			content: '';

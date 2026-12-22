@@ -6344,11 +6344,7 @@ describe('Card ', () => {
 		});
 	});
 
-	describe('platform_media_resume_video_on_token_expiry is on', () => {
-		beforeEach(() => {
-			passGate('platform_media_resume_video_on_token_expiry');
-		});
-
+	describe('resuming video on token expiry', () => {
 		// Media Client Mock
 		beforeEach(() => {
 			HTMLMediaElement.prototype.play = function () {

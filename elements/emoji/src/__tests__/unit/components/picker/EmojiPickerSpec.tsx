@@ -1129,16 +1129,10 @@ describe('<EmojiPicker />', () => {
 				},
 			}) as unknown as Promise<EmojiProvider>;
 
-			try {
-				await helper.setupPicker({
-					emojiProvider: fakeExplodingProvider,
-				});
-			} catch (e) {
-				// There's an assertion in setupPicker we don't care about
-			}
+			renderWithIntl(<EmojiPicker emojiProvider={fakeExplodingProvider} />);
 
+			await waitFor(() => expect(ufoPickerFailureSpy).toHaveBeenCalled());
 			expect(ufoPickerStartSpy).toHaveBeenCalled();
-			expect(ufoPickerFailureSpy).toHaveBeenCalled();
 		});
 	});
 

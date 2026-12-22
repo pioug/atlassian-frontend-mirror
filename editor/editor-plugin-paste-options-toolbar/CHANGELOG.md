@@ -1,5 +1,23 @@
 # @atlaskit/editor-plugin-paste-options-toolbar
 
+## 40.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 40.0.3
+
+### Patch Changes
+
+- [`34a6ff15c0a7b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/34a6ff15c0a7b) -
+  Keep the floating Paste options toolbar open while using its dropdown behind
+  platform-dst-new-menu, and dismiss it when interacting outside the editor and toolbar.
+
+  Give the Paste options dropdown a minimum width when platform-dst-new-menu is enabled and
+  platform-dst-top-layer is disabled, so labels have room in the older popup. Not required when
+  top-layer is enabled.
+
 ## 40.0.2
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @atlaskit/link-provider
 
+## 6.13.2
+
+### Patch Changes
+
+- [`4e856dfb69520`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4e856dfb69520) -
+  Smart cards now use the host’s navigation callback without a feature gate. Cards keep their
+  original links when the host provides no callback.
+
 ## 6.13.1
 
 ### Patch Changes

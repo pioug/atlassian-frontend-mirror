@@ -31,6 +31,7 @@ import { TableMap } from '@atlaskit/editor-tables/table-map';
 import { findCellClosestToPos, findCellRectClosestToPos } from '@atlaskit/editor-tables/utils';
 import { getSelectionRect } from '@atlaskit/editor-tables/utils/get-selection-rect';
 import { removeTable } from '@atlaskit/editor-tables/utils/remove-table';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type {
 	AlignmentOptions,
@@ -283,7 +284,14 @@ export const addRowAroundSelection =
 			return false;
 		}
 
-		const position = isCellSelection && side === 'TOP' ? rect.top : rect.bottom - 1;
+		let position: number;
+		if (isExperimentEnabled('platform_editor_bughunt_add_row_above_merged')) {
+			// A caret in a merged cell (rowspan > 1) spans several rows, so "above" must use the
+			// cell's top row, not its bottom row, or the new row lands inside the merged cell.
+			position = side === 'TOP' ? rect.top : rect.bottom - 1;
+		} else {
+			position = isCellSelection && side === 'TOP' ? rect.top : rect.bottom - 1;
+		}
 
 		const offset = side === 'BOTTOM' ? 1 : 0;
 

@@ -106,7 +106,6 @@
 		"@atlaskit/docs": "workspace:^",
 		"@atlaskit/ssr": "workspace:^",
 		"@atlassian/a11y-jest-testing": "workspace:^",
-		"@atlassian/feature-flags-test-utils": "workspace:^",
 		"@atlassian/ptc-test-utils": "workspace:^",
 		"@atlassian/teams-app-internal-playground": "workspace:^",
 		"@atlassian/testing-library": "workspace:^",
@@ -118,7 +117,7 @@
 		"react-intl": "root:*"
 	},
 	"name": "@atlaskit/teams-public",
-	"version": "3.29.1",
+	"version": "3.29.2",
 	"description": "Public components related to teams",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",

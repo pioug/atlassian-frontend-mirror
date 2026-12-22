@@ -7,7 +7,7 @@ import type { WrappedComponentProps } from 'react-intl';
 import type { ActivityItem, ActivityProvider } from '@atlaskit/activity-provider/types';
 
 import { INPUT_METHOD } from '../../analytics';
-import type { Diff } from '../../utils';
+import type { Diff } from '../../utils/types';
 import LinkSearchList from './LinkSearchList';
 import type { RecentSearchProps, RecentSearchState } from './types';
 import withActivityProvider from './withActivityProvider';

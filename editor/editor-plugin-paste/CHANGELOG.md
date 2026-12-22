@@ -1,5 +1,24 @@
 # @atlaskit/editor-plugin-paste
 
+## 40.0.4
+
+### Patch Changes
+
+- [`2b5ee28799c57`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2b5ee28799c57) -
+  [ux] [JLOVEP-10219] When rich text whose last paragraph merges into the surrounding text is pasted
+  over a text selection, place the cursor at the end of the pasted content so that "Paste options >
+  Use plain text" replaces the pasted content instead of inserting a second copy before it. Behind
+  the `platform_editor_fix_rich_paste_over_selection` feature gate.
+
+## 40.0.3
+
+### Patch Changes
+
+- [`dc410947b7dbb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dc410947b7dbb) -
+  [ux] Paste headings with malformed levels as level 1. The change is behind
+  `platform_editor_validate_heading_levels`.
+- Updated dependencies
+
 ## 40.0.2
 
 ### Patch Changes

@@ -113,6 +113,7 @@ import {
 	handleTableContentPasteInBodiedExtension,
 } from './util/handlers';
 import { normalizePastedCodeBlockAttrs } from './util/normalize-pasted-code-block-attrs';
+import { normalizePastedHeadingLevels } from './util/normalize-pasted-heading-levels';
 import { handleSyncBlocksPaste } from './util/sync-block';
 import {
 	htmlHasIncompleteTable,
@@ -895,6 +896,11 @@ export function createPlugin(
 				return false;
 			},
 			transformPasted(slice: Slice, view: EditorView) {
+				// ProseMirror can restore heading attrs from clipboard context after parsing the HTML.
+				if (fg('platform_editor_validate_heading_levels')) {
+					slice = normalizePastedHeadingLevels(slice, schema.nodes.heading);
+				}
+
 				slice = fillEmptyOpenStart(slice);
 
 				if (sanitizePrivateContent) {

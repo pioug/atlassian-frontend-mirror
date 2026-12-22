@@ -78,7 +78,7 @@ describe('<InlinePlayer />', () => {
 		await expect(container).toBeAccessible();
 	});
 
-	describe('platform_media_resume_video_on_token_expiry is on', () => {
+	describe('resuming video on token expiry', () => {
 		const setup = {
 			processed() {
 				const [fileItem_, identifier_] = generateSampleFileItem.workingVideo();
@@ -114,8 +114,6 @@ describe('<InlinePlayer />', () => {
 		] as const)(
 			'should use the latest cached token when $trigger ($status)',
 			async ({ status, trigger }) => {
-				passGate('platform_media_resume_video_on_token_expiry');
-
 				let token = 'apple';
 				let [fileItem, identifier] = setup[status]();
 

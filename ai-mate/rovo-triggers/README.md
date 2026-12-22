@@ -197,7 +197,10 @@ openChatLinkDraft({ prompt: 'Summarize the pages I worked on this week', surface
   with its `rovoChatLink handled` event instead. A typed call passes the message's origin as
   `atlOrigin`, and a campaign ID as `campaign`, which a URL carries as `rovoChatCampaign`.
 - From a URL only the Chat query params and `atlOrigin` are read, with the rules a direct link
-  goes through, and anything passed beside `url` is ignored. The URL you pass is never loaded.
+  goes through. The URL you pass is never loaded. Of the fields passed beside `url`, only
+  `isChatLink: true` is read: the URL is then a Chat link without `rovoChatPathway=chat`. Set it
+  only when the button itself opens Chat, since other pathways carry a prompt too. A draft from
+  such a URL keeps its review banner.
 - Chat takes the launch in place when its host sets `linkDraftsEnabled` on
   `ChatOpenerSubscriber`, Rovo is enabled and the helper's gates are on. The draft opens in
   a new conversation without a reload and the call returns `'opened'`. Otherwise the helper
@@ -220,6 +223,10 @@ openChatLinkDraft({ prompt: 'Summarize the pages I worked on this week', surface
   `'opened'` and the page does not load the link; the claimer owns delivery and recovery. If a
   subscriber throws and nothing claimed the launch, the page loads the link as usual. Either way
   the error is thrown again afterwards for error tracking.
+- Pass `{ loadLink: false }` as the second argument when the page must not reload. A launch that
+  nothing on the page takes then returns `'blocked'`.
+- A button URL that only opens the skill browser, with `rovoChatSkill=:browse` and no prompt, opens
+  it with an empty draft, as the same direct link does.
 - Input that is not a chat link with a prompt returns `'rejected'` and does nothing. On
   `'rejected'` a caller can do what it did before the helper, such as loading its button URL.
 - The page is not loaded again when its own address already carries Chat state: any `rovoChat`
@@ -237,6 +244,43 @@ openChatLinkDraft({ prompt: 'Summarize the pages I worked on this week', surface
   document as well as plain text.
 - Do not publish the `chat-link-draft` event yourself. It is not replayed to late subscribers, and
   the postMessage bridge drops it, so frames and extensions cannot use it.
+
+## Sending a link's prompt from an in-product button
+
+An in-product button can send its link's prompt and skill on click, the way Rovo Chat sends a
+prompt on click today:
+
+```ts
+import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
+import { sendChatLink } from '@atlaskit/rovo-triggers/chat-link-send';
+import { usePublish } from '@atlaskit/rovo-triggers/main';
+
+const publish = usePublish('ai-mate');
+const onClick = () => {
+  if (FeatureGates.checkGate('rovo_chat_campaign_new_params')) {
+    sendChatLink({ url: buttonUrl, source: 'post-office-marketing', publish });
+  } else {
+    sendAsBefore();
+  }
+};
+```
+
+- Pass the button's configured URL, never the page's address, and the `publish` function from
+  `usePublish`, so the event carries what that hook adds. The URL is read with the rules of a
+  direct link, as a Chat link whatever its `rovoChatPathway`: the button opens Chat.
+- `rovoChatSurface=sidebar` or `mini-modal` requests that panel. The host product decides the
+  panel Chat opens in, including when Chat is already open. The event is marked `consumeOnce`, so
+  one Chat sends it, even while Chat moves to another panel and two Chats are on the page.
+- `rovoChatSkill=<slug>` sends one skill chip followed by the prompt exactly as written, or the
+  chip alone. A slash, a web address or backticks in the prompt stay text. A skill the user cannot
+  use is sent as written. Skills need `rovo_chat_url_param_fixes`; without it the prompt is sent
+  alone.
+- `rovoChatSkill=:browse` without a prompt sends nothing: `openChatLinkDraft` opens the skill
+  browser in place, and when nothing on the page takes it, Chat opens without it. The page is
+  never reloaded. With a prompt, the prompt is sent alone and the skill browser does not open.
+- Call it only while `rovo_chat_campaign_new_params` is on. The caller owns the rollout branch,
+  so the old handling stays visible at the call site.
+- A URL that cannot be read, or one with nothing to send, opens Chat empty and sends nothing.
 
 ## Params utility
 

@@ -72,6 +72,33 @@ describe('acceptChatLinkDraft', () => {
 		expect(takeLinkHydration(getRovoParams(), true)?.prompt).toBe('Plan my week');
 	});
 
+	it('stages a button URL that only opens the skill browser, with an empty draft', () => {
+		passGates();
+		expect(
+			acceptChatLinkDraft(
+				toPayload({
+					url: '/wiki/home?rovoChatPathway=chat&rovoChatSkill=:browse&rovoChatSurface=sidebar',
+				}),
+				AVAILABLE,
+			),
+		).toEqual({ prompt: '', skill: ':browse', surface: 'sidebar' });
+		expect(takeLinkHydration(getRovoParams(), true)).toMatchObject({
+			pathway: 'chat',
+			prompt: '',
+			skill: ':browse',
+		});
+	});
+
+	it('stages a button URL without the chat pathway when the input says it is a Chat link', () => {
+		passGates();
+		expect(
+			acceptChatLinkDraft(
+				toPayload({ url: '/wiki/home?rovoChatSkill=:browse', isChatLink: true }),
+				AVAILABLE,
+			),
+		).toEqual({ prompt: '', skill: ':browse' });
+	});
+
 	it('sends the draft to a new conversation on a page whose address names one', () => {
 		passGates();
 		window.history.replaceState(null, '', '/chat?rovoChatConversationId=conversation-1');

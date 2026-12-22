@@ -6,8 +6,10 @@ import { importSources } from '@atlaskit/eslint-utils/schema';
 
 import { createLintRuleWithTypedConfig } from '../utils/create-rule-with-typed-config';
 import { isSimpleSelector } from '../utils/is-simple-selector';
+import { mayContainStyleImportText } from '../utils/may-contain-style-import-text';
 import { parseSelector } from '../utils/parse-selector';
 import { getStyleCalls } from '../utils/style-calls';
+import { getStyleImports } from '../utils/style-imports';
 import { walkStyleCallProperties } from '../utils/walk-style-call-properties';
 import { allowedPseudos } from './constants';
 import { lintSelector } from './lint-selector';
@@ -187,88 +189,96 @@ const rule: Rule.RuleModule = createLintRuleWithTypedConfig({
 			additionalProperties: false,
 		},
 	},
-	create(context, config) {
-		return {
-			Program() {
-				const importedMediaTypes = getImportedMediaTypeSources(context);
-				for (const styleCall of getStyleCalls(context)) {
-					if (!config.importSources.includes(styleCall.importSource)) {
-						continue;
-					}
-					if (styleCall.styleFunction === 'cssMap') {
-						walkCssMapCall(styleCall.node, (property) => {
-							const { type, node } = property;
+	file(context, config) {
+		return mayContainStyleImportText(getSourceCode(context).text) && { config };
+	},
+	visit: {
+		Program(_node, { config }, context) {
+			if (
+				!getStyleImports(getSourceCode(context)).some((entry) =>
+					config.importSources.includes(entry.importSource),
+				)
+			) {
+				return;
+			}
+			let importedMediaTypes: Map<string, string> | undefined;
+			for (const styleCall of getStyleCalls(context)) {
+				if (!config.importSources.includes(styleCall.importSource)) {
+					continue;
+				}
+				if (styleCall.styleFunction === 'cssMap') {
+					walkCssMapCall(styleCall.node, (property) => {
+						const { type, node } = property;
 
-							if (type === 'grouped-at-rules') {
-								context.report({ node: node.key, messageId: 'no-grouped-at-rules' });
-							} else if (type === 'selectors') {
-								context.report({ node: node.key, messageId: 'no-selectors-object' });
-							}
-						});
-					}
-
-					walkStyleCallProperties(styleCall, ({ key, value }) => {
-						const keyType = (key as { type: string }).type;
-						if (
-							value.type !== 'ObjectExpression' ||
-							(keyType !== 'Literal' && keyType !== 'TSSatisfiesExpression')
-						) {
-							return;
-						}
-
-						if (keyType === 'TSSatisfiesExpression') {
-							const unwrappedKey = unwrapTypeScriptExpression(key as TypeScriptExpression);
-							if (unwrappedKey.type === 'Literal' && typeof unwrappedKey.value === 'string') {
-								if (
-									unwrappedKey.value.startsWith('@media') &&
-									!isCanonicalTypedMediaKey(key as TypeScriptExpression, importedMediaTypes)
-								) {
-									context.report({ node: key, messageId: 'no-noncanonical-media-query' });
-								}
-								return;
-							}
-							return;
-						}
-
-						const selectorText = (key as { value: unknown }).value;
-						if (typeof selectorText !== 'string') {
-							return;
-						}
-						if (selectorText.includes('@')) {
-							lintAtRule({ context, sourceNode: key, atRule: selectorText });
-							return;
-						}
-						if (
-							isSimpleSelector(selectorText, {
-								allowedPseudos,
-								allowLeadingPseudo: styleCall.styleFunction === 'xcss',
-							})
-						) {
-							return;
-						}
-
-						try {
-							const selectorList = parseSelector(context, selectorText);
-							for (const selector of selectorList.nodes) {
-								lintSelector({
-									context,
-									sourceNode: key,
-									selector,
-									config,
-									isXcssCall: styleCall.styleFunction === 'xcss',
-								});
-							}
-						} catch {
-							context.report({
-								node: key,
-								messageId: 'no-unparsable-selectors',
-								data: { selectorText },
-							});
+						if (type === 'grouped-at-rules') {
+							context.report({ node: node.key, messageId: 'no-grouped-at-rules' });
+						} else if (type === 'selectors') {
+							context.report({ node: node.key, messageId: 'no-selectors-object' });
 						}
 					});
 				}
-			},
-		};
+
+				walkStyleCallProperties(styleCall, ({ key, value }) => {
+					const keyType = (key as { type: string }).type;
+					if (
+						value.type !== 'ObjectExpression' ||
+						(keyType !== 'Literal' && keyType !== 'TSSatisfiesExpression')
+					) {
+						return;
+					}
+
+					if (keyType === 'TSSatisfiesExpression') {
+						const unwrappedKey = unwrapTypeScriptExpression(key as TypeScriptExpression);
+						if (unwrappedKey.type === 'Literal' && typeof unwrappedKey.value === 'string') {
+							if (unwrappedKey.value.startsWith('@media')) {
+								importedMediaTypes ??= getImportedMediaTypeSources(context);
+								if (!isCanonicalTypedMediaKey(key as TypeScriptExpression, importedMediaTypes)) {
+									context.report({ node: key, messageId: 'no-noncanonical-media-query' });
+								}
+							}
+							return;
+						}
+						return;
+					}
+
+					const selectorText = (key as { value: unknown }).value;
+					if (typeof selectorText !== 'string') {
+						return;
+					}
+					if (selectorText.includes('@')) {
+						lintAtRule({ context, sourceNode: key, atRule: selectorText });
+						return;
+					}
+					if (
+						isSimpleSelector(selectorText, {
+							allowedPseudos,
+							allowLeadingPseudo: styleCall.styleFunction === 'xcss',
+						})
+					) {
+						return;
+					}
+
+					try {
+						const selectorList = parseSelector(context, selectorText);
+						for (const selector of selectorList.nodes) {
+							lintSelector({
+								context,
+								sourceNode: key,
+								selector,
+								config,
+								isXcssCall: styleCall.styleFunction === 'xcss',
+							});
+						}
+					} catch {
+						context.report({
+							node: key,
+							messageId: 'no-unparsable-selectors',
+							data: { selectorText },
+						});
+					}
+				});
+			}
+		},
 	},
 });
 

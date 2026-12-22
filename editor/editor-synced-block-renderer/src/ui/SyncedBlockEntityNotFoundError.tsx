@@ -6,6 +6,7 @@ import { useIntl } from 'react-intl';
 import { syncBlockMessages as messages } from '@atlaskit/editor-common/messages/syncBlock';
 import { SYNCED_BLOCKS_DOCUMENTATION_URL } from '@atlaskit/editor-common/sync-block/constants';
 import LinkBrokenIcon from '@atlaskit/icon/core/link-broken';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { Anchor } from '@atlaskit/primitives/compiled/anchor';
 
 import { SyncedBlockErrorStateCard } from './SyncedBlockErrorStateCard';
@@ -25,7 +26,11 @@ export const SyncedBlockEntityNotFoundError = (): React.JSX.Element => {
 				href={SYNCED_BLOCKS_DOCUMENTATION_URL}
 				target="_blank"
 				rel="noopener noreferrer"
-				xcss={styles.link}
+				xcss={
+					isExperimentEnabled('platform_synced_block_error_link_underline')
+						? undefined
+						: styles.link
+				}
 			>
 				{chunks}
 			</Anchor>

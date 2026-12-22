@@ -4,7 +4,12 @@ import { EDITOR_ROOT_SELECTOR, findPopupToolbar } from './find-popup-toolbar';
 import type { PopupElements } from './read-popup-bounds';
 
 type LayoutCallbacks = {
-	measure: (anchorRect: DOMRect, toolbar: HTMLElement | undefined, isClipped: boolean) => boolean;
+	measure: (options: {
+		anchorRect: DOMRect;
+		toolbar: HTMLElement | undefined;
+		isClipped: boolean;
+		contentChanged: boolean;
+	}) => boolean;
 	resizeContent: () => void;
 };
 
@@ -138,10 +143,17 @@ export function observePopupLayout(
 		}
 	}
 
-	function update() {
+	function update(contentChanged = false) {
 		toolbar.refresh(resizeObserver);
 		const rect = anchor.getBoundingClientRect();
-		if (measure(rect, toolbar.current(), visibility.isClipped())) {
+		if (
+			measure({
+				anchorRect: rect,
+				toolbar: toolbar.current(),
+				isClipped: visibility.isClipped(),
+				contentChanged,
+			})
+		) {
 			movement.track(rect);
 		}
 	}
@@ -154,7 +166,7 @@ export function observePopupLayout(
 		if (entries.every(({ target }) => target === content)) {
 			resizeContent();
 		} else {
-			update();
+			update(entries.some(({ target }) => target === content));
 		}
 	});
 	const movement = createAnchorMovementTracker(elements, schedule);

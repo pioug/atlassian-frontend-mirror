@@ -3,10 +3,11 @@ import { identifier, importDeclaration, importSpecifier, literal } from 'eslint-
 import type * as ESTree from 'eslint-codemod-utils';
 import type { FromSchema, JSONSchema } from 'json-schema-to-ts';
 
-import { getAllComments } from '@atlaskit/eslint-utils/context-compat';
+import { getAllComments, getSourceCode } from '@atlaskit/eslint-utils/context-compat';
 import { findVariable } from '@atlaskit/eslint-utils/find-variable';
 
 import { createLintRule } from '../utils/create-rule';
+import { mayContainEscapedImportSource } from '../utils/may-contain-escaped-import-source';
 import { isImportDefaultSpecifier } from './is-import-default-specifier';
 import { isImportNamespaceSpecifier } from './is-import-namespace-specifier';
 import { isImportSpecifier } from './is-import-specifier';
@@ -22,6 +23,8 @@ const SUPPORTED_IMPORT_MAP = {
 	'@emotion/styled': new Set(['default']),
 	'styled-components': new Set(['default', 'css', 'keyframes']),
 };
+
+const SUPPORTED_IMPORT_SOURCES = Object.keys(SUPPORTED_IMPORT_MAP);
 
 type SupportedImportSource = keyof typeof SUPPORTED_IMPORT_MAP;
 
@@ -57,6 +60,8 @@ function readConfig(context: Rule.RuleContext): Config {
 	return Object.assign({}, defaultConfig, config);
 }
 
+const EMOTION_PRAGMA = '@jsxImportSource @emotion/react';
+
 const rule: Rule.RuleModule = createLintRule({
 	meta: {
 		name: 'use-compiled',
@@ -74,93 +79,106 @@ const rule: Rule.RuleModule = createLintRule({
 		},
 		schema,
 	},
-	create(context) {
-		const config = readConfig(context);
+	file: (context) => {
+		const { text } = getSourceCode(context);
+		const hasPragmaText = text.includes(EMOTION_PRAGMA);
 
-		return {
-			Program() {
-				const pragma = getAllComments(context).find((n) =>
-					n.value.includes('@jsxImportSource @emotion/react'),
-				);
+		if (
+			!hasPragmaText &&
+			(!text.includes('import') ||
+				(!SUPPORTED_IMPORT_SOURCES.some((source) => text.includes(source)) &&
+					!mayContainEscapedImportSource(text)))
+		) {
+			return false;
+		}
 
-				if (!pragma) {
-					return;
-				}
+		return { config: readConfig(context), hasPragmaText };
+	},
+	visit: {
+		Program: (_node, { config, hasPragmaText }, context) => {
+			if (!hasPragmaText) {
+				return;
+			}
 
-				context.report({
-					messageId: 'use-compiled',
-					data: {
-						importSource: '@emotion/react',
-					},
-					loc: pragma.loc!,
-					*fix(fixer) {
-						if (!config.canAutoFix) {
-							return;
-						}
+			const pragma = getAllComments(context).find((n) => n.value.includes(EMOTION_PRAGMA));
 
-						// @ts-ignore - Jira's ESLint v10 types expose sourceCode, platform still checks with ESLint v9.
-						const importDeclarations = (
-							context.sourceCode ?? context.getSourceCode()
-						).ast.body.filter(
-							(node): node is ESTree.ImportDeclaration => node.type === 'ImportDeclaration',
-						);
+			if (!pragma) {
+				return;
+			}
 
-						const hasEmotionImport = importDeclarations.some((importDeclaration) => {
-							const importSource = importDeclaration.source.value as string;
-							return importSource.startsWith('@emotion/');
-						});
-						const hasCompiledImport = importDeclarations.some(
-							(importDeclaration) => importDeclaration.source.value === '@compiled/react',
-						);
+			context.report({
+				messageId: 'use-compiled',
+				data: {
+					importSource: '@emotion/react',
+				},
+				loc: pragma.loc!,
+				*fix(fixer) {
+					if (!config.canAutoFix) {
+						return;
+					}
 
-						if (hasEmotionImport || !hasCompiledImport) {
-							// Considering this unsafe to auto-fix
-							return;
-						}
+					// @ts-ignore - Jira's ESLint v10 types expose sourceCode, platform still checks with ESLint v9.
+					const importDeclarations = (
+						context.sourceCode ?? context.getSourceCode()
+					).ast.body.filter(
+						(node): node is ESTree.ImportDeclaration => node.type === 'ImportDeclaration',
+					);
 
-						yield fixer.replaceText(
-							// TODO: JFP-2823 - this type cast was added due to Jira's ESLint v9 migration
-							// @ts-ignore - types don't accept comment nodes
-							pragma,
-							`/** @jsxImportSource @compiled/react */`,
-						);
-					},
-				});
-			},
-			ImportDeclaration(node: ESTree.ImportDeclaration) {
-				const importSource = node.source.value as string;
-				if (!isSupportedImportSource(importSource)) {
-					return;
-				}
+					const hasEmotionImport = importDeclarations.some((importDeclaration) => {
+						const importSource = importDeclaration.source.value as string;
+						return importSource.startsWith('@emotion/');
+					});
+					const hasCompiledImport = importDeclarations.some(
+						(importDeclaration) => importDeclaration.source.value === '@compiled/react',
+					);
 
-				context.report({
-					node: node.source,
-					messageId: 'use-compiled',
-					data: {
-						importSource,
-					},
-					*fix(fixer) {
-						if (!config.canAutoFix) {
-							return;
-						}
+					if (hasEmotionImport || !hasCompiledImport) {
+						// Considering this unsafe to auto-fix
+						return;
+					}
 
-						const specifiers = getSpecifiers({ context, node, importSource });
+					yield fixer.replaceText(
+						// TODO: JFP-2823 - this type cast was added due to Jira's ESLint v9 migration
+						// @ts-ignore - types don't accept comment nodes
+						pragma,
+						`/** @jsxImportSource @compiled/react */`,
+					);
+				},
+			});
+		},
+		ImportDeclaration: (node: ESTree.ImportDeclaration, { config }, context) => {
+			const importSource = node.source.value as string;
+			if (!isSupportedImportSource(importSource)) {
+				return;
+			}
 
-						if (!specifiers) {
-							// Cannot safely auto-fix
-							return;
-						}
+			context.report({
+				node: node.source,
+				messageId: 'use-compiled',
+				data: {
+					importSource,
+				},
+				*fix(fixer) {
+					if (!config.canAutoFix) {
+						return;
+					}
 
-						yield* fixImport({
-							context,
-							fixer,
-							node,
-							specifiers,
-						});
-					},
-				});
-			},
-		};
+					const specifiers = getSpecifiers({ context, node, importSource });
+
+					if (!specifiers) {
+						// Cannot safely auto-fix
+						return;
+					}
+
+					yield* fixImport({
+						context,
+						fixer,
+						node,
+						specifiers,
+					});
+				},
+			});
+		},
 	},
 });
 

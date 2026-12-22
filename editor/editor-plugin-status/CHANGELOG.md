@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-status
 
+## 40.0.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 40.0.2
 
 ### Patch Changes

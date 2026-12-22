@@ -20,7 +20,6 @@ import GrowDiagonalIcon from '@atlaskit/icon/core/grow-diagonal';
 import ImageInlineIcon from '@atlaskit/icon/core/image-inline';
 import SmartLinkCardIcon from '@atlaskit/icon/core/smart-link-card';
 import { messages } from '@atlaskit/media-ui/messages';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { MediaNextEditorPluginType } from '../../mediaPluginType';
 import { getMediaLinkingState } from '../../pm-plugins/linking';
@@ -66,8 +65,6 @@ export const generateMediaInlineFloatingToolbar = (
 	}
 
 	const items: FloatingToolbarItem<Command>[] = [];
-
-	const mauiToolbarSeparatorsUpdateEnabled = fg('cc-maui-toolbar-separators-update-jira');
 
 	const preview: FloatingToolbarButton<Command> = {
 		id: 'editor.media.viewer',
@@ -120,20 +117,7 @@ export const generateMediaInlineFloatingToolbar = (
 		icon: () => <ImageInlineIcon label="" spacing="spacious" />,
 	};
 
-	items.push(
-		switcherDropdown,
-		...(mauiToolbarSeparatorsUpdateEnabled
-			? []
-			: [{ type: 'separator', fullHeight: true } as const]),
-		download,
-		...(mauiToolbarSeparatorsUpdateEnabled
-			? []
-			: [{ type: 'separator', supportsViewMode: true } as const]),
-		preview,
-		...(mauiToolbarSeparatorsUpdateEnabled
-			? []
-			: [{ type: 'separator', fullHeight: true } as const]),
-	);
+	items.push(switcherDropdown, download, preview);
 
 	return items;
 };
@@ -149,8 +133,6 @@ const getMediaInlineImageToolbar = (
 	const { mediaInline } = state.schema.nodes;
 	const inlineImageItems: FloatingToolbarItem<Command>[] = [];
 	const { isViewOnly, allowLinking, allowImagePreview } = options;
-
-	const mauiToolbarSeparatorsUpdateEnabled = fg('cc-maui-toolbar-separators-update-jira');
 
 	if (shouldShowImageBorder(state)) {
 		inlineImageItems.push({
@@ -198,40 +180,25 @@ const getMediaInlineImageToolbar = (
 		pluginInjectionApi,
 	);
 
-	inlineImageItems.push(
-		switchFromInlineToBlock,
-		...(mauiToolbarSeparatorsUpdateEnabled
-			? []
-			: [{ type: 'separator', fullHeight: true } as const]),
-	);
+	inlineImageItems.push(switchFromInlineToBlock);
 
 	if (isViewOnly) {
-		inlineImageItems.push(
-			download,
-			...(mauiToolbarSeparatorsUpdateEnabled
-				? []
-				: [{ type: 'separator', supportsViewMode: true } as const]),
-		);
+		inlineImageItems.push(download);
 	}
 
 	//Image Preview
 	if (allowImagePreview) {
-		inlineImageItems.push(
-			{
-				id: 'editor.media.viewer',
-				testId: 'file-preview-toolbar-button',
-				type: 'button',
-				icon: GrowDiagonalIcon,
-				title: intl.formatMessage(messages.expand),
-				onClick: () => {
-					return handleShowMediaViewer({ mediaPluginState, api: pluginInjectionApi }) ?? false;
-				},
-				supportsViewMode: true,
+		inlineImageItems.push({
+			id: 'editor.media.viewer',
+			testId: 'file-preview-toolbar-button',
+			type: 'button',
+			icon: GrowDiagonalIcon,
+			title: intl.formatMessage(messages.expand),
+			onClick: () => {
+				return handleShowMediaViewer({ mediaPluginState, api: pluginInjectionApi }) ?? false;
 			},
-			...(mauiToolbarSeparatorsUpdateEnabled
-				? []
-				: [{ type: 'separator', supportsViewMode: true } as const]),
-		);
+			supportsViewMode: true,
+		});
 	}
 
 	// open link
@@ -243,9 +210,6 @@ const getMediaInlineImageToolbar = (
 	) {
 		inlineImageItems.push(
 			getOpenLinkToolbarButtonOption(intl, mediaLinkingState, pluginInjectionApi),
-			...(mauiToolbarSeparatorsUpdateEnabled
-				? []
-				: [{ type: 'separator', supportsViewMode: true } as const]),
 		);
 	}
 

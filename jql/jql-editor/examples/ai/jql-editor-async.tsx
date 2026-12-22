@@ -1,35 +1,77 @@
-import React from 'react';
+import React, { useId, useState } from 'react';
 
-import type { AutocompleteProvider } from '@atlaskit/jql-editor-common/autocomplete/types';
+import type {
+	GetAutocompleteInitialData,
+	GetAutocompleteSuggestions,
+} from '@atlaskit/jql-editor-autocomplete-rest/types';
+import { useAutocompleteProvider } from '@atlaskit/jql-editor-autocomplete-rest/use-autocomplete-provider';
 import { JQLEditorAsync } from '@atlaskit/jql-editor/async';
 
-/** The host supplies its authenticated autocomplete provider and owns search execution. */
-export default function JqlEditorAsyncExample({
-	autocompleteProvider,
-	onRunQuery,
-}: {
-	autocompleteProvider: AutocompleteProvider;
-	onRunQuery: (query: string) => void;
-}): React.JSX.Element {
-	const [query, setQuery] = React.useState('project = PAY AND status = Open');
-	const [requestedQuery, setRequestedQuery] = React.useState('');
+const getLocalAutocompleteData: GetAutocompleteInitialData = async () => ({
+	jqlFields: [
+		{
+			value: 'project',
+			displayName: 'project',
+			operators: ['=', '!=', 'in', 'not in', 'is', 'is not'],
+			searchable: 'true',
+			auto: 'true',
+			orderable: 'true',
+			types: ['com.atlassian.jira.project.Project'],
+		},
+		{
+			value: 'status',
+			displayName: 'status',
+			operators: ['=', '!=', 'in', 'not in', 'is', 'is not'],
+			searchable: 'true',
+			auto: 'true',
+			orderable: 'true',
+			types: ['com.atlassian.jira.issue.status.Status'],
+		},
+	],
+	jqlFunctions: [],
+});
+
+const getLocalAutocompleteSuggestions: GetAutocompleteSuggestions = async (url) => {
+	const params = new URL(url, 'https://example.test').searchParams;
+	const field = params.get('fieldName')?.toLowerCase();
+	const query = params.get('fieldValue')?.toLowerCase() ?? '';
+	const values =
+		field === 'project' ? ['DEMO'] : field === 'status' ? ['Open', 'In Progress', 'Done'] : [];
+	return {
+		results: values
+			.filter((value) => value.toLowerCase().includes(query))
+			.map((value) => ({
+				displayName: value,
+				value: value.includes(' ') ? `"${value}"` : value,
+			})),
+	};
+};
+
+export default function JqlEditorAsyncExample(): React.JSX.Element {
+	const headingId = useId();
+	const autocompleteProvider = useAutocompleteProvider(
+		'local-issue-search',
+		getLocalAutocompleteData,
+		getLocalAutocompleteSuggestions,
+	);
+	const [query, setQuery] = useState('project = DEMO AND status = Open');
+	const [requestedQuery, setRequestedQuery] = useState('');
 
 	return (
-		<section aria-labelledby="async-issue-search-heading">
-			<h2 id="async-issue-search-heading">Search issues</h2>
-			<p>The editor can load asynchronously while preserving the current query in its fallback.</p>
+		<section aria-labelledby={headingId}>
+			<h2 id={headingId}>Search issues with an async editor</h2>
+			<p>
+				The editor loads asynchronously and uses local sample suggestions for project and status.
+			</p>
 			<JQLEditorAsync
-				analyticsSource="issue-search"
+				analyticsSource="local-issue-search"
 				autocompleteProvider={autocompleteProvider}
 				query={query}
 				locale="en"
 				onUpdate={(nextQuery) => setQuery(nextQuery)}
-				onSearch={(nextQuery) => {
-					setRequestedQuery(nextQuery);
-					onRunQuery(nextQuery);
-				}}
+				onSearch={(nextQuery) => setRequestedQuery(nextQuery)}
 			/>
-			{requestedQuery && <p role="status">Search callback received: {requestedQuery}</p>}
+			<p role="status">{requestedQuery && `Submitted local query: ${requestedQuery}`}</p>
 		</section>
 	);
 }

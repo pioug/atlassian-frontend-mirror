@@ -56,7 +56,7 @@ export default function (cxhtml: string, schema: Schema): PMNode {
 	return schema.nodes.doc.createChecked({}, parseDomNode(schema, dom));
 }
 
-function parseDomNode(schema: Schema, dom: Element): PMNode {
+function parseDomNode(schema: Schema, dom: Element): Fragment | PMNode {
 	const nodes = findTraversalPath(Array.prototype.slice.call(dom.childNodes, 0));
 
 	// Process through nodes in reverse (so deepest child elements are first).
@@ -87,7 +87,7 @@ function parseDomNode(schema: Schema, dom: Element): PMNode {
 				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				schema.nodes.paragraph.createChecked({});
 
-	return compatibleContent as PMNode;
+	return compatibleContent;
 }
 
 function converter(
@@ -453,9 +453,7 @@ function convertConfluenceMacro(
 	node: Element,
 ): Fragment | PMNode | null | undefined {
 	const { macroName, macroId, params, properties } = parseMacro(node);
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-	const richBodyNode = getAcTagNode(node, 'ac:rich-text-body')!;
+	const richBodyNode = getAcTagNode(node, 'ac:rich-text-body');
 	const richTextBody = richBodyNode ? parseDomNode(schema, richBodyNode).content : null;
 	const plainTextBody = properties['ac:plain-text-body'] || '';
 	const schemaVersion = node.getAttributeNS(AC_XMLNS, 'schema-version');

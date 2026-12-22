@@ -316,7 +316,7 @@ describe('Testing: useRecommendation', () => {
 			mockUserRecommendations: successfulRecommendationAPIResponse.recommendedUsers,
 		});
 
-		(getUserRecommendations as jest.Mock).mockRejectedValue(new Error('error'));
+		jest.mocked(getUserRecommendations, { shallow: true }).mockRejectedValue(new Error('error'));
 
 		act(() => {
 			result.current.fetchFilterOptions(mockFetchFilterOptionsProps('SOME_SEARCH_TERM'));

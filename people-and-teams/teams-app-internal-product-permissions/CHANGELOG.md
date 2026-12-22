@@ -1,5 +1,12 @@
 # @atlaskit/teams-app-internal-product-permissions
 
+## 2.2.3
+
+### Patch Changes
+
+- [`3641542b19392`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3641542b19392) -
+  Remove the unused @testing-library/react dev dependency
+
 ## 2.2.2
 
 ### Patch Changes

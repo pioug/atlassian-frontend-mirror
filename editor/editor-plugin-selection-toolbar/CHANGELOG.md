@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-selection-toolbar
 
+## 40.0.3
+
+### Patch Changes
+
+- [`ab132a7f72bfa`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ab132a7f72bfa) -
+  Keep row and column actions within reach near the toolbar. Return focus to the table handle when
+  its menu closes.
+- Updated dependencies
+
 ## 40.0.2
 
 ### Patch Changes

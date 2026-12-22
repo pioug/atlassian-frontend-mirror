@@ -41,8 +41,9 @@ const documentation: StructuredContentSource = {
 			],
 			examples: [
 				{
-					name: 'Form',
-					description: 'Form example',
+					name: 'Validate and submit a form',
+					description:
+						'Shows how to keep the submit button pending during an asynchronous request. Resolve the onSubmit promise with errors keyed by field name, such as { username: message }. Try demo-admin to see the error.',
 					source: `${__dirname}/examples/ai/form.tsx`,
 				},
 			],

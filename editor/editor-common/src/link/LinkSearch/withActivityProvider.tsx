@@ -6,7 +6,7 @@ import { WithProviders } from '../../provider-factory';
 // oxlint-disable-next-line import/no-duplicates
 import type { ProviderFactory } from '../../provider-factory';
 import type { Providers } from '../../provider-factory';
-import type { Diff } from '../../utils';
+import type { Diff } from '../../utils/types';
 
 export interface ExpandedActivityProviderProps {
 	providerFactory: ProviderFactory;

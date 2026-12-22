@@ -28,9 +28,9 @@ const documentation: StructuredContentSource = {
 			],
 			examples: [
 				{
-					name: 'Controlled editor with host provider',
+					name: 'Search with a controlled JQL editor',
 					description:
-						'Connect host-provided autocomplete, keep the query controlled, and report when the search callback runs.',
+						'Edit a query, autocomplete project and status values from local sample data, and display the submitted query.',
 					source: `${packagePath}/examples/ai/jql-editor-controlled.tsx`,
 				},
 			],
@@ -60,9 +60,9 @@ const documentation: StructuredContentSource = {
 			categories: ['interaction'],
 			examples: [
 				{
-					name: 'Asynchronously loaded editor',
+					name: 'Load the JQL editor asynchronously',
 					description:
-						'Keep the query and host autocomplete provider connected while the editor loads.',
+						'Keep the query visible while the editor loads, then edit it and submit it using local autocomplete data.',
 					source: `${packagePath}/examples/ai/jql-editor-async.tsx`,
 				},
 			],

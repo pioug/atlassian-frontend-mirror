@@ -1,5 +1,21 @@
 # @atlaskit/media-viewer
 
+## 54.15.2
+
+### Patch Changes
+
+- Updated dependencies
+
+## 54.15.1
+
+### Patch Changes
+
+- [`ff2aa5a87cd15`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ff2aa5a87cd15) -
+  Cleanup feature gate `platform_media_resume_video_on_token_expiry`. Videos now always resume from
+  the same position with a refreshed source URL when playback is resumed or seeked after the media
+  token has expired.
+- Updated dependencies
+
 ## 54.15.0
 
 ### Minor Changes

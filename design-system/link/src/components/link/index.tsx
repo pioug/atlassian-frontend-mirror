@@ -8,6 +8,7 @@ import { css } from '@compiled/react';
 
 import type { RouterLinkComponentProps } from '@atlaskit/app-provider/router-link-provider';
 import { cssMap, cx, jsx } from '@atlaskit/css';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Anchor, type AnchorProps } from '@atlaskit/primitives/compiled/anchor';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
@@ -101,6 +102,13 @@ const styles = cssMap({
 		},
 	},
 
+	// Inverse links sit on bold backgrounds, where the default focus ring is too low contrast.
+	inverseFocusRing: {
+		'&:focus-visible': {
+			outlineColor: token('color.border.focused.inverse'),
+		},
+	},
+
 	// Prevent the icon from wrapping onto a new line by itself
 	// Using this technique involving a zero-width space: https://snook.ca/archives/html_and_css/icon-wrap-after-text
 	iconWrapper: {
@@ -162,6 +170,9 @@ const LinkWithoutRef = <RouterLinkConfig extends Record<string, any> = never>(
 			appearance === 'default' && styles.defaultAppearance,
 			appearance === 'subtle' && styles.subtleAppearance,
 			appearance === 'inverse' && styles.inverseAppearance,
+			appearance === 'inverse' &&
+				fg('platform-dst-focus-ring-inverse-on-bold') &&
+				styles.inverseFocusRing,
 			// Visited styles are not supported for inverse links due to contrast issues
 			appearance !== 'inverse' && styles.visitedLink,
 		)}

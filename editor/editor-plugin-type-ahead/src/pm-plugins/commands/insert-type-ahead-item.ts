@@ -159,6 +159,7 @@ type Props = {
 	sourceListItem: Array<TypeAheadItem>;
 };
 type ExecuteSelectionProps = Omit<Props, 'item'> & {
+	restoreFocus?: boolean;
 	selectItem: (
 		state: EditorState,
 		insert: InsertContentCallback,
@@ -173,7 +174,14 @@ type ExecuteSelectionProps = Omit<Props, 'item'> & {
 
 const executeTypeAheadSelection =
 	(view: EditorView) =>
-	({ selectItem, handler, mode, query, sourceListItem }: ExecuteSelectionProps): boolean => {
+	({
+		selectItem,
+		handler,
+		mode,
+		query,
+		sourceListItem,
+		restoreFocus = true,
+	}: ExecuteSelectionProps): boolean => {
 		const pluginState = getPluginState(view.state);
 		if (!pluginState) {
 			return false;
@@ -254,7 +262,9 @@ const executeTypeAheadSelection =
 
 		const originalDoc = view.state.doc;
 		view.dispatch(tr);
-		view.focus();
+		if (restoreFocus) {
+			view.focus();
+		}
 		return insertedContent && !view.state.doc.eq(originalDoc);
 	};
 
@@ -322,16 +332,19 @@ export const performTypeAheadSelection =
 	({
 		handler,
 		query,
+		restoreFocus,
 		selectItem,
 	}: {
 		handler: TypeAheadHandler;
 		query: string;
+		restoreFocus?: boolean;
 		selectItem: (insert: InsertContentCallback) => Transaction | false | void;
 	}): void => {
 		executeTypeAheadSelection(view)({
 			handler,
 			mode: SelectItemMode.SELECTED,
 			query,
+			restoreFocus,
 			sourceListItem: [],
 			selectItem: (_state, insert) => selectItem(insert),
 		});

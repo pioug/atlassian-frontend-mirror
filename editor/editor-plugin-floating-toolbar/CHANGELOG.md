@@ -1,5 +1,21 @@
 # @atlaskit/editor-plugin-floating-toolbar
 
+## 41.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 41.0.3
+
+### Patch Changes
+
+- [`f1bf16af9e4d3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f1bf16af9e4d3) -
+  Use ADS Popup for the new Editor toolbar’s Emoji button and the panel toolbar’s Add emoji button
+  when `platform-dst-top-layer` is enabled. Set `hasOwningPopup` on EmojiPicker when its popup
+  provides the dialog semantics and manages initial focus.
+- Updated dependencies
+
 ## 41.0.2
 
 ### Patch Changes

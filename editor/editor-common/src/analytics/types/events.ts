@@ -2,11 +2,11 @@ import type { CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
 import type { EditorState, PluginKey } from '@atlaskit/editor-prosemirror/state';
 
 import type { NewCollabSyncUpErrorAttributes } from '../../collab';
+import type { UserBrowserExtensionResults } from '../../utils/browser-extensions';
 import type {
 	UnsupportedContentPayload,
 	UnsupportedContentTooltipPayload,
-	UserBrowserExtensionResults,
-} from '../../utils';
+} from '../../utils/unsupportedContent/types';
 import type { FireAnalyticsEventOptions } from '../api';
 import type { ActiveSessionEventPayload } from './activity-session-events';
 import type { AgentEditShimmerNotShownAEP } from './agent-edit-shimmer-events';

@@ -12,5 +12,5 @@ export const isAdvancedLayoutsEnabled = (state: EditorState | undefined): boolea
 		return true;
 	}
 
-	return state ? advancedLayoutsPluginKey.getState(state) === true : false;
+	return state ? advancedLayoutsPluginKey.getState(state)?.allowAdvancedLayouts === true : false;
 };

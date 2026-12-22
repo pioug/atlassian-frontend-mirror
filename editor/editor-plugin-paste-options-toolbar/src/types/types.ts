@@ -23,6 +23,7 @@ export interface PasteOptionsPluginState {
 	selectedOption: ToolbarDropdownOption;
 	showLegacyOptions: boolean;
 	showToolbar: boolean;
+	toolbarId?: string;
 }
 
 export interface Position {

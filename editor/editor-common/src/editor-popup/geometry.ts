@@ -1,14 +1,11 @@
 import { intersectPopupRects, type EditorPopupRect } from './intersect-popup-rects';
 
-export type EditorPopupPlacement = 'block-start' | 'block-end' | 'inline-start' | 'inline-end';
-
-export type EditorPopupAlign = 'start' | 'center';
+export type EditorPopupPlacement = 'block-end' | 'inline-end';
 
 type EditorPopupGeometry = {
-	align?: EditorPopupAlign;
 	anchor: EditorPopupRect;
 	boundary: EditorPopupRect;
-	flip?: boolean;
+	crossAxisOffset?: number;
 	gap: number;
 	isRtl: boolean;
 	minimumHeight: number;
@@ -16,7 +13,6 @@ type EditorPopupGeometry = {
 	placement: EditorPopupPlacement;
 	preferredHeight: number;
 	preferredWidth: number;
-	skid?: number;
 	viewport: EditorPopupRect;
 };
 
@@ -44,13 +40,12 @@ function getPlacementAxes(geometry: EditorPopupGeometry) {
 		minimum: Math.min(minimumWidth, preferredWidth),
 	} as const;
 
-	const opensVertically = placement === 'block-start' || placement === 'block-end';
-	const rightPlacement = isRtl ? 'inline-start' : 'inline-end';
+	const opensVertically = placement === 'block-end';
 	return {
 		opensVertically,
 		main: opensVertically ? vertical : horizontal,
 		cross: opensVertically ? horizontal : vertical,
-		preferEnd: placement === 'block-end' || placement === rightPlacement,
+		preferEnd: opensVertically || !isRtl,
 		alignFromRight: opensVertically && isRtl,
 	};
 }
@@ -58,14 +53,12 @@ function getPlacementAxes(geometry: EditorPopupGeometry) {
 type PlacementAxes = ReturnType<typeof getPlacementAxes>;
 
 function chooseSide(
-	{ anchor, gap, flip = true }: EditorPopupGeometry,
+	{ anchor, gap }: EditorPopupGeometry,
 	{ main, preferEnd }: PlacementAxes,
 	bounds: EditorPopupRect,
 ) {
-	// When the side is fixed, leave the same gap at the viewport edge as at the anchor.
-	const edgeInset = flip ? 0 : gap;
-	const start = bounds[main.start] + edgeInset;
-	const end = bounds[main.end] - edgeInset;
+	const start = bounds[main.start];
+	const end = bounds[main.end];
 	const beforeAnchor = anchor[main.start] - gap;
 	const afterAnchor = anchor[main.end] + gap;
 	const spaceBefore = Math.max(0, Math.min(end, beforeAnchor) - start);
@@ -73,7 +66,7 @@ function chooseSide(
 
 	const preferredSpace = preferEnd ? spaceAfter : spaceBefore;
 	const oppositeSpace = preferEnd ? spaceBefore : spaceAfter;
-	const shouldFlip = flip && preferredSpace < main.preferred && oppositeSpace > preferredSpace;
+	const shouldFlip = preferredSpace < main.preferred && oppositeSpace > preferredSpace;
 	return {
 		start,
 		end,
@@ -105,7 +98,7 @@ function positionOnMainAxis(
 	{ main }: PlacementAxes,
 	{ start, end, atEnd, available }: ReturnType<typeof chooseSide>,
 ) {
-	// If even the viewport can't fit the minimum on an allowed side, overlap the anchor.
+	// If neither side of the anchor can fit the minimum in the viewport, overlap the anchor.
 	const room = available >= main.minimum ? available : end - start;
 	const size = Math.min(main.preferred, Math.max(0, room));
 	const position = atEnd ? anchor[main.end] + gap : anchor[main.start] - gap - size;
@@ -113,24 +106,17 @@ function positionOnMainAxis(
 }
 
 function positionOnCrossAxis(
-	{ anchor, align, skid = 0 }: EditorPopupGeometry,
+	{ anchor, crossAxisOffset = 0 }: EditorPopupGeometry,
 	{ cross, alignFromRight }: PlacementAxes,
 	bounds: EditorPopupRect,
 ) {
 	const start = bounds[cross.start];
 	const end = bounds[cross.end];
 	const size = Math.min(cross.preferred, Math.max(0, end - start));
-	const anchorStart = anchor[cross.start];
-	const anchorEnd = anchor[cross.end];
-	const offset = alignFromRight ? -skid : skid;
-
-	let position = anchorStart;
-	if (align === 'center') {
-		position = Math.round((anchorStart + anchorEnd - size) / 2);
-	} else if (alignFromRight) {
-		position = anchorEnd - size;
-	}
-	return { position: clampStart(position + offset, start, end, size), size };
+	const position = alignFromRight
+		? anchor[cross.end] - size - crossAxisOffset
+		: anchor[cross.start] + crossAxisOffset;
+	return { position: clampStart(position, start, end, size), size };
 }
 
 /** Resolve logical placement to viewport coordinates and the maximum usable popup size. */

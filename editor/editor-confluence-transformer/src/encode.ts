@@ -229,7 +229,7 @@ export default function encode(node: PMNode, schema: Schema): string {
 	function encodeText(node: PMNode) {
 		if (node.text) {
 			const root = doc.createDocumentFragment();
-			let elem = root as Node;
+			let elem: Node = root;
 
 			// Group marks by type name so we can have better processing of duplicate types
 			const groupedMarks: { [type: string]: Mark[] } = {};

@@ -4,7 +4,14 @@ import { doc, heading, text } from '@atlaskit/adf-utils/builders';
 import { renderEmail } from './email-preview';
 
 const levels = [1, 2, 3, 4, 5, 6] as const;
-const fontSizes = ['29px', '24px', '20px', '16px', '14px', '12px'];
+const fontSizes: { [level in (typeof levels)[number]]: string } = {
+	1: '29px',
+	2: '24px',
+	3: '20px',
+	4: '16px',
+	5: '14px',
+	6: '12px',
+};
 
 test.describe('headings in an email', () => {
 	test('should expose each heading with its level', async ({ page }) => {
@@ -25,11 +32,7 @@ test.describe('headings in an email', () => {
 		);
 
 		for (const level of levels) {
-			await expect(email.getByRole('heading', { level })).toHaveCSS(
-				'font-size',
-				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
-				fontSizes[level - 1],
-			);
+			await expect(email.getByRole('heading', { level })).toHaveCSS('font-size', fontSizes[level]);
 		}
 	});
 

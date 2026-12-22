@@ -22,7 +22,7 @@ import { NodeViewContentHole } from '../../../react-node-view/NodeViewContentHol
 import type { EditorAppearance, EditorContainerWidth } from '../../../types';
 import type { OverflowShadowProps, OverflowShadowState } from '../../../ui';
 import { overflowShadow } from '../../../ui';
-import { calculateBreakoutStyles } from '../../../utils';
+import { calculateBreakoutStyles } from '../../../utils/breakout';
 import type { ExtensionsPluginInjectionAPI, MacroInteractionDesignFeatureFlags } from '../../types';
 import { hasBreakoutWidth } from '../../utils/has-breakout-width';
 import { shouldExtensionBreakout } from '../../utils/should-extension-breakout';

@@ -2,7 +2,6 @@ import React from 'react';
 
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import type { CardState } from '@atlaskit/linking-common/store';
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 
@@ -36,10 +35,8 @@ describe('FlexibleCard', () => {
 	const url = 'http://some-url.com';
 
 	it.each([true, false])(
-		'gates navigation overrides without changing metadata (enabled=%s)',
-		(enabled) => {
-			if (enabled) passGate('confluence_ep_shim_macro_links_v2');
-			else failGate('confluence_ep_shim_macro_links_v2');
+		'preserves metadata with navigation overrides present=%s',
+		(hasNavigation) => {
 			const metadata = Object.freeze({
 				url,
 				linkTitle: Object.freeze({ text: title, url }),
@@ -56,7 +53,7 @@ describe('FlexibleCard', () => {
 				<FlexibleCard
 					cardState={{ status: 'resolved' }}
 					url={url}
-					navigation={{ url: destination, target: '_top' }}
+					navigation={hasNavigation ? { url: destination, target: '_top' } : undefined}
 					ui={{ clickableContainer: true, removeBlockRestriction: true }}
 				>
 					<TitleBlock />
@@ -69,9 +66,9 @@ describe('FlexibleCard', () => {
 			expect(metadata.linkTitle.url).toBe(url);
 			const links = screen.getAllByRole('link', { name: title });
 			expect(links).toHaveLength(2);
-			const targets = enabled ? ['_top', '_top'] : ['_self', '_blank'];
+			const targets = hasNavigation ? ['_top', '_top'] : ['_self', '_blank'];
 			links.forEach((link, index) => {
-				expect(link).toHaveAttribute('href', enabled ? destination : url);
+				expect(link).toHaveAttribute('href', hasNavigation ? destination : url);
 				expect(link.getAttribute('target') || '_self').toBe(targets[index]);
 			});
 		},

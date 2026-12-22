@@ -1,6 +1,27 @@
 import scrubAdf from '../../../scrub/scrub-adf';
 
 describe('scrubAdf', () => {
+	it('preserves null entries in extension parameter arrays and scrubs the surrounding values', () => {
+		const adf = {
+			type: 'doc',
+			version: 1,
+			content: [
+				{
+					type: 'extension',
+					attrs: {
+						extensionType: 'test',
+						extensionKey: 'sample',
+						parameters: { ids: ['secret', null, { value: 'abc' }] },
+					},
+				},
+			],
+		};
+
+		expect(scrubAdf(adf)).toMatchObject({
+			content: [{ attrs: { parameters: { ids: ['loremi', null, { value: 'lor' }] } } }],
+		});
+	});
+
 	it('should replace text in nodes with dummy text of the same length', () => {
 		const adf = {
 			version: 1,

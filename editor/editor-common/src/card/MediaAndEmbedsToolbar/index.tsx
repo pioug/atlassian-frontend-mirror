@@ -41,7 +41,9 @@ import type {
 	PluginDependenciesAPI,
 } from '../../types';
 import { Shortcut } from '../../ui';
-import { alignAttributes, isInLayoutColumn, nonWrappedLayouts } from '../../utils';
+import { isInLayoutColumn } from '../../utils/isInLayoutColumn';
+import { nonWrappedLayouts } from '../../utils/nonWrappedLayouts';
+import { alignAttributes } from '../../utils/rich-media-utils';
 
 // Workaround as we don't want to import this package into `editor-common`
 // We'll get type errors if this gets out of sync with `editor-plugin-width`.

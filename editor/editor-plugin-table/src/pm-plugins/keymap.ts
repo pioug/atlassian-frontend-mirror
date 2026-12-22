@@ -51,6 +51,7 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { moveSourceWithAnalyticsViaShortcut } from '../pm-plugins/drag-and-drop/commands-with-analytics';
 import type { PluginInjectionAPI, PluginInjectionAPIWithA11y } from '../types';
 import { goToNextCell, moveCursorBackward, setFocusToCellMenu } from './commands';
+import { closeActiveTableMenu } from './commands/active-table-menu';
 import {
 	activateNextResizeArea,
 	initiateKeyboardColumnResizing,
@@ -414,6 +415,23 @@ export function keymapPlugin(
 		),
 		list,
 	);
+
+	// Must be bound before the column resize Escape below.
+	if (isExperimentEnabled('platform_editor_table_menu_fixes')) {
+		bindKeymapWithCommand(
+			// Ignored via go/ees005
+			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+			escape.common!,
+			(state, dispatch, view) => {
+				const activeTableMenuType = getPluginState(state)?.activeTableMenu?.type;
+				if (activeTableMenuType !== 'row' && activeTableMenuType !== 'column') {
+					return false;
+				}
+				return editorCommandToPMCommand(closeActiveTableMenu(api))(state, dispatch, view);
+			},
+			list,
+		);
+	}
 
 	const stopKeyboardColumnResizingCommand = stopKeyboardColumnResizing({
 		ariaNotify: ariaNotifyPlugin,

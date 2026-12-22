@@ -123,6 +123,28 @@ describe('openChatLinkDraft', () => {
 		});
 	});
 
+	it('does not load the link when the caller asks it not to', () => {
+		expect(openChatLinkDraft({ prompt: 'Summarize my week' }, { loadLink: false })).toBe('blocked');
+
+		expect(publishMock).toHaveBeenCalledTimes(1);
+		expect(navigateToUrlMock).not.toHaveBeenCalled();
+	});
+
+	it('leaves the empty prompt out of a link that only opens the skill browser', () => {
+		expect(
+			openChatLinkDraft({
+				url: 'https://atlassian.com?rovoChatPathway=chat&rovoChatSkill=:browse',
+			}),
+		).toBe('navigated');
+
+		expect(Object.fromEntries(getNavigatedUrl().searchParams)).toEqual({
+			existing: 'keep',
+			rovoChatTriggerOpen: 'true',
+			rovoChatPathway: 'chat',
+			rovoChatSkill: '%3Abrowse',
+		});
+	});
+
 	it('loads the link when a subscriber throws before anything claims the launch', () => {
 		publishMock.mockImplementation(() => {
 			throw new Error('subscriber failed');

@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-alignment
 
+## 40.0.3
+
+### Patch Changes
+
+- [`5039df79cf808`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5039df79cf808) -
+  Fix text alignment and the toolbar indicator when selected table cells include blocks that cannot
+  be aligned, behind experiment `platform_editor_bughunt_cell_selection_align`.
+- Updated dependencies
+
 ## 40.0.2
 
 ### Patch Changes

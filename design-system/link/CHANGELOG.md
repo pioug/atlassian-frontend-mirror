@@ -1,5 +1,15 @@
 # @atlaskit/link
 
+## 5.1.9
+
+### Patch Changes
+
+- [`3d5578fce2bcd`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3d5578fce2bcd) -
+  Behind the platform-dst-focus-ring-inverse-on-bold feature gate, use the
+  `color.border.focused.inverse` focus ring where the ring sits on a bold background, so it meets
+  3:1 non-text contrast: Spotlight actions, links and controls on the card, inverse Link, and
+  actions on bold error, info and success Flags. Warning flags keep the default ring for now.
+
 ## 5.1.8
 
 ### Patch Changes

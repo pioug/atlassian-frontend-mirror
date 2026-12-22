@@ -8,7 +8,7 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { LazyLinkPicker } from '@atlaskit/link-picker/lazy';
 
 import type { Command, EditorAppearance } from '../../../types';
-import { getAnalyticsEditorAppearance } from '../../../utils';
+import { getAnalyticsEditorAppearance } from '../../../utils/analytics';
 import { useEscapeClickaway } from './useEscapeClickaway';
 
 /**

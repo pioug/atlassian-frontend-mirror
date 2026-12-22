@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/profilecard",
-	"version": "27.28.3",
+	"version": "27.28.6",
 	"description": "A React component to display a card with user information.",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -134,7 +134,6 @@
 		"@atlaskit/section-message": "workspace:^",
 		"@atlaskit/select": "workspace:^",
 		"@atlassian/a11y-jest-testing": "workspace:^",
-		"@atlassian/feature-flags-storybook-utils": "workspace:^",
 		"@atlassian/feature-flags-test-utils": "workspace:^",
 		"@atlassian/platform-storybook-helpers": "workspace:^",
 		"@atlassian/ptc-test-utils": "workspace:^",
@@ -166,9 +165,6 @@
 			"type": "boolean"
 		},
 		"jfp_a11y_team_profile_card_actions_label": {
-			"type": "boolean"
-		},
-		"rovo_agent_versioning_enabled": {
 			"type": "boolean"
 		},
 		"rovo_agent_support_a2a_avatar": {

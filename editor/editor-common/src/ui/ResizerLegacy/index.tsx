@@ -12,7 +12,7 @@ import type { DispatchAnalyticsEvent, MediaEventPayload } from '../../analytics'
 import { ACTION, ACTION_SUBJECT, ACTION_SUBJECT_ID, EVENT_TYPE } from '../../analytics';
 import type { HandleStyles } from '../../resizer/types';
 import { richMediaClassName } from '../../styles';
-import { gridTypeForLayout } from '../../utils';
+import { gridTypeForLayout } from '../../utils/grid';
 import { handleSides } from './handleSides';
 import { snapTo } from './snapTo';
 import type { EnabledHandles, Props as ResizableMediaSingleProps } from './types';

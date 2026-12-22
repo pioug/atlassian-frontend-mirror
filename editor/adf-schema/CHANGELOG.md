@@ -1,5 +1,11 @@
 # @atlaskit/adf-schema
 
+## 57.9.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 57.9.1
 
 ### Patch Changes

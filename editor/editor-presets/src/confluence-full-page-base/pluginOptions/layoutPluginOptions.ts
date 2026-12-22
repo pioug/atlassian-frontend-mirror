@@ -12,6 +12,7 @@ export function layoutPluginOptions({ options }: Props): LayoutPluginOptions {
 	return {
 		allowAdvancedLayouts: true,
 		allowBreakout: true,
+		allowSingleColumnLayout: true,
 		UNSAFE_addSidebarLayouts: true,
 		useLongPressSelection: false,
 		UNSAFE_allowSingleColumnLayout: undefined,

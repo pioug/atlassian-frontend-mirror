@@ -1,5 +1,13 @@
 # @atlaskit/editor-cq-transformer
 
+## 46.0.1
+
+### Patch Changes
+
+- [`41ba32d3b6241`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/41ba32d3b6241) -
+  Remove type escapes that the compiler erases from the Confluence transformer. The compiled
+  JavaScript does not change.
+
 ## 46.0.0
 
 ### Patch Changes

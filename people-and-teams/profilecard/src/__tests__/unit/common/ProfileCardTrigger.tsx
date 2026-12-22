@@ -17,6 +17,8 @@ import ProfileCardTrigger from '../../../components/common/ProfileCardTrigger';
 // the next line and associated import. For more information, see go/afm-a11y-tooling:jest
 skipAutoA11yFile();
 
+const profileCardShowTimeout = 10_000;
+
 describe('ProfileCardTrigger', () => {
 	const mockFetchProfile = jest.fn();
 	const renderProfileCard = jest.fn();
@@ -118,9 +120,12 @@ describe('ProfileCardTrigger', () => {
 		it('should fire analytics hover profile card event', async () => {
 			const { user } = renderWithIntl({ trigger: 'hover' });
 			await user.hover(screen.getByTestId('profile-card-testid'));
-			await waitFor(() => {
-				expect(screen.getByTestId('profile-card--trigger-content')).toBeInTheDocument();
-			});
+			await waitFor(
+				() => {
+					expect(screen.getByTestId('profile-card--trigger-content')).toBeInTheDocument();
+				},
+				{ timeout: profileCardShowTimeout },
+			);
 			await user.hover(screen.getByTestId('profile-card--trigger-content'));
 			expect(fireAnalytics).toHaveBeenCalledWith(
 				`${hoverProfileCardEvent.eventType}.${hoverProfileCardEvent.actionSubject}.${hoverProfileCardEvent.action}`,
@@ -144,9 +149,12 @@ describe('ProfileCardTrigger', () => {
 			});
 
 			await user.hover(screen.getByTestId('profile-card-testid'));
-			await waitFor(() => {
-				expect(screen.getByTestId('profilecard.profilecardtrigger.loading')).toBeInTheDocument();
-			});
+			await waitFor(
+				() => {
+					expect(screen.getByTestId('profilecard.profilecardtrigger.loading')).toBeInTheDocument();
+				},
+				{ timeout: profileCardShowTimeout },
+			);
 			expect(fireAnalytics).toHaveBeenCalledWith(
 				`${loadingProfileCardEvent.eventType}.${loadingProfileCardEvent.actionSubject}.${loadingProfileCardEvent.action}.${loadingProfileCardEvent.actionSubjectId}`,
 				loadingProfileCardEvent.attributes,

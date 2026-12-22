@@ -1,5 +1,12 @@
 # @atlaskit/teams-app-internal-navigation
 
+## 3.2.1
+
+### Patch Changes
+
+- [`4497d39cb06ec`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4497d39cb06ec) -
+  Remove the unused @testing-library/react dev dependency
+
 ## 3.2.0
 
 ### Minor Changes

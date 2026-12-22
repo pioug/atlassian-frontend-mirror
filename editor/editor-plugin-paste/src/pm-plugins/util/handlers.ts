@@ -72,6 +72,7 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { replaceSelectedTable } from '@atlaskit/editor-tables/utils/replace-table';
 import type { CardAdf, CardAppearance, DatasourceAdf } from '@atlaskit/linking-common/types';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { closeHistory } from '@atlaskit/prosemirror-history/closeHistory';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 // TODO: ED-20519 - Needs Macro extraction
@@ -1912,15 +1913,20 @@ export function handleRichText(
 							slice.content.lastChild?.type?.name || '',
 						);
 				const lastChild = slice.content.lastChild;
-				const $nextPos = tr.doc.resolve(tr.mapping.map(selection.from));
+				const insertedContentPos =
+					!selection.empty &&
+					slice.openEnd > 0 &&
+					fg('platform_editor_fix_rich_paste_over_selection')
+						? selection.to
+						: selection.from;
+				const $nextPos = tr.doc.resolve(tr.mapping.map(insertedContentPos));
 				const nextSelection = lastChild?.type.isTextblock
 					? TextSelection.findFrom($nextPos, -1, true)
 					: new GapCursorSelection($nextPos, Side.RIGHT);
 				if (nextSelection) {
 					tr.setSelection(nextSelection);
 				} else if (insideTableCell(state) && shouldUpdateCursorPosAfterPaste) {
-					const nextPos = tr.doc.resolve(tr.mapping.map(selection.$from.pos));
-					tr.setSelection(new GapCursorSelection(nextPos, Side.RIGHT));
+					tr.setSelection(new GapCursorSelection($nextPos, Side.RIGHT));
 				}
 			}
 		} else {

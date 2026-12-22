@@ -3,13 +3,15 @@ import flow from 'lodash/flow';
 import property from 'lodash/property';
 
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
+import type { ADFEntity } from '@atlaskit/adf-utils/types';
 import type { Fragment, Node as PMNode, Schema } from '@atlaskit/editor-prosemirror/model';
 
 import { nodeSerializers } from './entry-points/node-serializers';
 import { escapeHtmlString } from './escape-html-string';
 import type { MetaDataContext, EmailSerializerOpts } from './interfaces';
-import type { SerializeFragmentWithAttachmentsResult, SerializerWithImages } from './serializer';
+import type { SerializerWithImages } from './serializer';
 import { processImages } from './static';
+import type { SerializedEmail } from './static';
 import styles from './styles';
 import { createClassName } from './styles/util';
 import { transformNestedTableExtension } from './table-util';
@@ -53,9 +55,10 @@ const serializeNode = (
  * @param parent {PMNode} parent node
  * @param index {number} index of current child in parent's content array
  */
-// Ignored via go/ees005
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const getAttrsFromParent = (index: number, parent?: PMNode): { [key: string]: any } => {
+const getAttrsFromParent = (
+	index: number,
+	parent?: PMNode,
+): { index?: number; isNumberColumnEnabled?: boolean } => {
 	if (parent && parent.attrs && parent.attrs.isNumberColumnEnabled) {
 		return {
 			index: index,
@@ -70,9 +73,7 @@ const traverseTree = (
 	parent?: PMNode,
 	ancestors?: PMNode[],
 	context?: MetaDataContext,
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-): any => {
+): string => {
 	let output = '';
 	fragment.forEach((childNode, _offset, idx) => {
 		// Build the ancestry chain by adding the current parent to the existing ancestors
@@ -89,9 +90,7 @@ const traverseTree = (
 	return output;
 };
 
-// Ignored via go/ees005
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const wrapAdf = (content: any[]) => ({ version: 1, type: 'doc', content });
+const wrapAdf = (content: ADFEntity[]): ADFEntity => ({ version: 1, type: 'doc', content });
 
 const juicify = (html: string, inlineCSS: boolean): string => {
 	const opts: juice.Options = {};
@@ -102,12 +101,10 @@ const juicify = (html: string, inlineCSS: boolean): string => {
 };
 
 // replace all CID image references with a fake image
-const stubImages = (content: SerializeFragmentWithAttachmentsResult, isMockEnabled: boolean) =>
+const stubImages = (content: SerializedEmail, isMockEnabled: boolean): SerializedEmail =>
 	isMockEnabled
 		? {
-				// Ignored via go/ees005
-				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-				result: content.result!.replace(
+				result: content.result.replace(
 					// Ignored via go/ees005
 					// eslint-disable-next-line require-unicode-regexp -- with the u flag, /i would also match U+017F and U+212A for "s" and \w
 					/src="cid:[\w-]*"/gi,
@@ -144,7 +141,7 @@ export class EmailSerializer implements SerializerWithImages<string> {
 	serializeFragmentWithImages = (
 		fragment: Fragment,
 		context?: MetaDataContext,
-	): SerializeFragmentWithAttachmentsResult => {
+	): SerializedEmail => {
 		return flow(
 			(fragment: Fragment) => fragment.toJSON(),
 			JSON.stringify,
@@ -165,7 +162,7 @@ export class EmailSerializer implements SerializerWithImages<string> {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	serializeFragment: (...args: any) => string = flow(
 		this.serializeFragmentWithImages,
-		property('result'),
+		property<SerializedEmail, string>('result'),
 	);
 
 	static fromSchema(

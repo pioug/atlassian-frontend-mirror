@@ -1,5 +1,28 @@
 # @atlaskit/profilecard
 
+## 27.28.6
+
+### Patch Changes
+
+- [`bb3d40790eafa`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bb3d40790eafa) -
+  Remove the unused @atlassian/feature-flags-storybook-utils dev dependency
+- Updated dependencies
+
+## 27.28.5
+
+### Patch Changes
+
+- [`2a5e0288711fd`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2a5e0288711fd) -
+  Remove rovo_agent_versioning_enabled from agent profile card duplication. Open the backend draft
+  or report an error without redirecting to the retired create flow.
+- Updated dependencies
+
+## 27.28.4
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 27.28.3
 
 ### Patch Changes

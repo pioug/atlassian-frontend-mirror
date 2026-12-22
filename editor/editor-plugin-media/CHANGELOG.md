@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-media
 
+## 42.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
+## 42.0.3
+
+### Patch Changes
+
+- [`92b089fcab4f7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/92b089fcab4f7) -
+  Cleanup feature gate `cc-maui-toolbar-separators-update-jira`. The updated media and native embed
+  floating toolbar separators are now permanent.
+- Updated dependencies
+
 ## 42.0.2
 
 ### Patch Changes

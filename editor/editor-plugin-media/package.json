@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-plugin-media",
-	"version": "42.0.2",
+	"version": "42.0.4",
 	"description": "Media plugin for @atlaskit/editor-core",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -116,10 +116,6 @@
 			"type": "boolean"
 		},
 		"aifc_page_create_defer_generated_visuals": {
-			"type": "boolean",
-			"referenceOnly": true
-		},
-		"cc-maui-toolbar-separators-update-jira": {
 			"type": "boolean",
 			"referenceOnly": true
 		}

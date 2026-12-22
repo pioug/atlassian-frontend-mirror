@@ -1,6 +1,11 @@
 import type { Rule } from 'eslint';
 
+import { getSourceCode } from '@atlaskit/eslint-utils/context-compat';
+
 import { createLintRule } from '../utils/create-rule';
+import { mayContainEscapedImportSource } from '../utils/may-contain-escaped-import-source';
+
+const ATLASKIT_THEME_REGEX = /^@atlaskit\/theme(\/|$)/;
 
 const rule: Rule.RuleModule = createLintRule({
 	meta: {
@@ -16,17 +21,26 @@ const rule: Rule.RuleModule = createLintRule({
 		},
 		type: 'problem',
 	},
-	create(context) {
-		return {
-			// esquery regexes cannot contain a raw `/`, so the path separator is `\x2F`.
-			// Unanchored at the end, so this matches `@atlaskit/theme` and any subpath.
-			'ImportDeclaration[source.value=/^@atlaskit\\x2Ftheme(\\x2F|$)/]'(node: Rule.Node) {
+	file: (context) => {
+		const { text } = getSourceCode(context);
+		if (
+			!text.includes('import') ||
+			(!text.includes('@atlaskit/theme') && !mayContainEscapedImportSource(text))
+		) {
+			return false;
+		}
+
+		return {};
+	},
+	visit: {
+		ImportDeclaration: (node, _state, context) => {
+			if (typeof node.source.value === 'string' && ATLASKIT_THEME_REGEX.test(node.source.value)) {
 				context.report({
 					node,
 					messageId: 'no-atlaskit-theme',
 				});
-			},
-		};
+			}
+		},
 	},
 });
 

@@ -1,5 +1,12 @@
 # @atlaskit/teams-app-config
 
+## 3.2.1
+
+### Patch Changes
+
+- [`a1f80a7473a43`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a1f80a7473a43) -
+  Remove the unused @atlassian/feature-flags-test-utils dev dependency
+
 ## 3.2.0
 
 ### Minor Changes

@@ -405,25 +405,107 @@ const rule: Rule.RuleModule = createLintRule({
 		},
 		type: 'problem',
 	},
-	create(context) {
-		return {
-			'JSXAttribute[name.name="style"] > JSXExpressionContainer': (node: Node) => {
-				if (!isNodeOfType(node, 'JSXExpressionContainer')) {
+	file: (context) => {
+		const { text } = getSourceCode(context);
+		return text.includes('style') && text.includes('<') && text.includes('{') && {};
+	},
+	visit: {
+		JSXAttribute: (attr: Node, _state, context) => {
+			if (
+				!isNodeOfType(attr, 'JSXAttribute') ||
+				attr.name.type !== 'JSXIdentifier' ||
+				attr.name.name !== 'style' ||
+				!attr.value ||
+				!isNodeOfType(attr.value, 'JSXExpressionContainer')
+			) {
+				return;
+			}
+			const node = attr.value;
+
+			// Inline objects only. Identifiers reuse the scope lookup below, so this path
+			// does not walk scope unless the value is Tokens.ELEVATION_SURFACE.
+			if (!isNodeOfType(node.expression, 'Identifier')) {
+				const inlineStyle = unwrapExpression(node.expression);
+				if (isNodeOfType(inlineStyle, 'ObjectExpression')) {
+					const elevationSurface = classifyElevationSurfaceStyle(inlineStyle, context);
+					if (elevationSurface === 'allow') {
+						return;
+					}
+					if (elevationSurface === 'forbid') {
+						context.report({
+							node: inlineStyle.properties[0] ?? inlineStyle,
+							messageId: 'enforce-style-prop',
+						});
+						return;
+					}
+				}
+			}
+
+			// we've reached an attribute named style
+
+			let expression: ObjectExpression | null = null;
+			let reportOnNodeExpression: boolean = false;
+			if (
+				// @ts-expect-error -- TSAsExpression is not valid in estree
+				node.expression.type === 'TSAsExpression' &&
+				// @ts-expect-error -- TSAsExpression is not valid in estree
+				node.expression.expression?.type === 'ObjectExpression'
+			) {
+				// This is a `style={{ … } as React.CSSProperties}` scenario
+				// @ts-expect-error -- TSAsExpression is not valid in estree
+				expression = node.expression.expression;
+			} else if (node.expression.type === 'ObjectExpression') {
+				// Typical `style={{ … }}` scenario
+				expression = node.expression;
+			} else if (node.expression.type === 'Identifier') {
+				/*
+				 * Example:
+				 * ```tsx
+				 * const style = { width: 100 };
+				 * <div style={style} />
+				 * ```
+				 */
+				const variable = findVariable({
+					sourceCode: getSourceCode(context),
+					identifier: node.expression,
+				});
+
+				const definition = variable?.defs?.[0];
+
+				/**
+				 * Allow passing a function parameter directly to the style prop
+				 *
+				 * @example
+				 * function Component({ style }) { return <div style={style} />; }
+				 *
+				 * @example
+				 * <Popper>
+				 *   {({ ref, style }) => <div ref={ref} style={style} />}
+				 * </Popper>
+				 */
+				if (definition?.type === 'Parameter' && isAllowedDefinition(definition)) {
 					return;
 				}
 
-				// Inline objects only. Identifiers reuse the scope lookup below, so this path
-				// does not walk scope unless the value is Tokens.ELEVATION_SURFACE.
-				if (!isNodeOfType(node.expression, 'Identifier')) {
-					const inlineStyle = unwrapExpression(node.expression);
-					if (isNodeOfType(inlineStyle, 'ObjectExpression')) {
-						const elevationSurface = classifyElevationSurfaceStyle(inlineStyle, context);
-						if (elevationSurface === 'allow') {
+				/**
+				 * Allow passing a value destructured in the body from a function parameter to the style prop
+				 *
+				 * @example
+				 * function Component(props) {
+				 * 	 const { style } = props;
+				 * 	 return <div style={style} />;
+				 * }
+				 */
+				if (variable && definition?.type === 'Variable' && definition.node.init) {
+					const init = unwrapExpression(definition.node.init);
+					if (isNodeOfType(init, 'ObjectExpression')) {
+						const elevationSurface = classifyElevationSurfaceStyle(init, context);
+						if (elevationSurface === 'allow' && isUnmodifiedConst(variable)) {
 							return;
 						}
 						if (elevationSurface === 'forbid') {
 							context.report({
-								node: inlineStyle.properties[0] ?? inlineStyle,
+								node: node.expression,
 								messageId: 'enforce-style-prop',
 							});
 							return;
@@ -431,156 +513,83 @@ const rule: Rule.RuleModule = createLintRule({
 					}
 				}
 
-				// we've reached an attribute named style
-
-				let expression: ObjectExpression | null = null;
-				let reportOnNodeExpression: boolean = false;
-				if (
-					// @ts-expect-error -- TSAsExpression is not valid in estree
-					node.expression.type === 'TSAsExpression' &&
-					// @ts-expect-error -- TSAsExpression is not valid in estree
-					node.expression.expression?.type === 'ObjectExpression'
-				) {
-					// This is a `style={{ … } as React.CSSProperties}` scenario
-					// @ts-expect-error -- TSAsExpression is not valid in estree
-					expression = node.expression.expression;
-				} else if (node.expression.type === 'ObjectExpression') {
-					// Typical `style={{ … }}` scenario
-					expression = node.expression;
-				} else if (node.expression.type === 'Identifier') {
-					/*
-					 * Example:
-					 * ```tsx
-					 * const style = { width: 100 };
-					 * <div style={style} />
-					 * ```
-					 */
-					const variable = findVariable({
+				if (definition?.type === 'Variable' && definition.node.init?.type === 'Identifier') {
+					const sourceVariable = findVariable({
+						identifier: definition.node.init,
 						sourceCode: getSourceCode(context),
-						identifier: node.expression,
 					});
 
-					const definition = variable?.defs?.[0];
+					const sourceDefinition = sourceVariable?.defs[0];
 
-					/**
-					 * Allow passing a function parameter directly to the style prop
-					 *
-					 * @example
-					 * function Component({ style }) { return <div style={style} />; }
-					 *
-					 * @example
-					 * <Popper>
-					 *   {({ ref, style }) => <div ref={ref} style={style} />}
-					 * </Popper>
-					 */
-					if (definition?.type === 'Parameter' && isAllowedDefinition(definition)) {
+					if (sourceDefinition?.type === 'Parameter' && isAllowedDefinition(definition)) {
 						return;
 					}
-
-					/**
-					 * Allow passing a value destructured in the body from a function parameter to the style prop
-					 *
-					 * @example
-					 * function Component(props) {
-					 * 	 const { style } = props;
-					 * 	 return <div style={style} />;
-					 * }
-					 */
-					if (variable && definition?.type === 'Variable' && definition.node.init) {
-						const init = unwrapExpression(definition.node.init);
-						if (isNodeOfType(init, 'ObjectExpression')) {
-							const elevationSurface = classifyElevationSurfaceStyle(init, context);
-							if (elevationSurface === 'allow' && isUnmodifiedConst(variable)) {
-								return;
-							}
-							if (elevationSurface === 'forbid') {
-								context.report({
-									node: node.expression,
-									messageId: 'enforce-style-prop',
-								});
-								return;
-							}
-						}
-					}
-
-					if (definition?.type === 'Variable' && definition.node.init?.type === 'Identifier') {
-						const sourceVariable = findVariable({
-							identifier: definition.node.init,
-							sourceCode: getSourceCode(context),
-						});
-
-						const sourceDefinition = sourceVariable?.defs[0];
-
-						if (sourceDefinition?.type === 'Parameter' && isAllowedDefinition(definition)) {
-							return;
-						}
-					}
-
-					// Types are alluding us here, but we really only want an ObjectExpression here
-					// Additionally, if we have multiple variable definitions, we're in some unhandled scenario
-					// so we're only going to look at the first one…
-					const hopefulObjectExpression: ObjectExpression | undefined =
-						variable?.defs?.[0]?.node?.init;
-					if (hopefulObjectExpression?.type === 'ObjectExpression') {
-						expression = hopefulObjectExpression;
-					}
-
-					reportOnNodeExpression = true;
-				} else if (node.expression.type === 'MemberExpression') {
-					/**
-					 * Allow passing `props.style` to the style prop
-					 */
-					if (
-						node.expression.object.type === 'Identifier' &&
-						node.expression.property.type === 'Identifier' &&
-						isAllowedName(node.expression.property)
-					) {
-						const variable = findVariable({
-							sourceCode: getSourceCode(context),
-							identifier: node.expression.object,
-						});
-						const definition = variable?.defs?.[0];
-						if (
-							definition?.type === 'Parameter' &&
-							isFirstParameter(definition.name as IdentifierWithParent)
-						) {
-							return;
-						}
-					}
 				}
 
-				if (!expression?.properties) {
+				// Types are alluding us here, but we really only want an ObjectExpression here
+				// Additionally, if we have multiple variable definitions, we're in some unhandled scenario
+				// so we're only going to look at the first one…
+				const hopefulObjectExpression: ObjectExpression | undefined =
+					variable?.defs?.[0]?.node?.init;
+				if (hopefulObjectExpression?.type === 'ObjectExpression') {
+					expression = hopefulObjectExpression;
+				}
+
+				reportOnNodeExpression = true;
+			} else if (node.expression.type === 'MemberExpression') {
+				/**
+				 * Allow passing `props.style` to the style prop
+				 */
+				if (
+					node.expression.object.type === 'Identifier' &&
+					node.expression.property.type === 'Identifier' &&
+					isAllowedName(node.expression.property)
+				) {
+					const variable = findVariable({
+						sourceCode: getSourceCode(context),
+						identifier: node.expression.object,
+					});
+					const definition = variable?.defs?.[0];
+					if (
+						definition?.type === 'Parameter' &&
+						isFirstParameter(definition.name as IdentifierWithParent)
+					) {
+						return;
+					}
+				}
+			}
+
+			if (!expression?.properties) {
+				context.report({
+					node: node,
+					messageId: 'enforce-style-prop',
+				});
+
+				return;
+			}
+
+			if (reportOnNodeExpression) {
+				// In some cases we want to report on the `node.expression` itself, eg.
+				// `styles` in `style={styles}` should get the error
+				if (expression.properties.some((value) => !isPropertyValueAllowed(value, context))) {
 					context.report({
-						node: node,
+						node: node.expression,
 						messageId: 'enforce-style-prop',
 					});
-
-					return;
 				}
-
-				if (reportOnNodeExpression) {
-					// In some cases we want to report on the `node.expression` itself, eg.
-					// `styles` in `style={styles}` should get the error
-					if (expression.properties.some((value) => !isPropertyValueAllowed(value, context))) {
+			} else {
+				// Typically we want to report on the individual styles, eg.
+				// `color: 'red'` in `style={{ color: 'red' }}` should get the error
+				expression.properties.forEach((value) => {
+					if (!isPropertyValueAllowed(value, context)) {
 						context.report({
-							node: node.expression,
+							node: value,
 							messageId: 'enforce-style-prop',
 						});
 					}
-				} else {
-					// Typically we want to report on the individual styles, eg.
-					// `color: 'red'` in `style={{ color: 'red' }}` should get the error
-					expression.properties.forEach((value) => {
-						if (!isPropertyValueAllowed(value, context)) {
-							context.report({
-								node: value,
-								messageId: 'enforce-style-prop',
-							});
-						}
-					});
-				}
-			},
-		};
+				});
+			}
+		},
 	},
 });
 

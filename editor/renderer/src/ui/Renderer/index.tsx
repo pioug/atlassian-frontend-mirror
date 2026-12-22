@@ -34,8 +34,10 @@ import { getResponseEndTime } from '@atlaskit/editor-common/performance/navigati
 import { ProviderFactoryProvider } from '@atlaskit/editor-common/provider-factory/context';
 import ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
 import UnsupportedBlock from '@atlaskit/editor-common/UnsupportedBlock';
-import { getAnalyticsAppearance } from '@atlaskit/editor-common/utils';
-import { getAnalyticsEventSeverity } from '@atlaskit/editor-common/utils/analytics';
+import {
+	getAnalyticsAppearance,
+	getAnalyticsEventSeverity,
+} from '@atlaskit/editor-common/utils/analytics';
 import { shouldForceTracking } from '@atlaskit/editor-common/utils/should-force-tracking';
 import { WidthProvider } from '@atlaskit/editor-common/WidthProvider';
 import { WithCreateAnalyticsEvent } from '@atlaskit/editor-common/WithCreateAnalyticsEvent';

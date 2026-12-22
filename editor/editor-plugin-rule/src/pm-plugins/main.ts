@@ -5,6 +5,7 @@ import { setGapCursorAtPos } from '@atlaskit/editor-common/selection/actions';
 import { Side } from '@atlaskit/editor-common/selection/gap-cursor/selection';
 import type { Command } from '@atlaskit/editor-common/types/command';
 import type { PMPluginFactoryParams } from '@atlaskit/editor-common/types/plugin-factory';
+import { keydownHandler } from '@atlaskit/editor-prosemirror/keymap';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import { PluginKey, TextSelection } from '@atlaskit/editor-prosemirror/state';
@@ -37,6 +38,27 @@ const selectBodiedRuleOnClick = createSelectionClickHandler(
 );
 
 const editingDecorationKey = new PluginKey<DecorationSet>('bodiedRuleEditing');
+
+const selectDividerLabel: Command = (state, dispatch) => {
+	const { selection } = state;
+	const { $from, $to } = selection;
+	if (
+		!(selection instanceof TextSelection) ||
+		!$from.sameParent($to) ||
+		$from.node(-1)?.type !== state.schema.nodes.bodiedRule
+	) {
+		return false;
+	}
+
+	const from = $from.start();
+	const to = $from.end();
+	if (selection.from === from && selection.to === to) {
+		return false;
+	}
+
+	dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, from, to)));
+	return true;
+};
 
 const getEditingDecorations = (state: EditorState): DecorationSet => {
 	if (state.selection instanceof TextSelection) {
@@ -89,6 +111,9 @@ export const createPlugin = ({ getIntl }: PMPluginFactoryParams): SafePlugin<Dec
 		},
 		props: {
 			decorations: (state) => editingDecorationKey.getState(state),
+			handleKeyDown: isBodiedRuleEditingEnabled
+				? keydownHandler({ 'Mod-a': selectDividerLabel })
+				: undefined,
 			handleDOMEvents: {
 				mousedown(view, event) {
 					const { target } = event;

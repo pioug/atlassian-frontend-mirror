@@ -17,17 +17,11 @@ import userEvent from '@testing-library/user-event';
 
 import { renderWithIntl } from '@atlaskit/editor-test-helpers/rtl';
 import { abortAll } from '@atlaskit/react-ufo/interaction-metrics';
-import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
 
 import AnalyticsContext from '../../../../analytics/analyticsContext';
 import { ReactSerializer } from '../../../../entry-points/serializer-default';
 import type { HeadingLevels } from '../../../../react/nodes/heading';
 import Heading from '../../../../react/nodes/heading';
-
-// This file exposes one or more accessibility violations. Testing is currently skipped but violations need to
-// be fixed in a timely manner or result in escalation. Once all violations have been fixed, you can remove
-// the next line and associated import. For more information, see go/afm-a11y-tooling:jest
-skipAutoA11yFile();
 
 describe('<Heading />', () => {
 	const serialiser = new ReactSerializer({});

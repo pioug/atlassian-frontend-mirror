@@ -5,6 +5,7 @@
 import { forwardRef, type ReactNode, useContext } from 'react';
 
 import { cssMap, cx, jsx } from '@atlaskit/css';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Pressable, type PressableProps } from '@atlaskit/primitives/compiled/pressable';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
@@ -38,6 +39,11 @@ const styles = cssMap({
 		},
 		'&:active': {
 			backgroundColor: token('color.background.brand.bold.pressed'),
+		},
+	},
+	focusRingInverse: {
+		'&:focus-visible': {
+			outlineColor: token('color.border.focused.inverse'),
 		},
 	},
 });
@@ -101,7 +107,11 @@ export const SpotlightPrimaryAction: React.ForwardRefExoticComponent<
 				aria-label={ariaLabel}
 				ref={ref}
 				testId={testId}
-				xcss={cx(styles.root, styles[appearance])}
+				xcss={cx(
+					styles.root,
+					styles[appearance],
+					fg('platform-dst-focus-ring-inverse-on-bold') && styles.focusRingInverse,
+				)}
 				onClick={onClick || done}
 			>
 				<Text as="span">{children}</Text>

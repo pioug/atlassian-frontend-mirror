@@ -1,5 +1,19 @@
 # @atlaskit/link-datasource
 
+## 8.7.0
+
+### Minor Changes
+
+- [`cda07edc794d9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cda07edc794d9) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+### Patch Changes
+
+- [`84e6ea9ed587d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/84e6ea9ed587d) -
+  Adopt dedicated drag-and-drop tokens for table insertion indicators and timeline combine targets
+  behind the migration gate.
+- Updated dependencies
+
 ## 8.6.0
 
 ### Minor Changes

@@ -1,5 +1,13 @@
 # @atlaskit/editor-wikimarkup-transformer
 
+## 12.2.8
+
+### Patch Changes
+
+- [`4287bf69c4929`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4287bf69c4929) -
+  Replace type escapes (@ts-expect-error, any) with exact types in internal parser code. The
+  compiled JavaScript does not change.
+
 ## 12.2.7
 
 ### Patch Changes

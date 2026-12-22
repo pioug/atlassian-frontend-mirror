@@ -22,6 +22,7 @@ jest.mock('../../channel', () => {
 				return this;
 			}),
 			connect: jest.fn(),
+			disconnect: jest.fn(),
 			getConnected: () => true,
 			broadcast: () => jest.fn(),
 			fetchCatchupv2: () => jest.fn(),
@@ -557,6 +558,62 @@ describe('Provider', () => {
 				version: 3,
 				metadata: { title: 'early-init-title' },
 				caller: 'connectedHandler',
+			});
+		});
+
+		describe('after destroy', () => {
+			const gate = 'collab_security_hardening';
+
+			const initializeProvider = () => {
+				const provider = createSocketIOCollabProvider(testProviderConfig);
+				provider.initialize(() => editorState);
+				channel.emit('connected', { sid: 'sid-123' });
+				channel.emit('init', {
+					doc: 'cached-doc',
+					version: 7,
+					userId: 'user-123',
+					metadata: { title: 'cached-title' },
+				});
+				return provider;
+			};
+
+			it('Should return undefined when the gate is on', () => {
+				passGate(gate);
+				const provider = initializeProvider();
+
+				provider.destroy();
+
+				expect(provider.getInitPayload()).toBeUndefined();
+			});
+
+			it('Should not re-apply the initialDraft on the next connection when the gate is on', () => {
+				passGate(gate);
+				const provider = createSocketIOCollabProvider({
+					...testProviderConfig,
+					initialDraft: {
+						document: earlyInitDocument,
+						version: 3,
+						metadata: { title: 'early-init-title' },
+					},
+				});
+				provider.initialize(() => editorState);
+				channel.emit('connected', { sid: 'sid-123', initialized: true });
+
+				provider.destroy();
+				channel.emit('connected', { sid: 'sid-456', initialized: true });
+
+				expect(provider.getInitPayload()).toBeUndefined();
+			});
+
+			it('Should keep the cached init payload when the gate is off', () => {
+				failGate(gate);
+				const provider = initializeProvider();
+
+				provider.destroy();
+
+				expect(provider.getInitPayload()).toEqual(
+					expect.objectContaining({ doc: 'cached-doc', version: 7 }),
+				);
 			});
 		});
 	});

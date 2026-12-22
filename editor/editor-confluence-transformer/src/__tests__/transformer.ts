@@ -153,8 +153,7 @@ describe('Confluence Transformer', () => {
 
 		const parsed = transformer.parse(html);
 		expect(parsed.child(0).attrs.level).toBe(2);
-		// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
-		expect(parsed.child(1).child(1).marks[0].type).toBe(defaultSchema.marks.strong);
+		expect(parsed.child(1).child(1).marks[0]?.type).toBe(defaultSchema.marks.strong);
 		expect(transformer.parse(transformer.encode(parsed)).eq(parsed)).toBe(true);
 	});
 

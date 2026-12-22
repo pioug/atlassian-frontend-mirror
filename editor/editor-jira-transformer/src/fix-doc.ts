@@ -32,8 +32,7 @@ function repairParagraph(p: HTMLParagraphElement) {
 		}
 	};
 
-	for (let i = 0, length = p.childNodes.length; i < length; i++) {
-		const node = p.childNodes[i];
+	for (const node of Array.from(p.childNodes)) {
 		skipBuffer = false;
 		// [..., M, BR, ...]
 		if (getNodeName(node) === 'BR') {
@@ -44,7 +43,6 @@ function repairParagraph(p: HTMLParagraphElement) {
 				skipBuffer = true;
 			}
 			// [..., BR, M, ...]
-			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			if (isMedia(node.nextSibling)) {
 				mediaGroupFound = true;
 				if (buffer.length) {
@@ -52,17 +50,14 @@ function repairParagraph(p: HTMLParagraphElement) {
 					buffer = [];
 				}
 			}
-			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		} else if (isMedia(node)) {
 			// [M, ...]
-			// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 			if (node.previousSibling === null) {
 				mediaGroupFound = true;
 			}
 		} else {
 			if (mediaGroupFound) {
 				// Skip white space characters inside media
-				// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 				if (getNodeName(node) === '#TEXT' && (node.textContent || '').trim() === '') {
 					continue;
 				}
@@ -71,7 +66,6 @@ function repairParagraph(p: HTMLParagraphElement) {
 			}
 		}
 		if (!skipBuffer) {
-			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 			buffer.push(node);
 		}
 	}
@@ -91,9 +85,10 @@ function repairParagraph(p: HTMLParagraphElement) {
 		});
 
 		// Replace old P
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-		const parent = p.parentNode!;
+		const parent = p.parentNode;
+		if (parent === null) {
+			throw new TypeError('Cannot repair a paragraph that has no parent node');
+		}
 		parent.insertBefore(fragment, p.nextSibling);
 		// IE11 doesn't support remove
 		parent.removeChild(p);
@@ -101,10 +96,8 @@ function repairParagraph(p: HTMLParagraphElement) {
 }
 
 export default function (doc: Document): Document {
-	const paragraphs = doc.querySelectorAll('p');
-	for (let i = 0, length = paragraphs.length; i < length; i++) {
-		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
-		repairParagraph(paragraphs[i]);
+	for (const paragraph of Array.from(doc.querySelectorAll('p'))) {
+		repairParagraph(paragraph);
 	}
 	return doc;
 }

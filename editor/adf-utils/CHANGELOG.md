@@ -1,5 +1,12 @@
 # @atlaskit/adf-utils
 
+## 20.9.91
+
+### Patch Changes
+
+- [`d6b12ff344191`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d6b12ff344191) -
+  Preserve null entries in ADF attribute arrays and continue scrubbing the other entries.
+
 ## 20.9.90
 
 ### Patch Changes

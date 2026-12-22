@@ -648,4 +648,70 @@ describe('findExportForSourceFile / @deprecated re-export shim exclusion', () =>
 
 		expect(result).toEqual({ exportPath: './bridge-new', entryPointExportName: undefined });
 	});
+
+	it('caches parsed entry-point wrapper re-exports and invalidates when file content changes', () => {
+		const SOURCE_A = `${PKG_DIR}/src/a.tsx`;
+		const SOURCE_B = `${PKG_DIR}/src/b.tsx`;
+		const WRAPPER = `${PKG_DIR}/src/entry-points/item.tsx`;
+		const files: Record<string, string> = {
+			[SOURCE_A]: 'export const Item = 1;\n',
+			[SOURCE_B]: 'export const Item = 2;\n',
+			[WRAPPER]: "export { Item } from '../a';\n",
+		};
+		const mtimes = new Map<string, number>([
+			[SOURCE_A, 100],
+			[SOURCE_B, 100],
+			[WRAPPER, 100],
+		]);
+		const fs: FileSystem = {
+			existsSync: (p) => p in files,
+			readFileSync: (p) => files[p]!,
+			realpathSync: (p) => p,
+			statSync: (p) => ({ isFile: () => p in files, mtimeMs: mtimes.get(p) ?? 100 }),
+			readdirSync: () => [],
+			execSync: () => null,
+			cache: {},
+		};
+		const exportsMap = new Map<string, string>([
+			['.', `${PKG_DIR}/src/index.tsx`],
+			['./item', WRAPPER],
+		]);
+
+		expect(
+			findExportForSourceFile({
+				sourceFilePath: SOURCE_A,
+				exportsMap,
+				fs,
+				sourceExportName: 'Item',
+			}),
+		).toEqual({ exportPath: './item', entryPointExportName: 'Item' });
+
+		const cachedEntry1 = fs.cache.entryPointReExportsByPath?.get(WRAPPER);
+		expect(cachedEntry1).toBeDefined();
+
+		// Reusing the same content hits the cached reExports array
+		expect(
+			findExportForSourceFile({
+				sourceFilePath: SOURCE_A,
+				exportsMap,
+				fs,
+				sourceExportName: 'Item',
+			}),
+		).toEqual({ exportPath: './item', entryPointExportName: 'Item' });
+		expect(fs.cache.entryPointReExportsByPath?.get(WRAPPER)).toBe(cachedEntry1);
+
+		// Updating content + mtime invalidates and resolves to SOURCE_B
+		files[WRAPPER] = "export { Item } from '../b';\n";
+		mtimes.set(WRAPPER, 200);
+
+		expect(
+			findExportForSourceFile({
+				sourceFilePath: SOURCE_B,
+				exportsMap,
+				fs,
+				sourceExportName: 'Item',
+			}),
+		).toEqual({ exportPath: './item', entryPointExportName: 'Item' });
+		expect(fs.cache.entryPointReExportsByPath?.get(WRAPPER)).not.toBe(cachedEntry1);
+	});
 });

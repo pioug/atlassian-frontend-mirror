@@ -1,5 +1,68 @@
 # @atlaskit/editor-plugin-table
 
+## 51.0.10
+
+### Patch Changes
+
+- [`1ce2c910ecbed`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1ce2c910ecbed) -
+  Fix Ctrl+Alt+ArrowUp (add row above) with the caret in a merged cell inserting the row inside the
+  merged cell, behind experiment `platform_editor_bughunt_add_row_above_merged`.
+- [`12e46590a4ce6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/12e46590a4ce6) -
+  FFCLEANUP-175086: Remove the `single_column_layouts` experiment
+  (`platform_editor_single_column_layout`) and add an `allowSingleColumnLayout` option to the layout
+  plugin. It is off when not set, and only takes effect when advanced layouts are on. The Confluence
+  presets turn it on, so Confluence keeps single column layouts, the resizer label, the breakout
+  guidelines and the table full-width label. Other products stay as they are until they set the
+  option.
+
+  Migration: consumers that read `editorExperiment('single_column_layouts')` or use
+  `eeTest('single_column_layouts', …)` should pass `allowSingleColumnLayout: true` to the layout
+  plugin instead, and read `isSingleColumnLayoutEnabled(state)` from
+  `@atlaskit/editor-common/advanced-layouts/is-single-column-layout-enabled`.
+  `isSingleColumnLayoutAllowed(allowAdvancedLayouts)` now also takes the option as a second
+  argument, `isSingleColumnLayoutAllowed(allowAdvancedLayouts, allowSingleColumnLayout = false)`, so
+  calls that pass only `allowAdvancedLayouts` now return `false`.
+
+- [`2090ed7fe7a5d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2090ed7fe7a5d) -
+  EDITOR-10965: Behind `platform_editor_table_inp`, defer the editor refocus after a row or column
+  drag handle click until after the next paint, to reduce table interaction INP.
+- Updated dependencies
+
+## 51.0.9
+
+### Patch Changes
+
+- [`5930ef6a7e83a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5930ef6a7e83a) -
+  Anchor the full-width resize label to the active table in the top layer behind
+  platform-dst-top-layer.
+- [`69f4766c8bb66`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/69f4766c8bb66) -
+  Register table drag handles for drag and drop once, not on every selection change, behind the
+  experiment platform_editor_inp_fixes
+- Updated dependencies
+
+## 51.0.8
+
+### Patch Changes
+
+- [`e0b3cf558cb61`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e0b3cf558cb61) -
+  Clean up experiment `platform_editor_table_active_cell_dom_toggle`: the table active cell is now
+  always highlighted via a DOM attribute set by the plugin view instead of decorations.
+- [`fe8f172d830e3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/fe8f172d830e3) -
+  Fix table menu accessibility behind the `platform_editor_table_menu_fixes` experiment: drag
+  handles report `aria-expanded` while their row or column menu is open, Escape closes a row or
+  column menu opened with the mouse, and the cell menu background color palette opens and closes
+  from the keyboard without reopening the cell menu after a colour is picked.
+- Updated dependencies
+
+## 51.0.7
+
+### Patch Changes
+
+- [`ab132a7f72bfa`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ab132a7f72bfa) -
+  Keep row and column actions within reach near the toolbar. Return focus to the table handle when
+  its menu closes.
+- Updated dependencies
+
 ## 51.0.6
 
 ### Patch Changes

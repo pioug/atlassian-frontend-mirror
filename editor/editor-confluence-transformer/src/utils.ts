@@ -94,11 +94,11 @@ export function getNodeMarkOfType(node: PMNode, markType: MarkType): Mark | null
  */
 export function findTraversalPath(roots: Node[]): Node[] {
 	const inqueue = [...roots];
-	const outqueue = [] as Node[];
+	const outqueue: Node[] = [];
 
-	let elem: Element | undefined;
+	let elem: Node | undefined;
 	// Ignored via go/ees005
-	while ((elem = inqueue.shift() as Element)) {
+	while ((elem = inqueue.shift())) {
 		outqueue.push(elem);
 		let children;
 		// Ignored via go/ees005
@@ -114,7 +114,7 @@ export function findTraversalPath(roots: Node[]): Node[] {
 	return outqueue;
 }
 
-function childrenOfNode(node: Element): NodeList | null {
+function childrenOfNode(node: Node): NodeList | null {
 	const tag = getNodeName(node);
 	if (tag === 'AC:STRUCTURED-MACRO') {
 		return getAcTagChildNodes(node, 'AC:RICH-TEXT-BODY');
@@ -209,7 +209,7 @@ export function getAcTagContent(node: Element, tagName: string): string | null {
 	return null;
 }
 
-export function getAcTagChildNodes(node: Element, tagName: string): NodeList | null {
+export function getAcTagChildNodes(node: Node, tagName: string): NodeList | null {
 	const child = getAcTagNode(node, tagName);
 	if (child) {
 		// return html collection only if childNodes are found
@@ -218,7 +218,7 @@ export function getAcTagChildNodes(node: Element, tagName: string): NodeList | n
 	return null;
 }
 
-export function getAcTagNode(node: Element, tagName: string): Element | null {
+export function getAcTagNode(node: Node, tagName: string): Element | null {
 	for (let i = 0, len = node.childNodes.length; i < len; i++) {
 		const child = node.childNodes[i] as Element;
 		if (getNodeName(child).toLowerCase() === tagName) {

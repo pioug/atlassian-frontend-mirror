@@ -170,9 +170,19 @@ export const RegisteredTypeAheadMenu = (props: Props): React.JSX.Element => {
 					getPluginState(editorView.state)?.inputMethod,
 				);
 			}
+			// View more opens a dialog whose search input takes focus on mount.
+			const skipEditorFocus =
+				meta.isViewMore &&
+				triggerHandler.id === TypeAheadAvailableNodes.QUICK_INSERT &&
+				isExperimentEnabled('platform_editor_table_inp');
 			onClose();
 			queueMicrotask(() =>
-				performTypeAheadSelection(editorView)({ handler: triggerHandler, query, selectItem }),
+				performTypeAheadSelection(editorView)({
+					handler: triggerHandler,
+					query,
+					restoreFocus: !skipEditorFocus,
+					selectItem,
+				}),
 			);
 		},
 		[api, editorView, onClose, query, triggerHandler],

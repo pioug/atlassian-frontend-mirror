@@ -1,7 +1,6 @@
 import type { JSONSchema4 } from 'json-schema';
 
-import { getScope } from '@atlaskit/eslint-utils/context-compat';
-import { createFastRule } from '@atlaskit/eslint-utils/create-fast-rule';
+import { getScope, getSourceCode } from '@atlaskit/eslint-utils/context-compat';
 import { getSupportedImportNames } from '@atlaskit/eslint-utils/get-supported-import-names';
 import {
 	getImportSources,
@@ -14,6 +13,7 @@ import {
 import { isSupportedImportName } from '@atlaskit/eslint-utils/is-supported-import-name';
 
 import { createLintRule } from '../utils/create-rule';
+import { mayContainStyleImportText } from '../utils/may-contain-style-import-text';
 import { messages } from './messages';
 import { Linter } from './utils';
 
@@ -51,66 +51,68 @@ const schema: JSONSchema4 = [
 	},
 ];
 
-const rule: import('eslint').Rule.RuleModule = createLintRule(
-	createFastRule({
-		meta: {
-			name: 'no-unsafe-values',
-			docs: {
-				description: 'Disallows styles that are difficult/impossible to statically anaylze.',
-				recommended: true,
-				severity: 'error',
-			},
-			messages,
-			type: 'problem',
-			schema,
+const rule: import('eslint').Rule.RuleModule = createLintRule({
+	meta: {
+		name: 'no-unsafe-values',
+		docs: {
+			description: 'Disallows styles that are difficult/impossible to statically anaylze.',
+			recommended: true,
+			severity: 'error',
 		},
-		file: (context) => {
-			const importSources = getImportSources(context);
-			const names = getSupportedImportNames(
-				context,
-				['css', 'cssMap', 'keyframes', 'styled', 'xcss'],
+		messages,
+		type: 'problem',
+		schema,
+	},
+	file: (context) => {
+		if (!mayContainStyleImportText(getSourceCode(context).text)) {
+			return false;
+		}
+
+		const importSources = getImportSources(context);
+		const names = getSupportedImportNames(
+			context,
+			['css', 'cssMap', 'keyframes', 'styled', 'xcss'],
+			importSources,
+		);
+		return (
+			(!names || names.size > 0) && {
 				importSources,
-			);
-			return (
-				(!names || names.size > 0) && {
-					importSources,
-					names,
-				}
-			);
+				names,
+			}
+		);
+	},
+	visit: {
+		CallExpression: (node, { importSources, names }, context) => {
+			if (!isSupportedImportName(names, node.callee)) {
+				return;
+			}
+
+			const { references } = getScope(context, node);
+
+			if (
+				!isCss(node.callee, references, importSources) &&
+				!isStyled(node.callee, references, importSources) &&
+				!isKeyframes(node.callee, references, importSources) &&
+				!isCssMap(node.callee, references, importSources) &&
+				!isXcss(node.callee, references, importSources)
+			) {
+				return;
+			}
+
+			if (
+				isStyled(node.callee, references, importSources) &&
+				(node.parent.type === 'CallExpression' || node.parent.type === 'TaggedTemplateExpression')
+			) {
+				/**
+				 * If it is of the form styled(Base)({}) we don't want to lint the inner function arguments.
+				 */
+				return;
+			}
+
+			const linter = new Linter(context, node);
+			linter.run();
 		},
-		visit: {
-			CallExpression: (node, { importSources, names }, context) => {
-				if (!isSupportedImportName(names, node.callee)) {
-					return;
-				}
-
-				const { references } = getScope(context, node);
-
-				if (
-					!isCss(node.callee, references, importSources) &&
-					!isStyled(node.callee, references, importSources) &&
-					!isKeyframes(node.callee, references, importSources) &&
-					!isCssMap(node.callee, references, importSources) &&
-					!isXcss(node.callee, references, importSources)
-				) {
-					return;
-				}
-
-				if (
-					isStyled(node.callee, references, importSources) &&
-					(node.parent.type === 'CallExpression' || node.parent.type === 'TaggedTemplateExpression')
-				) {
-					/**
-					 * If it is of the form styled(Base)({}) we don't want to lint the inner function arguments.
-					 */
-					return;
-				}
-
-				const linter = new Linter(context, node);
-				linter.run();
-			},
-		},
-	}),
-);
+	},
+});
 
 export default rule;

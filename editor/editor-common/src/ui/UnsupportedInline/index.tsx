@@ -17,8 +17,8 @@ import Tooltip from '@atlaskit/tooltip/Tooltip';
 
 import { ACTION_SUBJECT_ID } from '../../analytics';
 import { unsupportedContentMessages } from '../../messages/unsupportedContent';
-import type { UnsupportedContentTooltipPayload } from '../../utils';
 import { trackUnsupportedContentTooltipDisplayedFor } from '../../utils/track-unsupported-content';
+import type { UnsupportedContentTooltipPayload } from '../../utils/unsupportedContent/types';
 import { getUnsupportedContent } from '../unsupported-content-helper';
 
 const inlineNodeStyle = css({

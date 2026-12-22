@@ -233,7 +233,7 @@ export function SmartCardProvider(props: CardProviderProps): React.JSX.Element {
 	const value = useMemo(
 		() => ({
 			...merge({}, parentContext || providerValue, {
-				...(fg('confluence_ep_shim_macro_links_v2') ? { linkNavigation } : undefined),
+				...(linkNavigation ? { linkNavigation } : undefined),
 				isPreviewPanelAvailable,
 				...(fg('preview_panel_unit_check') ? { isPreviewRestricted } : undefined),
 				openPreviewPanel,

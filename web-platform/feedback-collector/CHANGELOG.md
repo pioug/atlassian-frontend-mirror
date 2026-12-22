@@ -1,5 +1,13 @@
 # @atlaskit/feedback-collector
 
+## 16.26.0
+
+### Minor Changes
+
+- [`b21e59912c492`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b21e59912c492) -
+  Update i18n NPM package versions for discovery,navigation,web-platform,bitbucket,policy-platform
+  (Group 14)
+
 ## 16.25.0
 
 ### Minor Changes

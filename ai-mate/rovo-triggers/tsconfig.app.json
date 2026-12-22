@@ -71,6 +71,9 @@
 			"path": "../../accessibility/axe-integration/a11y-jest-testing/tsconfig.app.json"
 		},
 		{
+			"path": "../conversation-assistant-content-transformer/tsconfig.app.json"
+		},
+		{
 			"path": "../conversation-assistant-service-api/tsconfig.app.json"
 		},
 		{

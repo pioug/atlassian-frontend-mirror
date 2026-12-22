@@ -4,6 +4,13 @@ Project documentation for the `@atlaskit/top-layer` package and the migration of
 layering components from Popper.js + Portal + z-index to native browser top layer (`popover`,
 `<dialog>`) and CSS Anchor Positioning.
 
+## Guidance for consumers
+
+These notes record why each decision was made. The rules for people who use the layers are in the
+ADS Layering guideline ([layering.md](../../structured-docs/guidelines/layering.md)). Agents get it
+through the `atlassian-design-system` skill. When a decision here changes how consumers use a layer,
+update that file too.
+
 ## Current rollout status
 
 Migrations ship **behind the `platform-dst-top-layer` feature flag** until the stack is enabled
@@ -185,6 +192,17 @@ Architectural decisions, design rationale, and decision logs.
   `Dialog` and `Popover` keep their `children` as they were while they close, so every layer built
   on them does. Why, what is not held, how to show other content for the close, the known costs and
   the options not taken
+- **[host-element-unmount-when-hidden.md](./decisions/host-element-unmount-when-hidden.md)**:
+  Decision: the `Popover` and `Dialog` host element is in the DOM only while the layer is open or
+  its exit plays. What that means for a `ref`, the `id`, `aria-controls` and hooks that bind to the
+  host
+- **[form-inside-a-layer-inside-a-form.md](./decisions/form-inside-a-layer-inside-a-form.md)**:
+  Decision: the top layer does nothing about forms. A layer renders in place, so a `<form>` in a
+  layer that opens from inside a `<form>` is a form in a form, and its `onSubmit` does not run. The
+  component that owns the inner form handles the submit in the capture phase, behind the gate
+- **[popup-in-modal-tab-close.md](./decisions/popup-in-modal-tab-close.md)**: Open: a `Popup` inside
+  a top-layer modal closes on Tab, because Popup looks for `[aria-modal]` and the top-layer dialog
+  does not set it. The fix options
 - **[panel-splitter-tooltip.md](./decisions/panel-splitter-tooltip.md)**: Decision (accepted): with
   the top-layer tooltip, the side nav panel splitter tooltip is not clamped below the top nav. The
   horizontal position does not change
@@ -224,8 +242,7 @@ Architectural decisions, design rationale, and decision logs.
 
 Coding standards and testing practices for the package.
 
-- **[code-authoring.md](./rules/code-authoring.md)** — TypeScript authoring patterns and style
-  conventions
+- **[../AGENTS.md](../AGENTS.md)** — TypeScript authoring patterns and style conventions
 - **[testing.md](./rules/testing.md)** — Browser testing strategy, test categories, and best
   practices for top-layer migrations
 

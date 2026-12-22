@@ -14,7 +14,7 @@ export default function link({ mark, text, context }: MarkSerializerOpts): strin
 	const baseURL = context?.baseURL;
 	const { href, title } = mark.attrs;
 
-	const resolveRelativeOrAbsoluteURL = (href: string, baseURL: string) => {
+	const resolveRelativeOrAbsoluteURL = (href: string, baseURL?: string) => {
 		try {
 			const url = new URL(href, baseURL);
 			return url.href;

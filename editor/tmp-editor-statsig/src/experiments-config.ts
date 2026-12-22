@@ -11,9 +11,9 @@ type IsBooleanType = typeof isBoolean;
 
 export type EditorExperimentsConfig = typeof editorExperimentsConfig;
 
-// These experiments have a jira-specific key that differs from the experiment name,
-// so they must opt out of product-key routing to avoid sending the wrong key on jira.
-export const disallowsProductKeys: (keyof EditorExperimentsConfig)[] = ['single_column_layouts'];
+// Experiments whose jira key differs from the experiment name must opt out of product-key routing
+// to avoid sending the wrong key on jira. Add them here. Empty when there are none.
+export const disallowsProductKeys: (keyof EditorExperimentsConfig)[] = [];
 
 /**
  * Extract valid expected values.
@@ -87,14 +87,6 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: (value: unknown) => value is 'control' | 'test';
 		values: ('control' | 'test')[];
-	};
-	// Added 2025-3-15
-	// https://console.statsig.com/LqivKg6ADZZaGczRfBKfX/experiments/platform_editor_single_column_layout/setup
-	single_column_layouts: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
 	};
 	// Added 2026-02-23
 	'cc-maui-experiment': {
@@ -210,15 +202,6 @@ export const editorExperimentsConfig: {
 		param: 'variant',
 		values: ['one', 'two', 'three'],
 		defaultValue: 'one',
-	}),
-	// Added 2025-3-15
-	// https://console.statsig.com/LqivKg6ADZZaGczRfBKfX/experiments/platform_editor_single_column_layout/setup
-	single_column_layouts: createBooleanExperiment({
-		productKeys: {
-			confluence: 'platform_editor_single_column_layout',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
 	}),
 	// Added 2026-07-21
 	confluence_cwr_3p_connection_suggested_prompts: createMultivariateExperiment({

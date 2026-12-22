@@ -29,12 +29,14 @@ export enum AiSuggestionsEntryPointValue {
 	CONTENT_REVIEWER_NUDGE_HOVER_CARD = 'contentReviewerNudgeHoverCard',
 	/** Starts a review after opening the panel from the nudge treatment. */
 	CONTENT_REVIEWER_NUDGE_PANEL = 'contentReviewerNudgePanel',
+	PRIMARY_TOOLBAR_PANEL = 'primaryToolbarPanel',
 }
 export type AiSuggestionsEntryPoint = `${AiSuggestionsEntryPointValue}`;
 export type ContentReviewerToolbarVariant = 'control' | 'with_toolbar_popover';
 export type AiSuggestionInteractionPoint = 'sidebar' | 'card' | 'statusBar' | 'rovoChat';
 export enum AiSuggestionsRightRailEntryPointValue {
 	CONTENT_REVIEWER_NUDGE = 'contentReviewerNudge',
+	PRIMARY_TOOLBAR = 'primaryToolbar',
 	SUGGESTIONS_PANEL = 'suggestionsPanel',
 	SUGGESTIONS_TAB = 'suggestionsTab', // Will be deprecated.
 	SUGGESTION_CARD = 'suggestionCard',

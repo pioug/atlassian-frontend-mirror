@@ -21,8 +21,7 @@ describe('nodeSerializers', () => {
 	});
 
 	it.each(['image', 'placeholder'])('should render an empty string for %s', (key) => {
-		// @ts-expect-error TS2532, TS2722: current noUncheckedIndexedAccess diagnostic.
-		const output = nodeSerializers[key]({
+		const output = nodeSerializers[key]?.({
 			node: {} as never,
 			attrs: {},
 			marks: [],

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import Popup from '@atlaskit/editor-common/Popup';
+import Popup from '@atlaskit/editor-common/TopLayerPopup';
 
 interface Props {
 	alignX?: 'left' | 'center' | 'right';

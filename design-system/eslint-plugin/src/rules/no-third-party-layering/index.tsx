@@ -1,7 +1,6 @@
 import type { Rule } from 'eslint';
 
 import { getSourceCode } from '@atlaskit/eslint-utils/context-compat';
-import { createFastRule } from '@atlaskit/eslint-utils/create-fast-rule';
 
 import { createLintRule } from '../utils/create-lint-rule';
 import { getModuleSpecifier } from '../utils/get-module-specifier';
@@ -30,31 +29,29 @@ const reportLayeringLibrary = (node: Rule.Node, _state: unknown, context: Rule.R
 	});
 };
 
-const rule: Rule.RuleModule = createLintRule(
-	createFastRule({
-		meta: {
-			name: 'no-third-party-layering',
-			type: 'problem',
-			docs: {
-				description:
-					'Disallow third-party layering libraries, such as Popper.js and Floating UI. Use a Design System layering component or `@atlaskit/top-layer`.',
-				recommended: false,
-				severity: 'error',
-			},
-			messages: {
-				noThirdPartyLayering:
-					'Do not use `{{specifier}}`. Layers built with it are not in the Design System layer stack: top layer surfaces paint above them, and one press of Escape can close more than one layer. Use a Design System layering component, or `@atlaskit/top-layer` if no component fits.',
-			},
+const rule: Rule.RuleModule = createLintRule({
+	meta: {
+		name: 'no-third-party-layering',
+		type: 'problem',
+		docs: {
+			description:
+				'Disallow third-party layering libraries, such as Popper.js and Floating UI. Use a Design System layering component or `@atlaskit/top-layer`.',
+			recommended: false,
+			severity: 'error',
 		},
-		file: (context) => layeringLibrarySpecifier.test(getSourceCode(context).text) && {},
-		visit: {
-			ImportDeclaration: reportLayeringLibrary,
-			ExportNamedDeclaration: reportLayeringLibrary,
-			ExportAllDeclaration: reportLayeringLibrary,
-			ImportExpression: reportLayeringLibrary,
-			CallExpression: reportLayeringLibrary,
+		messages: {
+			noThirdPartyLayering:
+				'Do not use `{{specifier}}`. Layers built with it are not in the Design System layer stack: top layer surfaces paint above them, and one press of Escape can close more than one layer. Use a Design System layering component, or `@atlaskit/top-layer` if no component fits.',
 		},
-	}),
-);
+	},
+	file: (context) => layeringLibrarySpecifier.test(getSourceCode(context).text) && {},
+	visit: {
+		ImportDeclaration: reportLayeringLibrary,
+		ExportNamedDeclaration: reportLayeringLibrary,
+		ExportAllDeclaration: reportLayeringLibrary,
+		ImportExpression: reportLayeringLibrary,
+		CallExpression: reportLayeringLibrary,
+	},
+});
 
 export default rule;

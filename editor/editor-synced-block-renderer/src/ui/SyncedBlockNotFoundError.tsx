@@ -13,6 +13,7 @@ import CrossIcon from '@atlaskit/icon/core/cross';
 import EyeOpenStrikethroughIcon from '@atlaskit/icon/core/eye-open-strikethrough';
 import LinkBrokenIcon from '@atlaskit/icon/core/link-broken';
 import type { NewCoreIconProps } from '@atlaskit/icon/types';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { Anchor } from '@atlaskit/primitives/compiled/anchor';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import Spinner from '@atlaskit/spinner/spinner';
@@ -84,7 +85,16 @@ const useErrorInfo = (reason?: string, url?: string, title?: string) => {
 		description: formatMessage(description, {
 			title,
 			a: (chunk: ReactNode) => (
-				<Anchor href={url} target="_blank" rel={'noopener noreferrer'} xcss={styles.link}>
+				<Anchor
+					href={url}
+					target="_blank"
+					rel={'noopener noreferrer'}
+					xcss={
+						isExperimentEnabled('platform_synced_block_error_link_underline')
+							? undefined
+							: styles.link
+					}
+				>
 					{chunk}
 				</Anchor>
 			),

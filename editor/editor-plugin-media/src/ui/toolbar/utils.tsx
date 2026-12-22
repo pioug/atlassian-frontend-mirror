@@ -9,7 +9,6 @@ import { wrappedLayouts } from '@atlaskit/editor-common/media-single/constants';
 import { toolbarMessages as mediaAndEmbedToolbarMessages } from '@atlaskit/editor-common/messages/media-and-embed-toolbar';
 import type { Command } from '@atlaskit/editor-common/types/command';
 import type {
-	FloatingToolbarItem,
 	FloatingToolbarDropdown,
 	DropdownOptionT,
 } from '@atlaskit/editor-common/types/floating-toolbar';
@@ -214,15 +213,6 @@ export const canShowSwitchButtons = (mediaSingleNode?: ProseMirrorNode): boolean
 		return mediaNode && !isVideo(mediaNode.attrs.__fileMimeType);
 	}
 	return false;
-};
-
-export const updateToFullHeightSeparator = (items: FloatingToolbarItem<Command>[]): void => {
-	const lastItem = items.at(-1);
-	if (lastItem?.type === 'separator') {
-		lastItem.fullHeight = true;
-	} else if (items.length) {
-		items.push({ type: 'separator', fullHeight: true });
-	}
 };
 
 export const getMediaSingleAndMediaInlineSwitcherDropdown = (

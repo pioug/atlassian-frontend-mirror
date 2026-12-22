@@ -11,10 +11,8 @@ it('uses mapped attachment IDs and the target collection', () => {
 	};
 
 	const result = attachmentLinkResolver(link, schema, context);
-	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
-	expect(result?.[0].type.name).toBe('mediaGroup');
-	// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
-	expect(result?.[0].firstChild?.attrs).toMatchObject({ id: 'asset', collection: 'collection' });
+	expect(result?.[0]?.type.name).toBe('mediaGroup');
+	expect(result?.[0]?.firstChild?.attrs).toMatchObject({ id: 'asset', collection: 'collection' });
 });
 
 it('allows the next resolver to try a link without an attachment name', () => {

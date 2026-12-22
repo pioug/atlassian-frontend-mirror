@@ -1,5 +1,23 @@
 # @atlaskit/email-renderer
 
+## 10.3.5
+
+### Patch Changes
+
+- [`6bf4ea69d2bcb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6bf4ea69d2bcb) -
+  Restore the public input types of `serializeFragment` and `MarkSerializerOpts.context` that
+  #624157 narrowed. The runtime output does not change.
+- Updated dependencies
+
+## 10.3.4
+
+### Patch Changes
+
+- [`5303e651019c4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5303e651019c4) -
+  Remove type escapes in the email renderer. `serializeFragment` now takes `(fragment, context?)`
+  and `MarkSerializerOpts.context` is typed as `MetaDataContext`. The runtime output does not
+  change.
+
 ## 10.3.3
 
 ### Patch Changes

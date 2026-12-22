@@ -27,7 +27,8 @@ import type {
 } from '../extensions';
 import type { ProsemirrorGetPosHandler } from '../react-node-view';
 import type { EditorAppearance } from '../types';
-import { getExtensionRenderer, nodeToJSON, toJSON } from '../utils';
+import { getExtensionRenderer } from '../utils/extension-handler';
+import { nodeToJSON, toJSON } from '../utils/nodes';
 import Extension from './Extension/Extension';
 import { isEmptyBodiedMacro } from './Extension/Extension/extension-utils';
 import InlineExtension from './Extension/InlineExtension';

@@ -1,9 +1,11 @@
+import { bindAll } from 'bind-event-listener';
+
 import type { Dispatch } from '@atlaskit/editor-common/event-dispatcher';
 import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import { Slice } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
-import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { Decoration, DecorationSet } from '@atlaskit/editor-prosemirror/view';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { checkAndHideToolbar } from '../editor-commands/commands';
 import {
@@ -11,7 +13,11 @@ import {
 	ToolbarDropdownOption,
 	type PasteOptionsPluginState,
 } from '../types/types';
-import { PASTE_HIGHLIGHT_DECORATION_KEY, TEXT_HIGHLIGHT_CLASS } from './constants';
+import {
+	PASTE_HIGHLIGHT_DECORATION_KEY,
+	PASTE_TOOLBAR_ITEM_CLASS,
+	TEXT_HIGHLIGHT_CLASS,
+} from './constants';
 import { createPluginState } from './plugin-factory';
 
 const MODIFIER_KEYS = new Set([
@@ -30,13 +36,21 @@ function isModifierKey(event: KeyboardEvent): boolean {
 	return MODIFIER_KEYS.has(event.key);
 }
 
+let nextToolbarId = 0;
+
 export function createPlugin(
 	dispatch: Dispatch,
 	options?: { useNewPasteMenu?: boolean },
 ): SafePlugin<PasteOptionsPluginState> {
+	const toolbarId = `${PASTE_TOOLBAR_ITEM_CLASS}-${++nextToolbarId}`;
+	const isInsidePasteToolbar = (target: EventTarget | null): boolean =>
+		target instanceof Element &&
+		Boolean(target.closest(`.${toolbarId}, #${toolbarId}-dropdownList`));
+
 	return new SafePlugin({
 		key: pasteOptionsPluginKey,
 		state: createPluginState(dispatch, {
+			toolbarId,
 			showToolbar: false,
 			showLegacyOptions: false,
 			pasteAncestorNodeNames: [],
@@ -50,17 +64,58 @@ export function createPlugin(
 			selectedOption: ToolbarDropdownOption.None,
 		}),
 
-		view(_editorView: EditorView) {
-			return {
-				update(_view: EditorView, prevState: EditorState) {
-					return prevState;
-				},
+		view(editorView) {
+			if (options?.useNewPasteMenu) {
+				return {};
+			}
+
+			const shouldHandleEvents = () =>
+				pasteOptionsPluginKey.getState(editorView.state)?.showToolbar &&
+				fg('platform-dst-new-menu');
+			const dismissIfOutside = (target: EventTarget | null) => {
+				if (
+					target instanceof Node &&
+					!editorView.dom.contains(target) &&
+					!isInsidePasteToolbar(target)
+				) {
+					checkAndHideToolbar(editorView);
+				}
 			};
+			const handleMouseDown = (event: MouseEvent) => {
+				if (!shouldHandleEvents()) {
+					return;
+				}
+				if (isInsidePasteToolbar(event.target)) {
+					// Keep focus through mouse down in browsers that blur without focusing the button.
+					event.preventDefault();
+				} else {
+					dismissIfOutside(event.target);
+				}
+			};
+			const unbind = bindAll(
+				editorView.dom.ownerDocument,
+				[
+					{
+						type: 'focusin',
+						listener: (event) => {
+							if (shouldHandleEvents()) {
+								dismissIfOutside(event.target);
+							}
+						},
+					},
+					{ type: 'mousedown', listener: handleMouseDown },
+				],
+				{ capture: true },
+			);
+			return { destroy: unbind };
 		},
 		props: {
 			handleDOMEvents: {
-				blur: (view: EditorView) => {
-					if (options?.useNewPasteMenu) {
+				blur: (view, event) => {
+					if (
+						options?.useNewPasteMenu ||
+						(fg('platform-dst-new-menu') && isInsidePasteToolbar(event.relatedTarget))
+					) {
 						return false;
 					}
 					checkAndHideToolbar(view);

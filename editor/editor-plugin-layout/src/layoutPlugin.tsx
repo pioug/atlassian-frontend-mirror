@@ -45,7 +45,6 @@ import { TextSelection } from '@atlaskit/editor-prosemirror/state';
 import { findParentNode } from '@atlaskit/editor-prosemirror/utils';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { LayoutPlugin } from './layoutPluginType';
 import {
@@ -110,7 +109,7 @@ export const selectIntoLayoutSection = (
 export const layoutPlugin: LayoutPlugin = ({ config: options = {}, api }) => {
 	const isAdvancedLayoutEnabled = resolveAdvancedLayouts(options.allowAdvancedLayouts);
 	const allowAdvancedSingleColumnLayout =
-		isAdvancedLayoutEnabled && editorExperiment('single_column_layouts', true, { exposure: true });
+		isAdvancedLayoutEnabled && options.allowSingleColumnLayout === true;
 	const isRegisteredSlashCommandEnabled =
 		isExperimentEnabled('platform_editor_slash_command') && isAdvancedLayoutEnabled;
 
@@ -161,7 +160,11 @@ export const layoutPlugin: LayoutPlugin = ({ config: options = {}, api }) => {
 			const plugins = [
 				{
 					name: 'advancedLayouts',
-					plugin: () => createAdvancedLayoutsPlugin(isAdvancedLayoutEnabled),
+					plugin: () =>
+						createAdvancedLayoutsPlugin(
+							isAdvancedLayoutEnabled,
+							options.allowSingleColumnLayout === true,
+						),
 				},
 				{
 					name: 'layout',

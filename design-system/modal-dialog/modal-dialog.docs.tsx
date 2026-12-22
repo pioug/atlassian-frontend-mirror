@@ -24,6 +24,8 @@ const documentation: StructuredContentSource = {
 				'Anatomy: header (h1 title), close button, body, footer with primary + cancel/close',
 				'Footer: primary button on the right of secondary; multiple dismissal methods (close button, Esc, blanket click, Cancel/Close)',
 				'Use Popup for smaller info + controls; Spotlight for onboarding; Inline message for alert/action',
+				'onClose is a request to close, from Escape, a blanket click or the close button. Stop rendering the modal to accept it, or keep rendering it to keep the modal open (for example, to confirm that the user wants to discard changes). Do not add your own Escape listener to close the modal.',
+				'Follow the Layering foundation guideline for the rules that every layer shares: stacking order, focus, Escape, position in the document and close timing.',
 			],
 			contentGuidelines: [
 				'Use clear, descriptive titles',
@@ -39,8 +41,8 @@ const documentation: StructuredContentSource = {
 				'Focus order: 1) close (or title or container), 2) first focusable, 3) secondary button, 4) primary, 5) return focus to trigger on close',
 				'Dismiss via: close button, Esc, click blanket, Cancel/Close in footer',
 				'Ensure modal content is announced by screen readers',
-				'Ensure keyboard navigation and escape key support',
-				'Maintain focus within modal when open',
+				'Ensure keyboard navigation inside the modal content',
+				'Modal manages focus: it moves focus in when it opens, keeps focus inside while it is open, and returns focus when it closes. Do not add a focus trap or call focus() for this.',
 			],
 			examples: [
 				{

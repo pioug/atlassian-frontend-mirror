@@ -549,6 +549,121 @@ describe('Channel unit tests', () => {
 		);
 	});
 
+	describe('reconnect after io server disconnect', () => {
+		const gate = 'collab_security_hardening';
+
+		const withJitter = (test: (channel: Channel, connect: jest.Mock) => void) => {
+			jest.useFakeTimers();
+			const randomSpy = jest.spyOn(Math, 'random').mockReturnValue(0.5);
+			const channel = getChannel();
+			const connect = jest.fn();
+			channel.getSocket()!.connect = connect;
+			try {
+				test(channel, connect);
+			} finally {
+				channel.disconnect();
+				randomSpy.mockRestore();
+				jest.useRealTimers();
+			}
+		};
+
+		it('waits for a random jitter of up to 2 seconds before it reconnects when the gate is on', () => {
+			passGate(gate);
+			withJitter((channel, connect) => {
+				channel.getSocket()!.emit('disconnect', 'io server disconnect');
+
+				jest.advanceTimersByTime(999);
+				expect(connect).not.toHaveBeenCalled();
+
+				jest.advanceTimersByTime(1);
+				expect(connect).toHaveBeenCalledTimes(1);
+			});
+		});
+
+		it('does not reconnect when the channel disconnects during the jitter', () => {
+			passGate(gate);
+			withJitter((channel, connect) => {
+				channel.getSocket()!.emit('disconnect', 'io server disconnect');
+				channel.disconnect();
+
+				jest.advanceTimersByTime(2000);
+				expect(connect).not.toHaveBeenCalled();
+			});
+		});
+
+		it('does not reconnect when a hidden tab closes the connection during the jitter', () => {
+			passGate(gate);
+			const hidden = jest.spyOn(Document.prototype, 'hidden', 'get').mockReturnValue(true);
+			try {
+				withJitter((channel, connect) => {
+					channel.getSocket()!.emit('disconnect', 'io server disconnect');
+					channel.autoDisconnect(undefined, 0);
+
+					jest.advanceTimersByTime(2000);
+					expect(connect).not.toHaveBeenCalled();
+				});
+			} finally {
+				hidden.mockRestore();
+			}
+		});
+
+		it('does not reconnect when the server rejects the connection during the jitter', () => {
+			passGate(gate);
+			withJitter((channel, connect) => {
+				channel.on('error', jest.fn());
+				channel.getSocket()!.emit('disconnect', 'io server disconnect');
+				channel
+					.getSocket()!
+					.emit('connect_error', Object.assign(new Error('forbidden'), { data: { status: 403 } }));
+
+				jest.advanceTimersByTime(2000);
+				expect(connect).not.toHaveBeenCalled();
+			});
+		});
+
+		it('reconnects once when the server disconnects again during the jitter', () => {
+			passGate(gate);
+			withJitter((channel, connect) => {
+				channel.getSocket()!.emit('disconnect', 'io server disconnect');
+				jest.advanceTimersByTime(500);
+				channel.getSocket()!.emit('disconnect', 'io server disconnect');
+
+				jest.advanceTimersByTime(999);
+				expect(connect).not.toHaveBeenCalled();
+
+				jest.advanceTimersByTime(1);
+				expect(connect).toHaveBeenCalledTimes(1);
+			});
+		});
+
+		it('emits a reconnection error after the jitter when the reconnect throws', () => {
+			passGate(gate);
+			withJitter((channel, connect) => {
+				connect.mockImplementationOnce(() => {
+					throw new Error('reconnect failed');
+				});
+				const onError = jest.fn();
+				channel.on('error', onError);
+				channel.getSocket()!.emit('disconnect', 'io server disconnect');
+
+				jest.advanceTimersByTime(1000);
+				expect(onError).toHaveBeenCalledWith({
+					message: 'Caught error during reconnection',
+					data: { status: 500, code: 'RECONNECTION_ERROR' },
+				});
+			});
+		});
+
+		it('reconnects at once when the gate is off', () => {
+			failGate(gate);
+			withJitter((channel, connect) => {
+				channel.getSocket()!.emit('disconnect', 'io server disconnect');
+
+				expect(connect).toHaveBeenCalledTimes(1);
+			});
+		});
+	});
+
 	it('should handle receiving initial data', async () => {
 		const channel = getChannel();
 
@@ -650,6 +765,7 @@ describe('Channel unit tests', () => {
 	});
 
 	it('should handle receiving participant:telepointer from server', async () => {
+		failGate('collab_security_hardening');
 		const channel = getChannel();
 
 		const telepointer = nextChannelEvent(channel, 'participant:telepointer');
@@ -672,6 +788,60 @@ describe('Channel unit tests', () => {
 			head: 3,
 			timestamp: 456734573473564,
 		} satisfies CollabSendableSelection & { timestamp: number });
+	});
+
+	it('should add the NCS envelope session to a telepointer when collab_security_hardening is on', async () => {
+		passGate('collab_security_hardening');
+		const channel = getChannel();
+
+		const telepointer = nextChannelEvent(channel, 'participant:telepointer');
+
+		channel.getSocket()!.emit('participant:telepointer', {
+			sessionId: 'abc',
+			userId: 'cbfb',
+			clientId: 'fbfbfb',
+			timestamp: 456734573473564,
+			data: {
+				type: 'textSelection',
+				anchor: 3,
+				head: 3,
+			},
+		} satisfies PresencePayload);
+
+		expect(await telepointer).toEqual({
+			type: 'textSelection',
+			anchor: 3,
+			head: 3,
+			sessionId: 'abc',
+			timestamp: 456734573473564,
+		} satisfies CollabSendableSelection & { sessionId: string; timestamp: number });
+	});
+
+	it('should keep the NCS envelope session and timestamp when a telepointer payload names another session', async () => {
+		passGate('collab_security_hardening');
+		const channel = getChannel();
+
+		const telepointer = nextChannelEvent(channel, 'participant:telepointer');
+
+		channel.getSocket()!.emit('participant:telepointer', {
+			sessionId: 'sender-session',
+			timestamp: 456734573473564,
+			data: {
+				sessionId: 'victim-session',
+				timestamp: 1,
+				clientId: 'fbfbfb',
+				userId: 'cbfb',
+				selection: { type: 'textSelection', anchor: 3, head: 3 },
+			},
+		});
+
+		expect(await telepointer).toEqual({
+			sessionId: 'sender-session',
+			timestamp: 456734573473564,
+			clientId: 'fbfbfb',
+			userId: 'cbfb',
+			selection: { type: 'textSelection', anchor: 3, head: 3 },
+		});
 	});
 
 	describe('should emit errors to the provider', () => {
@@ -768,6 +938,99 @@ describe('Channel unit tests', () => {
 				isPermittedToView: true,
 				isPermittedToComment: true,
 			},
+		});
+	});
+
+	it('should let a participant:updated payload set the session when collab_security_hardening is off', async () => {
+		failGate('collab_security_hardening');
+		const channel = getChannel();
+
+		const updated = nextChannelEvent(channel, 'participant:updated');
+
+		channel.getSocket()!.emit('participant:updated', {
+			sessionId: 'sender-session',
+			timestamp: 1680759407071,
+			data: {
+				sessionId: 'victim-session',
+				timestamp: 1,
+				clientId: 3274991230,
+				userId: '70121:8fce2c13-5f60-40be-a9f2-956c6f041fbe',
+			},
+		});
+
+		expect(await updated).toEqual({
+			sessionId: 'victim-session',
+			timestamp: 1,
+			clientId: 3274991230,
+			userId: '70121:8fce2c13-5f60-40be-a9f2-956c6f041fbe',
+		});
+	});
+
+	it('should handle a participant:updated packet without data when collab_security_hardening is on', async () => {
+		passGate('collab_security_hardening');
+		const channel = getChannel();
+
+		const updated = nextChannelEvent(channel, 'participant:updated');
+
+		channel.getSocket()!.emit('participant:updated', {
+			sessionId: 'sender-session',
+			timestamp: 1680759407071,
+			clientId: 3274991230,
+		});
+
+		expect(await updated).toEqual({
+			sessionId: 'sender-session',
+			timestamp: 1680759407071,
+			clientId: 3274991230,
+		});
+	});
+
+	it('should keep the NCS envelope session and timestamp when a participant:updated payload names another session', async () => {
+		passGate('collab_security_hardening');
+		const channel = getChannel();
+
+		const updated = nextChannelEvent(channel, 'participant:updated');
+
+		channel.getSocket()!.emit('participant:updated', {
+			sessionId: 'sender-session',
+			timestamp: 1680759407071,
+			data: {
+				sessionId: 'victim-session',
+				timestamp: 1,
+				clientId: 3274991230,
+				userId: '70121:8fce2c13-5f60-40be-a9f2-956c6f041fbe',
+			},
+		});
+
+		expect(await updated).toEqual({
+			sessionId: 'sender-session',
+			timestamp: 1680759407071,
+			clientId: 3274991230,
+			userId: '70121:8fce2c13-5f60-40be-a9f2-956c6f041fbe',
+		});
+	});
+
+	it('should keep an AI provider session that the sender derives from its own session', async () => {
+		passGate('collab_security_hardening');
+		const channel = getChannel();
+
+		const updated = nextChannelEvent(channel, 'participant:updated');
+
+		channel.getSocket()!.emit('participant:updated', {
+			sessionId: 'sender-session',
+			timestamp: 1680759407071,
+			data: {
+				sessionId: 'agent:rovo::sender-session',
+				clientId: 'agent:rovo::3274991230',
+				userId: 'agent:rovo',
+			},
+		});
+
+		expect(await updated).toEqual({
+			sessionId: 'agent:rovo::sender-session',
+			timestamp: 1680759407071,
+			clientId: 'agent:rovo::3274991230',
+			userId: 'agent:rovo',
 		});
 	});
 

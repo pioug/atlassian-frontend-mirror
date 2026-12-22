@@ -7,7 +7,6 @@ import {
 } from 'eslint-codemod-utils';
 
 import { getScope, getSourceCode } from '@atlaskit/eslint-utils/context-compat';
-import { createFastRule } from '@atlaskit/eslint-utils/create-fast-rule';
 import { getImportSources } from '@atlaskit/eslint-utils/is-supported-import';
 
 import { createLintRule } from '../utils/create-lint-rule';
@@ -57,8 +56,8 @@ type State = {
 	tokenNode: ImportDeclaration | null;
 };
 
-const createFastRuleWithConfig = (initialConfig: RuleConfig) =>
-	createFastRule({
+const createRuleWithConfig = (initialConfig: RuleConfig): Rule.RuleModule =>
+	createLintRule({
 		meta: ruleMeta,
 		file: (context): State => {
 			// TODO: JFP-2823 - this type cast was added due to Jira's ESLint v9 migration
@@ -414,9 +413,9 @@ const createFastRuleWithConfig = (initialConfig: RuleConfig) =>
 
 export const createWithConfig: (initialConfig: RuleConfig) => Rule.RuleModule['create'] = (
 	initialConfig: RuleConfig,
-) => createFastRuleWithConfig(initialConfig).create;
+) => createRuleWithConfig(initialConfig).create;
 
-const rule: Rule.RuleModule = createLintRule(createFastRuleWithConfig(defaultConfig));
+const rule: Rule.RuleModule = createRuleWithConfig(defaultConfig);
 
 // eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports
 export default rule;

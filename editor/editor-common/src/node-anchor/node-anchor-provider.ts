@@ -3,7 +3,7 @@ import type { EditorState, PluginKey } from '@atlaskit/editor-prosemirror/state'
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
-import { isEmptyDocument } from '../utils';
+import { isEmptyDocument } from '../utils/isEmptyDocument';
 import { DynamicBitArray } from './dynamic-bit-array';
 
 // The slice of `@atlaskit/editor-plugin-limited-mode`'s state read below. Declared

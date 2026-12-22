@@ -689,6 +689,12 @@ export class Provider
 	 * @throws {DestroyError} Something went wrong while shutting down the collab provider
 	 */
 	unsubscribeAll(): this {
+		if (fg('collab_security_hardening')) {
+			// A destroyed provider must not seed a later editor view with the document it last loaded.
+			this.lastInitPayload = undefined;
+			this.initialDraft = undefined;
+			this.isProviderInitialized = false;
+		}
 		try {
 			super.unsubscribeAll();
 			this.channel.disconnect();

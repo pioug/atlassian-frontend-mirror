@@ -1,5 +1,11 @@
 import React, { useCallback, useContext, useMemo, useRef } from 'react';
 
+import {
+	EditorPopup,
+	type EditorPopupCloseReason,
+	type EditorPopupProps,
+} from '@atlaskit/editor-common/editor-popup';
+import { isEditorPopupEnabled } from '@atlaskit/editor-common/editor-popup/is-enabled';
 import Popup from '@atlaskit/editor-common/TopLayerPopup';
 import { OutsideClickTargetRefContext } from '@atlaskit/editor-common/ui-react';
 import withReactEditorViewOuterListeners from '@atlaskit/editor-common/ui-react/with-react-editor-view-outer-listeners';
@@ -16,7 +22,7 @@ import { toolbarMenuElements } from '@atlaskit/editor-toolbar/toolbar-menu-eleme
 
 import { closeActiveTableMenu } from '../../pm-plugins/commands';
 import type { RowStickyState } from '../../pm-plugins/sticky-headers/types';
-import type { PluginInjectionAPI, TableSharedStateInternal } from '../../types';
+import type { ActiveTableMenu, PluginInjectionAPI, TableSharedStateInternal } from '../../types';
 import { TableCssClassName as ClassName } from '../../types';
 import { dragTableInsertColumnButtonSize, tablePopupMenuFitHeight } from '../consts';
 import { COLUMN_MENU } from '../TableMenu/column/keys';
@@ -29,11 +35,6 @@ const PopupWithListeners = withReactEditorViewOuterListeners(Popup);
 // Defer drag-handle clicks to the drag handle's own toggle/select handlers — those own
 // the open/switch/close semantics for moving between rows/columns.
 const DRAG_HANDLE_CONTROLS_SELECTOR = `.${ClassName.DRAG_ROW_CONTROLS}, .${ClassName.DRAG_COLUMN_CONTROLS}`;
-
-// Marks the menu subtree that ToolbarKeyboardNavigationProvider scopes its
-// keyboard handling to. The provider only reacts to events whose target sits
-// inside this selector.
-const TABLE_MENU_NAV_SELECTOR = '[data-table-drag-menu-nav="true"]';
 
 interface Props {
 	api: PluginInjectionAPI | undefined | null;
@@ -55,19 +56,83 @@ const TABLE_MENU_OFFSET = dragTableInsertColumnButtonSize + 4;
 
 const POPUP_OFFSET = [TABLE_MENU_OFFSET, 0];
 
+// A typical action plus section padding. Below this, prefer the viewport over a sliver of menu.
+const MINIMUM_MENU_HEIGHT = 48;
+const COLUMN_OFFSET = { mainAxis: 0, crossAxis: TABLE_MENU_OFFSET };
+// Keep the distance from the handle's start edge constant as the handle expands and contracts.
+const getRowOffset: EditorPopupProps['offset'] = ({ anchor }) => ({
+	mainAxis: TABLE_MENU_OFFSET - (anchor.right - anchor.left),
+});
+
+// ADS owns Escape for bounded menus, so nested popovers close innermost-first.
+const handleBoundedEscape = () => {};
+const neverFocusViaToolbarShortcut = () => false;
+
+const findDragHandle = (editorView: EditorView, direction: 'row' | 'column') =>
+	editorView.dom.querySelector<HTMLElement>(`#drag-handle-button-${direction}`);
+
+function useTableMenuFocus() {
+	const menuRef = useRef<HTMLDivElement | null>(null);
+	const setOutsideClickTargetRef = useContext(OutsideClickTargetRefContext);
+	const setMenuRef = useCallback(
+		(element: HTMLDivElement | null) => {
+			menuRef.current = element;
+			setOutsideClickTargetRef?.(element);
+		},
+		[setOutsideClickTargetRef],
+	);
+	const focusFirstMenuItem = useCallback(() => {
+		menuRef.current
+			?.querySelector<HTMLElement>(
+				'[role="menuitem"]:not([disabled]), [role="menuitemcheckbox"]:not([disabled]), [role="menuitemradio"]:not([disabled]), button:not([disabled])',
+			)
+			?.focus();
+	}, []);
+	return { menuRef, setMenuRef, focusFirstMenuItem };
+}
+
+function DragMenuContent({
+	api,
+	editorView,
+	focusFirstMenuItem,
+	handleEscape,
+	menuRef,
+	submenuRef,
+	surface,
+}: React.ComponentProps<typeof TableMenu> & {
+	focusFirstMenuItem: () => void;
+	handleEscape: (event: KeyboardEvent) => void;
+}) {
+	return (
+		<ToolbarKeyboardNavigationProvider
+			childComponentSelector='[role="menu"]'
+			isShortcutToFocusToolbar={neverFocusViaToolbarShortcut}
+			handleFocus={focusFirstMenuItem}
+			handleEscape={handleEscape}
+		>
+			<TableMenu
+				api={api}
+				editorView={editorView}
+				menuRef={menuRef}
+				submenuRef={submenuRef}
+				surface={surface}
+			/>
+		</ToolbarKeyboardNavigationProvider>
+	);
+}
+
 /**
- * Row and column menu for table.
+ * The control uses TopLayerPopup, which chooses the host based on the ADS top-layer gate.
  */
-const FloatingTableMenu: FloatingTableMenuFunction = ({
+const LegacyFloatingTableMenu = ({
 	api,
 	boundariesElement,
 	editorView,
 	mountPoint,
-	scrollableElement,
 	stickyHeaders,
 	tableWrapper,
 	targetCellPosition,
-}) => {
+}: Props) => {
 	const { activeTableMenu } = useSharedPluginStateWithSelector(api, ['table'], (states) => ({
 		activeTableMenu: (states.tableState as TableSharedStateInternal | undefined)?.activeTableMenu,
 	}));
@@ -76,17 +141,7 @@ const FloatingTableMenu: FloatingTableMenuFunction = ({
 	const dragMenuDirection = isDragMenuOpen ? activeTableMenu.type : undefined;
 	const isOpenedByKeyboard = isDragMenuOpen && activeTableMenu.openedBy === 'keyboard';
 
-	const popupContentRef = useRef<HTMLDivElement | null>(null);
-	const setOutsideClickTargetRef = useContext(OutsideClickTargetRefContext);
-	const navWrapperRef = useRef<HTMLDivElement | null>(null);
-
-	const handlePopupRef = useCallback(
-		(el: HTMLDivElement | null) => {
-			popupContentRef.current = el;
-			setOutsideClickTargetRef?.(el);
-		},
-		[setOutsideClickTargetRef],
-	);
+	const { menuRef, setMenuRef, focusFirstMenuItem } = useTableMenuFocus();
 
 	const returnFocusToDragHandle = useCallback(() => {
 		// Match legacy DragMenu's closeMenu('handle') behaviour.
@@ -96,22 +151,11 @@ const FloatingTableMenu: FloatingTableMenuFunction = ({
 		handle?.focus();
 	}, [dragMenuDirection]);
 
-	const focusFirstMenuItem = useCallback(() => {
-		const root = navWrapperRef.current;
-		if (!root) {
-			return;
-		}
-		const firstItem = root.querySelector<HTMLElement>(
-			'[role="menuitem"]:not([disabled]), [role="menuitemcheckbox"]:not([disabled]), [role="menuitemradio"]:not([disabled]), button:not([disabled])',
-		);
-		firstItem?.focus();
-	}, []);
-
 	// Focus the first menu item when the menu opens via keyboard (Enter/Space on
 	// the drag handle). Mouse-opened menus leave focus where the user clicked.
-	const setNavWrapperRef = useCallback(
+	const setLegacyMenuRef = useCallback(
 		(el: HTMLDivElement | null) => {
-			navWrapperRef.current = el;
+			setMenuRef(el);
 			if (el && isOpenedByKeyboard) {
 				// rAF allows the popup to finish positioning before focusing.
 				requestAnimationFrame(() => {
@@ -119,14 +163,7 @@ const FloatingTableMenu: FloatingTableMenuFunction = ({
 				});
 			}
 		},
-		[focusFirstMenuItem, isOpenedByKeyboard],
-	);
-
-	const handleKeyboardFocus = useCallback(
-		(_event: KeyboardEvent) => {
-			focusFirstMenuItem();
-		},
-		[focusFirstMenuItem],
+		[focusFirstMenuItem, isOpenedByKeyboard, setMenuRef],
 	);
 
 	const handleEscape = useCallback(
@@ -139,24 +176,13 @@ const FloatingTableMenu: FloatingTableMenuFunction = ({
 		[api, returnFocusToDragHandle],
 	);
 
-	// Memoize the editor DOM reference so the provider doesn't re-bind listeners
-	// on every render (the provider depends on `dom` in its effect's deps).
-	const editorDom = useMemo(
-		() => (editorView.dom instanceof HTMLElement ? editorView.dom : undefined),
-		[editorView.dom],
-	);
-
-	// The drag menu is opened by interacting with the drag handle directly, not
-	// by a global page-level shortcut.
-	const isShortcutToFocusToolbar = useCallback(() => false, []);
-
 	const handleClickOutside = useCallback(
 		(event: MouseEvent) => {
 			const target = event.target;
 			// Ignore clicks handled by this popup, drag handles, or nested portalled
 			// dropdowns so those controls can manage their own open/close behavior.
 			if (
-				(target instanceof Node && popupContentRef.current?.contains(target)) ||
+				(target instanceof Node && menuRef.current?.contains(target)) ||
 				(target instanceof Element &&
 					(target.closest(DRAG_HANDLE_CONTROLS_SELECTOR) ||
 						toolbarMenuElements.contains(target, 'submenu')))
@@ -176,7 +202,7 @@ const FloatingTableMenu: FloatingTableMenuFunction = ({
 
 			api?.core.actions.execute(closeActiveTableMenu(api));
 		},
-		[api],
+		[api, menuRef],
 	);
 
 	if (
@@ -210,7 +236,6 @@ const FloatingTableMenu: FloatingTableMenuFunction = ({
 			target={targetHandleRef as HTMLElement}
 			mountTo={mountPoint}
 			boundariesElement={boundariesElement}
-			scrollableElement={scrollableElement}
 			fitWidth={TABLE_MENU_WIDTH}
 			fitHeight={tablePopupMenuFitHeight}
 			// z-index value below is to ensure that this menu is above other floating menu
@@ -223,24 +248,144 @@ const FloatingTableMenu: FloatingTableMenuFunction = ({
 			stick={true}
 			handleClickOutside={handleClickOutside}
 		>
-			<div ref={handlePopupRef}>
-				<ToolbarKeyboardNavigationProvider
-					childComponentSelector={TABLE_MENU_NAV_SELECTOR}
-					dom={editorDom}
-					isShortcutToFocusToolbar={isShortcutToFocusToolbar}
-					handleFocus={handleKeyboardFocus}
-					handleEscape={handleEscape}
-				>
-					<div data-table-drag-menu-nav="true" ref={setNavWrapperRef}>
-						<TableMenu
-							api={api}
-							editorView={editorView}
-							surface={dragMenuDirection === 'row' ? ROW_MENU : COLUMN_MENU}
-						/>
-					</div>
-				</ToolbarKeyboardNavigationProvider>
-			</div>
+			<DragMenuContent
+				api={api}
+				editorView={editorView}
+				focusFirstMenuItem={focusFirstMenuItem}
+				handleEscape={handleEscape}
+				menuRef={setLegacyMenuRef}
+				surface={dragMenuDirection === 'row' ? ROW_MENU : COLUMN_MENU}
+			/>
 		</PopupWithListeners>
+	);
+};
+
+/**
+ * Row and column menu for table, positioned by the bounded EditorPopup.
+ */
+const BoundedFloatingTableMenu = ({
+	activeTableMenu,
+	anchor,
+	api,
+	boundariesElement,
+	editorView,
+	mountPoint,
+	scrollableElement,
+	targetCellPosition,
+}: Props & {
+	activeTableMenu: Extract<ActiveTableMenu, { type: 'row' | 'column' }>;
+	anchor: HTMLElement;
+}) => {
+	const isRow = activeTableMenu.type === 'row';
+	const { menuRef, setMenuRef, focusFirstMenuItem } = useTableMenuFocus();
+	const submenuRef = useRef<HTMLDivElement>(null);
+	const insideRefs = useMemo(() => {
+		// Shift-clicking a neighbouring handle extends the selection without closing the menu.
+		const controls = anchor
+			.closest(`.${ClassName.TABLE_CONTAINER}`)
+			?.querySelectorAll<HTMLElement>(DRAG_HANDLE_CONTROLS_SELECTOR);
+		return [submenuRef, ...Array.from(controls ?? [], (current) => ({ current }))];
+	}, [anchor]);
+
+	const closeMenu = useCallback(
+		({ reason }: { reason: EditorPopupCloseReason }) => {
+			const current = api?.table?.sharedState.currentState() as
+				| TableSharedStateInternal
+				| undefined;
+			// The press may have opened a different menu by the time ADS asks to close.
+			if (current?.activeTableMenu !== activeTableMenu) {
+				return;
+			}
+			// A base-layer dropdown handles Escape itself. Its portal stays mounted while open.
+			if (reason === 'escape' && submenuRef.current) {
+				return;
+			}
+			const focused = editorView.dom.ownerDocument.activeElement;
+			const hadFocusInMenu =
+				menuRef.current?.contains(focused) || submenuRef.current?.contains(focused);
+			api?.core.actions.execute(closeActiveTableMenu(api));
+			if (reason === 'escape') {
+				// Closing can replace the handle, so resolve it again in the active editor.
+				findDragHandle(editorView, activeTableMenu.type)?.focus();
+			} else if (reason === 'anchor-hidden' && hadFocusInMenu) {
+				// The handle is offscreen. Keep focus in the editor when the menu unmounts.
+				editorView.focus();
+			}
+		},
+		[activeTableMenu, api, editorView, menuRef],
+	);
+
+	if (
+		!targetCellPosition ||
+		editorView.state.doc.nodeSize <= targetCellPosition ||
+		!(editorView.state.selection instanceof CellSelection) ||
+		isTableSelected(editorView.state.selection)
+	) {
+		return null;
+	}
+
+	return (
+		<EditorPopup
+			key={`${activeTableMenu.type}-${activeTableMenu.index}`}
+			additionalInsideRefs={insideRefs}
+			anchor={anchor}
+			boundary={boundariesElement}
+			minimumHeight={MINIMUM_MENU_HEIGHT}
+			mountTo={mountPoint}
+			offset={isRow ? getRowOffset : COLUMN_OFFSET}
+			onClose={closeMenu}
+			onInitialFocus={activeTableMenu.openedBy === 'keyboard' ? focusFirstMenuItem : undefined}
+			placement={isRow ? 'inline-end' : 'block-end'}
+			scrollContainer={scrollableElement}
+		>
+			<DragMenuContent
+				api={api}
+				editorView={editorView}
+				focusFirstMenuItem={focusFirstMenuItem}
+				handleEscape={handleBoundedEscape}
+				menuRef={setMenuRef}
+				submenuRef={submenuRef}
+				surface={isRow ? ROW_MENU : COLUMN_MENU}
+			/>
+		</EditorPopup>
+	);
+};
+
+/**
+ * Row and column menu for table.
+ */
+const FloatingTableMenu: FloatingTableMenuFunction = (props) => {
+	const { api, editorView } = props;
+	const { activeTableMenu } = useSharedPluginStateWithSelector(api, ['table'], (states) => ({
+		activeTableMenu: (states.tableState as TableSharedStateInternal | undefined)?.activeTableMenu,
+	}));
+	if (activeTableMenu?.type === 'row' || activeTableMenu?.type === 'column') {
+		const anchor = findDragHandle(editorView, activeTableMenu.type);
+		if (isEditorPopupEnabled(anchor)) {
+			return (
+				<BoundedFloatingTableMenu
+					activeTableMenu={activeTableMenu}
+					anchor={anchor}
+					api={api}
+					boundariesElement={props.boundariesElement}
+					editorView={editorView}
+					mountPoint={props.mountPoint}
+					scrollableElement={props.scrollableElement}
+					targetCellPosition={props.targetCellPosition}
+				/>
+			);
+		}
+	}
+	return (
+		<LegacyFloatingTableMenu
+			api={api}
+			boundariesElement={props.boundariesElement}
+			editorView={editorView}
+			mountPoint={props.mountPoint}
+			stickyHeaders={props.stickyHeaders}
+			tableWrapper={props.tableWrapper}
+			targetCellPosition={props.targetCellPosition}
+		/>
 	);
 };
 

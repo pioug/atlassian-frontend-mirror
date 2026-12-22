@@ -86,7 +86,6 @@ import {
 	getSelectedMediaSingle,
 	getSelectedNearestMediaContainerNodeAttrs,
 	removeMediaGroupNode,
-	updateToFullHeightSeparator,
 } from './utils';
 
 const mediaTypeMessages = {
@@ -287,8 +286,6 @@ const generateMediaSingleFloatingToolbar = (
 	const { hoverDecoration } = pluginInjectionApi?.decorations?.actions ?? {};
 	const disableDownloadButton = getIsDownloadDisabledByDataSecurityPolicy(pluginState);
 
-	const mauiToolbarSeparatorsUpdateEnabled = fg('cc-maui-toolbar-separators-update-jira');
-
 	if (shouldShowImageBorder(state)) {
 		toolbarButtons.push({
 			type: 'custom',
@@ -387,21 +384,8 @@ const generateMediaSingleFloatingToolbar = (
 					hasCaption,
 				);
 
-				toolbarButtons.push(
-					switchFromBlockToInline,
-					...(mauiToolbarSeparatorsUpdateEnabled
-						? []
-						: [{ type: 'separator', fullHeight: true } as const]),
-				);
+				toolbarButtons.push(switchFromBlockToInline);
 			}
-		}
-
-		// A separator is needed regardless switcher is enabled or not
-		if (Boolean(pluginInjectionApi?.toolbar) && !mauiToolbarSeparatorsUpdateEnabled) {
-			toolbarButtons.push({
-				type: 'separator',
-				fullHeight: true,
-			});
 		}
 
 		// Pixel Entry Toolbar Support
@@ -456,23 +440,18 @@ const generateMediaSingleFloatingToolbar = (
 	}
 
 	if (isViewOnly) {
-		toolbarButtons.push(
-			{
-				id: 'editor.media.image.download',
-				type: 'button',
-				icon: DownloadIcon,
-				onClick: () => {
-					downloadMedia(pluginState, isViewOnly);
-					return true;
-				},
-				disabled: disableDownloadButton,
-				title: intl.formatMessage(messages.download),
-				supportsViewMode: true,
+		toolbarButtons.push({
+			id: 'editor.media.image.download',
+			type: 'button',
+			icon: DownloadIcon,
+			onClick: () => {
+				downloadMedia(pluginState, isViewOnly);
+				return true;
 			},
-			...(mauiToolbarSeparatorsUpdateEnabled
-				? []
-				: [{ type: 'separator', supportsViewMode: true } as const]),
-		);
+			disabled: disableDownloadButton,
+			title: intl.formatMessage(messages.download),
+			supportsViewMode: true,
+		});
 	}
 
 	// Preview Support
@@ -480,30 +459,25 @@ const generateMediaSingleFloatingToolbar = (
 		const selectedMediaSingleNode = getSelectedMediaSingle(state);
 		const mediaNode = selectedMediaSingleNode?.node.content.firstChild;
 		if (isVideo(mediaNode?.attrs?.__fileMimeType) ? allowVideoPreview : allowImagePreview) {
-			toolbarButtons.push(
-				{
-					id: 'editor.media.viewer',
-					testId: 'file-preview-toolbar-button',
-					type: 'button',
-					icon: GrowDiagonalIcon,
-					title: intl.formatMessage(messages.expand),
-					onClick: () => {
-						return (
-							handleShowMediaViewer({
-								api: pluginInjectionApi,
-								mediaPluginState: pluginState,
-							}) ?? false
-						);
-					},
-					disabled: isOfflineMode(
-						pluginInjectionApi?.connectivity?.sharedState?.currentState()?.mode,
-					),
-					supportsViewMode: true,
+			toolbarButtons.push({
+				id: 'editor.media.viewer',
+				testId: 'file-preview-toolbar-button',
+				type: 'button',
+				icon: GrowDiagonalIcon,
+				title: intl.formatMessage(messages.expand),
+				onClick: () => {
+					return (
+						handleShowMediaViewer({
+							api: pluginInjectionApi,
+							mediaPluginState: pluginState,
+						}) ?? false
+					);
 				},
-				...(mauiToolbarSeparatorsUpdateEnabled
-					? []
-					: [{ type: 'separator', supportsViewMode: true } as const]),
-			);
+				disabled: isOfflineMode(
+					pluginInjectionApi?.connectivity?.sharedState?.currentState()?.mode,
+				),
+				supportsViewMode: true,
+			});
 		}
 	}
 
@@ -519,27 +493,22 @@ const generateMediaSingleFloatingToolbar = (
 		// Disable image editing for gifs as CropperJS does not support gif editing
 		const isGif = mediaNode?.attrs?.__fileMimeType === 'image/gif';
 		if (!isVideo(mediaNode?.attrs?.__fileMimeType) && !isExternal && !isGif) {
-			toolbarButtons.push(
-				{
-					id: 'editor.media.edit',
-					testId: 'image-edit-toolbar-button',
-					type: 'button',
-					icon: ImageCropIcon,
-					title: intl.formatMessage(commonMessages.imageEdit),
-					onClick: () => {
-						return (
-							handleShowImageEditor({
-								api: pluginInjectionApi,
-								mediaPluginState: pluginState,
-							}) ?? false
-						);
-					},
-					supportsViewMode: false,
+			toolbarButtons.push({
+				id: 'editor.media.edit',
+				testId: 'image-edit-toolbar-button',
+				type: 'button',
+				icon: ImageCropIcon,
+				title: intl.formatMessage(commonMessages.imageEdit),
+				onClick: () => {
+					return (
+						handleShowImageEditor({
+							api: pluginInjectionApi,
+							mediaPluginState: pluginState,
+						}) ?? false
+					);
 				},
-				...(mauiToolbarSeparatorsUpdateEnabled
-					? []
-					: [{ type: 'separator', supportsViewMode: false } as const]),
-			);
+				supportsViewMode: false,
+			});
 		}
 	}
 
@@ -552,36 +521,24 @@ const generateMediaSingleFloatingToolbar = (
 	) {
 		toolbarButtons.push(
 			getOpenLinkToolbarButtonOption(intl, mediaLinkingState, pluginInjectionApi),
-			...(mauiToolbarSeparatorsUpdateEnabled
-				? []
-				: [{ type: 'separator', supportsViewMode: true } as const]),
 		);
 	}
 
 	isViewOnly &&
-		toolbarButtons.push(
-			{
-				type: 'copy-button',
-				items: [
-					{
-						state,
-						formatMessage: intl.formatMessage,
-						// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
-						nodeType: mediaSingle,
-					},
-				],
-				supportsViewMode: true,
-			},
-			...(mauiToolbarSeparatorsUpdateEnabled
-				? []
-				: [{ type: 'separator', supportsViewMode: true } as const]),
-		);
+		toolbarButtons.push({
+			type: 'copy-button',
+			items: [
+				{
+					state,
+					formatMessage: intl.formatMessage,
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
+					nodeType: mediaSingle,
+				},
+			],
+			supportsViewMode: true,
+		});
 
 	if (allowAdvancedToolBarOptions && allowCommentsOnMedia) {
-		if (!mauiToolbarSeparatorsUpdateEnabled) {
-			updateToFullHeightSeparator(toolbarButtons);
-		}
-
 		toolbarButtons.push(
 			commentButton(intl, state, pluginInjectionApi, onCommentButtonMount, createCommentExperience),
 		);
@@ -768,10 +725,6 @@ export const floatingToolbar = (
 	}
 
 	if (!mediaPluginState.isResizing) {
-		if (!fg('cc-maui-toolbar-separators-update-jira')) {
-			updateToFullHeightSeparator(items);
-		}
-
 		const showReplaceOption =
 			!isViewOnly && mediaPluginState.allowsUploads && selectedNodeType === mediaSingle;
 

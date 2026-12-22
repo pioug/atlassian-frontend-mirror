@@ -62,15 +62,11 @@ class _VideoViewer extends BaseViewer<string, Props & WithInsetViewerFooterProps
 	};
 
 	private onPlay = () => {
-		if (fg('platform_media_resume_video_on_token_expiry')) {
-			this.init();
-		}
+		this.init();
 	};
 
 	private onTimeChanged = () => {
-		if (fg('platform_media_resume_video_on_token_expiry')) {
-			this.init();
-		}
+		this.init();
 	};
 
 	private onError = (mediaError?: MediaError | null) => {

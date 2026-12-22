@@ -1,6 +1,7 @@
 import type { Transaction } from '@atlaskit/editor-prosemirror/state';
 
-import { isListItemNode, isListNode } from '../utils';
+import { isListItemNode } from '../utils/isListItemNode';
+import { isListNode } from '../utils/isListNode';
 
 export const countListItemsInSelection = (tr: Transaction): number => {
 	const { from, to } = tr.selection;

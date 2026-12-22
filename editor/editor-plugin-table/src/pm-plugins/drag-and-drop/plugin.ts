@@ -1,6 +1,8 @@
 import type { EditorAnalyticsAPI } from '@atlaskit/editor-common/analytics/api';
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import { TABLE_STATUS } from '@atlaskit/editor-common/analytics/types/table-events';
+import { isEditorPopupEnabledNoExposure } from '@atlaskit/editor-common/editor-popup/is-enabled-no-exposure';
+import { supportsEditorPopup } from '@atlaskit/editor-common/editor-popup/support';
 import type { Dispatch } from '@atlaskit/editor-common/event-dispatcher';
 import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
@@ -285,6 +287,17 @@ export const createPlugin = (
 	isCommentEditor = false,
 	api?: ExtractInjectionAPI<TablePlugin>,
 ): SafePlugin<DragAndDropPluginState> => {
+	let editorDom: HTMLElement | undefined;
+	const focusHandle = (direction: 'row' | 'column') => {
+		// Each editor has its own set of handles with the same IDs.
+		const root =
+			supportsEditorPopup(editorDom) &&
+			isEditorPopupEnabledNoExposure() &&
+			expValEquals('platform_editor_table_menu_updates', 'isEnabled', true)
+				? editorDom
+				: document;
+		root?.querySelector<HTMLButtonElement>(`#drag-handle-button-${direction}`)?.focus();
+	};
 	return new SafePlugin({
 		state: createPluginState(dispatch, () => ({
 			decorationSet: DecorationSet.empty,
@@ -303,16 +316,10 @@ export const createPlugin = (
 
 			transactions.forEach((transaction) => {
 				if (transaction.getMeta('selectedRowViaKeyboard')) {
-					const button = document.querySelector('#drag-handle-button-row');
-					if (button) {
-						(button as HTMLButtonElement).focus();
-					}
+					focusHandle('row');
 				}
 				if (transaction.getMeta('selectedColumnViaKeyboard')) {
-					const button = document.querySelector('#drag-handle-button-column');
-					if (button) {
-						(button as HTMLButtonElement).focus();
-					}
+					focusHandle('column');
 				}
 			});
 
@@ -353,15 +360,20 @@ export const createPlugin = (
 			}
 		},
 		view: (editorView: EditorView) => {
+			editorDom = editorView.dom;
+			const destroy = destroyFn(
+				editorView,
+				editorAnalyticsAPI,
+				isTableScalingEnabled,
+				isTableFixedColumnWidthsOptionEnabled,
+				isCommentEditor,
+				api,
+			);
 			return {
-				destroy: destroyFn(
-					editorView,
-					editorAnalyticsAPI,
-					isTableScalingEnabled,
-					isTableFixedColumnWidthsOptionEnabled,
-					isCommentEditor,
-					api,
-				),
+				destroy: () => {
+					editorDom = undefined;
+					destroy();
+				},
 			};
 		},
 		props: {

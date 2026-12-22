@@ -1057,6 +1057,34 @@ describe('rovoChatLink handled outcomes', () => {
 			]);
 		});
 
+		it('records a button launch that only opens the skill browser as a direct link does', () => {
+			enableHelper();
+			chatTakesHelperLaunches();
+
+			expect(
+				openChatLinkDraft(
+					{ url: '/wiki/home?rovoChatPathway=chat&rovoChatSkill=:browse' },
+					{ loadLink: false },
+				),
+			).toBe('opened');
+			const hydration = takeLinkHydration(getRovoParams(), true);
+			expect(hydration).toMatchObject({ prompt: '', skill: ':browse' });
+			const signal = beginLinkDraft(CONVERSATION_ID, hydration?.skill);
+			expect(claimLinkDraft(signal, CONVERSATION_ID)).toBe(true);
+			// It waits for the skill browser, as a direct link does.
+			expect(outcomes).toEqual([]);
+			finishLinkDraft(signal, false, false, 'none');
+
+			expect(outcomes).toEqual([
+				expect.objectContaining({
+					entry: 'helper',
+					requestedDraft: false,
+					appliedDraft: false,
+					fallbackReason: 'none',
+				}),
+			]);
+		});
+
 		it('takes both join keys from a typed call, which has no URL', () => {
 			enableHelper();
 			chatTakesHelperLaunches();

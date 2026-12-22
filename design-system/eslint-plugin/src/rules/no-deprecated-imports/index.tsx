@@ -25,13 +25,36 @@
  * THE SOFTWARE.
  */
 
+import type { Rule } from 'eslint';
+import type { ExportNamedDeclaration, ImportDeclaration } from 'eslint-codemod-utils';
+
+import { getSourceCode } from '@atlaskit/eslint-utils/context-compat';
+
 import { createLintRule } from '../utils/create-lint-rule';
-import { errorBoundary } from '../utils/error-boundary';
-import { createChecks } from './checks';
+import {
+	createChecks,
+	getCachedDeprecatedImportConfig,
+	mightContainDeprecatedImport,
+} from './checks';
 
 export const name = 'no-deprecated-imports';
 
-const rule: import('eslint').Rule.RuleModule = createLintRule({
+type State = ReturnType<typeof createChecks>;
+
+const withErrorBoundary = <Node,>(
+	visitor: (node: Node, state: State) => void,
+): ((node: Node, state: State, context: Rule.RuleContext) => void) => {
+	return (node, state) => {
+		try {
+			visitor(node, state);
+		} catch (err) {
+			// eslint-disable-next-line no-console
+			console.warn(err);
+		}
+	};
+};
+
+const rule: Rule.RuleModule = createLintRule({
 	meta: {
 		name,
 		fixable: 'code',
@@ -85,17 +108,23 @@ const rule: import('eslint').Rule.RuleModule = createLintRule({
 		],
 	},
 
-	create(context) {
-		const { checkImportNode, checkExportNode, checkJSXElement, checkIdentifier, throwErrors } =
-			createChecks(context);
+	file(context): State | false {
+		const cachedConfig = getCachedDeprecatedImportConfig(context);
+		if (!mightContainDeprecatedImport(getSourceCode(context).text, cachedConfig)) {
+			return false;
+		}
+		return createChecks(context, cachedConfig);
+	},
 
-		return errorBoundary({
-			ImportDeclaration: checkImportNode,
-			ExportNamedDeclaration: checkExportNode,
-			JSXElement: checkJSXElement,
-			Identifier: checkIdentifier,
-			'Program:exit': throwErrors,
-		});
+	visit: {
+		ImportDeclaration: withErrorBoundary(
+			(node: ImportDeclaration & Rule.NodeParentExtension, state) => state.checkImportNode(node),
+		),
+		ExportNamedDeclaration: withErrorBoundary(
+			(node: ExportNamedDeclaration & Rule.NodeParentExtension, state) =>
+				state.checkExportNode(node),
+		),
+		'Program:exit': withErrorBoundary((_node, state) => state.throwErrors()),
 	},
 });
 

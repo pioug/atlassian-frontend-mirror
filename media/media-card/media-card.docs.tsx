@@ -124,7 +124,7 @@ const documentation: StructuredContentSource = {
 				{
 					name: 'Media card loading states',
 					description:
-						'Compare the placeholder, loading, and error visuals with host-provided labels and retry handling.',
+						'Compare the placeholder and loading states. Recover an unavailable preview with Retry.',
 					source: `${packagePath}/examples/ai/card-static-states.tsx`,
 				},
 			],
@@ -150,7 +150,7 @@ const documentation: StructuredContentSource = {
 				{
 					name: 'Media card loading states',
 					description:
-						'Compare the placeholder, loading, and error visuals with host-provided labels and retry handling.',
+						'Compare the placeholder and loading states. Recover an unavailable preview with Retry.',
 					source: `${packagePath}/examples/ai/card-static-states.tsx`,
 				},
 			],
@@ -178,7 +178,7 @@ const documentation: StructuredContentSource = {
 				{
 					name: 'Media card loading states',
 					description:
-						'Compare the placeholder, loading, and error visuals with host-provided labels and retry handling.',
+						'Compare the placeholder and loading states. Recover an unavailable preview with Retry.',
 					source: `${packagePath}/examples/ai/card-static-states.tsx`,
 				},
 			],

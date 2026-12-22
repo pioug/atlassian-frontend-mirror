@@ -1,7 +1,8 @@
 import type { NodeType, Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { Transaction } from '@atlaskit/editor-prosemirror/state';
 
-import { isListItemNode, isListNode } from '../utils';
+import { isListItemNode } from '../utils/isListItemNode';
+import { isListNode } from '../utils/isListNode';
 import { isListNodeValidContent } from './isListNodeValidContent';
 import { JoinDirection } from './JoinDirection';
 

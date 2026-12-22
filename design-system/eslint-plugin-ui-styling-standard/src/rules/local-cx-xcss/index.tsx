@@ -1,7 +1,8 @@
 import type { Rule } from 'eslint';
 import type { JSXAttribute } from 'estree-jsx';
 
-import { getScope } from '@atlaskit/eslint-utils/context-compat';
+import { getScope, getSourceCode } from '@atlaskit/eslint-utils/context-compat';
+import { getSupportedImportNames } from '@atlaskit/eslint-utils/get-supported-import-names';
 import { CSS_IN_JS_IMPORTS, isCxFunction } from '@atlaskit/eslint-utils/is-supported-import';
 
 import { createLintRule } from '../utils/create-rule';
@@ -37,27 +38,48 @@ const rule: Rule.RuleModule = createLintRule({
 		},
 		type: 'problem',
 	},
-	create(context) {
+	file: (context) => {
+		const { text } = getSourceCode(context);
+		if (!text.includes('import') || (!text.includes('cx') && !text.includes('\\u'))) {
+			return false;
+		}
+		let names: ReadonlySet<string> | undefined;
+		let resolved = false;
 		return {
-			'CallExpression[callee.name="cx"]': (node: Rule.Node) => {
-				if (
-					node.type === 'CallExpression' &&
-					isCxFunction(node.callee, getScope(context, node).references, IMPORT_SOURCES)
-				) {
-					const parentJSXAttribute = getParentJSXAttribute(node);
-					const propName = parentJSXAttribute?.name.name.toString();
-
-					if (propName && /[xX]css$/.test(propName)) {
-						return;
-					}
-
-					context.report({
-						node,
-						messageId: 'local-cx-xcss',
-					});
+			getNames: () => {
+				if (!resolved) {
+					names = getSupportedImportNames(context, ['cx'], IMPORT_SOURCES);
+					resolved = true;
 				}
+				return names;
 			},
 		};
+	},
+	visit: {
+		CallExpression: (node, { getNames }, context) => {
+			if (node.callee.type !== 'Identifier' || node.callee.name !== 'cx') {
+				return;
+			}
+
+			const names = getNames();
+			if (names && !names.has('cx')) {
+				return;
+			}
+
+			if (isCxFunction(node.callee, getScope(context, node).references, IMPORT_SOURCES)) {
+				const parentJSXAttribute = getParentJSXAttribute(node);
+				const propName = parentJSXAttribute?.name.name.toString();
+
+				if (propName && /[xX]css$/.test(propName)) {
+					return;
+				}
+
+				context.report({
+					node,
+					messageId: 'local-cx-xcss',
+				});
+			}
+		},
 	},
 });
 

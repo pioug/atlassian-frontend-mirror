@@ -21,7 +21,7 @@ import type {
 import { getContextualToolbarItemsFromModule } from '../extensions';
 import type { DropdownOptionT, OverflowDropdownGroup } from '../types/floating-toolbar';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
-import { nodeToJSON } from '../utils';
+import { nodeToJSON } from '../utils/nodes';
 import { DropdownMenuItem } from './DropdownMenuItem';
 import { DropdownSeparator } from './DropdownSeparator';
 

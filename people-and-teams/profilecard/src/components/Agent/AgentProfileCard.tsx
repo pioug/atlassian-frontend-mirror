@@ -326,7 +326,16 @@ const AgentProfileCard = ({
 						agent={agent}
 						onEditAgent={() => onEditAgent(agent.id)}
 						onCopyAgent={() => onCopyAgent(agent.id)}
-						onDuplicateAgent={async () => await onDuplicateAgent(agent.id)}
+						onDuplicateAgent={async () => {
+							if (!(await onDuplicateAgent(agent.id))) {
+								addFlag?.({
+									title: formatMessage(messages.agentDuplicateErrorFlagTitle),
+									description: formatMessage(messages.agentDuplicateErrorFlagDescription),
+									type: 'error',
+									id: 'ptc-directory.agent-profile.duplicate-agent-error',
+								});
+							}
+						}}
 						onDeleteAgent={handleOnDelete}
 						onChatClick={
 							onChatClick

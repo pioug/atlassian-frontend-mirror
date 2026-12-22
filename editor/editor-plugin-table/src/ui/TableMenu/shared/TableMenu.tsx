@@ -18,7 +18,9 @@ import { TableMenuProvider } from './TableMenuContext';
 type TableMenuProps = {
 	api: PluginInjectionAPI | undefined | null;
 	editorView?: EditorView;
+	menuRef?: React.Ref<HTMLDivElement>;
 	shouldUseDropdownMenu?: boolean;
+	submenuRef?: React.RefObject<HTMLDivElement>;
 	surface: MenuType;
 };
 
@@ -26,7 +28,9 @@ export const TableMenu: React.NamedExoticComponent<TableMenuProps> = memo(
 	({
 		api,
 		editorView,
+		menuRef,
 		shouldUseDropdownMenu,
+		submenuRef,
 		surface,
 	}: TableMenuProps): React.JSX.Element | null => {
 		const components: RegisterComponent[] = useMemo(
@@ -57,6 +61,7 @@ export const TableMenu: React.NamedExoticComponent<TableMenuProps> = memo(
 			const tableMap = TableMap.get(tableNode);
 			const selectionRect = getSelectionRect(editorView.state.selection);
 			const cellOps = {
+				submenuRef,
 				editorView,
 				surface,
 				canMergeCells: canMergeCellSelection(editorView.state.selection),
@@ -108,7 +113,7 @@ export const TableMenu: React.NamedExoticComponent<TableMenuProps> = memo(
 				isLastColumn: selectionRect.right === tableMap.width,
 				selectedColumnCount: selectionRect.right - selectionRect.left,
 			};
-		}, [editorView, tableNode, selection, surface, allowBackgroundColor]);
+		}, [editorView, tableNode, selection, submenuRef, surface, allowBackgroundColor]);
 
 		if (components.length === 0) {
 			return null;
@@ -117,7 +122,11 @@ export const TableMenu: React.NamedExoticComponent<TableMenuProps> = memo(
 		const items = <SurfaceRenderer surface={surface} components={components} />;
 		return (
 			<TableMenuProvider value={tableMenuContext}>
-				{shouldUseDropdownMenu ? items : <ToolbarMenuContainer>{items}</ToolbarMenuContainer>}
+				{shouldUseDropdownMenu ? (
+					items
+				) : (
+					<ToolbarMenuContainer ref={menuRef}>{items}</ToolbarMenuContainer>
+				)}
 			</TableMenuProvider>
 		);
 	},

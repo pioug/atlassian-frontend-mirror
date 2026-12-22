@@ -97,7 +97,7 @@ export function isExportNameDeprecatedInFile({
 	reExportsOnly?: boolean;
 }): boolean {
 	const content = readFileContent({ filePath, fs });
-	if (!content) {
+	if (!content || !content.includes('@deprecated')) {
 		return false;
 	}
 

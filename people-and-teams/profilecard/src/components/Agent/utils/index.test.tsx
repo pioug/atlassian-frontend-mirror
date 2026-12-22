@@ -1,4 +1,3 @@
-import { getAtlassianStudioAgentDuplicateUrl } from './getAtlassianStudioAgentDuplicateUrl';
 import { getAtlassianStudioAgentEditUrl } from './getAtlassianStudioAgentEditUrl';
 import { getStudioHost } from './getStudioHost';
 import { getStudioPath } from './getStudioPath';
@@ -62,20 +61,6 @@ describe('getAtlassianStudioAgentEditUrl', () => {
 	it('returns session sync URL with login_hint when email is provided', () => {
 		expect(getAtlassianStudioAgentEditUrl(SITE_ID, AGENT_ID, 'user@example.com')).toBe(
 			`https://studio.atlassian.com/s/${SITE_ID}/agents/enrich/rovo/agents/${AGENT_ID}?redirect=%2F%3AagentId%2Foverview&login_hint=user%40example.com`,
-		);
-	});
-});
-
-describe('getAtlassianStudioAgentDuplicateUrl', () => {
-	it('returns the agent duplicate URL without login_hint', () => {
-		expect(getAtlassianStudioAgentDuplicateUrl(SITE_ID, AGENT_ID)).toBe(
-			`https://studio.atlassian.com/s/${SITE_ID}/agents/enrich/rovo/agents/${AGENT_ID}?redirect=%2Fcreate`,
-		);
-	});
-
-	it('returns session sync URL with login_hint when email is provided', () => {
-		expect(getAtlassianStudioAgentDuplicateUrl(SITE_ID, AGENT_ID, 'user@example.com')).toBe(
-			`https://studio.atlassian.com/s/${SITE_ID}/agents/enrich/rovo/agents/${AGENT_ID}?redirect=%2Fcreate&login_hint=user%40example.com`,
 		);
 	});
 });

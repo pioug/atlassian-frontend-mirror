@@ -16,31 +16,32 @@ const cidMatcher = new RegExp(`src="${cidPrefix}${pfcsPrefix}-([\\w]*)-([\\w-]*)
 export const createContentId = (imageName: icons.IconString, isCidPrefixed: boolean = true) =>
 	`${isCidPrefixed ? cidPrefix : ''}${pfcsPrefix}-icon-${imageName}`;
 
-const embeddedImagesMapper = (iconName: string): MediaImageBase64 => ({
-	contentId: createContentId(IconName[iconName as icons.IconString], false),
+const embeddedImagesMapper = (iconName: icons.IconString): MediaImageBase64 => ({
+	contentId: createContentId(IconName[iconName], false),
 	contentType: embeddedImageContentType,
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	data: (icons as any)[iconName],
+	data: icons[iconName],
 });
 
-export const processImages = (
-	html: string,
-	isMockEnabled: boolean = false,
-): SerializeFragmentWithAttachmentsResult => {
+/**
+ * The serializer output. `result` is always a string here, because `String.replace` returns one.
+ */
+export type SerializedEmail = SerializeFragmentWithAttachmentsResult & { result: string };
+
+export const processImages = (html: string, isMockEnabled: boolean = false): SerializedEmail => {
 	const imageSet = new Set<icons.IconString>();
 
-	const imageProcessor = (match: string, ...captureGroups: icons.IconString[]): string => {
+	// The regex does not check that the second capture group is an icon name.
+	// An unknown name is not filtered out.
+	const imageProcessor = (
+		match: string,
+		...captureGroups: [kind: string, iconName: icons.IconString, ...rest: unknown[]]
+	): string => {
 		// Inline the image if mock is enabled
 		if (isMockEnabled) {
-			// Ignored via go/ees005
-			// @ts-expect-error TS2538: current noUncheckedIndexedAccess diagnostic.
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			return `src="${base64Prefix}${(icons as any)[captureGroups[1]]}"`;
+			return `src="${base64Prefix}${icons[captureGroups[1]]}"`;
 		}
 
 		// Otherwise, do not do a replacement (keep the cid as the src), and add the image to the set.
-		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 		imageSet.add(captureGroups[1]);
 		return match;
 	};

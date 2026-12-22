@@ -315,9 +315,7 @@ function createTableHeader(node: PMNode, schema: Schema): PMNode {
 	return traverseNodeAndAddMarks(node, mark, schema);
 }
 
-// Ignored via go/ees005
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function traverseContent(node: PMNode, mark: Mark, schema: Schema): any {
+function traverseContent(node: PMNode, mark: Mark, schema: Schema): PMNode {
 	if (
 		node.content.childCount === 0 ||
 		!node.content.child(0) ||
@@ -336,7 +334,7 @@ function traverseContent(node: PMNode, mark: Mark, schema: Schema): any {
 	return node;
 }
 
-function traverseNodeAndAddMarks(node: PMNode, mark: Mark, schema: Schema) {
+function traverseNodeAndAddMarks(node: PMNode, mark: Mark, schema: Schema): PMNode {
 	if (node.type.name === 'text' && !hasAnyOfMarks(node, ['strong', 'code'])) {
 		const newNode = node.mark([...node.marks, mark]);
 		return newNode;

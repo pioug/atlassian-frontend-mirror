@@ -59,8 +59,8 @@ const readHelperInput = (input: unknown): ApprovedLinkDraftLink | undefined => {
 		return undefined;
 	}
 	if ('url' in input) {
-		// The helper reads a button URL and ignores every other field, so only the URL is checked,
-		// by the rules for a link.
+		// Only the URL is checked, by the rules for a link. `isChatLink` is not read: a URL without
+		// `rovoChatPathway=chat` matches no entry and keeps the review banner.
 		const url = parseChatLinkDraftUrl(input.url);
 		return url ? readQuery(url.searchParams) : undefined;
 	}

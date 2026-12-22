@@ -221,12 +221,15 @@ export const TypeAheadListItem: React.MemoExoticComponent<
 					wrappers={wrappers}
 				/>
 			);
-			return isExperimentEnabled('platform_editor_mentions_email_search') &&
-				(item.mention || item.emoji) ? (
-				<Box paddingBlockEnd="space.100">{customItem}</Box>
-			) : (
-				customItem
-			);
+			if (
+				isExperimentEnabled('platform_editor_mentions_email_search') &&
+				(item.mention || item.emoji)
+			) {
+				const compact =
+					item.mention && isExperimentEnabled('platform_editor_mention_picker_spacing');
+				return <Box paddingBlockEnd={compact ? 'space.025' : 'space.100'}>{customItem}</Box>;
+			}
+			return customItem;
 		}
 
 		return (

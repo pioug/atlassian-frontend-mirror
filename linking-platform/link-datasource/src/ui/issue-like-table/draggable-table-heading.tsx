@@ -25,6 +25,7 @@ import { DropdownMenu } from '@atlaskit/dropdown-menu/dropdown-menu';
 import type { CustomTriggerProps, DropdownMenuProps } from '@atlaskit/dropdown-menu/types';
 import ChevronDown from '@atlaskit/icon/core/chevron-down';
 import ChevronUp from '@atlaskit/icon/core/chevron-up';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import type { Edge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge';
 import { attachClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/attach-closest-edge';
 import { extractClosestEdge } from '@atlaskit/pragmatic-drag-and-drop-hitbox/closest-edge/extract-closest-edge';
@@ -519,7 +520,12 @@ export const DraggableTableHeading = ({
 				}}
 				data-testid={'column-drop-target'}
 			>
-				{closestEdge && <DropIndicator edge={closestEdge} />}
+				{closestEdge && (
+					<DropIndicator
+						colors={fg('platform-dst-dnd-token-migration') ? 'dedicated' : 'standard'}
+						edge={closestEdge}
+					/>
+				)}
 			</div>
 			{state.type === 'preview' ? ReactDOM.createPortal(dragPreview, state.container) : null}
 		</TableHeading>

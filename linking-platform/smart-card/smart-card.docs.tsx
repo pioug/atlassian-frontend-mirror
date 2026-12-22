@@ -42,8 +42,9 @@ const documentation: StructuredContentSource = {
 			categories: ['linking', 'data-display'],
 			examples: [
 				{
-					name: 'Inline link in prose',
-					description: 'Render a resolved inline card through a host-supplied client.',
+					name: 'Inline link with hover preview',
+					description:
+						'Renders an inline Smart Link with its hover preview enabled. Supply the permission-aware client from the host.',
 					source: `${packagePath}/examples/ai/card-inline.tsx`,
 				},
 				{
@@ -51,12 +52,6 @@ const documentation: StructuredContentSource = {
 					description:
 						'Block appearance — card-style preview with detailed view of the linked material. In the editor this is referred to as the "Card".',
 					source: `${packagePath}/examples/ai/card-block.tsx`,
-				},
-				{
-					name: 'Card (appearance: inline)',
-					description:
-						'Inline appearance — link in text like a hyperlink. Use showHoverPreview for hover preview on inline Smart Links.',
-					source: `${packagePath}/examples/ai/card-inline.tsx`,
 				},
 				{
 					name: 'Card (appearance: embed)',
@@ -168,8 +163,7 @@ const documentation: StructuredContentSource = {
 			examples: [
 				{
 					name: 'Snippet block in a card',
-					description:
-						'Compose a short excerpt with a title and relevant metadata inside a host-provided Smart Card context.',
+					description: 'Show a short issue summary alongside its title and metadata.',
 					source: `${packagePath}/examples/ai/flexible-blocks.tsx`,
 				},
 			],
@@ -200,9 +194,8 @@ const documentation: StructuredContentSource = {
 			categories: ['linking', 'data-display'],
 			examples: [
 				{
-					name: 'Title block default',
-					description:
-						'TitleBlock with default props; title and icon come from the resolved link data.',
+					name: 'Title block from resolved data',
+					description: 'Use the resolved issue name as the card title.',
 					source: `${packagePath}/examples/ai/flexible-blocks.tsx`,
 				},
 			],
@@ -233,9 +226,9 @@ const documentation: StructuredContentSource = {
 			categories: ['linking', 'data-display'],
 			examples: [
 				{
-					name: 'Metadata block primary',
+					name: 'Metadata block with collaborators and modification time',
 					description:
-						'MetadataBlock with a primary row showing CollaboratorGroup and ModifiedOn elements.',
+						'Choose the collaborator and last-modified elements for the primary metadata row.',
 					source: `${packagePath}/examples/ai/flexible-blocks.tsx`,
 				},
 			],
@@ -265,8 +258,8 @@ const documentation: StructuredContentSource = {
 			categories: ['linking', 'data-display'],
 			examples: [
 				{
-					name: 'Preview block default',
-					description: "PreviewBlock showing the resolved link's preview image when available.",
+					name: 'Preview block with a rollout thumbnail',
+					description: 'Show the image supplied by the resolved link.',
 					source: `${packagePath}/examples/ai/flexible-blocks.tsx`,
 				},
 			],
@@ -297,9 +290,8 @@ const documentation: StructuredContentSource = {
 			categories: ['linking', 'data-display', 'interaction'],
 			examples: [
 				{
-					name: 'Footer block default',
-					description:
-						'FooterBlock with default actions (e.g. copy, open, follow) at the bottom of the card.',
+					name: 'Footer block with Copy link',
+					description: 'Offer Copy link as the footer action for a resolved issue.',
 					source: `${packagePath}/examples/ai/flexible-blocks.tsx`,
 				},
 			],
@@ -1581,8 +1573,9 @@ const documentation: StructuredContentSource = {
 			categories: ['linking', 'data-display'],
 			examples: [
 				{
-					name: 'Flexible blocks',
-					description: 'A custom block composed with standard Smart Link blocks.',
+					name: 'Flexible blocks for a rollout issue',
+					description:
+						'Compose the standard blocks with a rollout note owned by the host. The example seeds sample metadata through SmartCardProvider. In a product, resolve the URL through the host’s permission-aware client.',
 					source: `${packagePath}/examples/ai/flexible-blocks.tsx`,
 				},
 			],

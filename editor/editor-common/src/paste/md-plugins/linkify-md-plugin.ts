@@ -8,7 +8,8 @@ import LinkifyIt from 'linkify-it';
 import { linkifyMatch } from '@atlaskit/adf-schema/linkify-match';
 import type { Match } from '@atlaskit/adf-schema/url';
 
-import { findFilepaths, isLinkInMatches, shouldAutoLinkifyMatch } from '../../utils';
+import { findFilepaths, isLinkInMatches } from '../../utils/hyperlink';
+import { shouldAutoLinkifyMatch } from '../../utils/should-auto-linkify-tld';
 
 // Ignored via go/ees005
 // eslint-disable-next-line require-unicode-regexp

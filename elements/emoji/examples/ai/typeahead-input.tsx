@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 
 import EmojiTypeAhead from '@atlaskit/emoji/emoji-type-ahead';
 import type { EmojiId, OptionalEmojiDescription, EmojiProvider } from '@atlaskit/emoji/types';
@@ -8,14 +8,15 @@ export default function EmojiTypeAheadInputExample({
 }: {
 	emojiProvider: Promise<EmojiProvider>;
 }): React.JSX.Element {
+	const inputId = useId();
 	const [query, setQuery] = useState(':wave');
 	const [message, setMessage] = useState('');
 	const typeAhead = useRef<EmojiTypeAhead>(null);
 	return (
 		<div>
-			<label htmlFor="message">Emoji short name</label>
+			<label htmlFor={inputId}>Emoji short name</label>
 			<input
-				id="message"
+				id={inputId}
 				value={query}
 				onChange={(event) => setQuery(event.target.value)}
 				onKeyDown={(event) => {

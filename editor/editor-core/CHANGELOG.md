@@ -1,5 +1,14 @@
 # @atlaskit/editor-core
 
+## 251.0.4
+
+### Patch Changes
+
+- [`3f3033c579a89`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3f3033c579a89) -
+  Cleanup experiment `platform_status_lozenge_fractional_zoom_fix`. The status colour palette now
+  always uses the grid layout, and the Team '26 editor status text is always trimmed to cap height.
+- Updated dependencies
+
 ## 251.0.3
 
 ### Patch Changes

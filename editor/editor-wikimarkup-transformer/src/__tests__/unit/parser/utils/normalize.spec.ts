@@ -18,10 +18,8 @@ describe('wiki parser normalization', () => {
 		const result = normalizePMNodes(nodes, schema, 'doc');
 
 		expect(result).toHaveLength(1);
-		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
-		expect(result[0].childCount).toBe(2);
-		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
-		expect(result[0].child(1).attrs.id).toBe('second.pdf');
+		expect(result[0]?.childCount).toBe(2);
+		expect(result[0]?.child(1).attrs.id).toBe('second.pdf');
 	});
 
 	it('preserves distinct attachment groups across a paragraph boundary', () => {
@@ -38,9 +36,7 @@ describe('wiki parser normalization', () => {
 
 	it('promotes an orphan nested expand at the document root', () => {
 		const nested = schema.node('nestedExpand', { title: 'Details' }, [schema.node('paragraph')]);
-
-		// @ts-expect-error TS2532 (FUN-1770 migration; preserve existing behavior)
-		expect(normalizeNestedExpands([nested], schema, 'doc')[0].type.name).toBe('expand');
+		expect(normalizeNestedExpands([nested], schema, 'doc')[0]?.type.name).toBe('expand');
 		expect(normalizeNestedExpands([nested], schema, 'tableCell')).toStrictEqual([nested]);
 		expect(isNextLineEmpty(' \t')).toBe(true);
 		expect(isNextLineEmpty(' next')).toBe(false);

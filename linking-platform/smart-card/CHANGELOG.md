@@ -1,5 +1,33 @@
 # @atlaskit/smart-card
 
+## 46.34.0
+
+### Minor Changes
+
+- [`cda07edc794d9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cda07edc794d9) -
+  Update i18n NPM package versions for linking-platform,smart-experiences (Group 15)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.33.2
+
+### Patch Changes
+
+- [`4e856dfb69520`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4e856dfb69520) -
+  Smart cards now use the host’s navigation callback without a feature gate. Cards keep their
+  original links when the host provides no callback.
+- Updated dependencies
+
+## 46.33.1
+
+### Patch Changes
+
+- [`d794b226a041e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d794b226a041e) -
+  Resolve imported image URLs when consumed so server prewarm does not capture the asset base.
+- Updated dependencies
+
 ## 46.33.0
 
 ### Minor Changes

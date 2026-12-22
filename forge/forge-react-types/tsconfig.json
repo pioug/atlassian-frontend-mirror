@@ -1,6 +1,6 @@
 {
 	"extends": "../../../tsconfig.json",
-	"include": ["./src/**/*", "./scripts/*"],
+	"include": ["./src/**/*"],
 	"compilerOptions": {
 		"removeComments": false,
 		"noUncheckedIndexedAccess": true

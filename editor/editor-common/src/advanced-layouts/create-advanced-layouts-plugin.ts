@@ -1,4 +1,5 @@
 import { SafePlugin } from '../safe-plugin';
+import type { AdvancedLayoutsState } from './advanced-layouts-plugin-key';
 import { advancedLayoutsPluginKey } from './advanced-layouts-plugin-key';
 
 /**
@@ -8,14 +9,17 @@ import { advancedLayoutsPluginKey } from './advanced-layouts-plugin-key';
 export const ADVANCED_LAYOUTS_ATTR = 'data-advanced-layouts';
 
 /**
- * Stores the resolved advanced layouts value in the editor state, so that plugins which
- * cannot depend on the layout plugin (block controls) can read it.
+ * Stores the resolved advanced layouts value and the single column layout option in the editor
+ * state, so that plugins which cannot depend on the layout plugin (block controls) can read them.
  */
-export const createAdvancedLayoutsPlugin = (allowAdvancedLayouts: boolean): SafePlugin<boolean> =>
-	new SafePlugin<boolean>({
+export const createAdvancedLayoutsPlugin = (
+	allowAdvancedLayouts: boolean,
+	allowSingleColumnLayout: boolean = false,
+): SafePlugin<AdvancedLayoutsState> =>
+	new SafePlugin<AdvancedLayoutsState>({
 		key: advancedLayoutsPluginKey,
 		state: {
-			init: () => allowAdvancedLayouts,
+			init: () => ({ allowAdvancedLayouts, allowSingleColumnLayout }),
 			apply: (_tr, value) => value,
 		},
 		props: {

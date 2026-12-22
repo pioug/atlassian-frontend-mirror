@@ -9,6 +9,9 @@ import ProfileClient from '../../../client/ProfileCardClient';
 import getMockProfileClient from '../../../mocks/mock-profile-client';
 import type { RovoAgentProfileCardInfo } from '../../../types';
 import AgentProfileCard from '../AgentProfileCard';
+import { fetchActivationId } from '../hooks/fetchActivationId';
+
+jest.mock('../hooks/fetchActivationId');
 
 describe('ProfileCardTrigger', () => {
 	const agent: RovoAgentProfileCardInfo = {
@@ -46,6 +49,7 @@ describe('ProfileCardTrigger', () => {
 		}),
 	};
 
+	const addFlag = jest.fn();
 	const renderWithIntl = ({
 		isLoading = false,
 		hasError = false,
@@ -71,6 +75,7 @@ describe('ProfileCardTrigger', () => {
 			<IntlProvider locale="en">
 				<AgentProfileCard
 					agent={agentOverride}
+					addFlag={addFlag}
 					resourceClient={mockClient}
 					isLoading={isLoading}
 					hasError={hasError}
@@ -156,6 +161,16 @@ describe('ProfileCardTrigger', () => {
 		});
 
 		expect(screen.getByText('Recommended because this agent is relevant')).toBeInTheDocument();
+	});
+
+	it('shows the host error flag if Duplicate agent cannot start', async () => {
+		jest.mocked(fetchActivationId).mockResolvedValueOnce(null);
+		const { user } = renderWithIntl({});
+		await user.click(screen.getByTestId('agent-dropdown-menu--trigger'));
+		await user.click(await screen.findByText('Duplicate agent'));
+		expect(addFlag).toHaveBeenCalledWith(
+			expect.objectContaining({ type: 'error', title: 'Couldn’t duplicate agent' }),
+		);
 	});
 
 	describe('hideMoreActions', () => {

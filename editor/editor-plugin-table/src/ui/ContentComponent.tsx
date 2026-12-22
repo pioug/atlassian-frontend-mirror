@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
 
+import { isSingleColumnLayoutEnabled } from '@atlaskit/editor-common/advanced-layouts/is-single-column-layout-enabled';
 import type { DispatchAnalyticsEvent } from '@atlaskit/editor-common/analytics/types/dispatch-analytics-event';
 import { ACTION_SUBJECT, ACTION_SUBJECT_ID } from '@atlaskit/editor-common/analytics/types/enums';
 import { ErrorBoundary } from '@atlaskit/editor-common/error-boundary';
@@ -13,7 +14,6 @@ import type { NamedPluginStatesFromInjectionAPI } from '@atlaskit/editor-common/
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorFloatingPanelZIndex } from '@atlaskit/editor-shared-styles/constants';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type tablePlugin from '../tablePlugin';
@@ -211,6 +211,7 @@ const ContentComponentInternal = ({
 					boundariesElement={popupsBoundariesElement}
 					editorView={editorView}
 					mountPoint={popupsMountPoint}
+					scrollableElement={popupsScrollableElement}
 					stickyHeaders={stickyHeader}
 					tableWrapper={tableWrapperTarget}
 					targetCellPosition={targetCellPosition}
@@ -246,9 +247,14 @@ const ContentComponentInternal = ({
 				resizingTableRef &&
 				widthToWidest[resizingTableLocalId] && (
 					<FloatingToolbarLabel
-						target={resizingTableRef}
+						// The table's parent is the scroll wrapper, which tracks the visible columns.
+						target={
+							fg('platform-dst-top-layer')
+								? (resizingTableRef.parentElement ?? resizingTableRef)
+								: resizingTableRef
+						}
 						content={
-							editorExperiment('single_column_layouts', true) ? (
+							editorView && isSingleColumnLayoutEnabled(editorView.state) ? (
 								<ResizerBreakoutModeLabel layout="full-width" />
 							) : (
 								<FullWidthDisplay />

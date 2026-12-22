@@ -33,6 +33,7 @@ import type {
 	DraggableSourceData,
 	HandleTypes,
 	PluginInjectionAPI,
+	TableSharedStateInternal,
 } from '../../../types';
 import { dragRowControlsWidth, dropTargetExtendedWidth } from '../../consts';
 import type { DragHandleAppearance } from '../../DragHandle';
@@ -47,6 +48,7 @@ type DragControlsProps = {
 	isInDanger?: boolean;
 	isResizing?: boolean;
 	isTableHovered?: boolean;
+	openRowIndex?: number;
 	selection?: Selection;
 	selectRow: (row: number, expand: boolean) => void;
 	selectRows: (rowIndexes: number[]) => void;
@@ -98,6 +100,7 @@ export const DragControls = ({
 	selectRows,
 	updateCellHoverLocation,
 	api,
+	openRowIndex,
 	selection,
 }: DragControlsProps): React.JSX.Element | null => {
 	const [isDragging, setIsDragging] = useState(false);
@@ -282,6 +285,7 @@ export const DragControls = ({
 				<DragHandle
 					api={api}
 					isDragMenuTarget={!isHover}
+					isRegisteredMenuOpen={openRowIndex !== undefined && indexes.includes(openRowIndex)}
 					direction="row"
 					tableLocalId={currentNodeLocalId}
 					indexes={indexes}
@@ -436,10 +440,18 @@ export const DragControlsWithSelection = ({
 	selectRows,
 	updateCellHoverLocation,
 	api,
-}: Exclude<DragControlsProps, 'selection'>): React.JSX.Element => {
-	const { selection } = useSharedPluginStateWithSelector(api, ['selection'], (states) => ({
-		selection: states.selectionState?.selection,
-	}));
+}: Omit<DragControlsProps, 'selection' | 'openRowIndex'>): React.JSX.Element => {
+	const { selection, openRowIndex } = useSharedPluginStateWithSelector(
+		api,
+		['selection', 'table'],
+		(states) => {
+			const menu = (states.tableState as TableSharedStateInternal | undefined)?.activeTableMenu;
+			return {
+				selection: states.selectionState?.selection,
+				openRowIndex: menu?.type === 'row' ? menu.index : undefined,
+			};
+		},
+	);
 	return (
 		<DragControls
 			editorView={editorView}
@@ -456,6 +468,7 @@ export const DragControlsWithSelection = ({
 			selectRows={selectRows}
 			updateCellHoverLocation={updateCellHoverLocation}
 			api={api}
+			openRowIndex={openRowIndex}
 			selection={selection}
 		/>
 	);

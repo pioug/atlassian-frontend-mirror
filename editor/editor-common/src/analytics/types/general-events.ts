@@ -1,7 +1,7 @@
 import type { Layout as RichMediaLayout } from '@atlaskit/adf-schema/rich-media-common';
 
 import type { FeatureFlagKey } from '../../types/feature-flags';
-import type { PropsDifference, ShallowPropsDifference } from '../../utils';
+import type { PropsDifference, ShallowPropsDifference } from '../../utils/compare-props';
 import type { SEVERITY } from '../../utils/SEVERITY';
 import type {
 	ACTION,

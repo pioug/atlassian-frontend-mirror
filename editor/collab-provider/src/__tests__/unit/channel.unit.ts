@@ -32,6 +32,7 @@ import type {
 	StepsPayload,
 	ProductInformation,
 	NamespaceStatus,
+	NativeProviderDiagnostics,
 	InitAndAuthData,
 	AuthCallback,
 } from '../../types';
@@ -159,21 +160,64 @@ describe('Channel unit tests', () => {
 
 	describe('socket admission metadata', () => {
 		const experiment = 'platform_editor_collab_socket_admission_metadata';
+		const creation: NativeProviderDiagnostics = {
+			creationCaller: 'editPagePreload',
+			requestedCallbackPresent: false,
+			callbackSuppliedOnCacheHit: false,
+		};
+
+		it('captures the latest cache lookup at each handshake', () => {
+			mockExpEnabled(experiment);
+			const send = jest.spyOn(AnalyticsHelper.prototype, 'sendMissingProviderAdmission');
+			const diagnostics = { ...creation };
+			const socket = getChannel({
+				...testChannelConfig,
+				nativeProviderDiagnostics: diagnostics,
+			}).getSocket()!;
+			const reuse: NativeProviderDiagnostics = {
+				...creation,
+				lookupCaller: 'fullPageEditor',
+				requestedCallbackPresent: true,
+				callbackSuppliedOnCacheHit: true,
+			};
+			Object.assign(diagnostics, reuse);
+			const receipt = { token: 'missing', mode: 'edit' };
+			socket.emit('admission:token', { token: 'missing', mode: 'unrecognized' });
+			socket.emit('admission:token', receipt);
+			socket.emit('connect');
+			socket.connect();
+			socket.emit('admission:token', receipt);
+			socket.emit('admission:token', receipt);
+
+			expect(send.mock.calls).toEqual([
+				[{ ...creation, connectionAttempt: 'first' }],
+				[{ ...reuse, connectionAttempt: 'reconnect' }],
+			]);
+			expect(getAuthCallback(socket).mock.lastCall?.[0]).not.toHaveProperty('creationCaller');
+		});
 
 		it.each([
-			[undefined, 'provider_missing'],
-			[jest.fn().mockResolvedValue(''), 'token_empty'],
-			[jest.fn().mockResolvedValue('token'), undefined],
+			[undefined, 'provider_missing', 'missing', 'presence'],
+			[undefined, 'provider_missing', 'present', 'edit'],
+			[jest.fn().mockResolvedValue(''), 'token_empty', 'missing', 'edit'],
+			[jest.fn().mockResolvedValue('token'), undefined, 'present', 'edit'],
 		] as const)(
-			'annotates each handshake with its current outcome',
-			async (permissionTokenRefresh, outcome) => {
+			'annotates each handshake and excludes receipts outside the missing-callback edit cohort',
+			async (permissionTokenRefresh, outcome, token, mode) => {
 				mockExpEnabled(experiment);
-				const channel = getChannel({ ...testChannelConfig, permissionTokenRefresh });
+				const send = jest.spyOn(AnalyticsHelper.prototype, 'sendMissingProviderAdmission');
+				const channel = getChannel({
+					...testChannelConfig,
+					permissionTokenRefresh,
+					nativeProviderDiagnostics: creation,
+				});
 				const socket = channel.getSocket()!;
 				const callback = getAuthCallback(socket);
 				await Promise.resolve();
 				expect(callback.mock.lastCall?.[0].connectionAttempt).toBe('first');
 				expect(callback.mock.lastCall?.[0].tokenOutcome).toBe(outcome);
+				socket.emit('admission:token', { token, mode });
+				expect(send).not.toHaveBeenCalled();
 				socket.emit('connect');
 				socket.connect();
 				await Promise.resolve();
@@ -207,11 +251,12 @@ describe('Channel unit tests', () => {
 
 		it('omits telemetry for the control group', () => {
 			mockExpDisabled(experiment);
-			const socket = getChannel().getSocket()!;
-			expect(getAuthCallback(socket).mock.lastCall?.[0]).toEqual({
+			const channel = getChannel({ ...testChannelConfig, nativeProviderDiagnostics: creation });
+			expect(getAuthCallback(channel.getSocket()).mock.lastCall?.[0]).toEqual({
 				initialized: false,
 				need404: undefined,
 			});
+			expect(getSocketEvent(channel, 'admission:token')).toBeUndefined();
 		});
 	});
 

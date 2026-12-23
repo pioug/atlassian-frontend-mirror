@@ -1,5 +1,17 @@
 # @atlaskit/editor-plugin-ufo
 
+## 40.0.0
+
+### Minor Changes
+
+- [`5395b3c214003`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5395b3c214003) -
+  Mark the initial caret placement and scroll alignment as the editor's own, so the UFO edit-page
+  interaction is not aborted as if the user had scrolled or clicked
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 39.0.0
 
 ### Patch Changes

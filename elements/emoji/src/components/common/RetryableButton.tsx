@@ -3,6 +3,8 @@
  * @jsx jsx
  */
 
+import type { ComponentProps } from 'react';
+
 import { css, jsx } from '@compiled/react';
 import { FormattedMessage } from 'react-intl';
 
@@ -20,7 +22,7 @@ const buttonSpinner = css({
 });
 
 export interface Props {
-	appearance: string;
+	appearance: ComponentProps<typeof AkButton>['appearance'];
 	ariaDescribedBy?: string;
 	ariaLabelledBy?: string;
 	error: boolean;
@@ -69,7 +71,7 @@ const UploadButton = (props: Props) => {
 	return (
 		<Box paddingInlineEnd="space.050">
 			<AkButton
-				appearance={appearance as any}
+				appearance={appearance}
 				onClick={onSubmit}
 				testId={uploadEmojiButtonTestId}
 				aria-describedby={ariaDescribedBy}

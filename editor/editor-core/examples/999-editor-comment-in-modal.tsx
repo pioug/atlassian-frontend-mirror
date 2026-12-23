@@ -32,28 +32,33 @@ const bodyStyles = css({
 const emojiProvider = getEmojiProvider({ currentUser }, getMockEmojis);
 const mentionProvider = Promise.resolve(mentionResourceProvider);
 
+type Toolbar = 'default' | 'new' | 'insert';
+
 // The panel’s floating toolbar must mount inside the modal for its emoji button to be interactive.
 // Keep the default example mounted to the body to exercise popup consumers that override the mount.
-function ExampleEditor({ newToolbar = false }: { newToolbar?: boolean }) {
+function ExampleEditor({ toolbar = 'default' }: { toolbar?: Toolbar }) {
 	return (
 		<Editor
 			appearance="comment"
 			allowDate
-			allowPanel={newToolbar ? { allowCustomPanel: true, allowCustomPanelEdit: true } : undefined}
-			initialPluginConfiguration={
-				newToolbar ? { toolbarPlugin: { enableNewToolbarExperience: true } } : undefined
+			allowPanel={
+				toolbar === 'new' ? { allowCustomPanel: true, allowCustomPanelEdit: true } : undefined
 			}
+			initialPluginConfiguration={
+				toolbar !== 'default' ? { toolbarPlugin: { enableNewToolbarExperience: true } } : undefined
+			}
+			elementBrowser={toolbar === 'insert' ? { showModal: true } : undefined}
 			allowStatus
 			quickInsert
 			emojiProvider={emojiProvider}
 			mentionProvider={mentionProvider}
-			popupsMountPoint={newToolbar ? undefined : getDocument()?.body}
+			popupsMountPoint={toolbar === 'new' ? undefined : getDocument()?.body}
 		/>
 	);
 }
 
 export default (): JSX.Element => {
-	const [toolbar, setToolbar] = useState<'default' | 'new'>();
+	const [toolbar, setToolbar] = useState<Toolbar>();
 	const closeModal = () => setToolbar(undefined);
 
 	return (
@@ -66,6 +71,7 @@ export default (): JSX.Element => {
 			{toolbar !== 'default' && (
 				<Button onClick={() => setToolbar('new')}>Open with new toolbar</Button>
 			)}
+			{!toolbar && <Button onClick={() => setToolbar('insert')}>Open with Insert menu</Button>}
 			<ModalTransition>
 				{toolbar && (
 					<Modal onClose={closeModal} width="large">
@@ -73,7 +79,7 @@ export default (): JSX.Element => {
 							<ModalTitle>Editor inside Modal</ModalTitle>
 						</ModalHeader>
 						<ModalBody>
-							<ExampleEditor newToolbar={toolbar === 'new'} />
+							<ExampleEditor toolbar={toolbar} />
 						</ModalBody>
 						<ModalFooter>
 							<Button appearance="subtle" onClick={closeModal}>

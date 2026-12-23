@@ -7,6 +7,7 @@ import { IntlProvider } from 'react-intl';
 import type { EmojiProvider } from '@atlaskit/emoji/types';
 import { getTestEmojiResource } from '@atlaskit/util-data-test/get-test-emoji-resource';
 
+import { itemAt } from '../__tests__/_required';
 import { getReactionSummary } from '../MockReactionsClient';
 import { DefaultReactions } from '../shared/constants';
 import { type ReactionSummary } from '../types';
@@ -26,15 +27,11 @@ jest.mock('./ReactionParticleEffect', () => {
 /**
  * Pre defined selected emoji ids
  */
-const reactions: ReactionSummary[] = [
-	// @ts-expect-error - TS2532 - Object is possibly undefined.
-	getReactionSummary(DefaultReactions[0].shortName, 5, false),
-	// @ts-expect-error - TS2532 - Object is possibly undefined.
-	getReactionSummary(DefaultReactions[1].shortName, 4, true),
-	// @ts-expect-error - TS2532 - Object is possibly undefined.
-	getReactionSummary(DefaultReactions[2].shortName, 3, false),
-	// @ts-expect-error - TS2532 - Object is possibly undefined.
-	getReactionSummary(DefaultReactions[3].shortName, 10, true),
+const reactions: [ReactionSummary, ReactionSummary, ReactionSummary, ReactionSummary] = [
+	getReactionSummary(itemAt(DefaultReactions, 0).shortName, 5, false),
+	getReactionSummary(itemAt(DefaultReactions, 1).shortName, 4, true),
+	getReactionSummary(itemAt(DefaultReactions, 2).shortName, 3, false),
+	getReactionSummary(itemAt(DefaultReactions, 3).shortName, 10, true),
 ];
 
 const mockOnClick = jest.fn();
@@ -247,9 +244,7 @@ describe('ReactionSummaryButton', () => {
 		renderComponent({ emojisToShow: 2, summaryGetOptimisticImageURL: getOptimisticImageURL });
 
 		expect(getOptimisticImageURL.mock.calls).toEqual([
-			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			[reactions[3].emojiId],
-			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			[reactions[0].emojiId],
 		]);
 	});

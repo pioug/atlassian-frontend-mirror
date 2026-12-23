@@ -33,20 +33,19 @@ test.describe('ElementBrowser', () => {
 	test('should close on ESC and navigate inside', async ({ editor }) => {
 		const toolbar = EditorMainToolbarModel.from(editor);
 		const insertMenuModel = EditorInsertMenuModel.from(editor);
-		const elementBrowserModel = EditorModalElementBrowserModel.from(editor);
 
 		await toolbar.pinToTop();
 		await insertMenuModel.insertMenu.press('Enter');
 		await expect(toolbar.droplistContentMenuPopup).toBeVisible();
-		await expect(elementBrowserModel.searchInput).toBeFocused();
-		await elementBrowserModel.searchInput.press('Escape');
+		await expect(insertMenuModel.searchInput).toBeFocused();
+		await insertMenuModel.searchInput.press('Escape');
 		await expect(toolbar.droplistContentMenuPopup).toBeHidden();
 	});
 });
 
 test.describe('legacy Element Browser grid', () => {
 	test.use({
-		platformFeatureFlags: { platform_editor_slash_command: false },
+		platformFeatureFlags: { platform_editor_slash_command: false, 'platform-dst-top-layer': true },
 		editorMountOptions: { withConfluenceMacrosExtensionProvider: true },
 		viewport: { width: 1280, height: 520 },
 	});

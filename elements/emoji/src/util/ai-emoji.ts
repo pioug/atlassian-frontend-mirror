@@ -8,7 +8,8 @@
  */
 export const MAX_SHORTNAME_LENGTH = 50;
 
-const LEADING_ARTICLES = ['a', 'an', 'the'];
+// Typed to accept `undefined`, so `includes(words[0])` type-checks for an empty `words`.
+const LEADING_ARTICLES: readonly (string | undefined)[] = ['a', 'an', 'the'];
 
 /**
  * Convert a free-text emoji description into a slugified shortname suitable for
@@ -33,7 +34,6 @@ export const slugifyPrompt = (prompt: string): string => {
 	let words = prompt.trim().toLowerCase().split(/\s+/);
 
 	// Strip a single leading article only (e.g. "a cat" -> "cat").
-	// @ts-expect-error - TS2345 - Value may be undefined.
 	if (words.length > 1 && LEADING_ARTICLES.includes(words[0])) {
 		words = words.slice(1);
 	}

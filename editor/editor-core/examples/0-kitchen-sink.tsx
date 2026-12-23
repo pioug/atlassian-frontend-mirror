@@ -12,6 +12,17 @@ import WithEditorActions from '../src/ui/WithEditorActions';
 
 addGlobalEventEmitterListeners();
 
+// The sample lives in editor-core, which does not export it, so the example adds it to the picker.
+const extraDocOptions = [
+	{
+		label: 'With custom panels',
+		value: () =>
+			import('../example-helpers/example-doc-with-custom-panels').then(({ exampleDocument }) => ({
+				default: exampleDocument,
+			})),
+	},
+];
+
 const getProperLanguageKey = (locale: string) => locale.replace('_', '-');
 
 export default function KitchenSinkExample(): React.JSX.Element {
@@ -28,6 +39,7 @@ export default function KitchenSinkExample(): React.JSX.Element {
 							<DevTools editorView={actions._privateGetEditorView()} />
 							<KitchenSink
 								actions={actions}
+								extraDocOptions={extraDocOptions}
 								locale={locale}
 								setLocale={setLocale}
 								setMessages={setMessages}

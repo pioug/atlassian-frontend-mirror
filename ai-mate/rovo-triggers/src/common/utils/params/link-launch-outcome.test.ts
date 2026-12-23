@@ -1357,6 +1357,37 @@ describe('rovoChatLink handled outcomes', () => {
 			expect(outcomes[0]).not.toHaveProperty('prompt');
 			expect(outcomes[0]).not.toHaveProperty('startedAt');
 		});
+
+		it('holds a send recorded before any Chat subscribed, with only the event attributes', () => {
+			passGate('rovo_chat_campaign_attribution');
+			unsubscribe();
+
+			outcomeModule.reportLinkSendOutcome({
+				surface: 'mini-modal',
+				atlOrigin: ATL_ORIGIN,
+				campaignId: 'ipm-q4',
+				...{ prompt: 'free text', skill: 'get-data-insights' },
+			});
+			expect(outcomeModule.getQueuedOutcomeCount()).toBe(1);
+			unsubscribe = subscribeToLinkLaunchOutcomes((outcome) => outcomes.push(outcome));
+
+			expect(outcomes).toStrictEqual([
+				{
+					entry: 'send',
+					requestedDraft: false,
+					requestedOpen: true,
+					requestedSurface: 'mini-modal',
+					appliedDraft: false,
+					reviewBannerHidden: false,
+					appliedOpen: true,
+					appliedSurface: 'mini-modal',
+					fallbackReason: 'none',
+					legacyHandling: false,
+					originId: ORIGIN_ID,
+					campaignId: 'ipm-q4',
+				},
+			]);
+		});
 	});
 });
 
@@ -1414,6 +1445,9 @@ describe('attribution values', () => {
 
 	it.each([
 		[ATL_ORIGIN, ORIGIN_ID],
+		// Padded in part or in full, which the tracing library also reads.
+		[`${ATL_ORIGIN}=`, ORIGIN_ID],
+		[`${ATL_ORIGIN}==`, ORIGIN_ID],
 		[null, undefined],
 		['', undefined],
 		['%%%', 'invalid'],

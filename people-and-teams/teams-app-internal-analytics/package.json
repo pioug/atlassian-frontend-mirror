@@ -44,12 +44,9 @@
 		"react": "^18.2.0 || ^19.2.0"
 	},
 	"devDependencies": {
-		"@af/integration-testing": "workspace:^",
-		"@af/visual-regression": "workspace:^",
 		"@atlaskit/analytics-gas-types": "workspace:^",
 		"@atlaskit/button": "workspace:^",
 		"@atlaskit/primitives": "workspace:^",
-		"@atlaskit/ssr": "workspace:^",
 		"@atlassian/ptc-test-utils": "workspace:^",
 		"@atlassian/teams-app-internal-playground": "workspace:^",
 		"@atlassian/workbench": "workspace:^",
@@ -58,7 +55,7 @@
 		"react-dom": "^19.2.0"
 	},
 	"name": "@atlaskit/teams-app-internal-analytics",
-	"version": "2.6.1",
+	"version": "2.6.2",
 	"description": "A package used by the teams app and platform packages to handle people and teams analytics",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",

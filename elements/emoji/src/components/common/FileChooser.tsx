@@ -21,7 +21,7 @@ export interface Props {
 	isDisabled?: boolean;
 	isDropDisabled?: boolean;
 	label: string;
-	onChange?: ChangeEventHandler<any>;
+	onChange?: ChangeEventHandler<HTMLInputElement>;
 	onClick?: () => void;
 	previewAlt?: string;
 	previewImage?: string;

@@ -27,19 +27,14 @@ const GCP_STAGING_TENANT_PATTERN = /^.*-cdp-\w+\.jira-dev\.com$/u;
 
 export const createLogger =
 	(prefix: string, color: string = 'blue') =>
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	(msg: string, data: any = null): void => {
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		if ((window as any).COLLAB_PROVIDER_LOGGER) {
+	(msg: string, data: unknown = null): void => {
+		if ((window as { COLLAB_PROVIDER_LOGGER?: unknown }).COLLAB_PROVIDER_LOGGER) {
 			// eslint-disable-next-line no-console
 			console.log(`%cCollab-${prefix}: ${msg}`, `color: ${color}; font-weight: bold`, data);
 		}
 	};
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function sleep(ms: number): Promise<any> {
+export function sleep(ms: number): Promise<void> {
 	return new Promise((resolve) => {
 		setTimeout(resolve, ms);
 	});
@@ -95,13 +90,12 @@ export const getSubProduct = (productInfo?: ProductInformation): string =>
 	productInfo?.subProduct ?? (!!productInfo?.product ? 'none' : 'unknown');
 
 interface Step {
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	[key: string]: any;
+	[key: string]: unknown;
 	from?: number;
 	gapFrom?: number;
 	gapTo?: number;
 	insert?: number;
+	slice?: { content?: Array<{ type?: string } | null | undefined> };
 	stepType: string;
 	to?: number;
 	userId?: string;
@@ -129,9 +123,7 @@ export const getStepUGCFreeDetails = (step: ProseMirrorStep): UGCFreeStepDetails
 	let contentTypes: string = '';
 	if (stepJson.slice?.content && Array.isArray(stepJson.slice?.content)) {
 		contentTypes = stepJson.slice.content
-			// Ignored via go/ees005
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			.map((c: any) => {
+			.map((c) => {
 				return c?.type || 'unknown';
 			})
 			.join(', ');

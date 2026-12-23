@@ -1,6 +1,7 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useSyncExternalStore } from 'react';
 
 import { cssMap, cx } from '@compiled/react';
+import { bind } from 'bind-event-listener';
 import { useIntl } from 'react-intl';
 
 import { pasteOptionsToolbarMessages as messages } from '@atlaskit/editor-common/messages/paste-options-toolbar';
@@ -30,6 +31,8 @@ import type { RegisterComponent } from '@atlaskit/editor-ui-control-model/types'
 import ChevronDownIcon from '@atlaskit/icon/core/chevron-down';
 import ChevronRightIcon from '@atlaskit/icon/core/chevron-right';
 import ClipboardIcon from '@atlaskit/icon/core/clipboard';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 
 import {
@@ -165,6 +168,26 @@ const PasteMenuItem = ({ api, pasteType, markdownToPmConverter }: PasteMenuItemP
 	);
 };
 
+// The editor can enter or leave fullscreen between a paste and opening the submenu.
+const useIsEditorFullscreen = (editor?: HTMLElement): boolean => {
+	const ownerDocument = editor?.ownerDocument;
+	const subscribe = useCallback(
+		(onChange: () => void) => {
+			if (!ownerDocument) {
+				return () => undefined;
+			}
+			return bind(ownerDocument, { type: 'fullscreenchange', listener: onChange });
+		},
+		[ownerDocument],
+	);
+
+	return useSyncExternalStore(
+		subscribe,
+		() => Boolean(editor && ownerDocument?.fullscreenElement?.contains(editor)),
+		() => false,
+	);
+};
+
 const PasteOptionsNestedMenu = ({
 	children,
 	hasVisibleAiActions,
@@ -174,6 +197,13 @@ const PasteOptionsNestedMenu = ({
 }) => {
 	const intl = useIntl();
 	const label = intl.formatMessage(messages.pasteMenuActionsPasteAs);
+	const { editorView } = useEditorToolbar();
+	// Fullscreen hides body portals. Native top-layer dropdowns already stay visible.
+	const isFullscreen = useIsEditorFullscreen(
+		fg('platform-dst-top-layer') ? undefined : editorView?.dom,
+	);
+	const shouldRenderToParent =
+		isFullscreen && isExperimentEnabled('platform_editor_paste_menu_position_fix');
 
 	if (!hasVisibleAiActions) {
 		return (
@@ -181,6 +211,7 @@ const PasteOptionsNestedMenu = ({
 				elemBefore={<ClipboardIcon size="small" label="" />}
 				elemAfter={<ChevronDownIcon size="small" label="" />}
 				label={label}
+				shouldRenderToParent={shouldRenderToParent}
 				testId="paste-options-nested-menu"
 				tooltipContent={label}
 			>
@@ -193,6 +224,7 @@ const PasteOptionsNestedMenu = ({
 		<ToolbarNestedDropdownMenu
 			elemBefore={<ClipboardIcon size="small" label={label} />}
 			elemAfter={<ChevronRightIcon size="small" label="" />}
+			shouldRenderToParent={shouldRenderToParent}
 			testId="paste-options-nested-menu"
 			text={label}
 		>

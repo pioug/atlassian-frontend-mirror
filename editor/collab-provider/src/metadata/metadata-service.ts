@@ -1,14 +1,14 @@
 import isEqual from 'lodash/isEqual';
 
-import type { Metadata, CollabEvents } from '@atlaskit/editor-common/collab';
+import type { Metadata } from '@atlaskit/editor-common/collab';
+
+import type { ProviderEmitCallback } from '../types';
 
 export class MetadataService {
 	private metadata: Metadata = {};
 
 	constructor(
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		private providerEmitCallback: (evt: keyof CollabEvents, data: any) => void,
+		private providerEmitCallback: ProviderEmitCallback,
 		private broadcastMetadata: (metadata: Metadata) => void,
 	) {}
 

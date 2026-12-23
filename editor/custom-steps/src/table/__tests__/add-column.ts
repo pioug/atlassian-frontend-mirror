@@ -21,7 +21,9 @@ import {
 	createCellColorA,
 	createCellColorB,
 	createCellColorC,
+	refPosition,
 	removeColumnAtFactory,
+	required,
 	setup,
 	tdColorA,
 	tdColorB,
@@ -107,13 +109,14 @@ describe('AddColumnStep', () => {
 
 		it('should drop add column step when I remove the column', function () {
 			const firstTransaction = removeColumnAtFactory('table', 0)(editorState, refs);
-			let addColumnStep: Step | null | undefined = addColumnAtFactory('table', 0)(editorState, refs)
-				.steps[0];
+			let addColumnStep: Step | null = required(
+				addColumnAtFactory('table', 0)(editorState, refs).steps[0],
+				'the add column step',
+			);
 
 			editorState = editorState.apply(firstTransaction);
 
 			// Map the step with the transaction
-			// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
 			addColumnStep = addColumnStep.map(firstTransaction.mapping);
 
 			// It should exist
@@ -122,16 +125,15 @@ describe('AddColumnStep', () => {
 
 		it('should remove the column instead of table when I add a column just before', function () {
 			const firstTransaction = addColumnAtFactory('table', 0)(editorState, refs);
-			let addColumnStep: Step | null | undefined = removeColumnAtFactory('table', 0)(
-				editorState,
-				refs,
-			).steps[0];
+			let addColumnStep: Step = required(
+				removeColumnAtFactory('table', 0)(editorState, refs).steps[0],
+				'the remove column step',
+			);
 
 			editorState = editorState.apply(firstTransaction);
 
 			// Map the step with the transaction
-			// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
-			addColumnStep = addColumnStep.map(firstTransaction.mapping)!;
+			addColumnStep = required(addColumnStep.map(firstTransaction.mapping), 'the mapped step');
 
 			editorState = editorState.apply(editorState.tr.step(addColumnStep));
 
@@ -151,13 +153,11 @@ describe('AddColumnStep', () => {
 			// Side effect is created on apply
 			editorState.apply(firstTransaction);
 
-			const removeTableStep = firstTransaction.steps[0];
+			const removeTableStep = required(firstTransaction.steps[0], 'the remove column step');
 
-			// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
-			const removeTableStepFromJson = Step.fromJSON(editorState.schema, removeTableStep.toJSON())!;
+			const removeTableStepFromJson = Step.fromJSON(editorState.schema, removeTableStep.toJSON());
 
 			// Should keep the new created single column and remove the old one
-			// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 			expect(editorState.apply(editorState.tr.step(removeTableStep)).doc).toEqual(
 				editorState.apply(editorState.tr.step(removeTableStepFromJson)).doc,
 			);
@@ -398,18 +398,22 @@ describe('AddColumnStep', () => {
 				let { editorState, refs } = setup(originalDoc);
 
 				const transaction = firstTransaction(editorState, refs);
-				let addColumnStep: Step | null | undefined = secondTransaction(editorState, refs).steps[0];
+				let addColumnStep: Step | null = required(
+					secondTransaction(editorState, refs).steps[0],
+					'the step of the second transaction',
+				);
 
 				editorState = editorState.apply(transaction);
 
 				// Map the step with the transaction
-				// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
 				addColumnStep = addColumnStep.map(transaction.mapping);
 
 				// It should exist
 				expect(addColumnStep).toBeTruthy();
 
-				editorState = editorState.apply(editorState.tr.step(addColumnStep!));
+				editorState = editorState.apply(
+					editorState.tr.step(required(addColumnStep, 'the mapped step')),
+				);
 
 				expect(editorState.doc.toJSON()).toEqual(expectedDoc(defaultSchema).toJSON());
 			});
@@ -470,8 +474,12 @@ describe('AddColumnStep', () => {
 				${3}
 			`('should serialize/deserialize a new column at $column', ({ column }) => {
 				const { editorState, refs } = setup(twoBythreeTable);
-				// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
-				const addColumnStep = AddColumnStep.create(editorState.doc, refs['table'], column, false);
+				const addColumnStep = AddColumnStep.create(
+					editorState.doc,
+					refPosition(refs, 'table'),
+					column,
+					false,
+				);
 
 				const json = addColumnStep.toJSON();
 				const stepFromJson = Step.fromJSON(defaultSchema, json);
@@ -488,8 +496,12 @@ describe('AddColumnStep', () => {
 				${2}
 			`('should serialize/deserialize remove a column at $column', ({ column }) => {
 				const { editorState, refs } = setup(twoBythreeTable);
-				// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
-				const addColumnStep = AddColumnStep.create(editorState.doc, refs['table'], column, true);
+				const addColumnStep = AddColumnStep.create(
+					editorState.doc,
+					refPosition(refs, 'table'),
+					column,
+					true,
+				);
 
 				const json = addColumnStep.toJSON();
 				const stepFromJson = Step.fromJSON(defaultSchema, json);

@@ -75,8 +75,8 @@ export class PluginState {
 		return this.decorationSet;
 	}
 
-	get activeParticipants() {
-		return this.participants as ReadOnlyParticipants;
+	get activeParticipants(): ReadOnlyParticipants {
+		return this.participants;
 	}
 
 	get sessionId(): string | undefined {
@@ -120,13 +120,15 @@ export class PluginState {
 		let { participants, sid } = this;
 		const { isReady } = this;
 
-		const presenceData = tr.getMeta('presence') as CollabEventPresenceData;
-		const telepointerData = tr.getMeta('telepointer') as CollabTelepointerPayload;
-		const nudgeTelepointerData = tr.getMeta('nudgeTelepointer') as { sessionId: string };
+		const presenceData = tr.getMeta('presence') as CollabEventPresenceData | undefined;
+		const telepointerData = tr.getMeta('telepointer') as CollabTelepointerPayload | undefined;
+		const nudgeTelepointerData = tr.getMeta('nudgeTelepointer') as
+			| { sessionId: string }
+			| undefined;
 		const agentShimmerData = tr.getMeta(ADD_AGENT_SHIMMER_META) as AgentShimmerRange[] | undefined;
 		const removeAgentShimmerId = tr.getMeta(REMOVE_AGENT_SHIMMER_META) as string | undefined;
 		const highlightAgentShimmerId = tr.getMeta(HIGHLIGHT_AGENT_SHIMMER_META) as string | undefined;
-		const sessionIdData = tr.getMeta('sessionId') as CollabEventConnectionData;
+		const sessionIdData = tr.getMeta('sessionId') as CollabEventConnectionData | undefined;
 		let collabInitialised = tr.getMeta('collabInitialised');
 
 		if (typeof collabInitialised !== 'boolean') {
@@ -141,8 +143,7 @@ export class PluginState {
 		let remove: Decoration[] = [];
 
 		if (presenceData) {
-			const { joined = [] as CollabParticipant[], left = [] as { sessionId: string }[] } =
-				presenceData;
+			const { joined = [], left = [] } = presenceData;
 
 			participants = participants.remove(left.map((i) => i.sessionId));
 			participants = participants.add(joined);
@@ -225,9 +226,7 @@ export class PluginState {
 										content: { size },
 									},
 									from,
-									// Ignored via go/ees005
-									// eslint-disable-next-line @typescript-eslint/no-explicit-any
-								} = step as any;
+								} = step;
 								const pos = getValidPos(
 									tr,
 									size ? Math.min(from + size, tr.doc.nodeSize - 3) : Math.max(from, 1),

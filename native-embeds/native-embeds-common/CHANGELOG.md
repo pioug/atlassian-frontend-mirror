@@ -1,5 +1,11 @@
 # @atlaskit/native-embeds-common
 
+## 2.17.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 2.17.2
 
 ### Patch Changes

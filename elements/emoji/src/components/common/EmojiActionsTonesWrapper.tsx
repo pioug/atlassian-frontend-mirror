@@ -237,7 +237,7 @@ export const TonesWrapper = (props: TonesWrapperProps): JSX.Element | null => {
 				selectOnHover
 				onSelected={onToneOpen}
 				ariaLabelText={formatMessage(messages.emojiSelectSkinToneButtonAriaLabelText, {
-					selectedTone: `${setSkinToneAriaLabelText(previewToneEmoji.name as string)}`,
+					selectedTone: `${setSkinToneAriaLabelText(previewToneEmoji.name)}`,
 				})}
 				isVisible={!showToneSelector}
 			/>

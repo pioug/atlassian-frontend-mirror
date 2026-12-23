@@ -1,5 +1,26 @@
 # @atlaskit/rovo-agent-components
 
+## 10.26.0
+
+### Minor Changes
+
+- [`c9b2442b79608`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c9b2442b79608) -
+  Update i18n NPM package versions for ai-mate,ai,ai-opt-in,insights-ai-platform (Group 2)
+
+## 10.25.1
+
+### Patch Changes
+
+- [`9a3970a2fdc7f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9a3970a2fdc7f) -
+  Simplify nested conditionals in agent runtime while preserving behavior.
+
+## 10.25.0
+
+### Minor Changes
+
+- [`c414092bf1046`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c414092bf1046) -
+  Update i18n NPM package versions for ai-mate,ai,ai-opt-in,insights-ai-platform (Group 2)
+
 ## 10.24.4
 
 ### Patch Changes

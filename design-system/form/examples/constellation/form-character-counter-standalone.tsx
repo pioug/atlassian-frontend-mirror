@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 
 import { CharacterCounter } from '@atlaskit/form/character-counter';
 import { Label } from '@atlaskit/form/label/default';
@@ -18,15 +18,13 @@ const StandaloneCharacterCounterExample = (): React.JSX.Element => {
 	const [textFieldValue, setTextFieldValue] = useState('');
 	const [textAreaValue, setTextAreaValue] = useState('');
 
-	const textFieldId = 'standalone-text-field';
-	const textAreaId = 'standalone-text-area';
+	const textFieldId = useId();
+	const textAreaId = useId();
 
-	// Character limits
 	const maxCharacters = 50;
 	const minCharacters = 10;
 	const textAreaMaxCharacters = 200;
 
-	// Calculate error states for styling
 	const isTextFieldTooLong = textFieldValue.length > maxCharacters;
 	const isTextAreaTooShort = textAreaValue.length < minCharacters;
 	const isTextAreaTooLong = textAreaValue.length > textAreaMaxCharacters;
@@ -34,7 +32,6 @@ const StandaloneCharacterCounterExample = (): React.JSX.Element => {
 
 	return (
 		<Stack space="space.200">
-			{/* Example 1: TextField with maximum character limit */}
 			<Box>
 				<Label htmlFor={textFieldId}>Display name</Label>
 				<TextField
@@ -52,7 +49,6 @@ const StandaloneCharacterCounterExample = (): React.JSX.Element => {
 				/>
 			</Box>
 
-			{/* Example 2: TextArea with both minimum and maximum limits */}
 			<Box>
 				<Label htmlFor={textAreaId}>Bio</Label>
 				<TextArea

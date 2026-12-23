@@ -2,7 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { cssMap, jsx } from '@compiled/react';
@@ -290,7 +290,9 @@ function DropdownMenuTopLayer({
 	// Per WAI-ARIA, ArrowDown opens a menu from a menubar/button trigger,
 	// but inside a vertical submenu, ArrowDown navigates between siblings
 	// and ArrowRight opens nested menus instead.
-	useEffect(() => {
+	// A layout effect, so we are listening before the focus task ends. A legacy root
+	// (`ReactDOM.render`) runs a plain effect in a later task, after an ArrowDown can arrive.
+	useLayoutEffect(() => {
 		const isNestedTriggerLocal = Boolean(triggerRef.current?.closest('[role="menu"]'));
 		setIsNestedTrigger(isNestedTriggerLocal);
 

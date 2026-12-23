@@ -15,7 +15,6 @@ import rafSchedule from 'raf-schd';
 
 import { cssMap, jsx } from '@atlaskit/css';
 import { akEditorFloatingPanelZIndex } from '@atlaskit/editor-shared-styles/constants';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { Position } from './utils';
@@ -77,8 +76,6 @@ export interface Props {
 	/** Enable focus trap to contain the user's focus within the popup */
 	focusTrap?: boolean | FocusTrapOptions;
 	forcePlacement?: boolean;
-	/** Hide the popup while its visibility target is fully outside the visible viewport. */
-	hideWhenTargetOutOfView?: boolean;
 	// Minimum distance (in px) the popup can be from the edge of its offset
 	// parent. Defaults to 1. Increase to add breathing room between the popup
 	// and the viewport/scrollbar on narrow viewports.
@@ -89,7 +86,6 @@ export interface Props {
 	onPlacementChanged?: (placement: [string, string]) => void;
 	/** Return isSticky when the popup should stay pinned instead of following its scroll anchor. */
 	onPositionCalculated?: (position: Position) => Position & { isSticky?: boolean };
-	onTargetVisibilityChanged?: (isVisible: boolean) => void;
 	// Move focus here if needed to run after focus trap teardown
 	onUnmount?: () => void;
 	preventOverflow?: boolean;
@@ -102,8 +98,6 @@ export interface Props {
 	stick?: boolean;
 	style?: React.CSSProperties;
 	target?: HTMLElement;
-	/** Element whose viewport visibility controls the popup. Defaults to `target`. */
-	visibilityTarget?: HTMLElement;
 	zIndex?: number;
 }
 
@@ -113,7 +107,6 @@ export interface State {
 	// Popup Html element reference
 	popup?: HTMLElement;
 	position?: Position;
-	targetVisible: boolean;
 	validPosition: boolean;
 }
 
@@ -123,10 +116,8 @@ export default class Popup extends React.Component<Props, State> {
 	scrollElement: undefined | false | HTMLElement;
 	private clippingParents?: HTMLElement[];
 	private scrollAnchor = React.createRef<HTMLSpanElement>();
-	private reportedTargetVisibility?: boolean;
 	private unbindScroll?: () => void;
 	private unbindAncestorScroll?: () => void;
-	private targetVisibilityObserver?: IntersectionObserver;
 	rafIds: Set<number> = new Set();
 	static defaultProps: {
 		allowOutOfBound: boolean;
@@ -137,7 +128,6 @@ export default class Popup extends React.Component<Props, State> {
 	};
 
 	state: State = {
-		targetVisible: true,
 		validPosition: true,
 	};
 
@@ -298,72 +288,6 @@ export default class Popup extends React.Component<Props, State> {
 				});
 			});
 		}
-	}
-
-	private setTargetVisibility = (targetVisible: boolean): void => {
-		if (targetVisible !== this.state.targetVisible) {
-			if (!targetVisible) {
-				// Let consumers preserve focus before the popup becomes hidden.
-				this.reportTargetVisibility(targetVisible);
-				this.focusTrap?.pause();
-				this.setState({ targetVisible });
-				return;
-			}
-
-			// Reveal the popup before consumers restore focus to its contents.
-			this.setState({ targetVisible }, () => {
-				if (this.props.focusTrap) {
-					this.focusTrap?.unpause();
-				}
-				this.reportTargetVisibility(targetVisible);
-			});
-			return;
-		}
-
-		this.reportTargetVisibility(targetVisible);
-	};
-
-	private reportTargetVisibility = (targetVisible: boolean): void => {
-		if (targetVisible !== this.reportedTargetVisibility) {
-			this.reportedTargetVisibility = targetVisible;
-			this.props.onTargetVisibilityChanged?.(targetVisible);
-		}
-	};
-
-	private initTargetVisibilityObserver(): void {
-		const { hideWhenTargetOutOfView, target, visibilityTarget } = this.props;
-		const observedTarget = visibilityTarget ?? target;
-
-		this.targetVisibilityObserver?.disconnect();
-		this.targetVisibilityObserver = undefined;
-
-		if (
-			!hideWhenTargetOutOfView ||
-			!isExperimentEnabled('platform_editor_popup_target_visibility')
-		) {
-			if (!this.state.targetVisible) {
-				this.setTargetVisibility(true);
-			}
-			return;
-		}
-
-		this.reportedTargetVisibility = undefined;
-		const IntersectionObserverConstructor =
-			observedTarget?.ownerDocument.defaultView?.IntersectionObserver;
-		if (!IntersectionObserverConstructor || !observedTarget) {
-			this.setTargetVisibility(true);
-			return;
-		}
-
-		this.targetVisibilityObserver = new IntersectionObserverConstructor(
-			(entries) => {
-				const entry = entries[entries.length - 1];
-				this.setTargetVisibility(entry?.isIntersecting ?? true);
-			},
-			{ root: null },
-		);
-		this.targetVisibilityObserver.observe(observedTarget);
-		this.setTargetVisibility(true);
 	}
 
 	private cannotSetPopup(
@@ -610,16 +534,6 @@ export default class Popup extends React.Component<Props, State> {
 		) {
 			this.initScrollElement();
 		}
-		// Reconfigure while enabled, or once after disabling to clean up the existing observer.
-		// A different target must be observed again.
-		if (
-			(prevProps.hideWhenTargetOutOfView || this.props.hideWhenTargetOutOfView) &&
-			(prevProps.hideWhenTargetOutOfView !== this.props.hideWhenTargetOutOfView ||
-				prevProps.target !== this.props.target ||
-				prevProps.visibilityTarget !== this.props.visibilityTarget)
-		) {
-			this.initTargetVisibilityObserver();
-		}
 
 		if (this.props !== prevProps) {
 			this.scheduledUpdatePosition(prevProps);
@@ -632,16 +546,12 @@ export default class Popup extends React.Component<Props, State> {
 		window.addEventListener('resize', this.onResize);
 
 		this.initScrollElement();
-		if (this.props.hideWhenTargetOutOfView) {
-			this.initTargetVisibilityObserver();
-		}
 	}
 
 	componentWillUnmount(): void {
 		// Ignored via go/ees005
 		// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 		window.removeEventListener('resize', this.onResize);
-		this.targetVisibilityObserver?.disconnect();
 		this.unbindScroll?.();
 		this.unbindAncestorScroll?.();
 		if (this.scrollElement) {
@@ -667,7 +577,7 @@ export default class Popup extends React.Component<Props, State> {
 	}
 
 	private renderPopup() {
-		const { position, targetVisible, anchorName } = this.state;
+		const { position, anchorName } = this.state;
 		const { shouldRenderPopup } = this.props;
 
 		if (shouldRenderPopup && !shouldRenderPopup(position || {})) {
@@ -703,12 +613,6 @@ export default class Popup extends React.Component<Props, State> {
 					top: anchorName ? `calc(anchor(top) + ${position?.top}px)` : position?.top,
 					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
 					...this.props.style,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Runtime visibility follows the target's scroll position.
-					...(this.props.hideWhenTargetOutOfView &&
-						isExperimentEnabled('platform_editor_popup_target_visibility') &&
-						!targetVisible && {
-							visibility: 'hidden',
-						}),
 				}}
 				role={getRole()}
 				aria-label={ariaLabel}

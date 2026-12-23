@@ -53,7 +53,7 @@ export const EmojiPicker: React.ForwardRefExoticComponent<
 > = withAnalyticsEvents()<
 	Props & WithAnalyticsEventsProps,
 	React.ComponentType<Props & WithAnalyticsEventsProps>
->(EmojiPickerInternal as any);
+>(EmojiPickerInternal);
 
 export default EmojiPicker;
 

@@ -29,7 +29,7 @@ import { INTERNAL_ERROR_CODE } from './errors/internal-errors';
 import type { RateLimitError } from './errors/ncs-errors';
 import { NCS_ERROR_CODE } from './errors/ncs-errors';
 import { EVENT_ACTION, EVENT_STATUS } from './helpers/const';
-import type { CatchupEventReason } from './helpers/const';
+import type { CatchupEventReason, MissingProviderAdmission } from './helpers/const';
 import { createLogger, getProduct, getRestBaseUrl, getSubProduct } from './helpers/utils';
 import type {
 	Config,
@@ -181,9 +181,7 @@ export class Channel extends Emitter<ChannelEvent> {
 							code: INTERNAL_ERROR_CODE.TOKEN_PERMISSION_ERROR,
 							meta: {
 								originalError: error,
-								// Ignored via go/ees005
-								// eslint-disable-next-line @typescript-eslint/no-explicit-any
-								reason: (error as any)?.data?.meta?.reason, // Should always be 'RESOURCE_DELETED' Temporary, until Confluence Cloud removes their hack
+								reason: (error as TokenPermissionError | null)?.data?.meta?.reason, // Should always be 'RESOURCE_DELETED' Temporary, until Confluence Cloud removes their hack
 								// https://stash.atlassian.com/projects/CONFCLOUD/repos/confluence-frontend/browse/next/packages/native-collab/src/fetchCollabPermissionToken.ts#37
 							},
 						},
@@ -206,12 +204,20 @@ export class Channel extends Emitter<ChannelEvent> {
 			};
 		}
 
+		// A cache lookup can occur between sending auth and receiving its admission receipt.
+		let missingProviderAdmission: MissingProviderAdmission | undefined;
 		const socketAuth: AuthCallback = this.measureAdmissions
 			? (callback) =>
 					auth((data) => {
 						data.connectionAttempt = this.previouslyConnected ? 'reconnect' : 'first';
 						if (!data.token) {
 							data.tokenOutcome = permissionTokenRefresh ? 'token_empty' : 'provider_missing';
+						}
+						if (data.tokenOutcome === 'provider_missing' && this.config.nativeProviderDiagnostics) {
+							missingProviderAdmission = {
+								...this.config.nativeProviderDiagnostics,
+								connectionAttempt: data.connectionAttempt,
+							};
 						}
 						callback(data);
 					})
@@ -225,14 +231,18 @@ export class Channel extends Emitter<ChannelEvent> {
 			this.analyticsHelper,
 			path,
 			documentAri,
-		) as Socket;
+		);
 
 		// Due to https://github.com/socketio/socket.io-client/issues/1473,
 		// reconnect no longer fired on the socket.
 		// We should use `connect` for better cross platform compatibility(Mobile/Web).
 		this.socket.on('connect', this.onConnect);
 		if (this.measureAdmissions) {
-			this.socket.on('admission:token', this.onMeasuredAdmission);
+			this.socket.on('admission:token', (receipt) => {
+				if (this.onMeasuredAdmission(receipt, missingProviderAdmission)) {
+					missingProviderAdmission = undefined;
+				}
+			});
 		}
 		this.socket.on('data', this.onReceiveData);
 		this.socket.on('permission', (permit: UserPermitType) => {
@@ -504,10 +514,16 @@ export class Channel extends Emitter<ChannelEvent> {
 		}
 	};
 
-	private onMeasuredAdmission = (receipt?: { token?: unknown; mode?: unknown } | null) => {
+	private onMeasuredAdmission = (
+		receipt?: { token?: unknown; mode?: unknown } | null,
+		missingProviderAdmission?: MissingProviderAdmission,
+	): boolean => {
 		const { token, mode } = receipt ?? {};
 		if ((token !== 'present' && token !== 'missing') || (mode !== 'edit' && mode !== 'presence')) {
-			return;
+			return false;
+		}
+		if (missingProviderAdmission && token === 'missing' && mode === 'edit') {
+			this.analyticsHelper?.sendMissingProviderAdmission(missingProviderAdmission);
 		}
 		if (!this.reportedChannelAdmission) {
 			this.reportedChannelAdmission = true;
@@ -523,6 +539,7 @@ export class Channel extends Emitter<ChannelEvent> {
 				mode,
 			});
 		}
+		return true;
 	};
 
 	private cancelTokenAuth() {
@@ -726,23 +743,22 @@ export class Channel extends Emitter<ChannelEvent> {
 				productId: 'ccollab',
 				reason,
 			});
-			// Ignored via go/ees005
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			const reconcileResponse = await utils.requestService<any>(this.getRestConfig(), {
-				path: `document/${encodeURIComponent(this.config.documentAri)}/reconcile`,
-				requestInit: {
-					headers: {
-						...(await this.commonHeaders()),
-						'Content-Type': 'application/json',
+			const reconcileResponse = await utils.requestService<ReconcileResponse>(
+				this.getRestConfig(),
+				{
+					path: `document/${encodeURIComponent(this.config.documentAri)}/reconcile`,
+					requestInit: {
+						headers: {
+							...(await this.commonHeaders()),
+							'Content-Type': 'application/json',
+						},
+						method: 'POST',
+						body: reqBody,
 					},
-					method: 'POST',
-					body: reqBody,
 				},
-			});
+			);
 			return reconcileResponse;
-			// Ignored via go/ees005
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		} catch (error: any) {
+		} catch (error) {
 			this.analyticsHelper?.sendErrorEvent(error, 'Error while fetching reconciled document');
 			throw error;
 		}
@@ -779,9 +795,7 @@ export class Channel extends Emitter<ChannelEvent> {
 				},
 			);
 			return reconcileResponse;
-			// Ignored via go/ees005
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		} catch (error: any) {
+		} catch (error) {
 			this.analyticsHelper?.sendErrorEvent(
 				error,
 				'Error while fetching generated steps from the BE server',

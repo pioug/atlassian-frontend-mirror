@@ -21,7 +21,8 @@ export const addSynchronyErrorAnalytics = (
 			extensions: ['grammarly'],
 		});
 
-		const payload: ErrorEventPayload = {
+		// The literal sets `attributes`, so it is not optional on this payload.
+		const payload: ErrorEventPayload & { attributes: object } = {
 			action: ACTION.SYNCHRONY_ERROR,
 			actionSubject: ACTION_SUBJECT.EDITOR,
 			eventType: EVENT_TYPE.OPERATIONAL,
@@ -29,9 +30,7 @@ export const addSynchronyErrorAnalytics = (
 		};
 
 		if (featureFlags.synchronyErrorDocStructure) {
-			// Ignored via go/ees005
-			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-			payload.attributes!.docStructure = getDocStructure(state.doc, {
+			payload.attributes.docStructure = getDocStructure(state.doc, {
 				compact: true,
 			});
 		}

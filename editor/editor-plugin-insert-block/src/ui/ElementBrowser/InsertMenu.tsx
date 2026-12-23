@@ -2,7 +2,14 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import type { ComponentClass, HTMLAttributes, ReactElement } from 'react';
+import type {
+	ComponentClass,
+	ComponentType,
+	CSSProperties,
+	HTMLAttributes,
+	PropsWithChildren,
+	ReactElement,
+} from 'react';
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 
 /* eslint-disable @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports -- Ignored via go/DSP-18766; jsdoc debt surfaced by this mechanical PR */
@@ -25,12 +32,15 @@ import { isOfflineMode } from '@atlaskit/editor-common/connectivity/isOfflineMod
 import { ELEMENT_ITEM_HEIGHT } from '@atlaskit/editor-common/element-browser/constants';
 import ElementBrowser from '@atlaskit/editor-common/element-browser/ElementBrowserLoader';
 import type { QuickInsertItem } from '@atlaskit/editor-common/provider-factory/quick-insert-provider';
+import { useMenuPopupSizing } from '@atlaskit/editor-common/registered-menu/popup-sizing';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { MenuItem } from '@atlaskit/editor-common/ui-menu/DropdownMenu/types';
 import { OutsideClickTargetRefContext } from '@atlaskit/editor-common/ui-react';
 import withOuterListeners from '@atlaskit/editor-common/ui-react/with-react-editor-view-outer-listeners';
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import type { NamedPluginStatesFromInjectionAPI } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
+import { componentWithFG } from '@atlaskit/platform-feature-flags-react/component-with-fg';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import type { insertBlockPlugin } from '../../insertBlockPlugin';
@@ -200,8 +210,12 @@ const InsertMenu = ({
 	}, [pluginInjectionApi, toggleVisiblity]);
 
 	return (
-		// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage
-		<div css={insertMenuWrapper(height)}>
+		<div
+			// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage
+			css={insertMenuWrapper(height)}
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- WebKit must let the menu shrink inside the top-layer popup.
+			style={fg('platform-dst-top-layer') ? topLayerInnerStyle : undefined}
+		>
 			<ElementBrowserWrapper
 				handleClickOutside={toggleVisiblity}
 				handleEscapeKeydown={toggleVisiblity}
@@ -275,6 +289,50 @@ const FlexWrapper = (props: HTMLAttributes<HTMLDivElement>) => {
 	);
 };
 
-const ElementBrowserWrapper = withOuterListeners(FlexWrapper);
+const ElementBrowserWrapper = componentWithFG(
+	'platform-dst-top-layer',
+	({ children }: PropsWithChildren) => <div css={flexWrapperStyles}>{children}</div>,
+	withOuterListeners(FlexWrapper),
+);
 
-export default InsertMenu;
+const topLayerInnerStyle: CSSProperties = { minHeight: 0 };
+
+const topLayerMenuStyles = css({
+	display: 'flex',
+	flexDirection: 'column',
+	height: '100%',
+	minHeight: 0,
+});
+
+function TopLayerInsertMenu(props: InsertMenuProps): React.JSX.Element {
+	const { editorView, pluginInjectionApi, toggleVisiblity, trigger } = props;
+	const maxHeight = useMenuPopupSizing({
+		target: trigger,
+		boundariesElement: trigger?.ownerDocument.documentElement,
+		maxHeight: DEFAULT_HEIGHT,
+		offset: 3,
+	});
+	const menuStyle = useMemo(() => ({ maxHeight }), [maxHeight]);
+
+	return (
+		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- The available height changes as the anchor moves.
+		<div css={topLayerMenuStyles} style={menuStyle}>
+			<InsertMenu
+				dropdownItems={props.dropdownItems}
+				editorView={editorView}
+				isFullPageAppearance={props.isFullPageAppearance}
+				onInsert={props.onInsert}
+				pluginInjectionApi={pluginInjectionApi}
+				showElementBrowserLink={props.showElementBrowserLink}
+				toggleVisiblity={toggleVisiblity}
+			/>
+		</div>
+	);
+}
+
+const GatedInsertMenu: ComponentType<InsertMenuProps> = componentWithFG(
+	'platform-dst-top-layer',
+	TopLayerInsertMenu,
+	InsertMenu,
+);
+export default GatedInsertMenu;

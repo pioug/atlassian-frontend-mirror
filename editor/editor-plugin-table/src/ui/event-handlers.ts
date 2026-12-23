@@ -110,8 +110,55 @@ const isFocusingTableMenu = (event: Event) =>
 	(Boolean(event.relatedTarget.closest(TABLE_MENU_SELECTOR)) ||
 		toolbarMenuElements.contains(event.relatedTarget));
 
+/**
+ * `platform_editor_table_inp`: ProseMirror removes `.ProseMirror-focused` when a drag handle takes
+ * focus, which restyles most of the editor. Skip its blur handling for this editor's own handles.
+ * (`preventDefault` on mousedown would also cancel the handle's native drag.)
+ */
+const isFocusingTableDragHandle = (view: EditorView, event: Event) =>
+	event instanceof FocusEvent &&
+	event.relatedTarget instanceof HTMLElement &&
+	view.dom.contains(event.relatedTarget) &&
+	Boolean(
+		event.relatedTarget
+			.closest('button')
+			?.classList.contains(ClassName.DRAG_HANDLE_BUTTON_CONTAINER),
+	);
+
+const isDragHandleBlurSuppressed = (view: EditorView, event: Event) =>
+	// DOM check first, so the experiment is only read when focus moves to a handle.
+	isFocusingTableDragHandle(view, event) && isExperimentEnabled('platform_editor_table_inp');
+
+// ProseMirror only tracks focus on `view.dom`, so focus anywhere else is a real blur.
+const isFocusBackInEditor = (view: EditorView, next: EventTarget | null): boolean =>
+	next === view.dom;
+
+/** Hands a suppressed blur back to ProseMirror once focus has really left the editor. */
+export const releaseSuppressedEditorBlur = (
+	view: EditorView,
+	event: { relatedTarget: EventTarget | null },
+): void => {
+	if (!isExperimentEnabled('platform_editor_table_inp') || view.isDestroyed) {
+		return;
+	}
+	const next = event.relatedTarget;
+	if (isDragHandleBlurSuppressed(view, new FocusEvent('blur', { relatedTarget: next }))) {
+		return;
+	}
+	if (isFocusBackInEditor(view, next)) {
+		return;
+	}
+	if (!view.dom.classList.contains('ProseMirror-focused')) {
+		return;
+	}
+	view.dom.dispatchEvent(new FocusEvent('blur', { relatedTarget: next }));
+};
+
 export const handleBlur = (view: EditorView, event: Event): boolean => {
 	const { state, dispatch } = view;
+	if (isDragHandleBlurSuppressed(view, event)) {
+		return true;
+	}
 	// IE version check for ED-4665. Skipped when platform_editor_remove_ie11_table_guards is on,
 	// as IE11 is no longer a supported browser.
 	// Calendar focus check for ED-10466

@@ -10,6 +10,8 @@ import { Fragment, useCallback, useRef, useState } from 'react';
 // These styles require selectors or values outside @atlaskit/css.
 import { cssMap, jsx } from '@compiled/react';
 
+import { FullPageBase } from '@af/editor-examples-helpers/example-presets/FullPageBase';
+import type { EditorAPI } from '@af/editor-examples-helpers/example-presets/types';
 import Button from '@atlaskit/button/default/button';
 import { getLimitedModeThresholds } from '@atlaskit/editor-common/limited-mode-document-thresholds';
 import { shouldEnableLimitedModeForDocument } from '@atlaskit/editor-common/should-enable-limited-mode';
@@ -20,7 +22,6 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { token } from '@atlaskit/tokens';
 
 import { PresetContextProvider } from '../src/presets/context';
-import FullPageExample, { type EditorAPI } from './5-full-page';
 
 /**
  * Full-page Confluence limited-mode lab. Combines:
@@ -994,7 +995,7 @@ const ExampleEditorComponent = (): JSX.Element => {
 		<div css={styles.wrapper}>
 			<div css={styles.editorPane}>
 				<PresetContextProvider>
-					<FullPageExample
+					<FullPageBase
 						key={editorKey}
 						overridedFullPagePresetProps={{
 							pluginOptions: { limitedMode: { killSwitchEnabled: !limitedModeEnabled } },

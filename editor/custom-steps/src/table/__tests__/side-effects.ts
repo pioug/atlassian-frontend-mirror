@@ -2,6 +2,7 @@ import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
 import { p, table, td, tr } from '@atlaskit/editor-test-helpers/doc-builder';
 
 import { SideEffectsHandler } from '../utils/side-effects/side-effects';
+import { required } from './_utils';
 
 describe('SideEffectsHandler', () => {
 	it('round-trips table and row effects with their positions and node contents', () => {
@@ -18,8 +19,7 @@ describe('SideEffectsHandler', () => {
 		const restored = SideEffectsHandler.fromJSON(defaultSchema, json);
 
 		expect(restored.table?.node.eq(node)).toBe(true);
-		// @ts-expect-error - TS2532 - the table fixture contains the indexed value used by this operation
-		expect(restored.rows?.[0].rowNode.eq(rowNode)).toBe(true);
+		expect(required(restored.rows?.[0], 'the restored row').rowNode.eq(rowNode)).toBe(true);
 		expect(new SideEffectsHandler(restored).toJSON()).toEqual(json);
 	});
 

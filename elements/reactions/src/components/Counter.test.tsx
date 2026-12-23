@@ -2,6 +2,7 @@ import React from 'react';
 
 import { fireEvent, screen } from '@testing-library/react';
 
+import { itemAt } from '../__tests__/_required';
 import {
 	mockReactDomWarningGlobal,
 	renderWithIntl,
@@ -18,7 +19,7 @@ import {
 jest.mock('@atlaskit/motion/exiting-persistence', () => ({
 	...jest.requireActual('@atlaskit/motion/exiting-persistence'),
 	__esModule: true,
-	default: ({ children }: any) => children,
+	default: ({ children }: { children: React.ReactNode }) => children,
 }));
 
 const renderCounter = (props: CounterProps) => {
@@ -55,8 +56,7 @@ describe('@atlaskit/reactions/components/Counter', () => {
 		rerender(<Counter value={1} rollCount />);
 		expect(layers().map((layer) => layer.textContent)).toEqual(['2', '1']);
 
-		// @ts-expect-error - TS2345 - Argument type is not assignable.
-		fireEvent.animationEnd(layers()[1]);
+		fireEvent.animationEnd(itemAt(layers(), 1));
 		expect(layers()).toHaveLength(0);
 		expect(screen.getByTestId(RENDER_LABEL_TESTID)).toHaveTextContent('1');
 

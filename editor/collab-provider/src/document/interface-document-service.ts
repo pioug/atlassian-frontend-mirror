@@ -1,9 +1,14 @@
-import type { ResolvedEditorState, SyncUpErrorFunction } from '@atlaskit/editor-common/collab';
+import type {
+	CollabInitPayload,
+	ResolvedEditorState,
+	SyncUpErrorFunction,
+} from '@atlaskit/editor-common/collab';
 import type { GetResolvedEditorStateReason } from '@atlaskit/editor-common/types/editor-actions';
 import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
 import type { Step as ProseMirrorStep } from '@atlaskit/editor-prosemirror/transform-override';
 
 import type { InternalError } from '../errors/internal-errors';
+import type { StepsPayload } from '../types';
 
 // This interface is to make sure both DocumentService and NullDocumentService have same signatures
 export interface DocumentServiceInterface {
@@ -13,13 +18,9 @@ export interface DocumentServiceInterface {
 	getIsNamespaceLocked: () => boolean;
 	getUnconfirmedSteps: () => readonly ProseMirrorStep[] | undefined;
 	onErrorHandled: (error: InternalError) => void;
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	onRestore: (params: { doc: any; metadata: any; version: number }) => void;
+	onRestore: (params: CollabInitPayload) => void;
 	onStepRejectedError: () => void;
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	onStepsAdded: (data: { steps: any[]; version: number }) => void;
+	onStepsAdded: (data: StepsPayload) => void;
 	send: (
 		tr: Transaction | null,
 		oldState: EditorState | null,
@@ -36,14 +37,5 @@ export interface DocumentServiceInterface {
 		onSyncUpError?: SyncUpErrorFunction;
 	}) => this;
 	throttledCatchupv2: () => void;
-	updateDocument: (params: {
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		doc: any;
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		metadata: any;
-		reserveCursor?: boolean;
-		version: number;
-	}) => void;
+	updateDocument: (params: CollabInitPayload) => void;
 }

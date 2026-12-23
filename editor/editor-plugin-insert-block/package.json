@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-plugin-insert-block",
-	"version": "41.0.2",
+	"version": "42.0.0",
 	"description": "Insert block plugin for @atlaskit/editor-core",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -76,7 +76,8 @@
 		"bind-event-listener": "root:*",
 		"lodash": "root:*",
 		"memoize-one": "root:*",
-		"react-virtualized": "root:*"
+		"react-virtualized": "root:*",
+		"use-callback-ref": "root:*"
 	},
 	"peerDependencies": {
 		"@atlaskit/editor-common": "workspace:^",

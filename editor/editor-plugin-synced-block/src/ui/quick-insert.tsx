@@ -2,7 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { css, jsx } from '@compiled/react';
+import { jsx } from '@compiled/react';
 
 import { INPUT_METHOD } from '@atlaskit/editor-common/analytics/types/enums';
 import { IconSyncBlock } from '@atlaskit/editor-common/assets';
@@ -15,19 +15,10 @@ import { SYNCED_BLOCK_MENU_ITEM } from '@atlaskit/editor-common/quick-insert/key
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import type { SyncBlockStoreManager } from '@atlaskit/editor-synced-block-provider/syncBlockStoreManager';
-import Lozenge from '@atlaskit/lozenge/new/lozenge';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { createSyncedBlock } from '../editor-commands';
 import type { SyncedBlockPlugin } from '../syncedBlockPluginType';
 import { SYNCED_BLOCK_BUTTON_TEST_ID } from '../types';
-
-const lozengeWrapperStyles = css({
-	flexShrink: 0,
-	flexGrow: 0,
-	display: 'inline-flex',
-});
 
 export const getQuickInsertConfig = (
 	config: { enableSourceCreation?: boolean } | undefined,
@@ -64,17 +55,6 @@ export const getQuickInsertConfig = (
 				],
 				isDisabledOffline: true,
 				keyshortcut: '',
-				lozenge: !isExperimentEnabled('platform_editor_synced_block_remove_new_tag') ? (
-					<span css={lozengeWrapperStyles}>
-						<Lozenge
-							appearance={
-								fg('confluence_fronend_labels_categorization_migration') ? 'discovery' : 'new'
-							}
-						>
-							{formatMessage(blockTypeMessages.newLozenge)}
-						</Lozenge>
-					</span>
-				) : undefined,
 				icon: () => (
 					<IconSyncBlock label={formatMessage(blockTypeMessages.syncedBlockQuickInsertTitle)} />
 				),

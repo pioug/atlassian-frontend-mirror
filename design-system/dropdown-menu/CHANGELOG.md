@@ -1,5 +1,13 @@
 # @atlaskit/dropdown-menu
 
+## 22.2.16
+
+### Patch Changes
+
+- [`9cfba363fe65f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9cfba363fe65f) -
+  `DropdownMenu` now opens on an `ArrowDown` pressed right after its trigger gets focus (behind the
+  `platform-dst-top-layer` feature gate).
+
 ## 22.2.15
 
 ### Patch Changes

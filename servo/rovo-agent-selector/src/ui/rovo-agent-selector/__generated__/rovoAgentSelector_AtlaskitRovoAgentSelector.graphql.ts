@@ -1,7 +1,6 @@
 /**
- * @generated SignedSource<<b5dd495e526095e66bf7c72140a7e1b8>>
+ * @generated SignedSource<<6278da76f3d130e84cb5256d91cdbf86>>
  * @lightSyntaxTransform
- * @nogrep
  * @codegen-command: yarn relay
  */
 
@@ -104,7 +103,7 @@ return {
         "count": "first",
         "cursor": "after",
         "direction": "forward",
-        "path": (v0/*: any*/)
+        "path": (v0/*:: as any*/)
       }
     ],
     "refetch": {
@@ -114,7 +113,7 @@ return {
           "cursor": "after"
         },
         "backward": null,
-        "path": (v0/*: any*/)
+        "path": (v0/*:: as any*/)
       },
       "fragmentPathInResult": [],
       "operation": rovoAgentSelectorInternal_AtlaskitRovoAgentSelectorPaginationQuery_graphql
@@ -174,14 +173,14 @@ return {
                   "kind": "Condition",
                   "passingValue": false,
                   "selections": [
-                    (v1/*: any*/),
-                    (v2/*: any*/),
-                    (v3/*: any*/),
-                    (v4/*: any*/),
-                    (v5/*: any*/)
+                    (v1/*:: as any*/),
+                    (v2/*:: as any*/),
+                    (v3/*:: as any*/),
+                    (v4/*:: as any*/),
+                    (v5/*:: as any*/)
                   ]
                 },
-                (v6/*: any*/),
+                (v6/*:: as any*/),
                 {
                   "condition": "__relay_internal__pv__atlaskitrovoagentselectorhubsmanagementrovoagentcreationfixrelayprovider",
                   "kind": "Condition",
@@ -195,12 +194,12 @@ return {
                             "kind": "InlineDataFragmentSpread",
                             "name": "rovoAgentSelector_agent",
                             "selections": [
-                              (v1/*: any*/),
-                              (v2/*: any*/),
-                              (v3/*: any*/),
-                              (v4/*: any*/),
-                              (v5/*: any*/),
-                              (v6/*: any*/)
+                              (v1/*:: as any*/),
+                              (v2/*:: as any*/),
+                              (v3/*:: as any*/),
+                              (v4/*:: as any*/),
+                              (v5/*:: as any*/),
+                              (v6/*:: as any*/)
                             ],
                             "argumentDefinitions": []
                           }

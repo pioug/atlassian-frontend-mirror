@@ -1,5 +1,13 @@
 # @atlaskit/teams-app-internal-product-permissions
 
+## 2.2.4
+
+### Patch Changes
+
+- [`50a8ac78ed1c2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/50a8ac78ed1c2) -
+  Remove the unused @af/integration-testing, @af/visual-regression and @atlaskit/ssr dev
+  dependencies
+
 ## 2.2.3
 
 ### Patch Changes

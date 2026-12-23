@@ -171,7 +171,6 @@ export const EmojiPickerVirtualListInternal: React.ForwardRefExoticComponent<
 
 			if (!query) {
 				// Calculate category in view - only relevant if categories shown, i.e. no query
-				// @ts-expect-error - TS2345 - Value may be undefined.
 				const currentCategory = findCategoryToActivate(rowItem);
 				const currentAtlassianSubcategory = findAtlassianSubcategoryToActivate(startIndex);
 				if (activeAtlassianSubcategory !== currentAtlassianSubcategory) {
@@ -194,7 +193,9 @@ export const EmojiPickerVirtualListInternal: React.ForwardRefExoticComponent<
 		],
 	);
 
-	const findCategoryToActivate = (row: VirtualItem<CategoryHeadingProps | EmojiRowProps | {}>) => {
+	const findCategoryToActivate = (
+		row: VirtualItem<CategoryHeadingProps | EmojiRowProps | {}> | undefined,
+	) => {
 		let category: CategoryGroupKey | null = null;
 		if (row instanceof CategoryHeadingItem) {
 			category = row.props.id;
@@ -248,7 +249,7 @@ export const EmojiPickerVirtualListInternal: React.ForwardRefExoticComponent<
 		});
 	};
 
-	const findEmojiRowAndColumnById = (emojiId: string, deletableOnly = false) => {
+	const findEmojiRowAndColumnById = (emojiId: string | undefined, deletableOnly = false) => {
 		let columnIndex = -1;
 		// for most of cases, it'd be in first emoji row, so should be quite fast to find in real world
 		let rowIndex = virtualItems.findIndex((rowItem) => {
@@ -306,7 +307,7 @@ export const EmojiPickerVirtualListInternal: React.ForwardRefExoticComponent<
 			scrollToRecentlyUploaded(uploadedEmoji: EmojiDescription, shouldFocus = true) {
 				// when search results is shown
 				if (query) {
-					const { rowIndex, columnIndex } = findEmojiRowAndColumnById(uploadedEmoji.id!);
+					const { rowIndex, columnIndex } = findEmojiRowAndColumnById(uploadedEmoji.id);
 					if (rowIndex !== -1) {
 						if (shouldFocus) {
 							listRef.current?.scrollToEmojiAndFocus(rowIndex, columnIndex);

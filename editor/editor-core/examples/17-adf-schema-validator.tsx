@@ -12,7 +12,11 @@ import Toggle from '@atlaskit/toggle/toggle';
 import { token } from '@atlaskit/tokens';
 
 import { DEFAULT_ADF } from './utils/adf-validation/default-adf';
-import { formatProblem, formatSyntaxProblem } from './utils/adf-validation/format-problem';
+import {
+	formatAllProblems,
+	formatProblem,
+	formatSyntaxProblem,
+} from './utils/adf-validation/format-problem';
 import {
 	describeJsonSyntaxError,
 	type JsonLine,
@@ -453,6 +457,20 @@ export default function AdfSchemaValidator(): React.JSX.Element {
 	const errors = analysis.kind === 'validated' ? analysis.errors : [];
 	const selectedError = selection !== undefined ? errors[selection.index] : undefined;
 
+	const problemCount = analysis.kind === 'parse-error' ? 1 : errors.length;
+
+	// Built on click, not on render: each report serialises nodes of the document.
+	// The reports are the ones the per-problem Copy buttons produce, so both read alike when pasted.
+	const copyAllProblems = () => {
+		const reports =
+			analysis.kind === 'parse-error'
+				? [formatSyntaxProblem(analysis.syntaxError, source)]
+				: analysis.kind === 'validated'
+					? analysis.errors.map((error) => formatProblem(error, analysis.parsed))
+					: [];
+		copyProblem('all', formatAllProblems(reports, { allowPrivateAttributes, stage0 }));
+	};
+
 	return (
 		<div css={styles.page}>
 			<div css={styles.header}>
@@ -641,7 +659,17 @@ export default function AdfSchemaValidator(): React.JSX.Element {
 				</div>
 
 				<div css={[styles.pane, styles.problemsPane]}>
-					<div css={styles.paneHeader}>Problems</div>
+					<div css={styles.paneHeader}>
+						<span>Problems</span>
+						<Button
+							appearance="subtle"
+							spacing="compact"
+							isDisabled={problemCount === 0}
+							onClick={copyAllProblems}
+						>
+							{copiedKey === 'all' ? 'Copied' : 'Copy all errors'}
+						</Button>
+					</div>
 					<div css={styles.errorList}>
 						{analysis.kind === 'parse-error' && (
 							<div css={[styles.errorItem, styles.errorItemSelected]}>

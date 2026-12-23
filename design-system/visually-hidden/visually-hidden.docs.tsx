@@ -28,13 +28,14 @@ const documentation: StructuredContentSource = {
 				'Use for screen reader only content when visual context is insufficient for AT',
 				'Use role prop for semantic meaning when appropriate',
 				'Balance clarity with brevity—avoid overwhelming screen reader users',
-				'Prefer over aria-label in some cases when screen readers need to translate or announce full phrasing',
+				'When context already distinguishes links visually, append the missing context to the accessible name. Keep the visible link text at the start of the name.',
 			],
 			examples: [
 				{
-					name: '00 Basic',
-					description: '00 Basic example',
-					source: `${__dirname}/examples/00-basic.vr.ap.tsx`,
+					name: 'Distinguish links with repeated text',
+					description:
+						'Adds the topic to each link’s accessible name when the visible link text is the same and the surrounding text supplies context.',
+					source: `${__dirname}/examples/ai/link-context.tsx`,
 				},
 			],
 			keywords: ['hidden', 'accessibility', 'screen-reader', 'aria', 'utility'],

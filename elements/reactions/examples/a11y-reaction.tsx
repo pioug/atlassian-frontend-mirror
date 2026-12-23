@@ -12,7 +12,6 @@ export default function AccessibilityExample(): React.JSX.Element {
 		<IntlProvider locale="en">
 			<Reaction
 				emojiProvider={emojiProvider}
-				// @ts-expect-error - TS2322 - Type is not assignable.
 				reaction={{ ...reactions[1], count: reacted ? 9 : 8, reacted }}
 				onClick={() => setReacted(!reacted)}
 			/>

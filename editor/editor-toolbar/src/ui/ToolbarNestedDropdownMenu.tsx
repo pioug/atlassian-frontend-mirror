@@ -32,39 +32,6 @@ const styles = cssMap({
 	},
 });
 
-const PopupVisibilityController = ({
-	isVisible,
-	popupContentIdRef,
-	triggerElementRef,
-}: {
-	isVisible: boolean;
-	popupContentIdRef: RefObject<string | undefined>;
-	triggerElementRef: RefObject<HTMLButtonElement | null>;
-}): null => {
-	useLayoutEffect(() => {
-		if (isVisible) {
-			return;
-		}
-
-		const popupContentId = popupContentIdRef.current;
-		const popupElement = popupContentId
-			? triggerElementRef.current?.ownerDocument.getElementById(popupContentId)
-			: null;
-		if (!popupElement) {
-			return;
-		}
-
-		const previousVisibility = popupElement.style.visibility;
-		popupElement.style.visibility = 'hidden';
-
-		return () => {
-			popupElement.style.visibility = previousVisibility;
-		};
-	}, [isVisible, popupContentIdRef, triggerElementRef]);
-
-	return null;
-};
-
 // The least room a submenu needs beside its trigger: the minimum width of a ToolbarDropdownItem,
 // plus the gap between the trigger and the submenu and the submenu's own padding.
 const SUBMENU_MIN_SPACE = 225 + 32;
@@ -112,11 +79,12 @@ type ToolbarNestedDropdownMenuProps = {
 	isDisabled?: boolean;
 	/** When omitted, the native dropdown continues to own its open state. */
 	isOpen?: boolean;
-	isPopupVisible?: boolean;
 	onClick?: (e: MouseEvent | KeyboardEvent) => void;
 	onOpenChange?: (args: OnOpenChangeArgs) => void;
 	shouldFitContainer?: boolean;
 	shouldIgnoreCloseEvent?: (event: Event | MouseEvent | KeyboardEvent) => boolean;
+	/** Keep the submenu beside its trigger in the DOM when a body portal would be hidden. */
+	shouldRenderToParent?: boolean;
 	shouldTitleWrap?: boolean;
 	testId?: string;
 	text?: string;
@@ -136,16 +104,15 @@ export const ToolbarNestedDropdownMenu = ({
 	testId,
 	dropdownTestId,
 	enableMaxHeight = false,
-	isPopupVisible,
 	onClick,
 	shouldFitContainer = false,
 	shouldIgnoreCloseEvent,
+	shouldRenderToParent,
 	shouldTitleWrap,
 	tooltipContent,
 	'data-extension-item-key': dataExtensionItemKey,
 }: ToolbarNestedDropdownMenuProps): JSX.Element => {
 	const useNewMenu = fg('platform-dst-new-menu');
-	const popupContentIdRef = useRef<string | undefined>(undefined);
 	const triggerElementRef = useRef<HTMLButtonElement | null>(null);
 	const [placement, setPlacement] = useState<SubmenuPlacement>('right-start');
 	// A submenu that fits its container is laid out inside the parent menu, so it keeps its placement.
@@ -161,14 +128,12 @@ export const ToolbarNestedDropdownMenu = ({
 			onOpenChange={onOpenChange}
 			shouldFitContainer={shouldFitContainer}
 			shouldIgnoreCloseEvent={shouldIgnoreCloseEvent}
+			shouldRenderToParent={shouldRenderToParent || undefined}
+			strategy={shouldRenderToParent ? 'absolute' : undefined}
 			placement={canOpenBelow ? placement : 'right-start'}
 			testId={dropdownTestId}
 			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 			trigger={(triggerProps) => {
-				const captureTriggerRef = (element: HTMLButtonElement | null) => {
-					triggerElementRef.current = element;
-					popupContentIdRef.current = element ? triggerProps['aria-controls'] : undefined;
-				};
 				const item = (
 					<ToolbarDropdownItem
 						elemBefore={elemBefore}
@@ -181,9 +146,9 @@ export const ToolbarNestedDropdownMenu = ({
 						}}
 						testId={testId}
 						triggerRef={
-							isPopupVisible === undefined && !canOpenBelow
-								? triggerProps.triggerRef
-								: mergeRefs([triggerProps.triggerRef, captureTriggerRef])
+							canOpenBelow
+								? mergeRefs([triggerProps.triggerRef, triggerElementRef])
+								: triggerProps.triggerRef
 						}
 						hasNestedDropdownMenu={true}
 						isDisabled={isDisabled}
@@ -214,13 +179,6 @@ export const ToolbarNestedDropdownMenu = ({
 				{canOpenBelow && (
 					<SubmenuPlacementController
 						onPlacementChange={setPlacement}
-						triggerElementRef={triggerElementRef}
-					/>
-				)}
-				{isPopupVisible !== undefined && (
-					<PopupVisibilityController
-						isVisible={isPopupVisible}
-						popupContentIdRef={popupContentIdRef}
 						triggerElementRef={triggerElementRef}
 					/>
 				)}

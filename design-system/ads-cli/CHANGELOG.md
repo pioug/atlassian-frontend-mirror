@@ -1,5 +1,20 @@
 # @atlaskit/ads-cli
 
+## 1.0.38
+
+### Patch Changes
+
+- [`667941e8050f2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/667941e8050f2) -
+  Move the Atlas release tooling and version policy reader into a shared workspace.
+
+## 1.0.37
+
+### Patch Changes
+
+- [`bd2a0d5df08d3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bd2a0d5df08d3) -
+  Refresh generated structured-content catalogs from AFM master.
+- Updated dependencies
+
 ## 1.0.36
 
 ### Patch Changes

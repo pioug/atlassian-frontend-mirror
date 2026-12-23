@@ -10,12 +10,13 @@ import { useEffect, useState } from 'react';
 // These styles require selectors or values outside @atlaskit/css.
 import { css, jsx } from '@compiled/react';
 
+import { FullPageBase } from '@af/editor-examples-helpers/example-presets/FullPageBase';
+import { getAppearance } from '@af/editor-examples-helpers/example-presets/getAppearance';
 import type { EditorAppearance } from '@atlaskit/editor-common/types/editor-appearance';
 import Spinner from '@atlaskit/spinner/spinner';
 
 import SidebarContainer from '../example-helpers/SidebarContainer';
 import { PresetContextProvider } from '../src/presets/context';
-import FullPageExample, { getAppearance } from './5-full-page';
 
 const disabledBlanket = css({
 	position: 'absolute',
@@ -63,7 +64,7 @@ const ExampleEditorComponent = (): JSX.Element => {
 				</div>
 			)}
 			<PresetContextProvider>
-				<FullPageExample
+				<FullPageBase
 					editorProps={{
 						elementBrowser: {
 							showModal: true,

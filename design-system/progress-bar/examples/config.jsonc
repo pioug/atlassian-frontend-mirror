@@ -9,5 +9,6 @@
 		"01-indeterminate.vr.ap.tsx",
 		"02-success-progress-bar.vr.ap.tsx",
 		"03-transparent-progress-bar.vr.ap.tsx",
+		"04-stop-dot.vr.ap.tsx",
 	],
 }

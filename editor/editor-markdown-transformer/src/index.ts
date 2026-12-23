@@ -1,5 +1,6 @@
 import MarkdownIt from 'markdown-it';
 import { markdownItTable } from 'markdown-it-table';
+import type MarkdownItToken from 'markdown-it/lib/token.mjs';
 
 import { Yellow200 } from '@atlaskit/adf-schema/colors';
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
@@ -13,9 +14,7 @@ import type { MarkdownTransformerOptions } from './types';
 // Ignored via go/ees005
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function filterMdToPmSchemaMapping(schema: Schema, map: any) {
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	return Object.keys(map).reduce((newMap: any, key: string) => {
+	return Object.keys(map).reduce<MarkdownParser['tokens']>((newMap, key: string) => {
 		const value = map[key];
 		const block = value.block || value.node;
 		const mark = value.mark;
@@ -59,9 +58,7 @@ const mdToPmMapping = {
 	strong: { mark: 'strong' },
 	link: {
 		mark: 'link',
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		attrs: (tok: any) => ({
+		attrs: (tok: MarkdownItToken) => ({
 			href: tok.attrGet('href'),
 			title: tok.attrGet('title') || null,
 		}),
@@ -69,9 +66,7 @@ const mdToPmMapping = {
 	hr: { node: 'rule' },
 	heading: {
 		block: 'heading',
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		attrs: (tok: any) => ({ level: +tok.tag.slice(1) }),
+		attrs: (tok: MarkdownItToken) => ({ level: +tok.tag.slice(1) }),
 	},
 	softbreak: { node: 'hardBreak' },
 	hardbreak: { node: 'hardBreak' },
@@ -80,9 +75,8 @@ const mdToPmMapping = {
 	bullet_list: { block: 'bulletList' },
 	ordered_list: {
 		block: 'orderedList',
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		attrs: (tok: any) => ({
+		// markdown-it stores `start` as a number, although its types say `attrGet` returns a string.
+		attrs: (tok: MarkdownItToken) => ({
 			order: typeof tok.attrGet('start') === 'number' ? tok.attrGet('start') : 1,
 		}),
 	},
@@ -90,9 +84,7 @@ const mdToPmMapping = {
 	fence: {
 		block: 'codeBlock',
 		// we trim any whitespaces around language definition
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		attrs: (tok: any) => ({ language: (tok.info && tok.info.trim()) || null }),
+		attrs: (tok: MarkdownItToken) => ({ language: (tok.info && tok.info.trim()) || null }),
 	},
 	media_single: {
 		block: 'mediaSingle',
@@ -100,9 +92,7 @@ const mdToPmMapping = {
 	},
 	media: {
 		node: 'media',
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		attrs: (tok: any) => {
+		attrs: (tok: MarkdownItToken) => {
 			return {
 				url: tok.attrGet('url'),
 				alt: tok.attrGet('alt'),
@@ -112,9 +102,7 @@ const mdToPmMapping = {
 	},
 	emoji: {
 		node: 'emoji',
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		attrs: (tok: any) => ({
+		attrs: (tok: MarkdownItToken) => ({
 			shortName: `:${tok.markup}:`,
 			text: tok.content,
 		}),
@@ -128,9 +116,7 @@ const mdToPmMapping = {
 	task_list: { block: 'taskList' },
 	task_item: {
 		block: 'taskItem',
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		attrs: (tok: any) => ({
+		attrs: (tok: MarkdownItToken) => ({
 			state: tok.meta,
 		}),
 	},

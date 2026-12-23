@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-common",
-	"version": "143.5.0",
+	"version": "144.0.0",
 	"description": "A package that contains common classes and components for editor and renderer",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -28,6 +28,7 @@
 	},
 	"exports": {
 		"./credit-guard": "./src/credit-guard/index.ts",
+		"./ufo/programmatic-selection-meta-key": "./src/ufo/programmaticSelectionMetaKey.ts",
 		"./credit-guard/popup": "./src/credit-guard/CreditCheckedPopup.tsx",
 		"./credit-guard/check-ai-credit-status": "./src/credit-guard/checkAICreditStatus.ts",
 		"./credit-guard/use-ai-credit-guard": "./src/credit-guard/useAICreditGuard.ts",

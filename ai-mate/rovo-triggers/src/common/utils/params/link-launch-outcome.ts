@@ -1,14 +1,18 @@
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { ATL_ORIGIN_PARAM } from '../chat-link-draft/atlOriginParam';
+// Types only: the link reader imports this module at run time.
+import type { ChatLinkFields } from '../chat-link-draft/readChatLinkFields';
 import { ROVO_PARAM_PREFIX } from './constants';
 // Types only: the public entry imports this module at run time.
 import type { LinkLaunchFallbackReason, LinkLaunchOutcome, LinkLaunchSurface } from './link-launch';
 
 export type LinkLaunchRecord = Omit<
 	LinkLaunchOutcome,
-	'appliedDraft' | 'reviewBannerHidden' | 'fallbackReason' | 'timeToOpenMs'
+	'entry' | 'appliedDraft' | 'reviewBannerHidden' | 'fallbackReason' | 'timeToOpenMs'
 > & {
+	/** A send is never tracked as a launch. `reportLinkSendOutcome` records it at the click. */
+	entry: Exclude<LinkLaunchOutcome['entry'], 'send'>;
 	/** On the `performance.now()` clock, where 0 is navigation start. */
 	startedAt: number;
 	/** When Chat opened for the launch, on the same clock. */
@@ -56,7 +60,11 @@ export const toOriginId = (atlOrigin: string | null | undefined): string | undef
 		return undefined;
 	}
 	try {
-		const parsed: unknown = JSON.parse(atob(atlOrigin.replace(/-/g, '+').replace(/_/g, '/')));
+		// Padded as the tracing library pads it, so both read the same ID from a part-padded origin.
+		const padding = '==='.slice(0, (4 - (atlOrigin.length % 4)) % 4);
+		const parsed: unknown = JSON.parse(
+			atob(atlOrigin.replace(/-/g, '+').replace(/_/g, '/') + padding),
+		);
 		const id = typeof parsed === 'object' && parsed !== null ? Reflect.get(parsed, 'i') : undefined;
 		return typeof id === 'string' && ORIGIN_ID_SHAPE.test(id) ? id : INVALID_ATTRIBUTION_VALUE;
 	} catch {
@@ -164,6 +172,7 @@ export const reportLinkLaunchOutcome = (
 
 		const timeToOpenMs = getTimeToOpenMs();
 		// Each attribute is named, so nothing else a caller puts on the record reaches the event.
+		// `reportLinkSendOutcome` builds a send's outcome: an attribute added here goes there too.
 		const outcome: LinkLaunchOutcome = {
 			entry: record.entry,
 			requestedDraft: record.requestedDraft,
@@ -185,6 +194,47 @@ export const reportLinkLaunchOutcome = (
 		deliver(outcome);
 	} catch {
 		// Recording an outcome must never affect the launch it describes.
+	}
+};
+
+/**
+ * Records one click an in-product button sent with `sendChatLink`, at the click. The button
+ * publishes `chat-new` and nothing on that path reports back what the host did. So the applied
+ * open and surface repeat what the link asked for, and no time to open is recorded. Pass the
+ * button link's fields as the link reader returned them.
+ *
+ * Nothing is recorded with the `rovo_chat_campaign_attribution` gate off. This never throws, so a
+ * failure to record cannot stop the send.
+ */
+export const reportLinkSendOutcome = ({
+	surface,
+	atlOrigin,
+	campaignId,
+}: Pick<ChatLinkFields, 'surface' | 'atlOrigin' | 'campaignId'>): void => {
+	try {
+		if (!isRecording()) {
+			return;
+		}
+		const requestedSurface = surface ?? 'default';
+		const originId = toOriginId(atlOrigin);
+		// The attributes `reportLinkLaunchOutcome` builds for a launch, named here for a send.
+		deliver({
+			entry: 'send',
+			// The prompt is sent, not drafted.
+			requestedDraft: false,
+			requestedOpen: true,
+			requestedSurface,
+			appliedDraft: false,
+			reviewBannerHidden: false,
+			appliedOpen: true,
+			appliedSurface: requestedSurface,
+			fallbackReason: 'none',
+			legacyHandling: false,
+			...(originId !== undefined && { originId }),
+			...(campaignId !== undefined && { campaignId }),
+		});
+	} catch {
+		// Recording an outcome must never affect the send it describes.
 	}
 };
 

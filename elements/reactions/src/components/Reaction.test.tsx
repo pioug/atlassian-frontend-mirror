@@ -6,10 +6,11 @@ import userEvent from '@testing-library/user-event';
 import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
 import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
 import { toEmojiId } from '@atlaskit/emoji';
-import type { EmojiDescription, EmojiProvider } from '@atlaskit/emoji/types';
+import type { EmojiProvider } from '@atlaskit/emoji/types';
 import { getTestEmojiRepository } from '@atlaskit/util-data-test/get-test-emoji-repository';
 import { getTestEmojiResource } from '@atlaskit/util-data-test/get-test-emoji-resource';
 
+import { required } from '../__tests__/_required';
 import {
 	mockReactDomWarningGlobal,
 	renderWithIntl,
@@ -28,9 +29,10 @@ const emojiRepository = getTestEmojiRepository();
 const ari = 'ari:cloud:owner:demo-cloud-id:item/1';
 const containerAri = 'ari:cloud:owner:demo-cloud-id:container/1';
 
-const grinning: EmojiDescription = emojiRepository.findByShortName(
-	':grinning:',
-) as EmojiDescription;
+const grinning = required(
+	emojiRepository.findByShortName(':grinning:'),
+	'the :grinning: test emoji',
+);
 
 jest.mock('./ReactionParticleEffect', () => {
 	return {
@@ -53,7 +55,7 @@ const getReaction = (
 ): ReactionSummary => ({
 	ari,
 	containerAri,
-	emojiId: toEmojiId(grinning).id!,
+	emojiId: required(toEmojiId(grinning).id, 'the :grinning: emoji id'),
 	count,
 	reacted,
 	users,
@@ -327,7 +329,7 @@ describe('@atlaskit/reactions/components/Reaction', () => {
 						eventType: 'ui',
 						attributes: {
 							added: true,
-							emojiId: toEmojiId(grinning).id!,
+							emojiId: required(toEmojiId(grinning).id, 'the :grinning: emoji id'),
 							packageName: expect.any(String),
 							packageVersion: expect.any(String),
 						},

@@ -1,7 +1,6 @@
 /**
- * @generated SignedSource<<45ea233035690e4a669888cc30fd9725>>
+ * @generated SignedSource<<72064ef63a57052ab0f54122f4ce4998>>
  * @lightSyntaxTransform
- * @nogrep
  * @codegen-command: yarn relay
  */
 
@@ -93,19 +92,19 @@ return {
       "name": "details",
       "plural": false,
       "selections": [
-        (v0/*: any*/),
-        (v1/*: any*/),
-        (v2/*: any*/),
+        (v0/*:: as any*/),
+        (v1/*:: as any*/),
+        (v2/*:: as any*/),
         {
           "kind": "ScalarField",
           "name": "mediaType"
         },
-        (v3/*: any*/),
+        (v3/*:: as any*/),
         {
           "kind": "ScalarField",
           "name": "failReason"
         },
-        (v4/*: any*/),
+        (v4/*:: as any*/),
         {
           "concreteType": "MediaFilePreview",
           "kind": "LinkedField",
@@ -124,11 +123,11 @@ return {
           "name": "artifactsList",
           "plural": true,
           "selections": [
-            (v4/*: any*/),
-            (v2/*: any*/),
-            (v0/*: any*/),
-            (v3/*: any*/),
-            (v1/*: any*/),
+            (v4/*:: as any*/),
+            (v2/*:: as any*/),
+            (v0/*:: as any*/),
+            (v3/*:: as any*/),
+            (v1/*:: as any*/),
             {
               "kind": "ScalarField",
               "name": "url"

@@ -40,7 +40,7 @@ export const ToneSelectorInternal = (props: PropsWithAnalyticsEventsPropsType): 
 	const { createAnalyticsEvent, emoji, onToneSelected, onToneClose, selectedTone, isVisible } =
 		props;
 	const isMounted = useRef(false);
-	const selectedToneRadioRef = useRef<HTMLInputElement>(null);
+	const selectedToneRadioRef = useRef<HTMLInputElement | null>(null);
 	// Refs for all radio inputs — used for FG-gated arrow-key focus management
 	const radioRefs = useRef<(HTMLInputElement | null)[]>([]);
 	const { formatMessage } = useIntl();
@@ -103,7 +103,6 @@ export const ToneSelectorInternal = (props: PropsWithAnalyticsEventsPropsType): 
 
 		fireAnalyticsEvent(
 			toneSelectedEvent({
-				// @ts-expect-error - TS2322 - Value may be undefined.
 				skinToneModifier: toneList[toneValue],
 			}),
 		);
@@ -131,8 +130,7 @@ export const ToneSelectorInternal = (props: PropsWithAnalyticsEventsPropsType): 
 						ref={(el) => {
 							radioRefs.current[renderIndex] = el;
 							if (tone.isSelected && selectedToneRadioRef) {
-								(selectedToneRadioRef as React.MutableRefObject<HTMLInputElement | null>).current =
-									el;
+								selectedToneRadioRef.current = el;
 							}
 						}}
 						defaultChecked={tone.isSelected}

@@ -13,6 +13,7 @@ import {
 import type { CollabEditOptions, CollabParticipant } from '@atlaskit/editor-common/collab';
 import { LocalOnlyStep } from '@atlaskit/editor-common/collab-local-only-step';
 import { processRawValueWithoutValidation } from '@atlaskit/editor-common/process-raw-value';
+import type { ReplaceRawValue } from '@atlaskit/editor-common/types/editor-actions';
 import { ZERO_WIDTH_JOINER } from '@atlaskit/editor-common/whitespace/whitespace';
 import { Transaction, Selection, TextSelection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorState, ReadonlyTransaction } from '@atlaskit/editor-prosemirror/state';
@@ -142,9 +143,7 @@ export const createTelepointers = (
 };
 
 export const replaceDocument = (
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	doc: any,
+	doc: ReplaceRawValue | undefined,
 	state: EditorState,
 	version?: number,
 	options?: CollabEditOptions,

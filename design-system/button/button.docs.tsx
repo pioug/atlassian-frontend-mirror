@@ -192,7 +192,7 @@ const documentation: StructuredContentSource = {
 			},
 			usageGuidelines: [
 				'Use for navigation actions that change the URL',
-				'Use for external links and internal navigation',
+				'A string href works without a router. Configure routerLinkComponent in the host AppProvider for client-side routing. To pass a router options object as href, type it with the configured router link’s props.',
 				"Consider using regular buttons for actions that don't navigate",
 				'Provide clear visual indication of link behavior',
 				'Use consistent styling with other buttons when appropriate',
@@ -207,9 +207,15 @@ const documentation: StructuredContentSource = {
 			],
 			examples: [
 				{
-					name: 'Link Button',
-					description: 'Link Button example',
+					name: 'String URLs',
+					description: 'Use a string href for external and internal navigation.',
 					source: `${packagePath}/examples/ai/link-button.tsx`,
+				},
+				{
+					name: 'Router link',
+					description:
+						'Type href with the configured router link’s props. Use this example in a host with routerLinkComponent already configured.',
+					source: `${packagePath}/examples/constellation/new-button/link-button/link-button-with-routing.tsx`,
 				},
 			],
 			keywords: ['button', 'link', 'navigation', 'href', 'anchor'],

@@ -1,8 +1,6 @@
 import { EventEmitter2 } from 'eventemitter2';
 
-// Ignored via go/ees005
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export class Emitter<T = any> {
+export class Emitter<T> {
 	private eventEmitter: EventEmitter2 = new EventEmitter2();
 
 	/**

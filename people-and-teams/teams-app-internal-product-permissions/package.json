@@ -36,14 +36,11 @@
 		"react": "^18.2.0 || ^19.2.0"
 	},
 	"devDependencies": {
-		"@af/integration-testing": "workspace:^",
-		"@af/visual-regression": "workspace:^",
-		"@atlaskit/ssr": "workspace:^",
 		"react": "^19.2.0",
 		"react-dom": "^19.2.0"
 	},
 	"name": "@atlaskit/teams-app-internal-product-permissions",
-	"version": "2.2.3",
+	"version": "2.2.4",
 	"description": "Fetches a user's product permissions, with support for permissions scoped to specific resources.",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",

@@ -16,7 +16,6 @@ export default function AccessibilityExample(): React.JSX.Element {
 				<TabList>
 					<Tab>Grinning face reactors</Tab>
 				</TabList>
-				{/* @ts-expect-error - TS2322 - Type is not assignable. */}
 				<ReactionView reaction={reactions[0]} />
 			</Tabs>
 		</IntlProvider>

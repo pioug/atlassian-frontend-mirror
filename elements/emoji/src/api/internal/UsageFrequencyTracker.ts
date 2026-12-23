@@ -32,7 +32,7 @@ export class UsageFrequencyTracker {
 		if (useStorageIfPossible && options.storage) {
 			const queueOptions = {
 				...options,
-				storage: options.storage as Storage,
+				storage: options.storage,
 			};
 
 			this.queue = new StoredDuplicateLimitedQueue<string>(queueOptions);

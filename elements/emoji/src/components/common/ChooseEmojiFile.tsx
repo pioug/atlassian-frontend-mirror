@@ -126,9 +126,9 @@ interface ChooseEmojiFileProps {
 	name?: string;
 	nameErrorMessage?: Message;
 	onAddEmoji?: () => void;
-	onChooseFile: ChangeEventHandler<any>;
+	onChooseFile: ChangeEventHandler<HTMLInputElement>;
 	onClick?: () => void;
-	onNameChange: ChangeEventHandler<any>;
+	onNameChange: ChangeEventHandler<HTMLInputElement>;
 	onUploadCancelled: () => void;
 	previewImage?: string;
 	uploadStatus?: UploadStatus;

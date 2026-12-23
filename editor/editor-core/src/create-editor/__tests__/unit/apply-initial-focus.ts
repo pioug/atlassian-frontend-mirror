@@ -1,4 +1,5 @@
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
+import { programmaticSelectionMetaKey } from '@atlaskit/editor-common/ufo/programmatic-selection-meta-key';
 import {
 	EditorState,
 	NodeSelection,
@@ -10,6 +11,7 @@ import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disab
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 
 import { applyInitialFocus } from '../../ReactEditorView/applyInitialFocus';
+import { isProgrammaticScroll } from '../../ReactEditorView/programmaticScroll';
 
 // "First paragraph" occupies 1-16; "Second paragraph" content starts at 18.
 const IN_SECOND_PARAGRAPH = 21;
@@ -78,6 +80,21 @@ const moveSelectionWithoutUserInput = (view: EditorView, pos: number) => {
 	document.dispatchEvent(new Event('selectionchange'));
 };
 
+/**
+ * Holds animation frames instead of running them at once (the file's default), so a programmatic scroll mark lasts
+ * through the test. Returns a function that runs the held frames, which clears the mark again.
+ */
+const holdFrames = () => {
+	const frames: FrameRequestCallback[] = [];
+	jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+		frames.push(callback);
+		return frames.length;
+	});
+	return () => {
+		frames.splice(0).forEach((callback) => callback(0));
+	};
+};
+
 describe('applyInitialFocus', () => {
 	let originalResizeObserver: typeof ResizeObserver;
 
@@ -108,6 +125,44 @@ describe('applyInitialFocus', () => {
 
 		expect(view.state.selection.head).toBe(IN_SECOND_PARAGRAPH);
 		expect(view.hasFocus()).toBe(true);
+		view.destroy();
+	});
+
+	it('marks the selections it dispatches as programmatic, so UFO hooks do not read them as user input', () => {
+		const view = createEditorView();
+		const dispatched = recordDispatches(view);
+
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH });
+		// The hold puts the caret back after a selection change that was not the user's.
+		moveSelectionWithoutUserInput(view, 3);
+
+		const selections = dispatched.filter((tr) => tr.selectionSet);
+		expect(selections.length).toBeGreaterThanOrEqual(2);
+		const unmarked = selections.filter((tr) => tr.getMeta(programmaticSelectionMetaKey) !== true);
+		// Only the selection change this test made itself.
+		expect(unmarked.map((tr) => tr.selection.head)).toEqual([3]);
+		expect(view.state.selection.head).toBe(IN_SECOND_PARAGRAPH);
+		view.destroy();
+	});
+
+	it('marks scrolling the caret into view as programmatic', () => {
+		const readView = document.createElement('button');
+		readView.textContent = 'Edit description';
+		document.body.appendChild(readView);
+		readView.focus();
+		const view = createEditorView();
+		placeCaretLineAt(view, () => window.innerHeight + 100);
+		const runFrame = holdFrames();
+		const markedWrites: boolean[] = [];
+		jest.spyOn(window, 'scrollBy').mockImplementation(() => {
+			markedWrites.push(isProgrammaticScroll());
+		});
+
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH });
+
+		expect(markedWrites).toEqual([true]);
+		runFrame();
+		expect(isProgrammaticScroll()).toBe(false);
 		view.destroy();
 	});
 
@@ -398,7 +453,8 @@ describe('applyInitialFocus', () => {
 		view.destroy();
 	});
 
-	it('treats a caret inside its scroll container but below the viewport as off screen', () => {
+	/** Mounts the editor in a scroll container three viewports tall whose `scrollTo` is recorded. */
+	const createViewInScrollContainer = () => {
 		const view = createEditorView();
 		const scrollContainer = view.dom.parentElement;
 		if (!scrollContainer) {
@@ -410,6 +466,32 @@ describe('applyInitialFocus', () => {
 			top: 0,
 			bottom: window.innerHeight * 3,
 		} as DOMRect);
+		scrollContainer.scrollTo = jest.fn();
+		return { view, scrollContainer };
+	};
+
+	it('treats a caret inside its scroll container but below the viewport as off screen, and scrolls the container to it in one instant write', () => {
+		mockExpEnabled('platform_editor_view_to_edit_keep_position');
+		const { view, scrollContainer } = createViewInScrollContainer();
+		// ProseMirror's own scrollIntoView writes scrollTop, which a smooth container animates over several frames.
+		scrollContainer.style.scrollBehavior = 'smooth';
+		let caretTop = 300;
+		placeCaretLineAt(view, () => caretTop);
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH });
+		const dispatched = recordDispatches(view);
+
+		caretTop = window.innerHeight + 100;
+		triggerResize();
+
+		expect(dispatched.some((tr) => tr.scrolledIntoView)).toBe(false);
+		// The caret's bottom (top + 20) sits 120px below the viewport.
+		expect(scrollContainer.scrollTo).toHaveBeenCalledWith({ top: 120, behavior: 'instant' });
+		view.destroy();
+	});
+
+	it('scrolls the caret into view through ProseMirror without platform_editor_view_to_edit_keep_position', () => {
+		mockExpDisabled('platform_editor_view_to_edit_keep_position');
+		const { view, scrollContainer } = createViewInScrollContainer();
 		let caretTop = 300;
 		placeCaretLineAt(view, () => caretTop);
 		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH });
@@ -419,6 +501,7 @@ describe('applyInitialFocus', () => {
 		triggerResize();
 
 		expect(dispatched.some((tr) => tr.scrolledIntoView)).toBe(true);
+		expect(scrollContainer.scrollTo).not.toHaveBeenCalled();
 		view.destroy();
 	});
 
@@ -745,6 +828,28 @@ describe('applyInitialFocus with viewportTop', () => {
 
 		expect(view.hasFocus()).toBe(true);
 		expect(container.scrollTop).toBe(1000 + 300 - CLICKED_LINE_TOP);
+		view.destroy();
+	});
+
+	it('marks its scroll writes as programmatic, so the scroll events they fire are not read as user input', () => {
+		mockExpEnabled('platform_editor_view_to_edit_keep_position');
+		const container = createScrollContainer(1000);
+		const runFrame = holdFrames();
+		const markedWrites: boolean[] = [];
+		const scrollTo = container.scrollTo;
+		container.scrollTo = ((options: ScrollToOptions) => {
+			markedWrites.push(isProgrammaticScroll());
+			scrollTo(options);
+		}) as typeof container.scrollTo;
+		const view = createEditorViewIn(container);
+
+		applyInitialFocus(view, { pos: IN_SECOND_PARAGRAPH, viewportTop: CLICKED_LINE_TOP });
+		caretTop = CLICKED_LINE_TOP + 50;
+		triggerResize();
+
+		expect(markedWrites).toEqual([true, true]);
+		runFrame();
+		expect(isProgrammaticScroll()).toBe(false);
 		view.destroy();
 	});
 

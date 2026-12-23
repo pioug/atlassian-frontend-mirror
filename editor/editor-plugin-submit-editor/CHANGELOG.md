@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-submit-editor
 
+## 40.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 39.0.0
 
 ### Patch Changes

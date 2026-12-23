@@ -18,6 +18,7 @@ type DragAndDropSetDropTargetAction = DragAndDropAction<
 	typeof DragAndDropActionType.SET_DROP_TARGET,
 	{
 		decorationSet: DecorationSet;
+		hasMergedCells: boolean;
 		index: number;
 		type: DropTargetType;
 	}

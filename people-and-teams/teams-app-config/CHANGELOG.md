@@ -1,5 +1,20 @@
 # @atlaskit/teams-app-config
 
+## 3.2.3
+
+### Patch Changes
+
+- [`3e72932c6b1a3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3e72932c6b1a3) -
+  Remove the unused @af/integration-testing, @af/visual-regression and @atlaskit/ssr dev
+  dependencies
+
+## 3.2.2
+
+### Patch Changes
+
+- [`3f46c8450d3da`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3f46c8450d3da) -
+  Remove the unused @testing-library/react dev dependency
+
 ## 3.2.1
 
 ### Patch Changes

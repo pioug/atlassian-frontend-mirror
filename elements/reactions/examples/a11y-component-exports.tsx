@@ -8,7 +8,6 @@ import { emojiProvider, reactions, thumbsUp } from './utils/accessibility-reacti
 export default function AccessibilityExample(): React.JSX.Element {
 	return (
 		<IntlProvider locale="en">
-			{/* @ts-expect-error - TS2322 - Type is not assignable. */}
 			<Reaction emojiProvider={emojiProvider} reaction={reactions[1]} onClick={() => {}} />
 			<ReactionPicker
 				emojiProvider={emojiProvider}

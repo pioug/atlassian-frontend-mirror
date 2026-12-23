@@ -38,6 +38,7 @@ import type {
 } from '../../types';
 import { dragTableInsertColumnButtonSize } from '../consts';
 import { DragPreview } from '../DragPreview';
+import { releaseSuppressedEditorBlur } from '../event-handlers';
 import { HandleIconComponent } from './HandleIconComponent';
 
 export type DragHandleAppearance = 'default' | 'selected' | 'disabled' | 'danger' | 'placeholder';
@@ -90,6 +91,20 @@ const DragHandleComponent = ({
 	intl: { formatMessage },
 }: DragHandleProps & WrappedComponentProps) => {
 	const dragHandleDivRef = useRef<HTMLButtonElement>(null);
+
+	// A removed element fires no blur, so release the suppressed blur on unmount. Tracked in a ref
+	// because `document.activeElement` is already the body if ProseMirror removes the node first.
+	const hasFocusRef = useRef(false);
+	useEffect(
+		() => () => {
+			if (hasFocusRef.current) {
+				hasFocusRef.current = false;
+				// If focus is already back in the editor, nothing is released.
+				releaseSuppressedEditorBlur(editorView, { relatedTarget: document.activeElement });
+			}
+		},
+		[editorView],
+	);
 	const [previewContainer, setPreviewContainer] = useState<HTMLElement | null>(null);
 	const {
 		state,
@@ -472,8 +487,15 @@ const DragHandleComponent = ({
 					setIsHovered(false);
 					onMouseOut && onMouseOut(e);
 				}}
-				onFocus={onFocus}
-				onBlur={onBlur}
+				onFocus={(e) => {
+					hasFocusRef.current = true;
+					onFocus?.(e);
+				}}
+				onBlur={(e) => {
+					hasFocusRef.current = false;
+					onBlur?.(e);
+					releaseSuppressedEditorBlur(editorView, e.nativeEvent);
+				}}
 				onMouseUp={handleMouseUp}
 				onClick={handleClick}
 				onKeyDown={handleKeyDown}

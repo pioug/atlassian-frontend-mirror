@@ -27,7 +27,9 @@ export interface Props {
 
 export const toneSelectorTestId = 'tone-selector';
 
-export const ToneSelector: any = withAnalyticsEvents()(ToneSelectorInternal);
+export const ToneSelector: ForwardRefExoticComponent<
+	Omit<Props, keyof WithAnalyticsEventsProps> & RefAttributes<any>
+> = withAnalyticsEvents()(ToneSelectorInternal);
 
 const _default_1: MemoExoticComponent<
 	ForwardRefExoticComponent<Omit<Props, keyof WithAnalyticsEventsProps> & RefAttributes<any>>

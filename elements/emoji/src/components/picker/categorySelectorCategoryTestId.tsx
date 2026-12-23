@@ -3,5 +3,5 @@
  * @jsx jsx
  */
 
-export const categorySelectorCategoryTestId: any = (categoryId: string) =>
+export const categorySelectorCategoryTestId = (categoryId: string): string =>
 	`category-selector-${categoryId}`;

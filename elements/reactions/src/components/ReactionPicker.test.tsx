@@ -8,6 +8,7 @@ import { Popper } from '@atlaskit/popper/main';
 import { getTestEmojiResource } from '@atlaskit/util-data-test/get-test-emoji-resource';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
+import { itemAt } from '../__tests__/_required';
 import { mockReactDomWarningGlobal, renderWithIntl } from '../__tests__/_testing-library';
 import { DefaultReactions } from '../shared/constants';
 import { RENDER_BUTTON_TESTID } from './EmojiButton';
@@ -134,10 +135,9 @@ describe('@atlaskit/reactions/components/ReactionPicker', () => {
 
 		const selectorButtons = await screen.findAllByTestId(RENDER_BUTTON_TESTID);
 
-		const firstEmoji = selectorButtons[0];
+		const firstEmoji = itemAt(selectorButtons, 0);
 		expect(firstEmoji).toBeInTheDocument();
 
-		// @ts-expect-error - TS2345 - Argument type is not assignable.
 		user.click(firstEmoji);
 		await waitFor(() => {
 			expect(onSelectionSpy).toHaveBeenCalled();
@@ -154,8 +154,7 @@ describe('@atlaskit/reactions/components/ReactionPicker', () => {
 
 		const selectorButtons = await screen.findAllByTestId(RENDER_BUTTON_TESTID);
 		expect(selectorButtons).toBeDefined();
-		const firstEmoji = selectorButtons[0];
-		// @ts-expect-error - TS2345 - Argument type is not assignable.
+		const firstEmoji = itemAt(selectorButtons, 0);
 		await user.click(firstEmoji);
 
 		await waitFor(() => {
@@ -186,8 +185,7 @@ describe('@atlaskit/reactions/components/ReactionPicker', () => {
 		advanceAnimationFrame();
 		const selectorButtons = await screen.findAllByTestId(RENDER_BUTTON_TESTID);
 		expect(selectorButtons).toBeDefined();
-		const firstEmoji = selectorButtons[0];
-		// @ts-expect-error - TS18048 - Value is possibly undefined.
+		const firstEmoji = itemAt(selectorButtons, 0);
 		firstEmoji.focus();
 
 		// esc to close the popup
@@ -319,12 +317,10 @@ describe('@atlaskit/reactions/components/ReactionPicker', () => {
 		renderWithIntl(renderPicker(onSelection, false, jest.fn(), false, true));
 
 		await user.click(screen.getByTestId(RENDER_TRIGGER_BUTTON_TESTID));
-		const [firstEmoji] = await screen.findAllByTestId(RENDER_BUTTON_TESTID);
-		// @ts-expect-error - TS2345 - Argument type is not assignable.
+		const firstEmoji = itemAt(await screen.findAllByTestId(RENDER_BUTTON_TESTID), 0);
 		await user.click(firstEmoji);
 
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		expect(onSelection).toHaveBeenCalledWith(DefaultReactions[0].id, 'quickSelector');
+		expect(onSelection).toHaveBeenCalledWith(itemAt(DefaultReactions, 0).id, 'quickSelector');
 		expect(screen.queryByTestId(RENDER_REACTIONPICKERPANEL_TESTID)).not.toBeInTheDocument();
 	});
 
@@ -346,14 +342,12 @@ describe('@atlaskit/reactions/components/ReactionPicker', () => {
 			act(() => jest.advanceTimersByTime(hoverDelay));
 
 			const panel = screen.getByTestId(RENDER_REACTIONPICKERPANEL_TESTID);
-			const [emojiButton] = within(panel).getAllByTestId(RENDER_BUTTON_TESTID);
-			// @ts-expect-error - TS2345 - Argument type is not assignable.
+			const emojiButton = itemAt(within(panel).getAllByTestId(RENDER_BUTTON_TESTID), 0);
 			await user.hover(emojiButton);
 			act(() => jest.advanceTimersByTime(hoverDelay));
 
 			expect(panel).toBeInTheDocument();
 
-			// @ts-expect-error - TS2345 - Argument type is not assignable.
 			await user.unhover(emojiButton);
 			act(() => jest.advanceTimersByTime(hoverDelay));
 			expect(panel).not.toBeInTheDocument();

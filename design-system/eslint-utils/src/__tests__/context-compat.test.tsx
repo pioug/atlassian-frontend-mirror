@@ -11,14 +11,19 @@ import {
 } from '../context-compat';
 
 describe('context-compat', () => {
-	const node: Node = {} as Node;
+	let node: Node;
 	const scope: Scope.Scope = {} as Scope.Scope;
-	const sourceCode: SourceCode = {
-		getScope: jest.fn().mockReturnValue(scope),
-		getAncestors: jest.fn(),
-		getAllComments: jest.fn(),
-		getDeclaredVariables: jest.fn(),
-	} as unknown as SourceCode;
+	let sourceCode: SourceCode;
+
+	beforeEach(() => {
+		node = {} as Node;
+		sourceCode = {
+			getScope: jest.fn().mockReturnValue(scope),
+			getAncestors: jest.fn(),
+			getAllComments: jest.fn(),
+			getDeclaredVariables: jest.fn(),
+		} as unknown as SourceCode;
+	});
 
 	describe('getScope', () => {
 		it('should return scope from context.sourceCode.getScope if available', () => {

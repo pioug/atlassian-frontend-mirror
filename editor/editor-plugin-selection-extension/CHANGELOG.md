@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-selection-extension
 
+## 43.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 42.0.2
 
 ### Patch Changes

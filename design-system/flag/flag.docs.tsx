@@ -21,6 +21,7 @@ const documentation: StructuredContentSource = {
 				'Position at bottom left; overlays content',
 				'Default: dismissible, event-driven (e.g. avatar update). Bold: not dismissible, severity (success/loading/warning/error), collapsed/expanded',
 				'Use Banner for critical/system messages; Inline message when action is required; Modal for immediate action',
+				'Follow the Layering foundation guideline for the rules that every layer shares: stacking order, focus, Escape, position in the document and close timing.',
 			],
 			contentGuidelines: [
 				'Be clear about what went wrong for errors',

@@ -7,6 +7,7 @@ import { PlainOutsideClickTargetRefContext } from '@atlaskit/editor-common/ui';
 import withOuterListeners from '@atlaskit/editor-common/with-outer-listeners';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import type { RegisterComponent } from '@atlaskit/editor-ui-control-model/types';
+import { componentWithFG } from '@atlaskit/platform-feature-flags-react/component-with-fg';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { InsertBlockPlugin } from '../../insertBlockPluginType';
@@ -43,8 +44,14 @@ const RegisteredInsertMenuContainer = ({ children }: React.PropsWithChildren) =>
 	return <div ref={setOutsideClickTargetRef}>{children}</div>;
 };
 
-const RegisteredInsertMenuWithListeners = withOuterListeners<React.PropsWithChildren>(
+const LegacyMenuWithListeners = withOuterListeners<React.PropsWithChildren>(
 	RegisteredInsertMenuContainer,
+);
+
+const RegisteredInsertMenuWithListeners = componentWithFG(
+	'platform-dst-top-layer',
+	({ children }: React.PropsWithChildren) => <>{children}</>,
+	LegacyMenuWithListeners,
 );
 
 export const RegisteredInsertMenuContent = ({

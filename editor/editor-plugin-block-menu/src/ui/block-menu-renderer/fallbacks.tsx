@@ -9,15 +9,12 @@ import { ToolbarNestedDropdownMenu } from '@atlaskit/editor-toolbar/toolbar-nest
 import ChevronRightIcon from '@atlaskit/icon/core/chevron-right';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
-import { useBlockMenuTargetVisibility } from '../block-menu-target-visibility-context';
 import type { BlockMenuFallbacks } from './types';
 
 const FallbackNestedMenu = ({ children }: { children?: React.ReactNode }) => {
 	const { formatMessage } = useIntl();
-	const targetVisible = useBlockMenuTargetVisibility();
 	return (
 		<ToolbarNestedDropdownMenu
-			isPopupVisible={targetVisible}
 			elemBefore={undefined}
 			elemAfter={
 				fg('platform-dst-new-menu') ? undefined : <ChevronRightIcon label="" size="small" />

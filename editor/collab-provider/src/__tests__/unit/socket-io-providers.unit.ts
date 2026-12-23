@@ -12,14 +12,15 @@ jest.mock('@atlaskit/atlassian-context/cloud-provider', () => ({
 	isGoogleCloudPlatform: jest.fn(),
 }));
 
-// Every test opens a real connection to localhost. Close it, so it does not outlive the Jest environment.
+// Disable autoConnect and stub Manager.open so tests exercise the real socket.io Manager/Socket without opening network connections.
 const mockManagers: any[] = [];
 jest.mock('socket.io-client', () => {
 	const actual = jest.requireActual('socket.io-client');
 	return {
 		...actual,
-		io: (...args: any[]) => {
-			const socket = actual.io(...args);
+		io: (uri: string, opts?: Record<string, unknown>) => {
+			const socket = actual.io(uri, { ...opts, autoConnect: false });
+			socket.io.open = () => socket.io;
 			mockManagers.push(socket.io);
 			return socket;
 		},
@@ -45,7 +46,7 @@ describe('Socket io provider', () => {
 		it('return io with correct path for ccollab', () => {
 			const socket = createSocketIOSocket(url);
 
-			expect((socket as any).io.engine.opts.path).toEqual('/ccollab/socket.io/');
+			expect(socket.io.opts.path).toEqual('/ccollab/socket.io');
 		});
 
 		describe('Mesh hash header', () => {
@@ -195,11 +196,10 @@ describe('Socket io provider', () => {
 			};
 			// The manager emits `open` when its engine has the server handshake on `transportName`
 			const openEngine = (socket: any, transportName: string) => {
-				const { engine } = socket.io;
 				socket.io.engine = Object.assign(new EventEmitter(), {
 					transport: { name: transportName },
 					write: jest.fn(),
-					close: () => engine.close(),
+					close: jest.fn(),
 				});
 				socket.io.emitReserved('open');
 			};
@@ -306,8 +306,8 @@ describe('Socket io provider', () => {
 				undefined,
 				presencePath,
 			);
-			expect((socket as any).io.engine.opts.path).toEqual(
-				'/ncs-presence/mock-cloud-id/mock-activation-id/confluence/socket.io/',
+			expect(socket.io.opts.path).toEqual(
+				'/ncs-presence/mock-cloud-id/mock-activation-id/confluence/socket.io',
 			);
 		});
 
@@ -322,8 +322,8 @@ describe('Socket io provider', () => {
 					editPath,
 				);
 
-				expect((socket as any).io.engine.opts.path).toEqual(
-					'/ncs/mock-cloud-id/mock-activation-id/confluence/socket.io/',
+				expect(socket.io.opts.path).toEqual(
+					'/ncs/mock-cloud-id/mock-activation-id/confluence/socket.io',
 				);
 			});
 
@@ -337,7 +337,7 @@ describe('Socket io provider', () => {
 					undefined, // no path provided
 				);
 
-				expect((socket as any).io.engine.opts.path).toEqual('/ccollab/socket.io/');
+				expect(socket.io.opts.path).toEqual('/ccollab/socket.io');
 			});
 
 			it('should use PMR for edit traffic when isPresenceOnly is undefined', () => {
@@ -350,8 +350,8 @@ describe('Socket io provider', () => {
 					editPath,
 				);
 
-				expect((socket as any).io.engine.opts.path).toEqual(
-					'/ncs/mock-cloud-id/mock-activation-id/confluence/socket.io/',
+				expect(socket.io.opts.path).toEqual(
+					'/ncs/mock-cloud-id/mock-activation-id/confluence/socket.io',
 				);
 			});
 		});
@@ -365,7 +365,7 @@ describe('Socket io provider', () => {
 				cb({ token, initialized: false });
 			});
 		});
-		expect((socket as any).io.engine.opts.path).toEqual('/ccollab/socket.io/');
+		expect(socket.io.opts.path).toEqual('/ccollab/socket.io');
 		expect((socket as any).io.opts.auth).toBeDefined();
 		const authData = await new Promise<InitAndAuthData>((resolve) => {
 			(socket as any).io.opts.auth(resolve);

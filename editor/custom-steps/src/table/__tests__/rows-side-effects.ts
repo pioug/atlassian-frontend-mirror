@@ -3,6 +3,7 @@ import { StepMap } from '@atlaskit/editor-prosemirror/transform';
 import { doc, p, table, td, tdEmpty, tr } from '@atlaskit/editor-test-helpers/doc-builder';
 
 import { RowsSideEffectHandler } from '../utils/side-effects/rows';
+import { refPosition } from './_utils';
 
 describe('RowsSideEffectHandler', () => {
 	it('maps a deleted row back to its reinsertion point and keeps its contents', () => {
@@ -11,12 +12,11 @@ describe('RowsSideEffectHandler', () => {
 			table()(tr(tdEmpty), '{start}', tr(td()(p('row'))), '{end}'),
 		)(defaultSchema);
 		const rowNode = document.child(1).child(1);
-		const { start, end } = document.refs;
-		// @ts-expect-error - TS2322 - the table fixture contains the cell or position used in this operation
+		const start = refPosition(document.refs, 'start');
+		const end = refPosition(document.refs, 'end');
 		const handler = new RowsSideEffectHandler([{ from: start, to: end, rowNode }]);
 
 		expect(handler.invert(document, true, new StepMap([1, 2, 0]))).toEqual([
-			// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
 			{ from: start - 2, to: start - 2, rowNode },
 		]);
 	});

@@ -1085,15 +1085,20 @@ export const AgentBanner = ({
 export const GeneratedAvatar = (props: GeneratedAvatarProps): JSX.Element => {
 	const namedAvatar = props.agentNamedId ? outOfTheBoxAgentAvatar[props.agentNamedId] : undefined;
 	// Keep the shared hue, but use v1 for artwork without a refreshed SVG.
-	const originalArtworkHue =
-		fg('rovo_agents_studio_use_agent_color') &&
-		!props.isRovoDev &&
-		fg('rovo_agent_avatar_refresh_teu26') &&
-		(namedAvatar ? !namedAvatar.getRefreshedRender : getNumberIdForAvatar(props) === null)
-			? props.agentId || props.agentIdentityAccountId || props.agentNamedId
+	const getOriginalArtworkHue = () => {
+		if (
+			fg('rovo_agents_studio_use_agent_color') &&
+			!props.isRovoDev &&
+			fg('rovo_agent_avatar_refresh_teu26') &&
+			(namedAvatar ? !namedAvatar.getRefreshedRender : getNumberIdForAvatar(props) === null)
+		) {
+			return props.agentId || props.agentIdentityAccountId || props.agentNamedId
 				? getAgentColor(props)
-				: 'blue'
-			: undefined;
+				: ('blue' as const);
+		}
+		return undefined;
+	};
+	const originalArtworkHue = getOriginalArtworkHue();
 	const color = originalArtworkHue
 		? AGENT_COLORS[originalArtworkHue].v1
 		: getAgentAvatarColor(props);

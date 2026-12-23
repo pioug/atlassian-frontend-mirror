@@ -203,13 +203,13 @@ const EmojiTypeAheadList: React.MemoExoticComponent<
 		const selectIndexOnHover = (
 			emojiId: EmojiId,
 			_emoji: EmojiDescription | undefined,
-			event?: React.SyntheticEvent<any>,
+			event?: React.SyntheticEvent,
 		) => {
 			// TODO: fix this
 			if (!event) {
 				return;
 			}
-			const mousePosition = mouseLocation(event as MouseEvent<any>);
+			const mousePosition = mouseLocation(event as MouseEvent);
 			if (actualMouseMove(lastMousePosition.current, mousePosition)) {
 				const index = findIndexByEmojiId(emojiId);
 				if (index !== undefined) {

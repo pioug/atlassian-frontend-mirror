@@ -1,5 +1,14 @@
 # @atlaskit/eslint-plugin-platform
 
+## 6.4.0
+
+### Minor Changes
+
+- [`2f8b034adc0c2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2f8b034adc0c2) -
+  Add the no-export-object-bag rule to prevent bundling multiple runtime exports or React hooks into
+  wrapper object literals, relative-import object barrels, non-compound static attachments,
+  static-only classes, or runtime TypeScript namespaces.
+
 ## 6.3.3
 
 ### Patch Changes

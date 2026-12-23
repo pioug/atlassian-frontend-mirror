@@ -1,5 +1,40 @@
 # @atlaskit/editor-common
 
+## 144.0.0
+
+### Major Changes
+
+- [`fd45a02544588`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/fd45a02544588) -
+  Remove the unused `platform_editor_popup_target_visibility` experiment from editor popups and
+  block menus. When upgrading, remove the `hideWhenTargetOutOfView`, `visibilityTarget`, and
+  `onTargetVisibilityChanged` props from `Popup` and the `isPopupVisible` prop from
+  `ToolbarNestedDropdownMenu`.
+
+### Minor Changes
+
+- [`9b99ce465ee6a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9b99ce465ee6a) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+- [`5395b3c214003`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5395b3c214003) -
+  Mark the initial caret placement and scroll alignment as the editor's own, so the UFO edit-page
+  interaction is not aborted as if the user had scrolled or clicked
+
+### Patch Changes
+
+- Updated dependencies
+
+## 143.6.0
+
+### Minor Changes
+
+- [`c10c8b4ee5121`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c10c8b4ee5121) -
+  Add the `pageTreeReview` entry point for reviews started from the Confluence page tree. The editor
+  reuses the menu click’s review session ID to correlate the click with suggestion generation.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 143.5.0
 
 ### Minor Changes

@@ -129,6 +129,7 @@ import { createUniversalPreset } from '../../create-universal-preset';
 import ReactEditorView from '../../ReactEditorView';
 import * as applyInitialFocusModule from '../../ReactEditorView/applyInitialFocus';
 import * as handleEditorFocusModule from '../../ReactEditorView/handleEditorFocus';
+import { markProgrammaticScroll } from '../../ReactEditorView/programmaticScroll';
 import * as useDispatchTransactionModule from '../../ReactEditorView/useDispatchTransaction';
 
 const initializeCollab = (view: EditorView) =>
@@ -1040,6 +1041,54 @@ describe('@atlaskit/editor-core', () => {
 			listeners[event]({ isTrusted: true } as Event);
 
 			expect(abortAll).toHaveBeenCalledWith('new_interaction', `${event}-on-editor-element`);
+		});
+	});
+
+	describe('UFO abort for a scroll the editor made itself', () => {
+		beforeEach(() => {
+			(getActiveInteraction as jest.Mock).mockReset();
+		});
+		afterEach(() => {
+			jest.spyOn(document, 'querySelector').mockRestore();
+		});
+
+		const renderAndCaptureScrollListener = () => {
+			let scrollListener: (event: Event) => void = () => {};
+			const mockElement = {
+				scrollTop: 0,
+				scrollTo: jest.fn(),
+				addEventListener: (type: string, handler: (event: Event) => void) => {
+					if (type === 'scroll') {
+						scrollListener = handler;
+					}
+				},
+				removeEventListener: () => {},
+			};
+			// @ts-expect-error	mock implementation
+			jest.spyOn(document, 'querySelector').mockImplementation(() => mockElement);
+			(getActiveInteraction as jest.Mock).mockReturnValue({ ufoName: 'edit-page' });
+
+			renderWithIntl(
+				// eslint-disable-next-line react/jsx-props-no-spreading
+				<ReactEditorView {...{ ...requiredProps(), editorProps: { appearance: 'full-page' } }} />,
+			);
+
+			return (event: Event) => scrollListener(event);
+		};
+
+		it("does not abort on the trusted scroll event the editor's own scroll write fires, and still aborts on the user's scroll after it", () => {
+			const scroll = renderAndCaptureScrollListener();
+
+			markProgrammaticScroll();
+			scroll({ isTrusted: true } as Event);
+
+			expect(abortAll).not.toHaveBeenCalled();
+
+			// The next frame ends the editor's scroll write.
+			(requestAnimationFrame as any).step();
+			scroll({ isTrusted: true } as Event);
+
+			expect(abortAll).toHaveBeenCalledWith('new_interaction', 'scroll-on-editor-element');
 		});
 	});
 

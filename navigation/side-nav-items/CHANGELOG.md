@@ -1,5 +1,13 @@
 # @atlaskit/side-nav-items
 
+## 2.9.2
+
+### Patch Changes
+
+- [`1de443d4a6579`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1de443d4a6579) -
+  Clean up the `platform-dst-popup-onclose-layer-level` feature gate. Popup `onClose` handlers now
+  always forward only the close event, not the Popup layer level or a button analytics event.
+
 ## 2.9.1
 
 ### Patch Changes

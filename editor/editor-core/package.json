@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-core",
-	"version": "251.0.4",
+	"version": "252.0.0",
 	"description": "A package contains Atlassian editor core functionality",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -194,7 +194,6 @@
 		"@testing-library/react": "root:*",
 		"@types/diff": "root:*",
 		"@types/react-transition-group": "root:*",
-		"diff": "root:*",
 		"mockdate": "root:*",
 		"raf-stub": "root:*",
 		"react": "^19.2.0",

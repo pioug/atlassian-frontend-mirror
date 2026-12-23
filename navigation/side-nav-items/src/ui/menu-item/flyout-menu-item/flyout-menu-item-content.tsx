@@ -256,11 +256,7 @@ export const FlyoutMenuItemContent: React.ForwardRefExoticComponent<
 		return (
 			<PopupContent
 				appearance="UNSAFE_modal-below-sm"
-				onClose={
-					fg('platform-dst-popup-onclose-layer-level')
-						? handlePopupClose
-						: (handleClose as React.ComponentProps<typeof PopupContent>['onClose'])
-				}
+				onClose={handlePopupClose}
 				placement="right-start"
 				// Using a capture event listener so that we are more resilient against
 				// code that stops events. We _really_ want to close the flyout whenever

@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-floating-toolbar
 
+## 42.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 41.0.4
 
 ### Patch Changes

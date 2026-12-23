@@ -1,3 +1,4 @@
+import '../../__tests__/jest_mocks/socket.io-client.mock';
 import type { AnalyticsWebClient } from '@atlaskit/analytics-listeners/types';
 import type { Metadata } from '@atlaskit/editor-common/collab';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';

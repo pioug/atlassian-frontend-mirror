@@ -110,11 +110,11 @@ export class MockReactionsClient implements Client {
 
 	async getReactions(containerAri: string, aris: string[]): Promise<Reactions> {
 		await this.delayPromise();
-		return aris.reduce((results, ari) => {
+		return aris.reduce<Reactions>((results, ari) => {
 			const reactionKey = getReactionKey(containerAri, ari);
 			results[ari] = this.mockData[reactionKey] || [];
 			return results;
-		}, {} as Reactions);
+		}, {});
 	}
 
 	async getDetailedReaction(
@@ -208,7 +208,7 @@ export class MockReactionsClient implements Client {
 				}
 				return reaction;
 			})
-			.filter((reaction_1) => !!reaction_1) as ReactionSummary[];
+			.filter((reaction_1) => !!reaction_1);
 		return this.mockData[reactionKey];
 	}
 }

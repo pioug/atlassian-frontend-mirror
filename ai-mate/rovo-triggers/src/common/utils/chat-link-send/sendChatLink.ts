@@ -5,6 +5,7 @@ import type { ChatNewPayload } from '../../../types';
 import { openChatLinkDraft } from '../chat-link-draft/openChatLinkDraft';
 import { readChatLinkFields } from '../chat-link-draft/readChatLinkFields';
 import { BROWSE_SKILLS, readLinkSkill } from '../params/buildLinkLaunchFields';
+import { reportLinkSendOutcome } from '../params/link-launch-outcome';
 
 // The skill chip Chat renders in a sent message. These are the values of
 // `ROVO_SKILL_COMBINED_EXTENSION_KEY` and `ROVO_SKILL_EXTENSION_TYPE` in
@@ -67,6 +68,11 @@ const toSkillPrompt = (skill: string, prompt: string | undefined): DocNode => ({
  * Chat. A URL that cannot be read, or one with nothing to send, opens Chat empty and sends nothing.
  *
  * Call it only while `rovo_chat_campaign_new_params` is on: the caller owns the rollout branch.
+ *
+ * Each click on a URL that can be read records one `rovoChatLink handled` outcome, behind
+ * `rovo_chat_campaign_attribution`, with the origin ID of the URL's `atlOrigin` and its campaign
+ * ID. A click this publishes for is recorded with entry `send`. The skill browser opened in place
+ * is recorded by the draft helper, with entry `helper`. A URL that cannot be read records none.
  */
 export const sendChatLink = ({
 	url,
@@ -124,4 +130,7 @@ export const sendChatLink = ({
 				: prompt !== undefined && { prompt }),
 		},
 	});
+	// One outcome per click sent here. The skill browser above is recorded by the draft helper, and
+	// a URL that could not be read has no link to record.
+	reportLinkSendOutcome(fields);
 };

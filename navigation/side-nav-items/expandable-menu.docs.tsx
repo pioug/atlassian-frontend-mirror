@@ -41,8 +41,7 @@ const documentation: StructuredContentSource = {
 			examples: [
 				{
 					name: 'Expandable menu - non-selectable top-level',
-					description:
-						'A non-selectable expandable menu button for a top-level section (e.g., Projects) with Starred and Recent groups, a directory link, and a flyout for overflow items.',
+					description: 'Shows expandable button rows with nested items, icons, and actions.',
 					source: `${packagePath}/examples/docs/expandable-menu-item-default-variant.tsx`,
 				},
 				{
@@ -50,12 +49,6 @@ const documentation: StructuredContentSource = {
 					description:
 						'A selectable expandable menu link where the label navigates to a landing page and the chevron toggles expansion of child items.',
 					source: `${packagePath}/examples/docs/expandable-menu-item-link-variant.tsx`,
-				},
-				{
-					name: 'Expandable menu - loading and empty states',
-					description:
-						'Expandable menu showing skeleton loading placeholders and an inline empty state with a create action.',
-					source: `${packagePath}/examples/docs/expandable-menu-item-default-variant.tsx`,
 				},
 			],
 			keywords: [

@@ -4,8 +4,15 @@ import type { ProviderError } from '@atlaskit/editor-common/collab';
 
 import { network } from '../connectivity/singleton';
 import { CustomError } from '../errors/custom-errors';
-import type { ActionAnalyticsEvent, ErrorAnalyticsEvent, EVENT_STATUS } from '../helpers/const';
-import { EVENT_ACTION } from '../helpers/const';
+import type {
+	ActionAnalyticsEvent,
+	AnalyticsEvent,
+	ErrorAnalyticsEvent,
+	MissingProviderAdmission,
+} from '../helpers/const';
+import { EVENT_ACTION, EVENT_STATUS } from '../helpers/const';
+import { nativeProviderCallers } from '../types';
+import type { NativeProviderCaller } from '../types';
 import { name as packageName, version as packageVersion } from '../version-wrapper';
 
 const EVENT_SUBJECT = 'collab';
@@ -29,15 +36,17 @@ const admissionResourceTypes = new Set([
 	'project',
 ]);
 
+function boundedCaller(caller: NativeProviderCaller): NativeProviderCaller {
+	return nativeProviderCallers.includes(caller) ? caller : 'unknown';
+}
+
 function admissionAttributes(documentAri: string, product?: string, subProduct?: string) {
 	const [, owner, resource] = admissionResourcePattern.exec(documentAri) ?? [];
 	return {
 		product: product && admissionProducts.has(product) ? product : 'unknown',
 		subProduct: subProduct && admissionSubProducts.has(subProduct) ? subProduct : 'unknown',
-		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
-		resourceOwner: admissionResourceOwners.has(owner) ? owner : 'unknown',
-		// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
-		resourceType: admissionResourceTypes.has(resource) ? resource : 'unknown',
+		resourceOwner: owner && admissionResourceOwners.has(owner) ? owner : 'unknown',
+		resourceType: resource && admissionResourceTypes.has(resource) ? resource : 'unknown',
 	};
 }
 
@@ -54,7 +63,7 @@ enum COLLAB_SERVICE {
 }
 
 const triggerAnalyticsEvent = (
-	analyticsEvent: ActionAnalyticsEvent | ErrorAnalyticsEvent,
+	analyticsEvent: AnalyticsEvent,
 	analyticsClient: AnalyticsWebClient | undefined,
 ) => {
 	if (!analyticsClient) {
@@ -175,6 +184,25 @@ export default class AnalyticsHelper {
 		this.sendEvent(errorAnalyticsEvent);
 	}
 
+	sendMissingProviderAdmission(snapshot: MissingProviderAdmission): void {
+		this.sendEvent({
+			eventAction: EVENT_ACTION.CHANNEL_ADMISSION,
+			attributes: {
+				...admissionAttributes(this.documentAri, this.product, this.subProduct),
+				eventStatus: EVENT_STATUS.SUCCESS,
+				milestone: 'native_provider_missing',
+				mode: 'edit',
+				connectionAttempt: snapshot.connectionAttempt,
+				creationCaller: boundedCaller(snapshot.creationCaller),
+				lookupCaller: boundedCaller(snapshot.lookupCaller ?? snapshot.creationCaller),
+				cacheHit: snapshot.lookupCaller !== undefined,
+				requestedCallbackPresent: snapshot.requestedCallbackPresent === true,
+				cachedCallbackPresent: false,
+				callbackSuppliedOnCacheHit: snapshot.callbackSuppliedOnCacheHit === true,
+			},
+		});
+	}
+
 	sendActionEvent(
 		action: ActionAnalyticsEvent['eventAction'],
 		status: EVENT_STATUS,
@@ -194,7 +222,6 @@ export default class AnalyticsHelper {
 		} as ActionAnalyticsEvent;
 		if (analyticsEvent.eventAction === EVENT_ACTION.CHANNEL_ADMISSION) {
 			const { milestone, mode, eventStatus } = analyticsEvent.attributes;
-			// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 			analyticsEvent.attributes = {
 				milestone,
 				mode,
@@ -205,7 +232,7 @@ export default class AnalyticsHelper {
 		this.sendEvent(analyticsEvent);
 	}
 
-	private async sendEvent(event: ActionAnalyticsEvent | ErrorAnalyticsEvent) {
+	private async sendEvent(event: AnalyticsEvent) {
 		if (this.getAnalyticsClient && !this.analyticsClient) {
 			try {
 				this.analyticsClient = await this.getAnalyticsClient;

@@ -1,5 +1,15 @@
 # @atlaskit/progress-bar
 
+## 5.4.0
+
+### Minor Changes
+
+- [`8ef3a69dba572`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8ef3a69dba572) -
+  Behind the platform-dst-progress-bar-stop-dot feature gate, show a stop dot at the end of the
+  determinate progress bar track, with a 1px gap between the bar and the track, so the end of the
+  track meets 3:1 non-text contrast. The bar stops before the dot until the value reaches 1, and the
+  indeterminate bar is unchanged.
+
 ## 5.3.7
 
 ### Patch Changes

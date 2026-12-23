@@ -5,7 +5,9 @@ interface Transformer<T> {
 	parse: (content: T) => PMNode;
 }
 
-import { MarkdownSerializer, marks, nodes } from './serializer';
+import { MarkdownSerializer } from './serializer';
+import { marks } from './serializer-marks';
+import { nodes } from './serializer-nodes';
 
 export class SlackTransformer implements Transformer<string> {
 	private serializer = new MarkdownSerializer(nodes, marks);

@@ -56,7 +56,7 @@ import { MetadataService } from '../metadata/metadata-service';
 import { NamespaceService } from '../namespace/namespace-service';
 import { ParticipantsService } from '../participants/participants-service';
 import { telepointerCallback } from '../participants/telepointers-helper';
-import type { Config, InitialDraft, PresenceData } from '../types';
+import type { Config, InitialDraft, PresenceData, ProviderEmitCallback } from '../types';
 import { getOfflineStepsLength, getOfflineReplaceStepsLength } from './get-offline-steps-length';
 import { acquireSleepDetector, getMaxGapSince } from './sleep-detector';
 
@@ -133,10 +133,7 @@ export class Provider
 	 * @param evt - Event name to emit to subscribers
 	 * @param data - Event data to emit to subscribers
 	 */
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	private readonly emitCallback: (evt: keyof CollabEvents, data: any) => void = (evt, data) =>
-		this.emit(evt, data);
+	private readonly emitCallback: ProviderEmitCallback = (evt, data) => this.emit(evt, data);
 
 	/**
 	 * Wrapper to update document and metadata.
@@ -227,7 +224,7 @@ export class Provider
 				{ __livePage: this.config.__livePage || false },
 				this.channel.getConnected,
 			);
-			this.api = new Api(config, this.documentService as DocumentService, this.channel);
+			this.api = new Api(config, this.documentService, this.channel);
 		}
 
 		this.sendStepsTimer = setInterval(() => {
@@ -390,9 +387,7 @@ export class Provider
 		editorApi: _editorApi, // eslint says unused vars should start with _
 		onSyncUpError,
 	}: {
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		editorApi?: any;
+		editorApi?: unknown;
 		getState?: () => EditorState;
 		onSyncUpError?: SyncUpErrorFunction;
 	}): this {
@@ -906,4 +901,8 @@ export class Provider
 	getDocumentAri = (): string => {
 		return this.config.documentAri;
 	};
+
+	get nativeProviderDiagnostics(): Config['nativeProviderDiagnostics'] {
+		return this.config.nativeProviderDiagnostics;
+	}
 }

@@ -44,7 +44,7 @@ export function applyCellStep(
 
 		const columns = column - tableRect.map.colCount(cellStep.mergeWith - tableRect.tableStart);
 		const cellAttrs = isDelete
-			? removeColSpan(cellNode.attrs as CellAttributesWithColSpan, columns)
+			? removeColSpan(cellNode.attrs, columns)
 			: addColSpan(cellNode.attrs as CellAttributesWithColSpan, columns);
 
 		// Ignored via go/ees005
@@ -77,7 +77,7 @@ export function applyCellStep(
 		} else {
 			// Ignored via go/ees005
 			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-			tr.insert(tr.mapping.map(cellStep.from), cell.type!.createAndFill()!);
+			tr.insert(tr.mapping.map(cellStep.from), cell.type.createAndFill()!);
 		}
 	}
 	return { tr, skipRows, cellStep };

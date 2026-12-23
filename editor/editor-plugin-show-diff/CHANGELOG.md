@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-show-diff
 
+## 40.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 39.0.4
 
 ### Patch Changes

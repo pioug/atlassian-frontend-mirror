@@ -1,10 +1,10 @@
-import Link from '@atlaskit/link/link';
+import Link, { type LinkProps } from '@atlaskit/link/link';
 import React from 'react';
 import { md, code, Props } from '@atlaskit/docs';
 import SectionMessage from '@atlaskit/section-message/message';
 import { Text } from '@atlaskit/primitives/compiled/text';
 
-const LinkComponent = (props: any) => <Link {...props}>{props.children}</Link>;
+const LinkComponent = (props: LinkProps) => <Link {...props}>{props.children}</Link>;
 
 const _default_1: any = md`
 

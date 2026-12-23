@@ -3,13 +3,48 @@ import React from 'react';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { itemAt } from '../__tests__/_required';
 import { mockReactDomWarningGlobal, renderWithIntl } from '../__tests__/_testing-library';
 import { TOOLTIP_USERS_LIMIT } from '../shared/constants';
-import { type ReactionSummary } from '../types';
+import { type ReactionSummary, type User } from '../types';
 import { ReactionTooltip, RENDER_REACTIONTOOLTIP_TESTID } from './ReactionTooltip';
 
 describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 	mockReactDomWarningGlobal();
+
+	/**
+	 * Demo users who selected the demo reaction
+	 */
+	const demoUsers: User[] = [
+		{
+			id: 'user-1',
+			displayName: 'User 1',
+		},
+		{
+			id: 'user-2',
+			displayName: 'User 2',
+		},
+		{
+			id: 'user-3',
+			displayName: 'User 3',
+		},
+		{
+			id: 'user-4',
+			displayName: 'User 4',
+		},
+		{
+			id: 'user-5',
+			displayName: 'User 5',
+		},
+		{
+			id: 'user-6',
+			displayName: 'User 6',
+		},
+		{
+			id: 'user-7',
+			displayName: 'User 7',
+		},
+	];
 
 	/**
 	 * Demo reaction object with 7 users selecting it
@@ -20,36 +55,7 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 		emojiId: 'emoji-id',
 		count: 10,
 		reacted: false,
-		users: [
-			{
-				id: 'user-1',
-				displayName: 'User 1',
-			},
-			{
-				id: 'user-2',
-				displayName: 'User 2',
-			},
-			{
-				id: 'user-3',
-				displayName: 'User 3',
-			},
-			{
-				id: 'user-4',
-				displayName: 'User 4',
-			},
-			{
-				id: 'user-5',
-				displayName: 'User 5',
-			},
-			{
-				id: 'user-6',
-				displayName: 'User 6',
-			},
-			{
-				id: 'user-7',
-				displayName: 'User 7',
-			},
-		],
+		users: demoUsers,
 	};
 
 	const RENDER_CONTENT_TESTID = 'test';
@@ -150,20 +156,13 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 
 		const items = usersListWrapper.querySelectorAll('li');
 		expect(items.length).toEqual(TOOLTIP_USERS_LIMIT + 2);
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		expect(items[0].textContent).toEqual('emoji name');
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		expect(items[1].textContent).toEqual('User 1');
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		expect(items[2].textContent).toEqual('User 2');
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		expect(items[3].textContent).toEqual('User 3');
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		expect(items[4].textContent).toEqual('User 4');
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		expect(items[5].textContent).toEqual('User 5');
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		expect(items[6].textContent).toEqual('and 2 others');
+		expect(items[0]?.textContent).toEqual('emoji name');
+		expect(items[1]?.textContent).toEqual('User 1');
+		expect(items[2]?.textContent).toEqual('User 2');
+		expect(items[3]?.textContent).toEqual('User 3');
+		expect(items[4]?.textContent).toEqual('User 4');
+		expect(items[5]?.textContent).toEqual('User 5');
+		expect(items[6]?.textContent).toEqual('and 2 others');
 	});
 
 	describe('with fewer users than the limit', () => {
@@ -171,7 +170,7 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 			renderReactionTooltip({
 				reactionSummary: {
 					...demoReaction,
-					users: demoReaction.users!.slice(0, 2),
+					users: demoUsers.slice(0, 2),
 				},
 			});
 
@@ -191,12 +190,9 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 		it('should not render an empty footer item', async () => {
 			const items = await renderWithTwoUsers();
 			expect(items.length).toEqual(3);
-			// @ts-expect-error - TS2532 - Object is possibly undefined.
-			expect(items[0].textContent).toEqual('emoji name');
-			// @ts-expect-error - TS2532 - Object is possibly undefined.
-			expect(items[1].textContent).toEqual('User 1');
-			// @ts-expect-error - TS2532 - Object is possibly undefined.
-			expect(items[2].textContent).toEqual('User 2');
+			expect(items[0]?.textContent).toEqual('emoji name');
+			expect(items[1]?.textContent).toEqual('User 1');
+			expect(items[2]?.textContent).toEqual('User 2');
 		});
 	});
 
@@ -247,14 +243,10 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 		expect(usersListWrapper).toBeInTheDocument();
 		const items = usersListWrapper.querySelectorAll('li');
 		expect(items.length).toEqual(4);
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		expect(items[0].textContent).toEqual('emoji name');
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		expect(items[1].textContent).toEqual('User 1');
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		expect(items[2].textContent).toEqual('User 2');
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		expect(items[3].textContent).toEqual('and 5 others');
+		expect(items[0]?.textContent).toEqual('emoji name');
+		expect(items[1]?.textContent).toEqual('User 1');
+		expect(items[2]?.textContent).toEqual('User 2');
+		expect(items[3]?.textContent).toEqual('and 5 others');
 	});
 
 	it('should not render emoji name', async () => {
@@ -272,10 +264,8 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 		expect(usersListWrapper).toBeInTheDocument();
 		const items = usersListWrapper.querySelectorAll('li');
 		expect(items.length).toEqual(TOOLTIP_USERS_LIMIT + 1);
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		expect(items[0].textContent).toEqual('User 1');
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		expect(items[5].textContent).toEqual('and 2 others');
+		expect(items[0]?.textContent).toEqual('User 1');
+		expect(items[5]?.textContent).toEqual('and 2 others');
 	});
 
 	it('should open Reactions Dialog and dismiss tooltip when entrypoint is clicked in tooltip', async () => {
@@ -300,9 +290,8 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 		expect(usersListWrapper).toBeInTheDocument();
 
 		const dialogEntrypoints = screen.getAllByText('and 2 others');
-		const dialogEntrypoint = dialogEntrypoints[0];
+		const dialogEntrypoint = itemAt(dialogEntrypoints, 0);
 
-		// @ts-expect-error - TS2345 - Argument type is not assignable.
 		await userEvent.click(dialogEntrypoint);
 
 		expect(mockDismissTooltip).toHaveBeenCalled();
@@ -351,7 +340,7 @@ describe('@atlaskit/reactions/components/ReactionTooltip', () => {
 		renderReactionTooltip({
 			reactionSummary: {
 				...demoReaction,
-				users: demoReaction.users!.slice(0, 3),
+				users: demoUsers.slice(0, 3),
 			},
 			allowUserDialog: true,
 		});

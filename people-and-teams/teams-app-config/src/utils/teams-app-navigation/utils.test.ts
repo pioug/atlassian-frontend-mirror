@@ -46,6 +46,10 @@ jest.mock('../../common/utils/redirect', () => ({
 	redirect: jest.fn(),
 }));
 
+const mockIsFedRamp = jest.mocked(isFedRamp);
+const mockHostname = jest.mocked(hostname);
+const mockPathname = jest.mocked(pathname);
+
 const orgAndCloudId: RequireOrgIdOrCloudId = {
 	orgId: 'org123',
 	cloudId: 'cloud123',
@@ -96,12 +100,12 @@ describe('teams app navigation utils', () => {
 		});
 		describe('FedRamp', () => {
 			beforeEach(() => {
-				(isFedRamp as jest.Mock).mockReturnValue(true);
-				(hostname as jest.Mock).mockReturnValue('hello-fedramp.atlassian-us-gov.net');
+				mockIsFedRamp.mockReturnValue(true);
+				mockHostname.mockReturnValue('hello-fedramp.atlassian-us-gov.net');
 			});
 			afterAll(() => {
-				(isFedRamp as jest.Mock).mockReturnValue(false);
-				(hostname as jest.Mock).mockReturnValue('hello.atlassian.net');
+				mockIsFedRamp.mockReturnValue(false);
+				mockHostname.mockReturnValue('hello.atlassian.net');
 			});
 			it('should generate the correct path for a path without people prefix', () => {
 				const config = {
@@ -185,12 +189,12 @@ describe('teams app navigation utils', () => {
 
 			describe('FedRamp', () => {
 				beforeEach(() => {
-					(isFedRamp as jest.Mock).mockReturnValue(true);
-					(hostname as jest.Mock).mockReturnValue('hello-fedramp.atlassian-us-gov.net');
+					mockIsFedRamp.mockReturnValue(true);
+					mockHostname.mockReturnValue('hello-fedramp.atlassian-us-gov.net');
 				});
 				afterAll(() => {
-					(isFedRamp as jest.Mock).mockReturnValue(false);
-					(hostname as jest.Mock).mockReturnValue('hello.atlassian.net');
+					mockIsFedRamp.mockReturnValue(false);
+					mockHostname.mockReturnValue('hello.atlassian.net');
 				});
 
 				it('should generate the correct path for Jira', () => {
@@ -277,24 +281,24 @@ describe('teams app navigation utils', () => {
 			jest.clearAllMocks();
 		});
 		it('should return jira when the path is /jira/somepath', () => {
-			(pathname as jest.Mock).mockReturnValue('/jira/somepath');
+			mockPathname.mockReturnValue('/jira/somepath');
 			const result = getHostProductFromPath();
 			expect(result).toBe('jira');
 		});
 		it('should return confluence when the path is /wiki/somepath', () => {
-			(pathname as jest.Mock).mockReturnValue('/wiki/somepath');
+			mockPathname.mockReturnValue('/wiki/somepath');
 			const result = getHostProductFromPath();
 			expect(result).toBe('confluence');
 		});
 		it('should return home when the host is home.atlassian.com', () => {
-			(pathname as jest.Mock).mockReturnValue('/somepath');
-			(hostname as jest.Mock).mockReturnValue('home.atlassian.com');
+			mockPathname.mockReturnValue('/somepath');
+			mockHostname.mockReturnValue('home.atlassian.com');
 			const result = getHostProductFromPath();
 			expect(result).toBe('home');
 		});
 		it('should return undefined when the path is not /jira, /wiki, or /home', () => {
-			(pathname as jest.Mock).mockReturnValue('/somepath');
-			(hostname as jest.Mock).mockReturnValue('hello.atlassian.net');
+			mockPathname.mockReturnValue('/somepath');
+			mockHostname.mockReturnValue('hello.atlassian.net');
 			const result = getHostProductFromPath();
 			expect(result).toBe(undefined);
 		});

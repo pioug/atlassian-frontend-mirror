@@ -1,5 +1,13 @@
 # @atlaskit/teams-app-internal-analytics
 
+## 2.6.2
+
+### Patch Changes
+
+- [`a481fd3a32afa`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a481fd3a32afa) -
+  Remove the unused @af/integration-testing, @af/visual-regression and @atlaskit/ssr dev
+  dependencies
+
 ## 2.6.1
 
 ### Patch Changes

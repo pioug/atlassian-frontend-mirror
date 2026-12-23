@@ -169,8 +169,7 @@ export const getAgentEditSegments = (
 			) {
 				return;
 			}
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			const pmStep = steps[index] as any;
+			const pmStep = steps[index];
 			if (typeof pmStep?.getMap !== 'function') {
 				return;
 			}

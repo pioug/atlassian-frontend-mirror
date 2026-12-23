@@ -1,5 +1,13 @@
 # @atlaskit/teams-avatar
 
+## 4.3.2
+
+### Patch Changes
+
+- [`35b40a2be72b0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/35b40a2be72b0) -
+  Remove the unused @af/integration-testing, @af/visual-regression and @atlaskit/ssr dev
+  dependencies
+
 ## 4.3.1
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @atlaskit/ads-ai-tooling-content
 
+## 0.1.3
+
+### Patch Changes
+
+- [`3095a03550546`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3095a03550546) -
+  The focus and `Escape` accessibility guidance now follows the Layering guideline.
+
 ## 0.1.2
 
 ### Patch Changes

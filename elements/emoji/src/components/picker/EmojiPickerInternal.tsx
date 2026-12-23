@@ -13,6 +13,7 @@ import { token } from '@atlaskit/tokens';
 
 import type { EmojiProvider } from '../../api/EmojiResource';
 import { EmojiCommonProvider } from '../../context/EmojiCommonProvider';
+import type { PickerSize } from '../../types';
 import { ufoExperiences } from '../../util/analytics/ufoExperiences';
 import { defaultEmojiPickerSize } from '../../util/constants';
 import LoadingEmojiComponent, { type State as LoadingState } from '../common/LoadingEmojiComponent';
@@ -46,7 +47,7 @@ export class EmojiPickerInternal extends LoadingEmojiComponent<
 	static AsyncLoadedComponent?: React.ComponentType<React.PropsWithChildren<ComponentProps>>;
 
 	static defaultProps: {
-		size: string;
+		size: PickerSize;
 	} = {
 		size: defaultEmojiPickerSize,
 	};
@@ -71,7 +72,7 @@ export class EmojiPickerInternal extends LoadingEmojiComponent<
 
 	renderLoading(): JSX.Element | null {
 		const item = new LoadingItem();
-		const handlePickerRef = (ref: any) => {
+		const handlePickerRef = (ref: HTMLDivElement | null) => {
 			if (this.props.onPickerRef) {
 				this.props.onPickerRef(ref);
 			}

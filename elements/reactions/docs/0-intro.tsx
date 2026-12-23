@@ -1,4 +1,4 @@
-import Link from '@atlaskit/link/link';
+import Link, { type LinkProps } from '@atlaskit/link/link';
 import React from 'react';
 import { md, Example, Props, code, AtlassianInternalWarning } from '@atlaskit/docs';
 import SectionMessage from '@atlaskit/section-message/message';
@@ -6,7 +6,7 @@ import { Text } from '@atlaskit/primitives/compiled/text';
 
 import ReactionsExample from '../examples/01-connected-reactions-view';
 
-const LinkComponent = (props: any) => <Link {...props}>{props.children}</Link>;
+const LinkComponent = (props: LinkProps) => <Link {...props}>{props.children}</Link>;
 
 const _default_1: any = md`
   ${(<AtlassianInternalWarning />)}

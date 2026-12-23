@@ -42,7 +42,6 @@ export const mapStep = (
 		if (previousStepInverseIndex !== undefined) {
 			return createMoveMapStep(
 				mapped,
-				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
 				transform.steps[previousStepInverseIndex],
 				transform,
 				previousStepInverseIndex,
@@ -52,7 +51,7 @@ export const mapStep = (
 };
 
 // Only consider ReplaceStep (ReplaceAroundStep do not occur for moves)
-const isReplaceTypeStep = (step: ProseMirrorStep): step is ReplaceStep =>
+const isReplaceTypeStep = (step: ProseMirrorStep | undefined): step is ReplaceStep =>
 	step instanceof ReplaceStep;
 
 /**
@@ -113,7 +112,7 @@ export const isMoveSequence = (
  */
 export const createMoveMapStep = (
 	mapped: ProseMirrorStep | null,
-	previousStep: ProseMirrorStep,
+	previousStep: ProseMirrorStep | undefined,
 	transform: ProseMirrorTransform,
 	previousStepIndex: number,
 ): ReplaceStep | undefined => {

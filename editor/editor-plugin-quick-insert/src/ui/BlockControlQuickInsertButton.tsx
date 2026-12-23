@@ -148,10 +148,9 @@ export const openQuickInsert = (
 
 	const isSelectionInsideNode = isSelectionInNode(start, view);
 	const shouldCreateNewLine = !isSelectionInsideNode || isNonEditableBlock(start, view);
-	const reusableParagraphPosition =
-		shouldCreateNewLine && isExperimentEnabled('platform_editor_block_control_inp')
-			? getNextEmptyParagraphPosition(start, view)
-			: undefined;
+	const reusableParagraphPosition = shouldCreateNewLine
+		? getNextEmptyParagraphPosition(start, view)
+		: undefined;
 	if (shouldCreateNewLine && reusableParagraphPosition === undefined) {
 		api.core.actions.execute(createNewLine(start));
 	} else if (
@@ -250,10 +249,7 @@ export const BlockControlQuickInsertButton = ({
 		}
 	}, [api, view]);
 	const handleClick = useCallback(() => {
-		if (
-			isExperimentEnabled('platform_editor_block_control_inp') &&
-			openQuickInsertInSingleTransaction(api, start)
-		) {
+		if (openQuickInsertInSingleTransaction(api, start)) {
 			return;
 		}
 		openQuickInsert(api, view, start, openTypeAhead);

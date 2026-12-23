@@ -22,6 +22,7 @@ export const PasteOptionsDropdownButton = ({
 	elemBefore,
 	elemAfter,
 	label,
+	shouldRenderToParent,
 	testId,
 	tooltipContent,
 }: {
@@ -29,6 +30,7 @@ export const PasteOptionsDropdownButton = ({
 	elemAfter: React.ReactNode;
 	elemBefore: React.ReactNode;
 	label: string;
+	shouldRenderToParent?: boolean;
 	testId?: string;
 	tooltipContent?: string;
 }): JSX.Element => {
@@ -63,7 +65,12 @@ export const PasteOptionsDropdownButton = ({
 	);
 
 	return (
-		<DropdownMenu<HTMLButtonElement> placement="bottom-start" trigger={trigger}>
+		<DropdownMenu<HTMLButtonElement>
+			placement="bottom-start"
+			shouldRenderToParent={shouldRenderToParent}
+			strategy={shouldRenderToParent ? 'absolute' : undefined}
+			trigger={trigger}
+		>
 			{children}
 		</DropdownMenu>
 	);

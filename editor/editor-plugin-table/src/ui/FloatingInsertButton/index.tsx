@@ -23,12 +23,14 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
 import { TableMap } from '@atlaskit/editor-tables/table-map';
 import { findTable } from '@atlaskit/editor-tables/utils';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import {
 	insertColumnWithAnalytics,
 	insertRowWithAnalytics,
 } from '../../pm-plugins/commands/commands-with-analytics';
+import { setInsertLine } from '../../pm-plugins/commands/set-insert-line';
 import { checkIfNumberColumnEnabled } from '../../pm-plugins/utils/nodes';
 import { isFullRowOrColumnSelected } from '../../pm-plugins/utils/selection';
 import { TableCssClassName as ClassName } from '../../types';
@@ -89,6 +91,25 @@ export class FloatingInsertButton extends React.Component<Props & WrappedCompone
 		this.insertColumn = this.insertColumn.bind(this);
 		this.insertRow = this.insertRow.bind(this);
 	}
+
+	private showInsertLine = () => {
+		const { editorView, insertColumnButtonIndex, insertRowButtonIndex } = this.props;
+		const index = insertColumnButtonIndex ?? insertRowButtonIndex;
+		if (index !== undefined) {
+			const direction = insertColumnButtonIndex !== undefined ? 'column' : 'row';
+			editorView.dispatch(
+				setInsertLine(editorView.state, { direction, index }).setMeta('addToHistory', false),
+			);
+		}
+	};
+
+	private clearInsertLine = (event?: React.SyntheticEvent<HTMLButtonElement>) => {
+		const { editorView } = this.props;
+		if (event?.currentTarget.matches(':hover, :focus') || editorView.isDestroyed) {
+			return;
+		}
+		editorView.dispatch(setInsertLine(editorView.state, null).setMeta('addToHistory', false));
+	};
 
 	render(): React.JSX.Element | null {
 		const {
@@ -240,6 +261,10 @@ export class FloatingInsertButton extends React.Component<Props & WrappedCompone
 				zIndex={zIndex}
 			>
 				<DragAndDropInsertButton
+					onMouseEnter={fg('platform-dst-top-layer') ? this.showInsertLine : undefined}
+					onFocus={fg('platform-dst-top-layer') ? this.showInsertLine : undefined}
+					onMouseLeave={fg('platform-dst-top-layer') ? this.clearInsertLine : undefined}
+					onBlur={fg('platform-dst-top-layer') ? this.clearInsertLine : undefined}
 					type={type}
 					tableRef={tableRef}
 					onMouseDown={type === 'column' ? this.insertColumn : this.insertRow}

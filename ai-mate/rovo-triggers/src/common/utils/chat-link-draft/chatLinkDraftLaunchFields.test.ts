@@ -82,6 +82,24 @@ describe('skill launches', () => {
 		},
 	);
 
+	it('keeps the scheduling skill and cadence in the draft and clears both from the address', () => {
+		passGates();
+		const prompt = 'Every Monday at 9 AM, remind me to plan my week';
+		window.history.replaceState(
+			null,
+			'',
+			PAGE +
+				'&rovoChatPathway=chat&rovoChatSkill=schedule-chat&rovoChatPrompt=' +
+				encodeURIComponent(prompt),
+		);
+
+		expect(takeLinkHydration(getRovoParams(), true)).toMatchObject({
+			skill: 'schedule-chat',
+			prompt,
+		});
+		expect(window.location.search).toBe('?existing=keep&rovoChatPathway=chat');
+	});
+
 	it('clears an invalid skill with the prompt without applying it', () => {
 		passGate('rovo_chat_campaign_new_params');
 		passGate('rovo_chat_url_param_fixes');

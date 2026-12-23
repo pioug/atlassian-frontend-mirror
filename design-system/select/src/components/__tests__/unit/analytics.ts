@@ -4,8 +4,6 @@ import createAndFireEvent from '@atlaskit/analytics-next/createAndFireEvents';
 import withAnalyticsContext from '@atlaskit/analytics-next/withAnalyticsContext';
 import withAnalyticsEvents from '@atlaskit/analytics-next/withAnalyticsEvents';
 
-import '../../../select';
-
 const packageName = process.env._PACKAGE_NAME_ as string;
 const packageVersion = process.env._PACKAGE_VERSION_ as string;
 
@@ -29,6 +27,12 @@ jest.mock('@atlaskit/analytics-next/createAndFireEvents', () => ({
 }));
 
 describe('Select', () => {
+	beforeEach(() => {
+		jest.isolateModules(() => {
+			require('../../../select');
+		});
+	});
+
 	it('should be wrapped with analytics context', () => {
 		expect(withAnalyticsContext).toHaveBeenCalledWith({
 			componentName: 'select',

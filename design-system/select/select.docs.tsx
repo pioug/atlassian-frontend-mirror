@@ -23,6 +23,7 @@ const documentation: StructuredContentSource = {
 				'Consider loading states for async data',
 				'Avoid alphabetical ordering (not localizable); use logical order for translatable option lists',
 				'Do not render the menu open (menuIsOpen or defaultMenuIsOpen) inside a layer that opens at the same time (for example, a modal that opens with the select menu already open). Open the menu on a user action, after the layer has opened.',
+				'Follow the Layering foundation guideline for the rules that every layer shares: stacking order, focus, Escape, position in the document and close timing.',
 			],
 			contentGuidelines: [
 				'Write clear, descriptive option labels',
@@ -117,8 +118,7 @@ const documentation: StructuredContentSource = {
 			},
 			usageGuidelines: [
 				'Use when select must render in overlay/portal',
-				'Consider z-index and layering with modals',
-				'Ensure proper focus management',
+				'Follow the Layering foundation guideline for the rules that every layer shares: stacking order, focus, Escape, position in the document and close timing.',
 			],
 			examples: [
 				{

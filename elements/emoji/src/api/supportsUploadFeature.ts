@@ -10,7 +10,7 @@ import { type EmojiProvider, type UploadingEmojiProvider } from '../types';
 export const supportsUploadFeature = (
 	emojiProvider: EmojiProvider,
 ): emojiProvider is UploadingEmojiProvider => {
-	const emojiUploadProvider = emojiProvider as UploadingEmojiProvider;
+	const emojiUploadProvider: Partial<UploadingEmojiProvider> = emojiProvider;
 	return (
 		!!emojiUploadProvider.isUploadSupported &&
 		!!emojiUploadProvider.uploadCustomEmoji &&

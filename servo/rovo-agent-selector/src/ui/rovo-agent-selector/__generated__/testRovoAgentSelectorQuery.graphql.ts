@@ -1,8 +1,7 @@
 /**
- * @generated SignedSource<<6788ad0c127b901f372b3b69cf408f6e>>
+ * @generated SignedSource<<634940bb38b2ce12beb28cdecb0fb255>>
  * @relayHash 7c4de7f7f6fe47ba775b74010413eb46
  * @lightSyntaxTransform
- * @nogrep
  * @codegen-command: yarn relay
  */
 
@@ -106,7 +105,7 @@ v7 = {
 return {
   "fragment": {
     "argumentDefinitions": [
-      (v0/*: any*/)
+      (v0/*:: as any*/)
     ],
     "kind": "Fragment",
     "name": "testRovoAgentSelectorQuery",
@@ -128,7 +127,7 @@ return {
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v0/*: any*/),
+      (v0/*:: as any*/),
       {
         "defaultValue": null,
         "kind": "LocalArgument",
@@ -139,7 +138,7 @@ return {
     "name": "testRovoAgentSelectorQuery",
     "selections": [
       {
-        "args": (v1/*: any*/),
+        "args": (v1/*:: as any*/),
         "concreteType": "AgentStudioAgentsConnection",
         "kind": "LinkedField",
         "name": "agentStudio_getAgents",
@@ -178,27 +177,27 @@ return {
                     "name": "identityAccount",
                     "plural": false,
                     "selections": [
-                      (v2/*: any*/),
+                      (v2/*:: as any*/),
                       {
                         "kind": "ScalarField",
                         "name": "picture"
                       },
-                      (v3/*: any*/)
+                      (v3/*:: as any*/)
                     ]
                   },
-                  (v3/*: any*/),
-                  (v2/*: any*/),
+                  (v3/*:: as any*/),
+                  (v2/*:: as any*/),
                   {
                     "condition": "__relay_internal__pv__atlaskitrovoagentselectorhubsmanagementrovoagentcreationfixrelayprovider",
                     "kind": "Condition",
                     "passingValue": false,
-                    "selections": (v4/*: any*/)
+                    "selections": (v4/*:: as any*/)
                   },
                   {
                     "condition": "__relay_internal__pv__atlaskitrovoagentselectorhubsmanagementrovoagentcreationfixrelayprovider",
                     "kind": "Condition",
                     "passingValue": true,
-                    "selections": (v4/*: any*/)
+                    "selections": (v4/*:: as any*/)
                   }
                 ]
               },
@@ -211,7 +210,7 @@ return {
         ]
       },
       {
-        "args": (v1/*: any*/),
+        "args": (v1/*:: as any*/),
         "filters": [
           "cloudId",
           "input"
@@ -239,40 +238,40 @@ return {
           "plural": true,
           "type": "AgentStudioAgentEdge"
         },
-        "agentStudio_getAgents.edges.cursor": (v5/*: any*/),
+        "agentStudio_getAgents.edges.cursor": (v5/*:: as any*/),
         "agentStudio_getAgents.edges.node": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "AgentStudioAssistant"
         },
-        "agentStudio_getAgents.edges.node.__typename": (v6/*: any*/),
-        "agentStudio_getAgents.edges.node.creatorType": (v5/*: any*/),
-        "agentStudio_getAgents.edges.node.externalConfigReference": (v5/*: any*/),
-        "agentStudio_getAgents.edges.node.id": (v7/*: any*/),
+        "agentStudio_getAgents.edges.node.__typename": (v6/*:: as any*/),
+        "agentStudio_getAgents.edges.node.creatorType": (v5/*:: as any*/),
+        "agentStudio_getAgents.edges.node.externalConfigReference": (v5/*:: as any*/),
+        "agentStudio_getAgents.edges.node.id": (v7/*:: as any*/),
         "agentStudio_getAgents.edges.node.identityAccount": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "User"
         },
-        "agentStudio_getAgents.edges.node.identityAccount.__typename": (v6/*: any*/),
-        "agentStudio_getAgents.edges.node.identityAccount.id": (v7/*: any*/),
+        "agentStudio_getAgents.edges.node.identityAccount.__typename": (v6/*:: as any*/),
+        "agentStudio_getAgents.edges.node.identityAccount.id": (v7/*:: as any*/),
         "agentStudio_getAgents.edges.node.identityAccount.picture": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "URL"
         },
-        "agentStudio_getAgents.edges.node.identityAccountId": (v5/*: any*/),
-        "agentStudio_getAgents.edges.node.name": (v5/*: any*/),
+        "agentStudio_getAgents.edges.node.identityAccountId": (v5/*:: as any*/),
+        "agentStudio_getAgents.edges.node.name": (v5/*:: as any*/),
         "agentStudio_getAgents.pageInfo": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "PageInfo"
         },
-        "agentStudio_getAgents.pageInfo.endCursor": (v5/*: any*/),
+        "agentStudio_getAgents.pageInfo.endCursor": (v5/*:: as any*/),
         "agentStudio_getAgents.pageInfo.hasNextPage": {
           "enumValues": null,
           "nullable": false,

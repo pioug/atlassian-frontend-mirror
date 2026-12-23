@@ -1,5 +1,19 @@
 # @atlaskit/editor-plugin-insert-block
 
+## 42.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 41.0.3
+
+### Patch Changes
+
+- [`8ed703fe96abc`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8ed703fe96abc) -
+  Keep the toolbar Insert menu usable inside editor dialogs behind platform-dst-top-layer.
+- Updated dependencies
+
 ## 41.0.2
 
 ### Patch Changes

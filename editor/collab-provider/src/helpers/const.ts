@@ -1,5 +1,7 @@
 import type { ProviderError } from '@atlaskit/editor-common/collab';
 
+import type { InitAndAuthData, NativeProviderDiagnostics } from '../types';
+
 export enum EVENT_ACTION {
 	CHANNEL_ADMISSION = 'channelAdmission',
 	CONNECTION = 'connection', // https://data-portal.internal.atlassian.com/analytics/registry/43970
@@ -371,17 +373,34 @@ type AgentEditReceivedAnalyticsEvent = {
 	eventAction: EVENT_ACTION.AGENT_EDIT_RECEIVED;
 };
 
-type ChannelAdmissionAnalyticsEvent = {
+export type MissingProviderAdmission = NativeProviderDiagnostics & {
+	connectionAttempt: NonNullable<InitAndAuthData['connectionAttempt']>;
+};
+
+type ChannelAdmissionAnalyticsEvent<Milestone extends string = 'admitted' | 'first_tokenless'> = {
 	eventAction: EVENT_ACTION.CHANNEL_ADMISSION;
 	attributes: BaseActionAnalyticsEventAttributes & {
 		eventStatus: EVENT_STATUS.SUCCESS;
-		milestone: 'admitted' | 'first_tokenless';
+		milestone: Milestone;
 		product: string;
 		resourceOwner: string;
 		resourceType: string;
 		mode: 'edit' | 'presence';
 	};
 };
+
+type MissingProviderAdmissionEvent = ChannelAdmissionAnalyticsEvent<'native_provider_missing'> & {
+	attributes: Required<MissingProviderAdmission> & {
+		mode: 'edit';
+		cacheHit: boolean;
+		cachedCallbackPresent: false;
+	};
+};
+
+export type AnalyticsEvent =
+	| ActionAnalyticsEvent
+	| ErrorAnalyticsEvent
+	| MissingProviderAdmissionEvent;
 
 export type ActionAnalyticsEvent =
 	| ChannelAdmissionAnalyticsEvent

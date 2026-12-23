@@ -119,9 +119,7 @@ const getAcknowledgedStepCount = (
 };
 
 export const applyRemoteSteps = (
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	json: any[],
+	json: unknown[],
 	view: EditorView,
 	userIds?: (number | string)[],
 	options?: PrivateCollabEditOptions,

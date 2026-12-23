@@ -316,9 +316,11 @@ The `.atlas-plugin` descriptor declares the `ads` plugin and the `atlas-cli-plug
 namespace. Every upload fetches `manifest.toml` from Statlas before adding a release, so the remote
 manifest history remains canonical.
 
-The Atlas build and release scripts are TypeScript, executed with AFM's `run-ts` runner. They use
-Node APIs for files and SHA-256 checksums and a TOML parser for manifest changes; packaging still
-invokes `afm`, `tar` and the Atlas CLI.
+The Atlas build and release scripts are TypeScript, executed with AFM's `run-ts` runner. The release
+workflow lives in
+[the shared Atlas plugin release workspace](../../../build/ci/atlas-plugin-release/README.md). It
+uses Node APIs for files and SHA-256 checksums and a TOML parser for manifest changes; packaging
+still invokes `afm`, `tar` and the Atlas CLI.
 
 ### Release and promotion
 

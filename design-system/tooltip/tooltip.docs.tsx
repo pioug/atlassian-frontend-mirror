@@ -25,6 +25,7 @@ const documentation: StructuredContentSource = {
 				'Do not put critical info in tooltip—use labels, helper text, or inline message',
 				'No interactive or visual content inside (no links/buttons/icons)—use Popup or Modal',
 				'Use Inline message for richer/longer content; Popup/Modal for interactive content',
+				'Follow the Layering foundation guideline for the rules that every layer shares: stacking order, focus, Escape, position in the document and close timing.',
 			],
 			contentGuidelines: [
 				'Keep concise; do not repeat the visible label',

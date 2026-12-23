@@ -38,10 +38,7 @@ export const ReactionPickerNearViewportEdge = (): React.JSX.Element => {
 				<Manager>
 					<Reference>
 						{({ ref }) => (
-							<Button
-								ref={ref as React.Ref<HTMLButtonElement>}
-								onMouseEnter={() => setShowFullPicker(true)}
-							>
+							<Button ref={ref} onMouseEnter={() => setShowFullPicker(true)}>
 								Add a reaction
 							</Button>
 						)}

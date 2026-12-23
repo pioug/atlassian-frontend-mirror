@@ -9,7 +9,6 @@ import { emojiProvider, reactions } from './utils/accessibility-reactions';
 
 export default function AccessibilityExample(): React.JSX.Element {
 	const [opened, setOpened] = useState(false);
-	// @ts-expect-error - TS2532 - Object is possibly undefined.
 	const [selected, setSelected] = useState(reactions[0].emojiId);
 
 	return (

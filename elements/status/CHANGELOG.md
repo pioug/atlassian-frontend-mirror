@@ -1,5 +1,13 @@
 # @atlaskit/status
 
+## 5.24.0
+
+### Minor Changes
+
+- [`9b99ce465ee6a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9b99ce465ee6a) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
 ## 5.23.5
 
 ### Patch Changes

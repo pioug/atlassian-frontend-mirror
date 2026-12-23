@@ -1,5 +1,13 @@
 # @atlaskit/teams-public
 
+## 3.29.3
+
+### Patch Changes
+
+- [`97a37bb82d7c2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/97a37bb82d7c2) -
+  Remove the unused @af/visual-regression and @atlaskit/ssr dev dependencies
+- Updated dependencies
+
 ## 3.29.2
 
 ### Patch Changes

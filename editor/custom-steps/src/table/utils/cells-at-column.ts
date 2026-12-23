@@ -53,7 +53,7 @@ export function* cellsAtColumn(
 		if (!hasMergedCells) {
 			pos = map.positionAt(row, col, table);
 		}
-		// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
+		// @ts-expect-error - TS2345 - `pos` is `number | undefined` here; it comes from the table map or `positionAt`
 		const cell = table.nodeAt(pos);
 
 		const cellInfo: Cell = {
@@ -62,19 +62,17 @@ export function* cellsAtColumn(
 			// @ts-expect-error - TS18048 - the table map identifies the active cell at this position
 			to: tableStart + pos,
 			row,
-			// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
+			// @ts-expect-error - TS2345 - `pos` is `number | undefined` here; it comes from the table map or `positionAt`
 			col: hasMergedCells ? map.colCount(pos) : col,
-			// @ts-expect-error - TS2322 - the table fixture contains the cell or position used in this operation
+			// @ts-expect-error - TS2322 - `TableNodeCache` of editor-tables is an index signature, so `.cell` can be `undefined`
 			type,
 			hasMergedCells,
 		};
 
 		if (cell) {
-			cellInfo.attrs = cell.attrs as CellAttributes;
+			cellInfo.attrs = cell.attrs;
 			// @ts-expect-error - TS18048 - the table map identifies the active cell at this position
-			// Ignored via go/ees005
-			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-			cellInfo.to = tableStart + pos + cell!.nodeSize;
+			cellInfo.to = tableStart + pos + cell.nodeSize;
 		}
 
 		// We let the consumer to pass the rows that we want to skip

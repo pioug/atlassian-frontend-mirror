@@ -1,18 +1,15 @@
 import React, { useState } from 'react';
 
 import Button from '@atlaskit/button/default/button';
-import type { MediaClientConfig } from '@atlaskit/media-core/auth';
+import { useMediaClient } from '@atlaskit/media-client-react/use-media-client';
 import { BrowserLoader as Browser } from '@atlaskit/media-picker/browser';
 import { DropzoneLoader as Dropzone } from '@atlaskit/media-picker/dropzone';
 import type { UploadEndEventPayload, UploadsStartEventPayload } from '@atlaskit/media-picker/types';
 
-export default function DropzoneUploadExample({
-	mediaClientConfig,
-}: {
-	mediaClientConfig: MediaClientConfig;
-}): React.JSX.Element {
+export default function DropzoneUploadExample(): React.JSX.Element {
+	const { config: mediaClientConfig } = useMediaClient();
 	const [container, setContainer] = useState<HTMLDivElement | null>(null);
-	const [browse, setBrowse] = useState<() => void>(() => () => {});
+	const [browse, setBrowse] = useState<(() => void) | null>(null);
 	const [status, setStatus] = useState('Drop an image here, or choose a file');
 	const onUploadsStart = ({ files }: UploadsStartEventPayload) =>
 		setStatus(`${files.length} file${files.length === 1 ? '' : 's'} uploading`);
@@ -43,7 +40,9 @@ export default function DropzoneUploadExample({
 				onEnd={onEnd}
 				onError={onError}
 			/>
-			<Button onClick={() => browse()}>Choose files</Button>
+			<Button isDisabled={!browse} onClick={() => browse?.()}>
+				Choose files
+			</Button>
 			<p role="status" aria-live="polite">
 				{status}
 			</p>

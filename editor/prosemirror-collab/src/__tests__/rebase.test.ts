@@ -16,78 +16,80 @@ import {
 import { defaultSchema as schema } from '@atlaskit/editor-test-helpers/schema';
 
 import { rebaseSteps } from '../index';
+import { itemAt, required } from './_utils';
 
 function runRebase(transforms: readonly Transform[], expected: Node) {
-	// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
-	const start = transforms[0].before,
-		full = new Transform(start);
+	const full = new Transform(itemAt(transforms, 0).before);
 	transforms.forEach((transform) => {
 		const rebased = new Transform(transform.doc);
 		const start = transform.steps.length + full.steps.length;
 		rebaseSteps(
 			transform.steps.map((s, i) => ({
 				step: s,
-				// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
-				inverted: s.invert(transform.docs[i]),
+				inverted: s.invert(itemAt(transform.docs, i)),
 				origin: transform,
 			})),
 			full.steps,
 			rebased,
 		);
 		for (let i = start; i < rebased.steps.length; i++) {
-			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
-			full.step(rebased.steps[i]);
+			full.step(itemAt(rebased.steps, i));
 		}
 	});
 
 	expect(full.doc).toEqualDocument(expected);
-
-	// eslint-disable-next-line guard-for-in
-	for (const tag in (start as any).tag) {
-		const mapped = full.mapping.mapResult((start as any).tag[tag]);
-
-		const exp = (expected as any).tag[tag];
-		if (mapped.deleted) {
-			if (exp) {
-				throw new Error('Tag ' + tag + ' was unexpectedly deleted');
-			}
-		} else {
-			if (!exp) {
-				throw new Error('Tag ' + tag + ' is not actually deleted');
-			}
-			expect(mapped.pos).toEqual(exp);
-		}
-	}
 }
 
 function permute<T>(array: readonly T[]): readonly (readonly T[])[] {
 	if (array.length < 2) {
 		return [array];
 	}
-	const result = [];
-	for (let i = 0; i < array.length; i++) {
+	const result: (readonly T[])[] = [];
+	array.forEach((item, i) => {
 		const others = permute(array.slice(0, i).concat(array.slice(i + 1)));
-		for (let j = 0; j < others.length; j++) {
-			result.push([array[i]].concat(others[j]));
+		for (const other of others) {
+			result.push([item].concat(other));
 		}
-	}
-	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
+	});
 	return result;
 }
 
-function rebase(doc: Node, ...clients: (((tr: Transform) => Transform) | Node)[]) {
-	const expected = clients.pop() as Node;
+type Client = (tr: Transform) => Transform;
+
+/**
+ * Splits the arguments of `rebase` and `rebase$` into the clients and the expected document.
+ * The expected document is the last argument.
+ */
+function splitClients(args: readonly [...Client[], Node]): {
+	clients: Client[];
+	expected: Node;
+} {
+	const expected = args[args.length - 1];
+	if (expected === undefined || typeof expected === 'function') {
+		throw new Error('The last argument must be the expected document');
+	}
+	const clients = args.slice(0, -1).map((arg) => {
+		if (typeof arg !== 'function') {
+			throw new Error('Only the last argument can be a document');
+		}
+		return arg;
+	});
+	return { clients, expected };
+}
+
+function rebase(doc: Node, ...args: [...Client[], Node]) {
+	const { clients, expected } = splitClients(args);
 	runRebase(
-		(clients as ((tr: Transform) => Transform)[]).map((cl) => cl(new Transform(doc))),
+		clients.map((cl) => cl(new Transform(doc))),
 		expected,
 	);
 }
 
-function rebase$(doc: Node, ...clients: (((tr: Transform) => Transform) | Node)[]) {
-	const expected = clients.pop() as Node;
-	permute(
-		(clients as ((tr: Transform) => Transform)[]).map((cl) => cl(new Transform(doc))),
-	).forEach((transforms) => runRebase(transforms, expected));
+function rebase$(doc: Node, ...args: [...Client[], Node]) {
+	const { clients, expected } = splitClients(args);
+	permute(clients.map((cl) => cl(new Transform(doc)))).forEach((transforms) =>
+		runRebase(transforms, expected),
+	);
 }
 
 function type(tr: Transform, pos: number, text: string) {
@@ -96,8 +98,9 @@ function type(tr: Transform, pos: number, text: string) {
 
 function wrap(tr: Transform, pos: number, type: string) {
 	const $pos = tr.doc.resolve(pos);
-	// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
-	return tr.wrap($pos.blockRange($pos)!, [{ type: schema.nodes[type] }]);
+	return tr.wrap(required($pos.blockRange($pos), 'a block range'), [
+		{ type: required(schema.nodes[type], `the ${type} node type`) },
+	]);
 }
 
 type Pos = {

@@ -14,13 +14,13 @@ function mergedRanges(first: number[], second: number[]) {
 	let i = 0;
 	let j = 0;
 	while (i < firstLength && j < secondLength) {
-		// @ts-expect-error - TS2532 - the table fixture contains the indexed value used by this operation
+		// @ts-expect-error - TS2532 - the ranges are triples, and the loop bounds keep `i` and `j` in range
 		if (first[i] < second[j]) {
-			// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
+			// @ts-expect-error - TS2345 - the ranges are triples, so `first[i + 1]` and `first[i + 2]` exist
 			newRanges.push(first[i], first[i + 1], first[i + 2]);
 			i += 3;
 		} else {
-			// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
+			// @ts-expect-error - TS2345 - the ranges are triples, so `second[j + 1]` and `second[j + 2]` exist
 			newRanges.push(second[j], second[j + 1], second[j + 2]);
 			j += 3;
 		}
@@ -72,7 +72,7 @@ function decreaseRowspan(tr: Transform, rect: TableRect, row: number, colToRemov
 			});
 			col += attrs.colspan - 1;
 		} else if (col === colToRemove) {
-			// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
+			// @ts-expect-error - TS2345 - the table map has an entry for each row and column, so `pos` is defined
 			// Ignored via go/ees005
 			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 			skipRows = table.nodeAt(pos)!.attrs.rowspan - 1;
@@ -197,10 +197,8 @@ export class RowsSideEffectHandler {
 
 				// Next row to add;
 				let skipRows: undefined | number;
-				let nextRow: RowSideEffect;
+				let nextRow: RowSideEffect | undefined;
 				while (
-					// Ignored via go/ees005
-					// @ts-expect-error - TS2322 - the table fixture contains the cell or position used in this operation
 					(nextRow = this.rows[i]) &&
 					nextRow.from > lastCellFrom &&
 					nextRow.from < cell.from
@@ -225,9 +223,7 @@ export class RowsSideEffectHandler {
 				}
 
 				// Add rows at the end of the table
-				let nextRow: RowSideEffect;
-				// Ignored via go/ees005
-				// @ts-expect-error - TS2322 - the table fixture contains the cell or position used in this operation
+				let nextRow: RowSideEffect | undefined;
 				while ((nextRow = this.rows[i])) {
 					addRow(tr, rect, rect.map.height - 1, nextRow);
 					i++;

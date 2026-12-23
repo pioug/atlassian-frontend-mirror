@@ -103,9 +103,6 @@
 			"path": "../../../build/website/docs/tsconfig.app.json"
 		},
 		{
-			"path": "../../design-system/drawer/tsconfig.app.json"
-		},
-		{
 			"path": "../editor-card-provider/tsconfig.app.json"
 		},
 		{
@@ -262,9 +259,6 @@
 			"path": "../editor-plugin-media/tsconfig.app.json"
 		},
 		{
-			"path": "../editor-plugin-media-editing/tsconfig.app.json"
-		},
-		{
 			"path": "../editor-plugin-media-insert/tsconfig.app.json"
 		},
 		{
@@ -370,9 +364,6 @@
 			"path": "../editor-synced-block-renderer/tsconfig.app.json"
 		},
 		{
-			"path": "../editor-tables/tsconfig.app.json"
-		},
-		{
 			"path": "../editor-test-helpers/tsconfig.app.json"
 		},
 		{
@@ -412,19 +403,10 @@
 			"path": "../../design-system/logo/tsconfig.app.json"
 		},
 		{
-			"path": "../../media/media-core/tsconfig.app.json"
-		},
-		{
 			"path": "../../media/media-integration-test-helpers/tsconfig.app.json"
 		},
 		{
-			"path": "../../media/media-picker/tsconfig.app.json"
-		},
-		{
 			"path": "../../media/media-test-helpers/tsconfig.app.json"
-		},
-		{
-			"path": "../../media/media-ui/tsconfig.app.json"
 		},
 		{
 			"path": "../../elements/mention/tsconfig.app.json"

@@ -109,6 +109,8 @@ const MyCustomComponent = ({ getBinaryContent, fileItem }: CustomRendererProps) 
 describe('CustomViewer', () => {
 	beforeEach(() => {
 		jest.spyOn(globalMediaEventEmitter, 'emit');
+		renderContent.mockClear();
+		getBlob.mockClear();
 	});
 
 	afterEach(() => {
@@ -152,7 +154,7 @@ describe('CustomViewer', () => {
 			expect(screen.queryByTestId('custom-renderer-loading')).not.toBeInTheDocument();
 		});
 
-		expect(renderContent).toHaveBeenCalledTimes(2);
+		expect(renderContent).toHaveBeenCalledTimes(1);
 		expect(screen.getByTestId('custom-renderer-content')).toBeInTheDocument();
 		expect(screen.getByTestId('custom-renderer-content')).toHaveTextContent(blobContent);
 		expect(screen.queryByTestId('custom-renderer-loading')).not.toBeInTheDocument();
@@ -170,7 +172,7 @@ describe('CustomViewer', () => {
 			expect(screen.queryByTestId('custom-renderer-loading')).not.toBeInTheDocument();
 		});
 
-		expect(renderContent).toHaveBeenCalledTimes(3);
+		expect(renderContent).toHaveBeenCalledTimes(1);
 		expect(onError).toHaveBeenCalledWith(
 			new MediaViewerError('custom-viewer-error', new Error('error')),
 			codeItem,

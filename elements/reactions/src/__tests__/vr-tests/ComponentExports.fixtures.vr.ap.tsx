@@ -11,7 +11,6 @@ export const ExportedReactionAndPicker = (): React.JSX.Element => (
 	<IntlProvider locale="en">
 		<UfoErrorBoundary experiences={[]}>
 			<Inline space="space.100" alignBlock="center">
-				{/* @ts-expect-error - TS2322 - Type is not assignable. */}
 				<Reaction emojiProvider={emojiProvider} reaction={reactions[1]} onClick={() => {}} />
 				<ReactionPicker emojiProvider={emojiProvider} onSelection={() => {}} showAddReactionText />
 			</Inline>

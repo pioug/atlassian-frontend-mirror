@@ -1,5 +1,19 @@
 # @atlaskit/editor-cq-transformer
 
+## 47.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.0.2
+
+### Patch Changes
+
+- [`cecd120e2d7bb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/cecd120e2d7bb) -
+  Split parse.ts into smaller modules. No behaviour or package export changes.
+- Updated dependencies
+
 ## 46.0.1
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @atlaskit/editor-slack-transformer
 
+## 5.2.4
+
+### Patch Changes
+
+- [`179c06df10d05`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/179c06df10d05) -
+  Split serializer.ts into smaller modules. No behaviour or package export changes.
+
 ## 5.2.3
 
 ### Patch Changes

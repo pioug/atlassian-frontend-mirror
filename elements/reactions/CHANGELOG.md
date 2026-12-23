@@ -1,5 +1,25 @@
 # @atlaskit/reactions
 
+## 37.14.1
+
+### Patch Changes
+
+- [`a8c0bbc303ba0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a8c0bbc303ba0) -
+  Remove type escapes that the compiler can check without a runtime change. The runtime output does
+  not change.
+
+## 37.14.0
+
+### Minor Changes
+
+- [`9b99ce465ee6a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9b99ce465ee6a) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.13.4
 
 ### Patch Changes

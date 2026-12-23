@@ -16,12 +16,12 @@ import ChevronDownIcon from '@atlaskit/icon/core/chevron-down';
 import { triggerWrapper } from './styles';
 
 export interface DropDownButtonProps {
+	'aria-controls'?: string;
 	'aria-expanded': React.AriaAttributes['aria-expanded'];
 	'aria-haspopup': React.AriaAttributes['aria-haspopup'];
 	'aria-keyshortcuts'?: React.AriaAttributes['aria-keyshortcuts'];
 	disabled?: boolean;
-	// eslint-disable-next-line @typescript-eslint/method-signature-style -- ignored via go/ees013 (to be fixed)
-	handleRef(el: ToolbarButtonRef): void;
+	handleRef: React.Ref<ToolbarButtonRef>;
 	label: string;
 	onClick: React.MouseEventHandler;
 	onKeyDown?: React.KeyboardEventHandler;
@@ -52,6 +52,7 @@ export const DropDownButton: React.MemoExoticComponent<
 		onKeyDown={props.onKeyDown}
 		spacing={props.spacing}
 		aria-expanded={props['aria-expanded']}
+		aria-controls={props['aria-controls']}
 		aria-haspopup={props['aria-haspopup']}
 		aria-keyshortcuts={props['aria-keyshortcuts']}
 		aria-label={`${props.label}`}

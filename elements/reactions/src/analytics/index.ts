@@ -10,8 +10,8 @@ import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
 
 import { type ReactionSummary, type ReactionSource } from '../types';
 
-const packageName = process.env._PACKAGE_NAME_ as string;
-const packageVersion = process.env._PACKAGE_VERSION_ as string;
+const packageName = process.env._PACKAGE_NAME_;
+const packageVersion = process.env._PACKAGE_VERSION_;
 
 export type PreviousState = 'new' | 'existingNotReacted' | 'existingReacted';
 
@@ -39,7 +39,10 @@ export const createAndFireEventInElementsChannel: (
 ) => (createAnalyticsEvent: CreateUIAnalyticsEvent) => UIAnalyticsEvent =
 	createAndFireEvent('fabric-elements');
 
-export const createAndFireSafe = <U extends any[], T extends (...args: U) => AnalyticsEventPayload>(
+export const createAndFireSafe = <
+	U extends unknown[],
+	T extends (...args: U) => AnalyticsEventPayload,
+>(
 	createAnalyticsEvent: CreateUIAnalyticsEvent | void,
 	creator: T,
 	...args: U
@@ -51,7 +54,7 @@ export const createAndFireSafe = <U extends any[], T extends (...args: U) => Ana
 
 const createPayload =
 	(action: string, actionSubject: string, eventType: EventType, actionSubjectId?: string) =>
-	(attributes: Record<string, any> = {}) => ({
+	(attributes: Record<string, unknown> = {}) => ({
 		action,
 		actionSubject,
 		eventType,
@@ -284,7 +287,7 @@ export const createReactionClickedEvent = (
  * @param error The error could be a service error with {code, reason} or an Error
  * @returns any
  */
-export const extractErrorInfo = (error: any): any => {
+export const extractErrorInfo = (error: unknown): any => {
 	if (error instanceof Error) {
 		return {
 			name: error.name,

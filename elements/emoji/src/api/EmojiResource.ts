@@ -216,7 +216,7 @@ export class EmojiResource extends EmojiResourceBase implements EmojiProvider {
 		const { id, shortName } = emojiId;
 		if (this.isRepositoryAvailable<EmojiRepository>(this.emojiRepository)) {
 			if (id) {
-				const emoji = this.emojiRepository!.findById(id);
+				const emoji = this.emojiRepository.findById(id);
 				if (emoji) {
 					return emoji;
 				}

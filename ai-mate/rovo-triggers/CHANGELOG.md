@@ -1,5 +1,22 @@
 # @atlaskit/rovo-triggers
 
+## 14.11.0
+
+### Minor Changes
+
+- [`31dadcd442ddd`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/31dadcd442ddd) -
+  `sendChatLink` now records one `rovoChatLink handled` outcome for each click it sends, behind
+  `rovo_chat_campaign_attribution`. The outcome has the new entry `send`, the origin ID of the
+  button URL's `atlOrigin` and its campaign ID. It records that no draft was requested, and its
+  applied panel repeats the requested one, because nothing on that path reports back which panel
+  opened. `LinkLaunchOutcome['entry']` gains `send`. A URL that cannot be read records nothing, and
+  the skill browser `sendChatLink` opens in place is still recorded by the draft helper. An
+  `atlOrigin` padded in part is now read as the origin tracing library reads it, for every entry.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 14.10.0
 
 ### Minor Changes

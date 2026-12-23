@@ -1,6 +1,7 @@
 import React, { useCallback, useRef, useState } from 'react';
 
 import { useIntl } from 'react-intl';
+import { mergeRefs } from 'use-callback-ref';
 
 import { isOfflineMode } from '@atlaskit/editor-common/connectivity/isOfflineMode';
 import {
@@ -20,6 +21,9 @@ import { AddIcon } from '@atlaskit/editor-toolbar/add-icon';
 import { ToolbarButton } from '@atlaskit/editor-toolbar/toolbar-button';
 import { ToolbarTooltip } from '@atlaskit/editor-toolbar/toolbar-tooltip';
 import { useToolbarUI } from '@atlaskit/editor-toolbar/ui-context';
+import { componentWithFG } from '@atlaskit/platform-feature-flags-react/component-with-fg';
+import { Popup as ADSPopup } from '@atlaskit/popup/popup';
+import type { TriggerProps } from '@atlaskit/popup/types';
 
 import type { InsertBlockPlugin } from '../../insertBlockPluginType';
 import { RegisteredInsertMenuContent } from './RegisteredInsertMenuContent';
@@ -35,7 +39,7 @@ type Props = {
  * The toolbar owns its popup lifecycle, but renders the same registered items
  * and menu model as slash command.
  */
-export const RegisteredInsertButton = ({ api }: Props): React.JSX.Element | null => {
+const LegacyRegisteredInsertButton = ({ api }: Props): React.JSX.Element | null => {
 	const { editorView } = useEditorToolbar();
 	const { formatMessage } = useIntl();
 	const { isDisabled, popupsBoundariesElement, popupsMountPoint, popupsScrollableElement } =
@@ -132,3 +136,91 @@ export const RegisteredInsertButton = ({ api }: Props): React.JSX.Element | null
 		</>
 	);
 };
+
+const TopLayerRegisteredInsertButton = ({ api }: Props): React.JSX.Element | null => {
+	const { editorView } = useEditorToolbar();
+	const { formatMessage } = useIntl();
+	const { isDisabled } = useToolbarUI();
+	const [isOpen, setIsOpen] = useState(false);
+	const buttonRef = useRef<HTMLButtonElement | null>(null);
+	const menuHeight = useMenuPopupSizing({
+		target: buttonRef.current,
+		boundariesElement: buttonRef.current?.ownerDocument.documentElement,
+		maxHeight: DEFAULT_MENU_MAX_HEIGHT,
+		offset: POPUP_OFFSET[1],
+		isOpen,
+	});
+	const { connectivityMode, isAllowed } = useSharedPluginStateWithSelector(
+		api,
+		['connectivity', 'typeAhead'],
+		(states) => ({
+			connectivityMode: states.connectivityState?.mode,
+			isAllowed: states.typeAheadState?.isAllowed,
+		}),
+	);
+	const open = useCallback(() => setIsOpen(true), []);
+	const close = useCallback(() => setIsOpen(false), []);
+	const closeAndRestoreFocus = useCallback(() => {
+		setIsOpen(false);
+		requestAnimationFrame(() => buttonRef.current?.focus());
+	}, []);
+
+	const label = formatMessage(messages.insertMenu);
+	const trigger = useCallback(
+		(popup: TriggerProps) => (
+			<ToolbarTooltip content={<ToolTipContent description={label} keymap={insertElements} />}>
+				<ToolbarButton
+					ariaKeyshortcuts={getAriaKeyshortcuts(insertElements)}
+					iconBefore={<AddIcon size="small" label={label} />}
+					isDisabled={isDisabled || !isAllowed}
+					isSelected={isOpen}
+					onClick={isOpen ? closeAndRestoreFocus : open}
+					aria-expanded={popup['aria-expanded']}
+					aria-controls={popup['aria-controls']}
+					ref={mergeRefs([popup.ref, buttonRef])}
+					testId={TOOLBAR_BUTTON_TEST_ID.INSERT}
+				/>
+			</ToolbarTooltip>
+		),
+		[closeAndRestoreFocus, isAllowed, isDisabled, isOpen, label, open],
+	);
+	const content = useCallback(
+		() =>
+			editorView && (
+				<RegisteredInsertMenuContent
+					api={api}
+					maxHeight={menuHeight}
+					editorView={editorView}
+					isOffline={isOfflineMode(connectivityMode)}
+					onClose={closeAndRestoreFocus}
+					onDismiss={close}
+					onSelect={close}
+					target={buttonRef.current}
+				/>
+			),
+		[api, close, closeAndRestoreFocus, connectivityMode, editorView, menuHeight],
+	);
+
+	if (!api?.insertBlock || !editorView) {
+		return null;
+	}
+
+	return (
+		<ADSPopup
+			trigger={trigger}
+			isOpen={isOpen}
+			content={content}
+			testId="popup-wrapper"
+			placement="bottom-start"
+			offset={POPUP_OFFSET}
+			shouldFitViewport
+			onClose={close}
+		/>
+	);
+};
+
+export const RegisteredInsertButton: React.ComponentType<Props> = componentWithFG(
+	'platform-dst-top-layer',
+	TopLayerRegisteredInsertButton,
+	LegacyRegisteredInsertButton,
+);

@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/teams-avatar",
-	"version": "4.3.1",
+	"version": "4.3.2",
 	"description": "A team avatar is a visual representation of a team.",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -56,9 +56,6 @@
 		"react": "^18.2.0 || ^19.2.0"
 	},
 	"devDependencies": {
-		"@af/integration-testing": "workspace:^",
-		"@af/visual-regression": "workspace:^",
-		"@atlaskit/ssr": "workspace:^",
 		"@atlassian/teams-app-internal-playground": "workspace:^",
 		"@atlassian/workbench": "workspace:^",
 		"react": "^19.2.0",

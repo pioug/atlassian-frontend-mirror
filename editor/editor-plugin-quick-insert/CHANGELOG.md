@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-quick-insert
 
+## 40.0.1
+
+### Patch Changes
+
+- [`3851bf618f17b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3851bf618f17b) -
+  Retain the launched block-control quick insert optimization, including single-transaction cursor
+  preparation and stable typeahead popup scheduling, and remove the completed experiment checks.
+- Updated dependencies
+
+## 40.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 39.0.1
 
 ### Patch Changes

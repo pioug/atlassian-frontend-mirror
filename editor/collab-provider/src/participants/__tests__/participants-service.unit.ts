@@ -411,23 +411,29 @@ describe('upsertAIProviderParticipantLocally', () => {
 
 describe('onParticipantLeft', () => {
 	describe('on success', () => {
-		const emit = jest.fn();
-		const participantsMap: ParticipantsMap = new Map().set(activeUser.sessionId, activeUser);
+		let emit: jest.Mock;
+		let sendActionEvent: jest.SpyInstance;
+		let participantsService: ParticipantsService;
+		let emitPresenceSpy: jest.Mock;
 
-		const participants: ParticipantsState = new ParticipantsState(participantsMap);
-		const analyticsHelper = new AnalyticsHelper('fakeDocumentAri');
-		const sendActionEvent = jest.spyOn(analyticsHelper, 'sendActionEvent');
+		beforeEach(() => {
+			emit = jest.fn();
+			const participantsMap: ParticipantsMap = new Map().set(activeUser.sessionId, activeUser);
+			const participants: ParticipantsState = new ParticipantsState(participantsMap);
+			const analyticsHelper = new AnalyticsHelper('fakeDocumentAri');
+			sendActionEvent = jest.spyOn(analyticsHelper, 'sendActionEvent');
 
-		const participantsService = participantsServiceConstructor({
-			analyticsHelper,
-			participantsState: participants,
-			emit,
+			participantsService = participantsServiceConstructor({
+				analyticsHelper,
+				participantsState: participants,
+				emit,
+			});
+
+			emitPresenceSpy = jest.fn(participantsService['emitPresence']);
+			participantsService['emitPresence'] = emitPresenceSpy;
+
+			participantsService.onParticipantLeft(payload);
 		});
-
-		const emitPresenceSpy = jest.fn(participantsService['emitPresence']);
-		participantsService['emitPresence'] = emitPresenceSpy;
-
-		participantsService.onParticipantLeft(payload);
 
 		it('should remove participant', () => {
 			expect(participantsService.getParticipants()).toEqual([]);
@@ -459,26 +465,33 @@ describe('onParticipantLeft', () => {
 	});
 
 	describe('on success (user left and has associated agent)', () => {
-		jest.mocked(FeatureGates.getExperimentValue).mockReturnValue(true);
+		let emit: jest.Mock;
+		let sendActionEvent: jest.SpyInstance;
+		let participantsService: ParticipantsService;
+		let emitPresenceSpy: jest.Mock;
 
-		const emit = jest.fn();
-		const participantsMap: ParticipantsMap = new Map()
-			.set(activeUser.sessionId, activeUser)
-			.set(activeAgent.sessionId, activeAgent);
+		beforeEach(() => {
+			jest.mocked(FeatureGates.getExperimentValue).mockReturnValue(true);
 
-		const analyticsHelper = new AnalyticsHelper('fakeDocumentAri');
-		const sendActionEvent = jest.spyOn(analyticsHelper, 'sendActionEvent');
+			emit = jest.fn();
+			const participantsMap: ParticipantsMap = new Map()
+				.set(activeUser.sessionId, activeUser)
+				.set(activeAgent.sessionId, activeAgent);
 
-		const participantsService = participantsServiceConstructor({
-			analyticsHelper,
-			participantsState: new ParticipantsState(participantsMap),
-			emit,
+			const analyticsHelper = new AnalyticsHelper('fakeDocumentAri');
+			sendActionEvent = jest.spyOn(analyticsHelper, 'sendActionEvent');
+
+			participantsService = participantsServiceConstructor({
+				analyticsHelper,
+				participantsState: new ParticipantsState(participantsMap),
+				emit,
+			});
+
+			emitPresenceSpy = jest.fn(participantsService['emitPresence']);
+			participantsService['emitPresence'] = emitPresenceSpy;
+
+			participantsService.onParticipantLeft(payload);
 		});
-
-		const emitPresenceSpy = jest.fn(participantsService['emitPresence']);
-		participantsService['emitPresence'] = emitPresenceSpy;
-
-		participantsService.onParticipantLeft(payload);
 
 		it('should remove participant', () => {
 			expect(participantsService.getParticipants()).toEqual([]);
@@ -511,26 +524,33 @@ describe('onParticipantLeft', () => {
 	});
 
 	describe('on success (agent left)', () => {
-		jest.mocked(FeatureGates.getExperimentValue).mockReturnValue(true);
+		let emit: jest.Mock;
+		let sendActionEvent: jest.SpyInstance;
+		let participantsService: ParticipantsService;
+		let emitPresenceSpy: jest.Mock;
 
-		const emit = jest.fn();
-		const participantsMap: ParticipantsMap = new Map()
-			.set(activeUser.sessionId, activeUser)
-			.set(activeAgent.sessionId, activeAgent);
+		beforeEach(() => {
+			jest.mocked(FeatureGates.getExperimentValue).mockReturnValue(true);
 
-		const analyticsHelper = new AnalyticsHelper('fakeDocumentAri');
-		const sendActionEvent = jest.spyOn(analyticsHelper, 'sendActionEvent');
+			emit = jest.fn();
+			const participantsMap: ParticipantsMap = new Map()
+				.set(activeUser.sessionId, activeUser)
+				.set(activeAgent.sessionId, activeAgent);
 
-		const participantsService = participantsServiceConstructor({
-			analyticsHelper,
-			participantsState: new ParticipantsState(participantsMap),
-			emit,
+			const analyticsHelper = new AnalyticsHelper('fakeDocumentAri');
+			sendActionEvent = jest.spyOn(analyticsHelper, 'sendActionEvent');
+
+			participantsService = participantsServiceConstructor({
+				analyticsHelper,
+				participantsState: new ParticipantsState(participantsMap),
+				emit,
+			});
+
+			emitPresenceSpy = jest.fn(participantsService['emitPresence']);
+			participantsService['emitPresence'] = emitPresenceSpy;
+
+			participantsService.onParticipantLeft(agentPayload);
 		});
-
-		const emitPresenceSpy = jest.fn(participantsService['emitPresence']);
-		participantsService['emitPresence'] = emitPresenceSpy;
-
-		participantsService.onParticipantLeft(agentPayload);
 
 		it('should remove participant', () => {
 			expect(participantsService.getParticipants()).toEqual([activeUser]);
@@ -564,21 +584,24 @@ describe('onParticipantLeft', () => {
 
 	describe('on failure', () => {
 		const fakeError = new Error('fake error');
+		let sendErrorEventSpy: jest.SpyInstance;
 
-		const emit = jest.fn().mockImplementationOnce(() => {
-			throw fakeError;
+		beforeEach(() => {
+			const emit = jest.fn().mockImplementationOnce(() => {
+				throw fakeError;
+			});
+
+			const analyticsHelper = new AnalyticsHelper('fakeDocumentAri');
+			sendErrorEventSpy = jest.spyOn(analyticsHelper, 'sendErrorEvent');
+			const participantsMap: ParticipantsMap = new Map().set(activeUser.sessionId, activeUser);
+			const participantsService = participantsServiceConstructor({
+				analyticsHelper,
+				participantsState: new ParticipantsState(participantsMap),
+				emit,
+			});
+
+			participantsService.onParticipantLeft(payload);
 		});
-
-		const analyticsHelper = new AnalyticsHelper('fakeDocumentAri');
-		const sendErrorEventSpy = jest.spyOn(analyticsHelper, 'sendErrorEvent');
-		const participantsMap: ParticipantsMap = new Map().set(activeUser.sessionId, activeUser);
-		const participantsService = participantsServiceConstructor({
-			analyticsHelper,
-			participantsState: new ParticipantsState(participantsMap),
-			emit,
-		});
-
-		participantsService.onParticipantLeft(payload);
 
 		it('should send analytics', () => {
 			expect(sendErrorEventSpy).toHaveBeenCalledTimes(1);

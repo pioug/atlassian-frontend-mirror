@@ -4,6 +4,7 @@ import type { AnalyticsWebClient } from '@atlaskit/analytics-listeners/types';
 import type { AnonymousAsset } from '@atlaskit/anonymous-assets/types';
 import type {
 	StepJson,
+	CollabEvents,
 	CollabSendableSelection,
 	Metadata,
 	UserPermitType,
@@ -48,6 +49,28 @@ export interface InitialDraft {
 export type FetchAnonymousAsset = (
 	presenceId: string | undefined,
 ) => Promise<AnonymousAsset | undefined>;
+
+export const nativeProviderCallers = [
+	'editPagePreload',
+	'livePagePreload',
+	'livePageNavigation',
+	'fullPageEditor',
+	'smartCreate',
+	'livePageMount',
+	'nativeCollabComponent',
+	'classicEditPage',
+	'unknown',
+] as const;
+
+export type NativeProviderCaller = (typeof nativeProviderCallers)[number];
+
+export type NativeProviderDiagnostics = {
+	creationCaller: NativeProviderCaller;
+	/** Set only after a lookup reuses this provider, including reuse by the original caller. */
+	lookupCaller?: NativeProviderCaller;
+	requestedCallbackPresent: boolean;
+	callbackSuppliedOnCacheHit: boolean;
+};
 
 export interface Config {
 	/**
@@ -96,6 +119,8 @@ export interface Config {
 	// specifically for the presence only
 	isPresenceOnly?: boolean;
 	lifecycle?: Lifecycle;
+	/** Native page provider cache state, updated in place by Confluence on subsequent lookups. */
+	nativeProviderDiagnostics?: NativeProviderDiagnostics;
 	// ESS-1009 Allow to opt-in into 404 response
 	need404?: boolean;
 	/**
@@ -159,6 +184,15 @@ export interface InitAndAuthData {
 }
 
 export type AuthCallback = (cb: (data: InitAndAuthData) => void) => void;
+
+/**
+ * Emits a provider event to the subscribers of the provider. The payload type follows the event name.
+ * `E` limits the events that a service can emit.
+ */
+export type ProviderEmitCallback<E extends keyof CollabEvents = keyof CollabEvents> = <K extends E>(
+	evt: K,
+	data: CollabEvents[K],
+) => void;
 
 interface SimpleEventEmitter {
 	on: (event: string, fn: Function) => SimpleEventEmitter;

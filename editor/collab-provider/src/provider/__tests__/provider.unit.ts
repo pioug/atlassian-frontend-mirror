@@ -1198,7 +1198,7 @@ describe('Provider', () => {
 				.spyOn(getDocumentService(provider), 'sendStepsFromCurrentState')
 				.mockImplementation(() => {});
 
-			jest.spyOn(Utilities, 'sleep').mockResolvedValue(() => undefined);
+			jest.spyOn(Utilities, 'sleep').mockResolvedValue(undefined);
 		});
 
 		it('getCurrentState with converted ADF doc: Should resolve to the current editor state for a valid ADF document', async () => {

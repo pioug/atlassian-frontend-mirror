@@ -12,6 +12,7 @@ import { css, jsx } from '@compiled/react';
 import { IntlProvider } from 'react-intl';
 import URLSearchParams from 'url-search-params';
 
+import { LOCALSTORAGE_defaultTitleKey } from '@af/editor-examples-helpers/example-presets/FullPageBase';
 import { DevTools } from '@af/editor-examples-helpers/utils/DevTools';
 import ButtonGroup from '@atlaskit/button/button-group';
 import Button from '@atlaskit/button/default/button';
@@ -42,7 +43,6 @@ import { getMockTaskDecisionResource } from '@atlaskit/util-data-test/task-decis
 
 import EditorContext from '../src/ui/EditorContext';
 import WithEditorActions from '../src/ui/WithEditorActions';
-import { LOCALSTORAGE_defaultTitleKey } from './5-full-page';
 
 // This was created to generate steps debugging collab-provider/ncs
 // See runbook: https://hello.atlassian.net/wiki/spaces/CEPS/pages/3677789685/Debug+with+Custom+Steps

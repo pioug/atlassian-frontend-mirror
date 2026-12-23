@@ -5,26 +5,24 @@ import { doc, p, table, td, tdEmpty, tr } from '@atlaskit/editor-test-helpers/do
 import { applyCellStep, getMapFromCellStep, invertCellStep } from '../utils/cell-step';
 import { cellsAtColumn } from '../utils/cells-at-column';
 import { getTableRectFromDoc } from '../utils/get-table-rect-from-doc';
+import { refPosition, required } from './_utils';
 
 describe('cell steps', () => {
 	it('inserts supplied cell contents and skips the rest of its rowspan', () => {
 		const document = doc(table()(tr(tdEmpty), tr(tdEmpty)))(defaultSchema);
 		const rect = getTableRectFromDoc(document, 0);
-		const [cell] = Array.from(cellsAtColumn(rect, 0));
+		const cell = required(Array.from(cellsAtColumn(rect, 0))[0], 'a cell in column 0');
 		const newCell = td({ rowspan: 2 })(p('restored'))(defaultSchema);
 
 		const result = applyCellStep(
 			new Transform(document),
 			rect,
-			// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 			cell,
-			// @ts-expect-error - TS18048 - the table map identifies the active cell at this position
 			{ from: cell.from, to: cell.to, newCell },
 			false,
 			0,
 		);
 
-		// @ts-expect-error - TS18048 - the table map identifies the active cell at this position
 		expect(result.tr.doc.nodeAt(cell.from)?.eq(newCell)).toBe(true);
 		expect(result.skipRows).toBe(1);
 	});
@@ -32,13 +30,11 @@ describe('cell steps', () => {
 	it('widens a merged cell without inserting a sibling', () => {
 		const document = doc(table()(tr(td({ colspan: 2 })(p('wide')))))(defaultSchema);
 		const rect = getTableRectFromDoc(document, 0);
-		const [cell] = Array.from(cellsAtColumn(rect, 1));
+		const cell = required(Array.from(cellsAtColumn(rect, 1))[0], 'a cell in column 1');
 		const result = applyCellStep(
 			new Transform(document),
 			rect,
-			// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 			cell,
-			// @ts-expect-error - TS18048 - the table map identifies the active cell at this position
 			{ from: cell.from, to: cell.to, mergeWith: cell.from },
 			false,
 			1,
@@ -66,23 +62,20 @@ describe('cell steps', () => {
 			'{table}',
 			table()(tr(tdEmpty, '{start}', td()(p('restored')), '{end}')),
 		)(defaultSchema);
-		const { start, end } = document.refs;
-		// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
-		const rect = getTableRectFromDoc(document, document.refs.table);
+		const start = refPosition(document.refs, 'start');
+		const end = refPosition(document.refs, 'end');
+		const rect = getTableRectFromDoc(document, refPosition(document.refs, 'table'));
 		const offset = 3;
 
 		const inverted = invertCellStep(
 			document,
 			() => ({ column: 1, rect }),
-			// @ts-expect-error - TS2322 - the table fixture contains the cell or position used in this operation
 			{ from: start, to: end },
 			true,
 			new StepMap([1, 0, offset]),
 		);
 
-		// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
 		expect(inverted.from).toBe(start + offset);
-		// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
 		expect(inverted.to).toBe(end + offset);
 		expect(inverted.newCell?.eq(document.child(1).child(0).child(1))).toBe(true);
 	});

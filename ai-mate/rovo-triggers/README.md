@@ -281,6 +281,12 @@ const onClick = () => {
 - Call it only while `rovo_chat_campaign_new_params` is on. The caller owns the rollout branch,
   so the old handling stays visible at the call site.
 - A URL that cannot be read, or one with nothing to send, opens Chat empty and sends nothing.
+- Each click on a URL that can be read records one `rovoChatLink handled` outcome, behind
+  `rovo_chat_campaign_attribution`, with the origin ID of the URL's `atlOrigin` and its
+  `rovoChatCampaign`. A click it publishes for has entry `send`: no draft was requested, and the
+  applied panel repeats the requested one, because nothing on that path reports back which panel
+  opened. The skill browser opened in place is recorded by the draft helper, with entry `helper`.
+  A URL that cannot be read records nothing.
 
 ## Params utility
 

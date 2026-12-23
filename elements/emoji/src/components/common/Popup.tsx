@@ -42,7 +42,7 @@ const getWindowScroll = (): { x: number; y: number } => ({
 });
 
 export interface Props {
-	children: ReactElement<any>;
+	children: ReactElement<unknown>;
 	horizontalAlign?: 'start' | 'end' | 'end-to-start';
 	offsetX?: number;
 	offsetY?: number;

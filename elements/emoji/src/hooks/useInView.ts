@@ -14,7 +14,7 @@ export const useInView = (
 	const hookResult = useInViewLib(options);
 	if (!browserSupport.supportsIntersectionObserver) {
 		// Unsupported, return no `ref` and default `inView` true value
-		return [undefined, true] as InViewHookNotSupportedResponse;
+		return [undefined, true];
 	}
 	return hookResult;
 };

@@ -1,3 +1,6 @@
+import type StateCore from 'markdown-it/lib/rules_core/state_core.mjs';
+import type MarkdownItToken from 'markdown-it/lib/token.mjs';
+
 export type Token = {
 	new (type: string, tag: string, level: number): Token;
 	attrs?: string[][];
@@ -44,7 +47,7 @@ function createRule() {
 	 * This is applied before the inline content is parsed, to ensure that the formatting of
 	 * remaining inline content (bold, links, etc.) is kept intact!
 	 */
-	return function media(State: MdState) {
+	return function media(State: StateCore) {
 		const getUrl = (str: string) => {
 			const res = State.md.helpers.parseLinkDestination(str, str.indexOf('(') + 1, str.length);
 			if (res.ok) {
@@ -70,7 +73,11 @@ function createRule() {
 			return [mediaSingleOpen, media, mediaSingleClose];
 		};
 
-		const createInlineTokens = (str: string, openingTokens: Token[], closingTokens: Token[]) => {
+		const createInlineTokens = (
+			str: string,
+			openingTokens: MarkdownItToken[],
+			closingTokens: MarkdownItToken[],
+		) => {
 			if (!str || str.length === 0) {
 				return [];
 			}
@@ -86,13 +93,13 @@ function createRule() {
 		// Original token index minus the corresponding index in the accumulated output.
 		let indexOffset = 0;
 		const newTokens = State.tokens.reduce(
-			(tokens: Token[], token: Token, i: number, arr: Token[]) => {
+			(tokens: MarkdownItToken[], token: MarkdownItToken, i: number, arr: MarkdownItToken[]) => {
 				const matchAll = Array.from(token.content.matchAll(regx));
 				if (token.type === 'inline' && matchAll.length) {
-					const openingTokens: Token[] = [];
+					const openingTokens: MarkdownItToken[] = [];
 					let cursor = i - 1;
 					let previousToken = arr[cursor];
-					let subTree: Token[] = [];
+					let subTree: MarkdownItToken[] = [];
 
 					while (
 						previousToken &&
@@ -104,9 +111,9 @@ function createRule() {
 						previousToken = arr[cursor];
 					}
 
-					// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
+					// @ts-expect-error TS18048: undefined when the inline token is first, so `md.parseInline` throws here.
 					if (validParentTokens.indexOf(previousToken.type) === -1) {
-						// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
+						// @ts-expect-error TS2345: undefined when the inline token is first, as above.
 						openingTokens.unshift(previousToken);
 					} else {
 						cursor++;

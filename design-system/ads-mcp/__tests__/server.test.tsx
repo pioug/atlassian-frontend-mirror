@@ -91,6 +91,8 @@ function callTool(name: string, args?: unknown): Promise<unknown> {
 	return requestHandler(CallToolRequestSchema)({ params: { name, arguments: args } }, {});
 }
 
+let connectCallCount = 0;
+
 beforeAll(() => {
 	for (const [name, modulePath, exportName] of toolHandlers) {
 		const handler = jest.fn().mockResolvedValue(fixtureResponse);
@@ -103,6 +105,7 @@ beforeAll(() => {
 	} finally {
 		Object.assign(console, originalConsole);
 	}
+	connectCallCount = mockServer.connect.mock.calls.length;
 });
 
 beforeEach(() => {
@@ -139,7 +142,7 @@ it('registers the full tool inventory with the list-tools handler', async () => 
 			expect.objectContaining({ name, inputSchema: expect.objectContaining({ type: 'object' }) }),
 		),
 	});
-	expect(mockServer.connect).toHaveBeenCalledTimes(1);
+	expect(connectCallCount).toBe(1);
 });
 
 it('advertises empty inputs for the inventory tools', async () => {

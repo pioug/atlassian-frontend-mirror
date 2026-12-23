@@ -10,6 +10,7 @@ import { messages } from '@atlaskit/editor-common/messages/table';
 import { tableMarginTop } from '@atlaskit/editor-common/styles/table';
 import { closestElement } from '@atlaskit/editor-common/utils/dom';
 import { akEditorTableNumberColumnWidth } from '@atlaskit/editor-shared-styles/constants';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
@@ -23,6 +24,13 @@ interface ButtonProps {
 	onMouseDown: (event: SyntheticEvent<HTMLButtonElement>) => void;
 	tableRef: HTMLElement;
 	type: TableDirection;
+}
+
+interface DragAndDropButtonProps extends ButtonProps {
+	onMouseEnter?: () => void;
+	onFocus?: () => void;
+	onMouseLeave?: (event?: SyntheticEvent<HTMLButtonElement>) => void;
+	onBlur?: (event?: SyntheticEvent<HTMLButtonElement>) => void;
 }
 
 const getInsertLineHeight = (tableRef: HTMLElement, hasStickyHeaders: boolean) => {
@@ -73,13 +81,17 @@ const tooltipMessageByType = (type: TableDirection) => {
 };
 
 const InsertButtonForDragAndDrop = ({
+	onMouseEnter,
+	onFocus,
+	onMouseLeave,
+	onBlur,
 	onMouseDown,
 	tableRef,
 	type,
 	intl: { formatMessage },
 	hasStickyHeaders,
 	isChromelessEditor,
-}: ButtonProps & WrappedComponentProps) => {
+}: DragAndDropButtonProps & WrappedComponentProps) => {
 	const isRow = type === 'row';
 
 	const content = (
@@ -107,6 +119,10 @@ const InsertButtonForDragAndDrop = ({
 						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 						className={ClassName.DRAG_CONTROLS_INSERT_BUTTON}
 						onMouseDown={onMouseDown}
+						onMouseEnter={onMouseEnter}
+						onFocus={onFocus}
+						onMouseLeave={onMouseLeave}
+						onBlur={onBlur}
 					>
 						<svg
 							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
@@ -124,22 +140,24 @@ const InsertButtonForDragAndDrop = ({
 						</svg>
 					</button>
 				</div>
-				<div
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
-					className={ClassName.CONTROLS_INSERT_LINE}
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					style={
-						type === 'row'
-							? {
-									width: getInsertLineWidth(tableRef, isChromelessEditor),
-									left: token('space.150'),
-								}
-							: {
-									height: getInsertLineHeight(tableRef, hasStickyHeaders) - 8,
-									top: '-3px',
-								}
-					}
-				/>
+				{!fg('platform-dst-top-layer') && (
+					<div
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
+						className={ClassName.CONTROLS_INSERT_LINE}
+						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
+						style={
+							type === 'row'
+								? {
+										width: getInsertLineWidth(tableRef, isChromelessEditor),
+										left: token('space.150'),
+									}
+								: {
+										height: getInsertLineHeight(tableRef, hasStickyHeaders) - 8,
+										top: '-3px',
+									}
+						}
+					/>
+				)}
 			</>
 		</Tooltip>
 	);
@@ -163,9 +181,9 @@ const InsertButtonForDragAndDrop = ({
 
 // eslint-disable-next-line @typescript-eslint/no-restricted-types
 export const DragAndDropInsertButton: React.FC<
-	WithIntlProps<ButtonProps & WrappedComponentProps>
+	WithIntlProps<DragAndDropButtonProps & WrappedComponentProps>
 > & {
-	WrappedComponent: React.ComponentType<ButtonProps & WrappedComponentProps>;
+	WrappedComponent: React.ComponentType<DragAndDropButtonProps & WrappedComponentProps>;
 } = injectIntl(InsertButtonForDragAndDrop);
 
 const InsertButton = ({

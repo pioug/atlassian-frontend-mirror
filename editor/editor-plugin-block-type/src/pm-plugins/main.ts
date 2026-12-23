@@ -208,7 +208,15 @@ export const createPlugin = (
 				};
 			},
 
-			apply(_tr, oldPluginState: BlockTypeState, _oldState: EditorState, newState: EditorState) {
+			apply(tr, oldPluginState: BlockTypeState, oldState: EditorState, newState: EditorState) {
+				if (
+					isExperimentEnabled('platform_editor_inp_fixes') &&
+					!tr.docChanged &&
+					oldState.storedMarks === newState.storedMarks &&
+					oldState.selection.eq(newState.selection)
+				) {
+					return oldPluginState;
+				}
 				const newPluginState = {
 					...oldPluginState,
 					currentBlockType: detectBlockType(oldPluginState.availableBlockTypesInDropdown, newState),

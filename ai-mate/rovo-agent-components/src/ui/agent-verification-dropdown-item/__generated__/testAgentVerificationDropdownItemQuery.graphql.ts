@@ -1,8 +1,7 @@
 /**
- * @generated SignedSource<<477fa8bbad45490f6a463fc28ad38d48>>
+ * @generated SignedSource<<8e96c302e85efab767b3113f8254a972>>
  * @relayHash c95a4b89f332b56ac41d44591442026c
  * @lightSyntaxTransform
- * @nogrep
  * @codegen-command: yarn relay
  */
 
@@ -74,7 +73,7 @@ return {
       {
         "kind": "RequiredField",
         "field": {
-          "args": (v0/*: any*/),
+          "args": (v0/*:: as any*/),
           "kind": "LinkedField",
           "name": "agentStudio_agentById",
           "plural": false,
@@ -95,7 +94,7 @@ return {
         "action": "THROW"
       },
       {
-        "args": (v1/*: any*/),
+        "args": (v1/*:: as any*/),
         "kind": "LinkedField",
         "name": "atlassianStudio_userSiteContext",
         "plural": false,
@@ -131,16 +130,16 @@ return {
     "name": "testAgentVerificationDropdownItemQuery",
     "selections": [
       {
-        "args": (v0/*: any*/),
+        "args": (v0/*:: as any*/),
         "kind": "LinkedField",
         "name": "agentStudio_agentById",
         "plural": false,
         "selections": [
-          (v2/*: any*/),
+          (v2/*:: as any*/),
           {
             "kind": "InlineFragment",
             "selections": [
-              (v3/*: any*/),
+              (v3/*:: as any*/),
               {
                 "kind": "ScalarField",
                 "name": "isVerified"
@@ -151,7 +150,7 @@ return {
           {
             "kind": "InlineFragment",
             "selections": [
-              (v3/*: any*/)
+              (v3/*:: as any*/)
             ],
             "type": "Node",
             "abstractKey": "__isNode"
@@ -160,12 +159,12 @@ return {
         "storageKey": "agentStudio_agentById(id:\"test-agent-id\")"
       },
       {
-        "args": (v1/*: any*/),
+        "args": (v1/*:: as any*/),
         "kind": "LinkedField",
         "name": "atlassianStudio_userSiteContext",
         "plural": false,
         "selections": [
-          (v2/*: any*/),
+          (v2/*:: as any*/),
           {
             "kind": "InlineFragment",
             "selections": [
@@ -199,29 +198,29 @@ return {
           "plural": false,
           "type": "AgentStudioAgentResult"
         },
-        "agentStudio_agentById.__isNode": (v4/*: any*/),
-        "agentStudio_agentById.__typename": (v4/*: any*/),
+        "agentStudio_agentById.__isNode": (v4/*:: as any*/),
+        "agentStudio_agentById.__typename": (v4/*:: as any*/),
         "agentStudio_agentById.id": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "ID"
         },
-        "agentStudio_agentById.isVerified": (v5/*: any*/),
+        "agentStudio_agentById.isVerified": (v5/*:: as any*/),
         "atlassianStudio_userSiteContext": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "AtlassianStudioUserSiteContextResult"
         },
-        "atlassianStudio_userSiteContext.__typename": (v4/*: any*/),
+        "atlassianStudio_userSiteContext.__typename": (v4/*:: as any*/),
         "atlassianStudio_userSiteContext.userPermissions": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "AtlassianStudioUserProductPermissions"
         },
-        "atlassianStudio_userSiteContext.userPermissions.isAbleToGovernAgents": (v5/*: any*/)
+        "atlassianStudio_userSiteContext.userPermissions.isAbleToGovernAgents": (v5/*:: as any*/)
       }
     },
     "name": "testAgentVerificationDropdownItemQuery",

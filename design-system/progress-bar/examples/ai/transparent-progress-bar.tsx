@@ -4,8 +4,8 @@ import { TransparentProgressBar } from '@atlaskit/progress-bar/transparent-progr
 
 const Examples = (): React.JSX.Element => (
 	<>
-		<TransparentProgressBar value={0.6} />
-		<TransparentProgressBar value={0.3} />
+		<TransparentProgressBar ariaLabel="Upload report" value={0.6} />
+		<TransparentProgressBar ariaLabel="Process report" value={0.3} />
 	</>
 );
 export default Examples;

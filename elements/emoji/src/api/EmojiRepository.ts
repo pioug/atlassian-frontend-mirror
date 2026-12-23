@@ -252,9 +252,7 @@ export default class EmojiRepository {
 	getFrequentlyUsed(options?: SearchOptions): EmojiDescription[] {
 		const emojiIds = this.usageTracker.getOrder();
 
-		let emojiResult = emojiIds
-			.map((id) => this.findById(id))
-			.filter((e) => e !== undefined) as EmojiDescription[];
+		let emojiResult = emojiIds.map((id) => this.findById(id)).filter((e) => e !== undefined);
 
 		if (options) {
 			emojiResult = this.applySearchOptions(emojiResult, '', options);

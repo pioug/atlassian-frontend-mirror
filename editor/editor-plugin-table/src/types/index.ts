@@ -325,6 +325,7 @@ export type TablePluginAction =
 			type: 'STOP_KEYBOARD_COLUMN_RESIZE';
 	  }
 	| { data: { decorationSet: DecorationSet }; type: 'CLEAR_HOVER_SELECTION' }
+	| { data: { decorationSet: DecorationSet }; type: 'SET_INSERT_LINE' }
 	| { data: { decorationSet: DecorationSet }; type: 'SHOW_RESIZE_HANDLE_LINE' }
 	| { data: { decorationSet: DecorationSet }; type: 'HIDE_RESIZE_HANDLE_LINE' }
 	| {
@@ -392,6 +393,7 @@ export enum TableDecorations {
 	COLUMN_RESIZING_HANDLE_WIDGET = 'COLUMN_RESIZING_HANDLE_WIDGET',
 	COLUMN_RESIZING_HANDLE_LINE = 'COLUMN_RESIZING_HANDLE_LINE',
 
+	INSERT_LINE = 'INSERT_LINE',
 	COLUMN_INSERT_LINE = 'COLUMN_INSERT_LINE',
 	ROW_INSERT_LINE = 'ROW_INSERT_LINE',
 }

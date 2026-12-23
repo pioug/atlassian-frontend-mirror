@@ -1,5 +1,14 @@
 # @atlaskit/feedback-collector
 
+## 16.26.1
+
+### Patch Changes
+
+- [`1829efb9dcb91`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1829efb9dcb91) -
+  Behind `platform_feedback_collector_async_identity_fix`, show the contact and research opt-in
+  checkboxes after identity lookup succeeds. Preserve explicit anonymity, unchecked consent
+  defaults, and the feedback draft without requesting identity during render.
+
 ## 16.26.0
 
 ### Minor Changes

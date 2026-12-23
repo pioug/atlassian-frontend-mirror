@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-paste-options-toolbar
 
+## 41.0.0
+
+### Patch Changes
+
+- [`74ab276fca6b1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/74ab276fca6b1) -
+  Keep the Paste as options visible when pasting in fullscreen or switching fullscreen mode after a
+  paste under platform_editor_paste_menu_position_fix.
+- Updated dependencies
+
 ## 40.0.4
 
 ### Patch Changes

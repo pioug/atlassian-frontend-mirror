@@ -1,7 +1,6 @@
 import React from 'react';
 
 import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
-import { passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 import { userEvent } from '@atlassian/testing-library/user-event';
@@ -113,7 +112,6 @@ describe('flyout menu item analytics', () => {
 	});
 
 	it('should call onClose with analytics metadata when closed via escape key inside the flyout', async () => {
-		passGate('platform-dst-popup-onclose-layer-level');
 		const onClose = jest.fn();
 
 		render(

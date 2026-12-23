@@ -76,7 +76,7 @@ export interface Retry<T> {
 }
 
 export interface ResolveReject<T> {
-	reject(reason?: any): void;
+	reject(reason?: unknown): void;
 	resolve(result: T): void;
 }
 

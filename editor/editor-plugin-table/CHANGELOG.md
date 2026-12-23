@@ -1,5 +1,28 @@
 # @atlaskit/editor-plugin-table
 
+## 52.0.1
+
+### Patch Changes
+
+- [`b557e33414ba8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b557e33414ba8) -
+  Keep the editor's focused state while a table drag handle is pressed, so selecting a row or column
+  no longer removes and re-adds `.ProseMirror-focused`, behind `platform_editor_table_inp`.
+
+## 52.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 51.0.11
+
+### Patch Changes
+
+- [`a2553905bda21`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a2553905bda21) -
+  With the top-layer gate enabled, table insert buttons show the same 3 px cell-edge insertion line
+  as row and column drag targets.
+- Updated dependencies
+
 ## 51.0.10
 
 ### Patch Changes

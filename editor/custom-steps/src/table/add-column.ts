@@ -66,9 +66,7 @@ const getTableRectAndColumnFactory = (
  * 0    1    2    x   -> Remove Column Index
  *
  */
-// Ignored via go/ees005
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export class AddColumnStep<_S extends Schema = any> extends Step {
+export class AddColumnStep<_S extends Schema = Schema> extends Step {
 	private readonly tablePos: number;
 	private readonly isDelete: boolean;
 	private columnInfo: ColumnInfo;
@@ -301,9 +299,7 @@ export class AddColumnStep<_S extends Schema = any> extends Step {
 	 * Deserialize a step from its JSON representation. Will call
 	 * through to the step class' own implementation of this method.
 	 */
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	static fromJSON<S extends Schema = any>(schema: S, json: AddColumnStepJson): Step {
+	static fromJSON<S extends Schema = Schema>(schema: S, json: AddColumnStepJson): Step {
 		// Ignored via go/ees007
 		// eslint-disable-next-line @atlaskit/editor/enforce-todo-comment-format
 		// TODO: Add validation. Return null if it is invalid. Check in review if this is necessary

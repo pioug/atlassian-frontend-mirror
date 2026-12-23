@@ -1,8 +1,7 @@
 /**
- * @generated SignedSource<<72cf5b4272bd87e3f60ceea7d096d404>>
+ * @generated SignedSource<<854a8bb8f0c3e0f9286a82b95b2716db>>
  * @relayHash 426410e11638597e4a12069dd5a8be16
  * @lightSyntaxTransform
- * @nogrep
  * @codegen-command: yarn relay
  */
 
@@ -85,19 +84,19 @@ v5 = {
 };
 return {
   "fragment": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": (v0/*:: as any*/),
     "kind": "Fragment",
     "name": "agentVerificationDropdownItem_AtlaskitRovoAgentComponents_updateAgentVerificationMutation",
     "selections": [
       {
-        "args": (v1/*: any*/),
+        "args": (v1/*:: as any*/),
         "concreteType": "AgentStudioUpdateAgentVerificationPayload",
         "kind": "LinkedField",
         "name": "agentStudio_updateAgentVerification",
         "plural": false,
         "selections": [
-          (v2/*: any*/),
-          (v3/*: any*/),
+          (v2/*:: as any*/),
+          (v3/*:: as any*/),
           {
             "kind": "LinkedField",
             "name": "agent",
@@ -106,8 +105,8 @@ return {
               {
                 "kind": "InlineFragment",
                 "selections": [
-                  (v4/*: any*/),
-                  (v5/*: any*/)
+                  (v4/*:: as any*/),
+                  (v5/*:: as any*/)
                 ],
                 "type": "AgentStudioAssistant"
               }
@@ -120,19 +119,19 @@ return {
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": (v0/*:: as any*/),
     "kind": "Operation",
     "name": "agentVerificationDropdownItem_AtlaskitRovoAgentComponents_updateAgentVerificationMutation",
     "selections": [
       {
-        "args": (v1/*: any*/),
+        "args": (v1/*:: as any*/),
         "concreteType": "AgentStudioUpdateAgentVerificationPayload",
         "kind": "LinkedField",
         "name": "agentStudio_updateAgentVerification",
         "plural": false,
         "selections": [
-          (v2/*: any*/),
-          (v3/*: any*/),
+          (v2/*:: as any*/),
+          (v3/*:: as any*/),
           {
             "kind": "LinkedField",
             "name": "agent",
@@ -142,11 +141,11 @@ return {
                 "kind": "ScalarField",
                 "name": "__typename"
               },
-              (v4/*: any*/),
+              (v4/*:: as any*/),
               {
                 "kind": "InlineFragment",
                 "selections": [
-                  (v5/*: any*/)
+                  (v5/*:: as any*/)
                 ],
                 "type": "AgentStudioAssistant"
               }

@@ -24,7 +24,7 @@ export function useCloseManager(
 		/**
 		 * Alert if clicked on outside of element
 		 */
-		function handleClickOutside(event: any) {
+		function handleClickOutside(event: MouseEvent) {
 			if (ref.current && event.target instanceof Node && !ref.current.contains(event.target)) {
 				callback('CLICK_OUTSIDE');
 			}
@@ -71,7 +71,7 @@ export function useCloseManagerV2(
 		/**
 		 * Alert if clicked on outside of element
 		 */
-		function handleClickOutside(event: any) {
+		function handleClickOutside(event: MouseEvent) {
 			const target = event.target;
 			const isClickOnPopup = popupRef && popupRef.contains(target as Node);
 			const isClickOnTrigger = triggerRef && triggerRef.contains(target as Node);

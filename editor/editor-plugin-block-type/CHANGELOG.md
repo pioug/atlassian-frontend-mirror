@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-block-type
 
+## 44.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 43.0.3
+
+### Patch Changes
+
+- [`2ae8ae912e377`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2ae8ae912e377) -
+  Behind the experiment platform_editor_inp_fixes: the alignment and block type plugins keep their
+  state on a transaction that changes neither the document nor the selection, and the Rovo context
+  publisher looks up mention names only for the selection, with the new getMentionMapForFragment
+
 ## 43.0.2
 
 ### Patch Changes

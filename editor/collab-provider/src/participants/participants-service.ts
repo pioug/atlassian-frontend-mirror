@@ -15,10 +15,10 @@ import { disconnectedReasonMapper } from '../disconnected-reason-mapper';
 import { EVENT_ACTION, EVENT_STATUS } from '../helpers/const';
 import { createLogger, isAIProviderID } from '../helpers/utils';
 import type {
-	CollabEventDisconnectedData,
 	ChannelEvent,
 	PresenceData,
 	PresencePayload,
+	ProviderEmitCallback,
 	TelepointerPayload,
 	FetchAnonymousAsset,
 } from '../types';
@@ -87,14 +87,9 @@ export class ParticipantsService {
 	constructor(
 		private analyticsHelper: AnalyticsHelper | undefined,
 		participantsState: ParticipantsState | undefined,
-		private emit: (
-			evt: 'presence' | 'telepointer' | 'disconnected' | 'presence:changed',
-			data:
-				| CollabEventPresenceData
-				| CollabTelepointerPayload
-				| CollabEventDisconnectedData
-				| CollabPresenceActivityChangePayload,
-		) => void,
+		private emit: ProviderEmitCallback<
+			'presence' | 'telepointer' | 'disconnected' | 'presence:changed'
+		>,
 		private getUser: GetUserType,
 		private batchProps: BatchProps | undefined,
 		private channelBroadcast: <K extends keyof ChannelEvent>(

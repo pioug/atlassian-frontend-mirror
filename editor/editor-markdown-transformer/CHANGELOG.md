@@ -1,5 +1,13 @@
 # @atlaskit/editor-markdown-transformer
 
+## 6.4.3
+
+### Patch Changes
+
+- [`1b26d7a2ea246`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1b26d7a2ea246) -
+  Replace 9 of the 13 `any` types in internal parser code with markdown-it and prosemirror-markdown
+  types. The compiled JavaScript and the public types do not change.
+
 ## 6.4.2
 
 ### Patch Changes

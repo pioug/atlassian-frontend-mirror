@@ -16,12 +16,10 @@ interface Props extends WithAnalyticsEventsProps {
 const ButtonBase = ({ createAnalyticsEvent, onClick, ...rest }: Props) => {
 	const handleClick = useCallback(
 		(e: MouseEvent<HTMLButtonElement>) => {
-			// Create our analytics event
 			const analyticsEvent = createAnalyticsEvent!({
 				action: 'click',
 			});
 
-			// Fire our analytics event on the 'atlaskit' channel
 			analyticsEvent.fire('atlaskit');
 
 			if (onClick) {
@@ -31,21 +29,18 @@ const ButtonBase = ({ createAnalyticsEvent, onClick, ...rest }: Props) => {
 		[onClick, createAnalyticsEvent],
 	);
 
-	return <button {...rest} onClick={handleClick} />;
+	return <button type="button" {...rest} onClick={handleClick} />;
 };
 
 const Button = withAnalyticsEvents()(ButtonBase);
 
 const ButtonUsingHook: FC<Props> = ({ onClick, ...props }) => {
-	// Decompose function from the hook
 	const { createAnalyticsEvent } = useAnalyticsEvents();
 
 	const handleClick = useCallback(
 		(e: MouseEvent<HTMLButtonElement>) => {
-			// Create our analytics event
 			const analyticsEvent = createAnalyticsEvent({ action: 'click' });
 
-			// Fire our analytics event
 			analyticsEvent.fire('atlaskit');
 
 			if (onClick) {
@@ -55,13 +50,13 @@ const ButtonUsingHook: FC<Props> = ({ onClick, ...props }) => {
 		[onClick, createAnalyticsEvent],
 	);
 
-	return <button {...props} onClick={handleClick} />;
+	return <button type="button" {...props} onClick={handleClick} />;
 };
 
 const ButtonUsingCallback: FC<Props> = ({ onClick, ...props }) => {
 	const handleClick = useCallbackWithAnalytics(onClick, { action: 'click' }, 'atlaskit');
 
-	return <button {...props} onClick={handleClick} />;
+	return <button type="button" {...props} onClick={handleClick} />;
 };
 
 const ButtonUsingEventHandlerHook = ({
@@ -82,7 +77,11 @@ const ButtonUsingEventHandlerHook = ({
 		packageVersion: '0.1.0',
 	});
 
-	return <button onClick={handleClick}>{children}</button>;
+	return (
+		<button type="button" onClick={handleClick}>
+			{children}
+		</button>
+	);
 };
 
 const App: FC = () => {

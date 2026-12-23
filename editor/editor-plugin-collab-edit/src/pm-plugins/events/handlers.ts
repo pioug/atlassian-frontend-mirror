@@ -26,12 +26,8 @@ import { addSynchronyEntityAnalytics, addSynchronyErrorAnalytics } from '../anal
 import { trackLastRemoteConflictPluginKey } from '../track-reconnection-conflict';
 
 export type SynchronyEntity = {
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	off: (evt: 'disconnected' | 'error', handler: (...args: any) => void) => void;
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	on: (evt: 'disconnected' | 'error', handler: (...args: any) => void) => void;
+	off: (evt: 'disconnected' | 'error', handler: (...args: unknown[]) => void) => void;
+	on: (evt: 'disconnected' | 'error', handler: (...args: unknown[]) => void) => void;
 };
 export interface CollabHandlers {
 	connectedHandler: (data: CollabEventConnectionData) => void;
@@ -48,16 +44,10 @@ export interface CollabHandlers {
 }
 
 export type Cleanup = () => void;
-// Ignored via go/ees005
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Setup<T extends any[]> = (...args: T) => Cleanup;
-// Ignored via go/ees005
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Eq<T extends any[]> = (a: T, b: T) => boolean;
+type Setup<T extends unknown[]> = (...args: T) => Cleanup;
+type Eq<T extends unknown[]> = (a: T, b: T) => boolean;
 
-// Ignored via go/ees005
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const effect = <TArgs extends any[]>(fn: Setup<TArgs>, eq: Eq<TArgs>) => {
+const effect = <TArgs extends unknown[]>(fn: Setup<TArgs>, eq: Eq<TArgs>) => {
 	let previousDeps: TArgs;
 	let cleanup: Cleanup;
 

@@ -31,7 +31,7 @@ const emojiScrollable = css({
 });
 
 export interface OnScroll {
-	(element: Element, event: UIEvent<any>): void;
+	(element: Element, event: UIEvent<HTMLDivElement>): void;
 }
 
 export interface Props {

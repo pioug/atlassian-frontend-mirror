@@ -1,5 +1,13 @@
 # @atlaskit/teams-app-internal-navigation
 
+## 3.2.2
+
+### Patch Changes
+
+- [`2c54f25a6de3d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2c54f25a6de3d) -
+  Remove the unused @af/integration-testing, @af/visual-regression and @atlaskit/ssr dev
+  dependencies
+
 ## 3.2.1
 
 ### Patch Changes

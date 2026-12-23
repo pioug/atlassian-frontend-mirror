@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-synced-block
 
+## 38.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 37.0.4
+
+### Patch Changes
+
+- [`e00beb960c566`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e00beb960c566) -
+  Clean up experiment `platform_editor_synced_block_remove_new_tag`: the "New" lozenge is no longer
+  shown on synced block entry points (block menu, quick insert).
+- Updated dependencies
+
 ## 37.0.3
 
 ### Patch Changes

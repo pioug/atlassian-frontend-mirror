@@ -1,8 +1,7 @@
 /**
- * @generated SignedSource<<eb423ddd2b8aa192474c2322ea5b9c2f>>
+ * @generated SignedSource<<9bb3267e212d0a082ada63e322bbc2fc>>
  * @relayHash 0d8c7f924dc4b1eee85389a47930aad3
  * @lightSyntaxTransform
- * @nogrep
  * @codegen-command: yarn relay
  */
 
@@ -88,7 +87,7 @@ v4 = [
 return {
   "fragment": {
     "argumentDefinitions": [
-      (v0/*: any*/)
+      (v0/*:: as any*/)
     ],
     "kind": "Fragment",
     "name": "storiesRovoAgentSelectorQuery",
@@ -110,7 +109,7 @@ return {
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v0/*: any*/),
+      (v0/*:: as any*/),
       {
         "defaultValue": null,
         "kind": "LocalArgument",
@@ -121,7 +120,7 @@ return {
     "name": "storiesRovoAgentSelectorQuery",
     "selections": [
       {
-        "args": (v1/*: any*/),
+        "args": (v1/*:: as any*/),
         "concreteType": "AgentStudioAgentsConnection",
         "kind": "LinkedField",
         "name": "agentStudio_getAgents",
@@ -160,27 +159,27 @@ return {
                     "name": "identityAccount",
                     "plural": false,
                     "selections": [
-                      (v2/*: any*/),
+                      (v2/*:: as any*/),
                       {
                         "kind": "ScalarField",
                         "name": "picture"
                       },
-                      (v3/*: any*/)
+                      (v3/*:: as any*/)
                     ]
                   },
-                  (v3/*: any*/),
-                  (v2/*: any*/),
+                  (v3/*:: as any*/),
+                  (v2/*:: as any*/),
                   {
                     "condition": "__relay_internal__pv__atlaskitrovoagentselectorhubsmanagementrovoagentcreationfixrelayprovider",
                     "kind": "Condition",
                     "passingValue": false,
-                    "selections": (v4/*: any*/)
+                    "selections": (v4/*:: as any*/)
                   },
                   {
                     "condition": "__relay_internal__pv__atlaskitrovoagentselectorhubsmanagementrovoagentcreationfixrelayprovider",
                     "kind": "Condition",
                     "passingValue": true,
-                    "selections": (v4/*: any*/)
+                    "selections": (v4/*:: as any*/)
                   }
                 ]
               },
@@ -193,7 +192,7 @@ return {
         ]
       },
       {
-        "args": (v1/*: any*/),
+        "args": (v1/*:: as any*/),
         "filters": [
           "cloudId",
           "input"

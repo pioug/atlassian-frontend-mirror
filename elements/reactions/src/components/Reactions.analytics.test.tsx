@@ -9,6 +9,7 @@ import type { EmojiProvider } from '@atlaskit/emoji/types';
 import { getTestEmojiResource } from '@atlaskit/util-data-test/get-test-emoji-resource';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
 
+import { itemAt } from '../__tests__/_required';
 import { mockReactDomWarningGlobal, renderWithIntl } from '../__tests__/_testing-library';
 import type { FakeUFOInstance } from '../__tests__/_testing-library';
 import { getReactionSummary } from '../MockReactionsClient';
@@ -70,11 +71,9 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 	/**
 	 * Pre defined selected emoji ids
 	 */
-	const reactions: ReactionSummary[] = [
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		getReactionSummary(DefaultReactions[0].shortName, 4, false),
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		getReactionSummary(DefaultReactions[2].shortName, 1, true),
+	const reactions: [ReactionSummary, ReactionSummary] = [
+		getReactionSummary(itemAt(DefaultReactions, 0).shortName, 4, false),
+		getReactionSummary(itemAt(DefaultReactions, 2).shortName, 1, true),
 	];
 
 	const status = ReactionStatus.ready;
@@ -203,8 +202,7 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 				expect(selectors[1]).toBeInTheDocument();
 
 				// pick the button inside the list of emojis to select
-				// @ts-expect-error - TS2345 - Argument type is not assignable.
-				const selectedButton = within(selectors[1]).getByRole('button');
+				const selectedButton = within(itemAt(selectors, 1)).getByRole('button');
 				expect(selectedButton).toBeInTheDocument();
 
 				await userEvent.click(selectedButton);
@@ -220,8 +218,7 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 							eventType: 'ui',
 							attributes: expect.objectContaining({
 								duration: expect.any(Number),
-								// @ts-expect-error - TS2532 - Object is possibly undefined.
-								emojiId: TeamojiDefaultReactions[1].id,
+								emojiId: itemAt(TeamojiDefaultReactions, 1).id,
 								previousState: 'new',
 								source: 'quickSelector',
 								packageName: expect.any(String),
@@ -238,11 +235,9 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 				renderReactions(
 					{
 						reactions: [
-							// @ts-expect-error - TS2322 - Type is not assignable.
 							{
 								...reactions[0],
-								// @ts-expect-error - TS2532 - Object is possibly undefined.
-								emojiId: TeamojiDefaultReactions[0].id ?? '',
+								emojiId: itemAt(TeamojiDefaultReactions, 0).id ?? '',
 							},
 						],
 					},
@@ -264,8 +259,7 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 				expect(selectors[0]).toBeInTheDocument();
 
 				// pick the button inside the list of emojis to select
-				// @ts-expect-error - TS2345 - Argument type is not assignable.
-				const selectedButton = within(selectors[0]).getByRole('button');
+				const selectedButton = within(itemAt(selectors, 0)).getByRole('button');
 				expect(selectedButton).toBeInTheDocument();
 
 				await userEvent.click(selectedButton);
@@ -282,8 +276,7 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 							eventType: 'ui',
 							attributes: expect.objectContaining({
 								duration: expect.any(Number),
-								// @ts-expect-error - TS2532 - Object is possibly undefined.
-								emojiId: TeamojiDefaultReactions[0].id,
+								emojiId: itemAt(TeamojiDefaultReactions, 0).id,
 								previousState: 'existingNotReacted',
 								source: 'quickSelector',
 								packageName: expect.any(String),
@@ -317,8 +310,7 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 				expect(selectors[0]).toBeInTheDocument();
 
 				// pick the button inside the list of emojis to select
-				// @ts-expect-error - TS2345 - Argument type is not assignable.
-				const selectedButton = within(selectors[0]).getByRole('button');
+				const selectedButton = within(itemAt(selectors, 0)).getByRole('button');
 				expect(selectedButton).toBeInTheDocument();
 
 				const showMoreButton = await screen.findByTestId(RENDER_SHOWMORE_TESTID);

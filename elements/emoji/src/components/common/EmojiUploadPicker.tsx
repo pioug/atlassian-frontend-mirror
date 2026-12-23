@@ -116,7 +116,7 @@ const EmojiUploadPicker = (props: Props & WrappedComponentProps) => {
 	}, [onUploadPreviewErrorChange]);
 
 	const onNameChange = useCallback(
-		(event: ChangeEvent<any>) => {
+		(event: ChangeEvent<HTMLInputElement>) => {
 			let newName = sanitizeName(event.target.value);
 			if (name !== newName) {
 				setName(newName);
@@ -183,7 +183,7 @@ const EmojiUploadPicker = (props: Props & WrappedComponentProps) => {
 	);
 
 	const errorOnUpload = useCallback(
-		(event: any): void => {
+		(event: ProgressEvent<FileReader>): void => {
 			debug('File load error: ', event);
 			setChooseEmojiErrorMessage(<FormattedMessage {...messages.emojiUploadFailed} />);
 			onUploadPreviewErrorChange?.(false);
@@ -194,7 +194,7 @@ const EmojiUploadPicker = (props: Props & WrappedComponentProps) => {
 
 	const onFileLoad = useCallback(
 		(file: File) =>
-			async (f: any): Promise<any> => {
+			async (f: any): Promise<void> => {
 				try {
 					setFilename(file.name);
 					if (!name) {

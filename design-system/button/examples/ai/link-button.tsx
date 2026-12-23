@@ -2,11 +2,13 @@ import React from 'react';
 
 import LinkButton from '@atlaskit/button/link';
 
-const _default_1: React.JSX.Element[] = [
-	<LinkButton href="https://atlassian.com" target="_blank" appearance="subtle">
-		External Link
-	</LinkButton>,
-	// With a Router (requires `<AppProvider routerLinkComponent={Link} />` setup at the root)
-	<LinkButton href={{ to: '/about', replace: true }}>About Page</LinkButton>,
-];
-export default _default_1;
+export default function LinkButtonExample(): React.JSX.Element {
+	return (
+		<>
+			<LinkButton href="https://www.atlassian.com" target="_blank" appearance="subtle">
+				Atlassian website
+			</LinkButton>
+			<LinkButton href="/about">About this app</LinkButton>
+		</>
+	);
+}

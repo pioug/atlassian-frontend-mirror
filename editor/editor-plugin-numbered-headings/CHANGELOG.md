@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-numbered-headings
 
+## 14.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 13.0.2
 
 ### Patch Changes

@@ -1,5 +1,20 @@
 # @atlaskit/editor-jira-transformer
 
+## 48.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 47.0.2
+
+### Patch Changes
+
+- [`f373f34f06214`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f373f34f06214) -
+  Move media and text encoding out of the JIRATransformer class file into their own modules. No
+  behaviour or package export changes.
+- Updated dependencies
+
 ## 47.0.1
 
 ### Patch Changes

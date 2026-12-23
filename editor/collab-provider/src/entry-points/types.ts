@@ -23,6 +23,7 @@ export type {
 	Lifecycle,
 	LifecycleEvents,
 	NamespaceStatus,
+	NativeProviderCaller,
 	PresenceData,
 	PresencePayload,
 	ProductInformation,

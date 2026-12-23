@@ -1,5 +1,13 @@
 # @atlaskit/people-teams-ui-public
 
+## 5.2.6
+
+### Patch Changes
+
+- [`ec9a105508edb`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ec9a105508edb) -
+  Remove the unused @af/integration-testing, @af/visual-regression and @atlaskit/ssr dev
+  dependencies
+
 ## 5.2.5
 
 ### Patch Changes

@@ -24,16 +24,21 @@ ${code`
 
 ### useSmartLinkActions
 
-Extracts and returns actions for the given URL. \`useSmartLinkActions\` relies on the smart link context so usages must be wrapped in a \`SmartLinkProvider\` or equivalent.
+Returns the actions available for an already resolved Smart Link. Render the actions under the host’s \`SmartCardProvider\`, alongside a card for the same URL. Handle rejected actions with the host’s error feedback.
 
 ${actionOptions}
 
 ${code`
-	const actions = useSmartLinkActions({ url, apperance: 'block' });
+	const actions = useSmartLinkActions({ url, appearance: 'block' });
 
-	// render the actions
-	actions.map(action => (
-		<button onClick={action.handler}>
+	actions.map((action) => (
+		<button
+			key={action.id}
+			type="button"
+			onClick={() => {
+				void action.invoke().catch(onActionError);
+			}}
+		>
 			{action.text}
 		</button>
 	));

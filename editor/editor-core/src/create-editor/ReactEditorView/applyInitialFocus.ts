@@ -1,5 +1,6 @@
 import { bindAll, type UnbindFn } from 'bind-event-listener';
 
+import { programmaticSelectionMetaKey } from '@atlaskit/editor-common/ufo/programmatic-selection-meta-key';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import { Selection, TextSelection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
@@ -7,6 +8,7 @@ import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-e
 
 import type { EditorProps, InitialFocus } from '../../types/editor-props';
 import { onUserInput } from './onUserInput';
+import { markProgrammaticScroll } from './programmaticScroll';
 
 /** How long node views get to settle before the editor stops holding the caret. */
 const HOLD_MS = 1500;
@@ -158,6 +160,7 @@ const createLineAligner = (
 	// Where the line rests: the clicked top, raised once the toolbar is found covering it. Never lowered again.
 	let goalTop = Math.max(viewportTop, lowestVisibleTop);
 	const scrollContainerBy = (container: Element, delta: number) => {
+		markProgrammaticScroll();
 		if (keepsPositionAcrossScrollers) {
 			// A `scrollTop` write animates in a `scroll-behavior: smooth` container (the full-page editor's).
 			container.scrollTo({ top: container.scrollTop + delta, behavior: 'instant' });
@@ -289,17 +292,24 @@ const observeEditorAndAncestors = (
 	}
 };
 
-/** Whether the caret is inside both its scroll container and the viewport. */
-const isCaretVisible = (editorView: EditorView, scrollContainer: Element | null): boolean => {
+/** Scrolls the caret into view when it is outside its scroll container or the viewport. */
+const keepCaretVisible = (editorView: EditorView, scrollContainer: Element | null): void => {
 	const { top, bottom } = getVisibleBounds(editorView, scrollContainer);
 	const caret = editorView.coordsAtPos(editorView.state.selection.head);
-	return caret.top >= top && caret.bottom <= bottom;
-};
-
-const keepCaretVisible = (editorView: EditorView, scrollContainer: Element | null): void => {
-	if (!isCaretVisible(editorView, scrollContainer)) {
-		editorView.dispatch(editorView.state.tr.scrollIntoView());
+	if (caret.top >= top && caret.bottom <= bottom) {
+		return;
 	}
+	markProgrammaticScroll();
+	const scrollsInnerContainer =
+		scrollContainer !== null && scrollContainer !== editorView.dom.ownerDocument.scrollingElement;
+	if (scrollsInnerContainer && isExperimentEnabled('platform_editor_view_to_edit_keep_position')) {
+		// ProseMirror's scrollIntoView writes `scrollTop`, which a `scroll-behavior: smooth` container (the full-page
+		// editor's) animates over several frames, firing a scroll event per frame: longer than the mark above lasts.
+		const overshoot = caret.top < top ? caret.top - top : caret.bottom - bottom;
+		scrollContainer.scrollTo({ top: scrollContainer.scrollTop + overshoot, behavior: 'instant' });
+		return;
+	}
+	editorView.dispatch(editorView.state.tr.scrollIntoView());
 };
 
 /**
@@ -411,7 +421,11 @@ const holdCaret = (
 			stop();
 			return;
 		}
-		editorView.dispatch(state.tr.setSelection(TextSelection.near(state.doc.resolve(placedPos))));
+		editorView.dispatch(
+			state.tr
+				.setSelection(TextSelection.near(state.doc.resolve(placedPos)))
+				.setMeta(programmaticSelectionMetaKey, true),
+		);
 		editorView.focus();
 	};
 
@@ -662,7 +676,9 @@ export const applyInitialFocus = (
 	// Input, not the scroll position: browser scroll anchoring moves the container by itself as content settles.
 	const readerScrolledSinceMount = mountAlignment?.readerScrolled === true;
 	const viewportTop = readerScrolledSinceMount ? undefined : initialFocus.viewportTop;
-	editorView.dispatch(editorView.state.tr.setSelection(target));
+	editorView.dispatch(
+		editorView.state.tr.setSelection(target).setMeta(programmaticSelectionMetaKey, true),
+	);
 	// Focus first (ProseMirror focuses with preventScroll): it skips scrolling while the DOM selection is still
 	// outside the editor, as it is when the click was on a read view.
 	editorView.focus();

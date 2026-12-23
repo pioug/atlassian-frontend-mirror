@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-tasks-and-decisions
 
+## 43.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 42.0.3
+
+### Patch Changes
+
+- [`415dcc5c081e8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/415dcc5c081e8) -
+  Fix typing `[] `, `[x] ` or `<> ` straight after an emoji, status, date or mention turning the
+  paragraph into a task or decision and deleting that node, behind experiment
+  `platform_editor_bughunt_task_rule_inline_node`.
+
 ## 42.0.2
 
 ### Patch Changes

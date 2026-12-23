@@ -18,11 +18,11 @@ const spyCreateAndFireSafe = jest.spyOn(AnalyticsModule, 'createAndFireSafe');
 // because the rejected value is not caught and handled correctly. That make very hard to test and debug the root cause.
 // This helper will create a rejected-promise-like so the test does not need to catch the exception/error.
 
-const createSafeRejectedPromise = (error: any) => {
+const createSafeRejectedPromise = (error: unknown) => {
 	const catchError = () => {
 		// ignore the error
 	};
-	const catchFn = (callback: (error: any) => Promise<void>) => {
+	const catchFn = (callback: (error: unknown) => Promise<void>) => {
 		try {
 			const promise = callback(error);
 			if (promise.then !== undefined) {
@@ -114,10 +114,10 @@ describe('MemoryReactionsStore', () => {
 		},
 	);
 	useFakeTimers(() => {
-		(fakeClient.getReactions as jest.Mock<any>).mockReset();
-		(fakeClient.getDetailedReaction as jest.Mock<any>).mockReset();
-		(fakeClient.addReaction as jest.Mock<any>).mockReset();
-		(fakeClient.deleteReaction as jest.Mock<any>).mockReset();
+		jest.mocked(fakeClient.getReactions).mockReset();
+		jest.mocked(fakeClient.getDetailedReaction).mockReset();
+		jest.mocked(fakeClient.addReaction).mockReset();
+		jest.mocked(fakeClient.deleteReaction).mockReset();
 
 		fakeCreateAndFireSafe.mockReset();
 		successCallBackFn.mockReset();
@@ -150,7 +150,7 @@ describe('MemoryReactionsStore', () => {
 		});
 
 		it('should call client to get reactions', () => {
-			(fakeClient.getReactions as jest.Mock<any>).mockReturnValueOnce(getReactionsResponse);
+			jest.mocked(fakeClient.getReactions).mockReturnValueOnce(getReactionsResponse);
 
 			store.getReactions(containerAri, ari);
 
@@ -204,7 +204,7 @@ describe('MemoryReactionsStore', () => {
 		it('should update error state if get reactions failed with no response but error code available', async () => {
 			const error = { code: 404, reason: 'error' };
 
-			(fakeClient.getReactions as jest.Mock<any>).mockRejectedValueOnce(error);
+			jest.mocked(fakeClient.getReactions).mockRejectedValueOnce(error);
 
 			store.getReactions(containerAri, ari);
 
@@ -230,7 +230,7 @@ describe('MemoryReactionsStore', () => {
 		it('should update error state if get reactions failed with no error code', async () => {
 			const error = new Error(`I'm error`);
 
-			(fakeClient.getReactions as jest.Mock<any>).mockRejectedValueOnce(error);
+			jest.mocked(fakeClient.getReactions).mockRejectedValueOnce(error);
 
 			store.getReactions(containerAri, ari);
 
@@ -253,7 +253,7 @@ describe('MemoryReactionsStore', () => {
 		});
 
 		it('should notify notify onUpdate', () => {
-			(fakeClient.getReactions as jest.Mock<any>).mockReturnValueOnce(getReactionsResponse);
+			jest.mocked(fakeClient.getReactions).mockReturnValueOnce(getReactionsResponse);
 
 			const callback = jest.fn();
 			store.onChange(callback);
@@ -284,7 +284,7 @@ describe('MemoryReactionsStore', () => {
 		});
 
 		it('should not notify after removing the callback', () => {
-			(fakeClient.getReactions as jest.Mock<any>).mockReturnValueOnce(getReactionsResponse);
+			jest.mocked(fakeClient.getReactions).mockReturnValueOnce(getReactionsResponse);
 
 			const callback = jest.fn();
 			store.onChange(callback);
@@ -441,9 +441,7 @@ describe('MemoryReactionsStore', () => {
 		});
 
 		it('should call adaptor to remove reaction', () => {
-			(fakeClient.deleteReaction as jest.Mock<any>).mockRejectedValueOnce(
-				new Error('delete error'),
-			);
+			jest.mocked(fakeClient.deleteReaction).mockRejectedValueOnce(new Error('delete error'));
 
 			store.toggleReaction(containerAri, ari, '1f44f');
 
@@ -505,7 +503,7 @@ describe('MemoryReactionsStore', () => {
 
 		it('should revert the optimistic update and call onFailure when removing a reaction fails and onFailure is passed', async () => {
 			const error = new Error('delete error');
-			(fakeClient.deleteReaction as jest.Mock<any>).mockRejectedValueOnce(error);
+			jest.mocked(fakeClient.deleteReaction).mockRejectedValueOnce(error);
 
 			store.toggleReaction(containerAri, ari, '1f44f', undefined, failureCallBackFn);
 
@@ -559,7 +557,7 @@ describe('MemoryReactionsStore', () => {
 
 		it('should not revert the optimistic update when removing a reaction fails and onFailure is not passed', async () => {
 			const error = new Error('delete error');
-			(fakeClient.deleteReaction as jest.Mock<any>).mockRejectedValueOnce(error);
+			jest.mocked(fakeClient.deleteReaction).mockRejectedValueOnce(error);
 
 			store.toggleReaction(containerAri, ari, '1f44f');
 
@@ -606,7 +604,7 @@ describe('MemoryReactionsStore', () => {
 					...getReactionSummary(':thumbsup:', 1, true),
 					users: [getUser('id', 'Some real user')],
 				});
-				(fakeClient.getDetailedReaction as jest.Mock<any>).mockReturnValueOnce(response);
+				jest.mocked(fakeClient.getDetailedReaction).mockReturnValueOnce(response);
 
 				store.getDetailedReaction(containerAri, ari, '1f44d');
 
@@ -637,7 +635,7 @@ describe('MemoryReactionsStore', () => {
 
 			it('should not call adaptor when detailed reaction data failed to be fetched', async () => {
 				const response = Promise.resolve(new Error('delete error'));
-				(fakeClient.getDetailedReaction as jest.Mock<any>).mockRejectedValueOnce(response);
+				jest.mocked(fakeClient.getDetailedReaction).mockRejectedValueOnce(response);
 
 				store.getDetailedReaction(containerAri, ari, '1f44d');
 
@@ -728,7 +726,7 @@ describe('MemoryReactionsStore', () => {
 
 			it('should fire SLI analytics when reaction failed to be removed', async () => {
 				const response = Promise.resolve(new Error('delete error'));
-				(fakeClient.deleteReaction as jest.Mock<any>).mockRejectedValueOnce(response);
+				jest.mocked(fakeClient.deleteReaction).mockRejectedValueOnce(response);
 
 				store.toggleReaction(containerAri, ari, '1f44f');
 
@@ -746,7 +744,7 @@ describe('MemoryReactionsStore', () => {
 
 		describe('getReactions analytics', () => {
 			it('should fire SLI analytics when reactions are fetched successfully', async () => {
-				(fakeClient.getReactions as jest.Mock<any>).mockReturnValueOnce(getReactionsResponse);
+				jest.mocked(fakeClient.getReactions).mockReturnValueOnce(getReactionsResponse);
 
 				store.setCreateAnalyticsEvent(fakeCreateAnalyticsEvent);
 				store.getReactions(containerAri, ari);
@@ -792,7 +790,7 @@ describe('MemoryReactionsStore', () => {
 			});
 
 			it('should not fire getReactions SLI analytics when createAnalyticsEvent is not provided', async () => {
-				(fakeClient.getReactions as jest.Mock<any>).mockReturnValueOnce(getReactionsResponse);
+				jest.mocked(fakeClient.getReactions).mockReturnValueOnce(getReactionsResponse);
 				store.setCreateAnalyticsEvent(undefined);
 				store.getReactions(containerAri, ari);
 

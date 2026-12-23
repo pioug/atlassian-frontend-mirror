@@ -63,7 +63,8 @@ export type LinkLaunchFallbackReason =
  * other free text is recorded.
  */
 export type LinkLaunchOutcome = {
-	entry: 'link' | 'helper';
+	/** `send` is a click `sendChatLink` sent, which requests no draft and records no time to open. */
+	entry: 'link' | 'helper' | 'send';
 	requestedDraft: boolean;
 	requestedOpen: boolean;
 	requestedSurface: LinkLaunchSurface;

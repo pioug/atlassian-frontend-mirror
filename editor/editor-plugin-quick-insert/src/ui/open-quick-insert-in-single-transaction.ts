@@ -1,5 +1,5 @@
 /**
- * `platform_editor_block_control_inp` treatment for the block control quick insert button.
+ * Single-transaction implementation for the block control quick insert button.
  *
  * `openQuickInsert` in `BlockControlQuickInsertButton.tsx` prepares the cursor across several
  * dispatched transactions and then opens the typeahead in another dispatch. This applies the same
@@ -8,9 +8,6 @@
  * Each helper below is a copy of the same-named function in `./BlockControlQuickInsertButton.tsx`,
  * changed only to read from and write to `tr` instead of `view.state` / dispatching. Compare them
  * side by side when reviewing or keeping them in sync.
- *
- * TODO: EDITOR-10075 - When cleaning up `platform_editor_block_control_inp`, remove
- * `openQuickInsert` and its helpers from `BlockControlQuickInsertButton.tsx`.
  */
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { isEmptyNode } from '@atlaskit/editor-common/utils';
@@ -95,8 +92,7 @@ const getNextEmptyParagraphPosition = (tr: Transaction, start: number): number |
  * Copy of the cursor preparation in `openQuickInsert` in `./BlockControlQuickInsertButton.tsx`
  * (everything before `openTypeAhead()`). Each `api.core.actions.execute(...)` step there is
  * applied to `tr` here, and `tr.doc` / `tr.selection` are read wherever `openQuickInsert`
- * re-reads `view.state` after a dispatch. The empty paragraph reuse always applies because this
- * path only runs with `platform_editor_block_control_inp` enabled.
+ * re-reads `view.state` after a dispatch.
  */
 const prepareCursor = (
 	api: ExtractInjectionAPI<QuickInsertPlugin>,

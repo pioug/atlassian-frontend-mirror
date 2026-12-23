@@ -1,10 +1,15 @@
 import React, { useCallback } from 'react';
 
+import { mergeRefs } from 'use-callback-ref';
+
 import Popup from '@atlaskit/editor-common/Popup';
 import { useMenuPopupSizing } from '@atlaskit/editor-common/registered-menu/popup-sizing';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { componentWithFG } from '@atlaskit/platform-feature-flags-react/component-with-fg';
+import { Popup as ADSPopup } from '@atlaskit/popup/popup';
+import type { PopupProps, TriggerProps } from '@atlaskit/popup/types';
 
 import type { InsertBlockPlugin } from '../../index';
 import InsertMenu, { DEFAULT_HEIGHT } from '../ElementBrowser/InsertMenu';
@@ -12,6 +17,8 @@ import type { OnInsert } from '../ElementBrowser/types';
 import { RegisteredInsertMenuContent } from '../registered-insert-menu/RegisteredInsertMenuContent';
 import type { BlockMenuItem } from './create-items';
 import { DropDownButton } from './dropdown-button';
+
+const POPUP_OFFSET: [number, number] = [0, 3];
 
 type SimpleEventHandler<T> = (event?: T) => void;
 
@@ -43,7 +50,7 @@ export interface BlockInsertElementBrowserProps {
 // top if there is more than sufficient room.
 const FIT_HEIGHT_BUFFER = 100;
 
-export const BlockInsertElementBrowser = (
+const LegacyBlockInsertElementBrowser = (
 	props: BlockInsertElementBrowserProps,
 ): React.JSX.Element => {
 	const { togglePlusMenuVisibility, plusButtonRef } = props;
@@ -119,3 +126,94 @@ export const BlockInsertElementBrowser = (
 		</>
 	);
 };
+
+const TopLayerBlockInsertElementBrowser = (
+	props: BlockInsertElementBrowserProps,
+): React.JSX.Element => {
+	const { togglePlusMenuVisibility, plusButtonRef } = props;
+	const isRegisteredMenu = isExperimentEnabled('platform_editor_slash_command');
+	const menuHeight = useMenuPopupSizing({
+		target: plusButtonRef,
+		boundariesElement: plusButtonRef?.ownerDocument.documentElement,
+		maxHeight: 520,
+		offset: 3,
+		isOpen: props.open && isRegisteredMenu,
+	});
+	const closeRegisteredMenu = useCallback(
+		() => togglePlusMenuVisibility(),
+		[togglePlusMenuVisibility],
+	);
+	const closeRegisteredMenuAndRestoreFocus = useCallback(() => {
+		togglePlusMenuVisibility();
+		plusButtonRef?.focus();
+	}, [togglePlusMenuVisibility, plusButtonRef]);
+
+	const closePopup = useCallback<NonNullable<PopupProps['onClose']>>(
+		(event) => {
+			togglePlusMenuVisibility(
+				event instanceof KeyboardEvent || event instanceof MouseEvent ? event : undefined,
+			);
+		},
+		[togglePlusMenuVisibility],
+	);
+
+	const trigger = (popup: TriggerProps) => (
+		<DropDownButton
+			aria-expanded={popup['aria-expanded']}
+			aria-controls={popup['aria-controls']}
+			aria-haspopup
+			handleRef={mergeRefs([popup.ref, props.onRef])}
+			selected={props.open}
+			disabled={props.disabled}
+			onClick={props.onClick}
+			onKeyDown={props.onKeyDown}
+			spacing={props.spacing}
+			label={props.label}
+			aria-keyshortcuts="/"
+		/>
+	);
+	const content = () =>
+		isRegisteredMenu ? (
+			<RegisteredInsertMenuContent
+				api={props.pluginInjectionApi}
+				maxHeight={menuHeight}
+				editorView={props.editorView}
+				isOffline={Boolean(props.isEditorOffline)}
+				onClose={closeRegisteredMenuAndRestoreFocus}
+				onDismiss={closeRegisteredMenu}
+				onSelect={closeRegisteredMenu}
+				target={props.plusButtonRef}
+			/>
+		) : (
+			<InsertMenu
+				trigger={props.plusButtonRef}
+				editorView={props.editorView}
+				dropdownItems={props.items}
+				onInsert={props.onInsert}
+				toggleVisiblity={props.togglePlusMenuVisibility}
+				showElementBrowserLink={props.showElementBrowserLink}
+				pluginInjectionApi={props.pluginInjectionApi}
+				isFullPageAppearance={props.isFullPageAppearance}
+			/>
+		);
+
+	return (
+		<ADSPopup
+			trigger={trigger}
+			content={content}
+			testId="popup-wrapper"
+			placement="bottom-start"
+			offset={POPUP_OFFSET}
+			shouldFitViewport
+			isOpen={props.open}
+			onClose={closePopup}
+		/>
+	);
+};
+
+export const BlockInsertElementBrowser: React.ComponentType<BlockInsertElementBrowserProps> =
+	componentWithFG(
+		'platform-dst-top-layer',
+		TopLayerBlockInsertElementBrowser,
+		LegacyBlockInsertElementBrowser,
+	);

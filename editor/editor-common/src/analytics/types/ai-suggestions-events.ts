@@ -30,6 +30,7 @@ export enum AiSuggestionsEntryPointValue {
 	/** Starts a review after opening the panel from the nudge treatment. */
 	CONTENT_REVIEWER_NUDGE_PANEL = 'contentReviewerNudgePanel',
 	PRIMARY_TOOLBAR_PANEL = 'primaryToolbarPanel',
+	PAGE_TREE_REVIEW = 'pageTreeReview',
 }
 export type AiSuggestionsEntryPoint = `${AiSuggestionsEntryPointValue}`;
 export type ContentReviewerToolbarVariant = 'control' | 'with_toolbar_popover';

@@ -27,7 +27,9 @@ import {
 	createCellColorA,
 	createCellColorB,
 	createCellColorC,
+	refPosition,
 	removeColumnAtFactory,
+	required,
 	setup,
 	tdColorA,
 	tdColorC,
@@ -237,18 +239,22 @@ describe('AddColumnStep', () => {
 				let { editorState, refs } = setup(originalDoc);
 
 				const transaction = firstTransaction(editorState, refs);
-				let addColumnStep: Step | null | undefined = secondTransaction(editorState, refs).steps[0];
+				let addColumnStep: Step | null = required(
+					secondTransaction(editorState, refs).steps[0],
+					'the step of the second transaction',
+				);
 
 				editorState = editorState.apply(transaction);
 
 				// Map the step with the transaction
-				// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
 				addColumnStep = addColumnStep.map(transaction.mapping);
 
 				// It should exist
 				expect(addColumnStep).toBeTruthy();
 
-				editorState = editorState.apply(editorState.tr.step(addColumnStep!));
+				editorState = editorState.apply(
+					editorState.tr.step(required(addColumnStep, 'the mapped step')),
+				);
 
 				expect(editorState.doc.toJSON()).toEqual(expectedDoc(defaultSchema).toJSON());
 			});
@@ -386,8 +392,12 @@ describe('AddColumnStep', () => {
 				${3}
 			`('should serialize/deserialize a new column at $column', ({ column }) => {
 				const { editorState, refs } = setup(originalDoc);
-				// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
-				const addColumnStep = AddColumnStep.create(editorState.doc, refs['table'], column, false);
+				const addColumnStep = AddColumnStep.create(
+					editorState.doc,
+					refPosition(refs, 'table'),
+					column,
+					false,
+				);
 
 				const json = addColumnStep.toJSON();
 				const stepFromJson = Step.fromJSON(defaultSchema, json);
@@ -403,8 +413,12 @@ describe('AddColumnStep', () => {
 				${2}
 			`('should serialize/deserialize remove a column at $column', ({ column }) => {
 				const { editorState, refs } = setup(originalDoc);
-				// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
-				const addColumnStep = AddColumnStep.create(editorState.doc, refs['table'], column, true);
+				const addColumnStep = AddColumnStep.create(
+					editorState.doc,
+					refPosition(refs, 'table'),
+					column,
+					true,
+				);
 
 				const json = addColumnStep.toJSON();
 				const stepFromJson = Step.fromJSON(defaultSchema, json);

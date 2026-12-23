@@ -1784,6 +1784,7 @@ const documentation: StructuredContentSource = {
 			},
 			usageGuidelines: [
 				'Use when building custom action UI (buttons, menus) that should expose Smart Link actions (e.g. Preview, Open) for a given URL.',
+				'Render the action controls under the host SmartCardProvider with a resolved card for the same URL. Use action.invoke() to run an action and surface any rejection through the host’s error feedback.',
 			],
 			accessibilityGuidelines: [
 				'When rendering actions from this hook (e.g. buttons or menus), provide accessible labels (e.g. from action.text) and ensure keyboard support.',

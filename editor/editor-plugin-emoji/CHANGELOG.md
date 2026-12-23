@@ -1,5 +1,21 @@
 # @atlaskit/editor-plugin-emoji
 
+## 41.0.0
+
+### Patch Changes
+
+- [`6f537d9889193`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6f537d9889193) -
+  Remove type escapes in internal helpers. No behaviour or package export changes.
+- Updated dependencies
+
+## 40.0.3
+
+### Patch Changes
+
+- [`8ecdd16291941`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8ecdd16291941) -
+  Replace the selected text when an emoji is picked from the emoji picker, behind experiment
+  `platform_editor_bughunt_emoji_replace_selection`.
+
 ## 40.0.2
 
 ### Patch Changes

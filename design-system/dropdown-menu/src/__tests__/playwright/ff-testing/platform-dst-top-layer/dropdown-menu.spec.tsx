@@ -91,6 +91,36 @@ test.describe('DropdownMenu top-layer — WCAG 2.1.1 Keyboard', () => {
 		await expect(content).toBeVisible();
 	});
 
+	test('menu opens via ArrowDown in the same task as the trigger focus, on a legacy root', async ({
+		page,
+	}) => {
+		await page.visitExample<typeof import('../../../../../examples/98-testing-ddm-default.tsx')>(
+			'design-system',
+			'dropdown-menu',
+			'testing-ddm-default',
+			{
+				featureFlag,
+				// `ReactDOM.render`, which runs a plain effect in a later task than the focus
+				'react-18-mode': 'legacy',
+			},
+		);
+
+		const trigger = page.getByTestId(triggerTestId);
+		const content = page.getByTestId(contentTestId);
+
+		await expect(content).toBeHidden();
+
+		// One call, so the key press always comes before that later task (a real one only sometimes does)
+		await trigger.evaluate((element) => {
+			element.focus();
+			element.dispatchEvent(
+				new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+			);
+		});
+
+		await expect(content).toBeVisible();
+	});
+
 	test('arrow keys cycle through menu items with wrapping', async ({ page }) => {
 		await page.visitExample<typeof import('../../../../../examples/98-testing-ddm-default.tsx')>(
 			'design-system',

@@ -8,7 +8,7 @@ import { ExperiencePerformanceTypes, ExperienceTypes } from '@atlaskit/ufo/exper
 import type { CustomData } from '@atlaskit/ufo/types';
 
 import { createLogger } from '../helpers/utils';
-import type { AcknowledgementErrorPayload, AcknowledgementPayload } from '../types';
+import type { AcknowledgementPayload } from '../types';
 import { AcknowledgementResponseTypes } from '../types';
 
 const logger = createLogger('Telepointer', 'green');
@@ -67,7 +67,7 @@ export const telepointerCallback = (
 		if (response.type === AcknowledgementResponseTypes.SUCCESS) {
 			telepointerExperience.success();
 		} else if (response.type === AcknowledgementResponseTypes.ERROR) {
-			const errorMessage = (response as AcknowledgementErrorPayload).error;
+			const errorMessage = response.error;
 			telepointerExperience.addMetadata({
 				error: errorMessage,
 			} as CustomData);

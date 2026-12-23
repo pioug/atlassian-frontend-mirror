@@ -4,10 +4,11 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { toEmojiId } from '@atlaskit/emoji';
-import type { EmojiDescription, EmojiProvider, OnEmojiEvent } from '@atlaskit/emoji/types';
+import type { EmojiProvider, OnEmojiEvent } from '@atlaskit/emoji/types';
 import { getTestEmojiRepository } from '@atlaskit/util-data-test/get-test-emoji-repository';
 import { getTestEmojiResource } from '@atlaskit/util-data-test/get-test-emoji-resource';
 
+import { required } from '../__tests__/_required';
 import { mockReactDomWarningGlobal, renderWithIntl } from '../__tests__/_testing-library';
 import { EmojiButton, RENDER_BUTTON_TESTID } from './EmojiButton';
 
@@ -15,7 +16,7 @@ const emojiRepository = getTestEmojiRepository();
 
 const shortName = ':smiley:';
 
-const smiley: EmojiDescription = emojiRepository.findByShortName(shortName) as EmojiDescription;
+const smiley = required(emojiRepository.findByShortName(shortName), `the ${shortName} test emoji`);
 const emojiId = toEmojiId(smiley);
 
 const renderButton = async (

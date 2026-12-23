@@ -36,8 +36,7 @@ it('renders only the selected reaction and forwards its profile wrapper', () => 
 	expect(screen.getAllByTestId('selected-reaction')).toHaveLength(1);
 	expect(screen.getByTestId('selected-reaction')).toHaveTextContent('1f44d');
 	const renderCalls = jest.mocked(ReactionView).mock.calls;
-	// @ts-expect-error - TS2532 - Object is possibly undefined.
-	expect(renderCalls[renderCalls.length - 1][0]).toEqual({
+	expect(renderCalls[renderCalls.length - 1]?.[0]).toEqual({
 		reaction: reactions[0],
 		ProfileCardWrapper: ProfileWrapper,
 	});

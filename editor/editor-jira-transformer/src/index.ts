@@ -9,12 +9,12 @@ import type { Transformer } from '@atlaskit/editor-common/types/next-editor-plug
 import { Fragment, Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { Schema } from '@atlaskit/editor-prosemirror/model';
 
+import { encodeMedia } from './encode-media';
+import { encodeText } from './encode-text';
 import fixDoc from './fix-doc';
 import parseHtml from './parse-html';
 import { getNodeType } from './schema-type';
 import { bfsOrder, convert, ensureBlocks } from './utils';
-
-const FRAGMENT_HREF_REGEX = /^#/u;
 
 export type CustomEncoder = (userId: string) => string;
 
@@ -244,67 +244,7 @@ export class JIRATransformer implements Transformer<string> {
 	}
 
 	private encodeText(node: PMNode) {
-		if (node.text) {
-			const root = this.doc.createDocumentFragment();
-			let elem: Node = root;
-			const { code, em, link, typeAheadQuery, strike, strong, subsup, underline, textColor } =
-				this.schema.marks;
-
-			for (const mark of node.marks) {
-				switch (mark.type) {
-					case strong:
-						elem = elem.appendChild(this.doc.createElement('b'));
-						break;
-					case em:
-						elem = elem.appendChild(this.doc.createElement('em'));
-						break;
-					case code:
-						elem = elem.appendChild(this.doc.createElement('tt'));
-						break;
-					case strike:
-						elem = elem.appendChild(this.doc.createElement('del'));
-						break;
-					case underline:
-						elem = elem.appendChild(this.doc.createElement('ins'));
-						break;
-					case subsup:
-						elem = elem.appendChild(this.doc.createElement(mark.attrs['type']));
-						break;
-					case link:
-						const linkElem = this.doc.createElement('a');
-						const href = mark.attrs['href'];
-
-						/** JIRA always expects external-link attribute set on links created via editor unless its #fragment */
-						if (!href.match(FRAGMENT_HREF_REGEX)) {
-							linkElem.setAttribute('class', 'external-link');
-							linkElem.setAttribute('rel', 'nofollow');
-						}
-
-						linkElem.setAttribute('href', href);
-
-						if (mark.attrs['title']) {
-							linkElem.setAttribute('title', mark.attrs['title']);
-						}
-
-						elem = elem.appendChild(linkElem);
-						break;
-					case textColor:
-						const fontElem = this.doc.createElement('font');
-						fontElem.setAttribute('color', mark.attrs['color']);
-						elem = elem.appendChild(fontElem);
-						break;
-					case typeAheadQuery:
-						break;
-					default:
-						throw new Error(`Unable to encode mark '${mark.type.name}'`);
-				}
-			}
-
-			elem.textContent = node.text;
-			return root;
-		} else {
-			return this.doc.createTextNode('');
-		}
+		return encodeText(this.doc, this.schema, node);
 	}
 
 	private encodeHardBreak() {
@@ -428,80 +368,8 @@ export class JIRATransformer implements Transformer<string> {
 		return elem;
 	}
 
-	private addDataToNode(domNode: HTMLElement, mediaNode: PMNode, defaultDisplayType = 'thumbnail') {
-		const { id, type, collection, __fileName, __displayType, width, height } = mediaNode.attrs;
-		// Order of dataset matters in IE Edge, please keep the current order
-		domNode.setAttribute('data-attachment-type', __displayType || defaultDisplayType);
-
-		if (__fileName) {
-			domNode.setAttribute('data-attachment-name', __fileName);
-		}
-
-		if (width) {
-			domNode.setAttribute('data-width', width);
-		}
-
-		if (height) {
-			domNode.setAttribute('data-height', height);
-		}
-
-		domNode.setAttribute('data-media-services-type', type);
-		domNode.setAttribute('data-media-services-id', id);
-
-		if (collection) {
-			domNode.setAttribute('data-media-services-collection', collection);
-		}
-	}
-
-	private buildURLWithContextInfo(fileId: string, contextInfo: ContextInfo) {
-		const { clientId, baseUrl, token, collection } = contextInfo;
-		return `${baseUrl}/file/${fileId}/image?token=${token}&client=${clientId}&collection=${collection}&width=200&height=200&mode=fit`;
-	}
-
-	private isImageMimeType(mimeType?: string) {
-		return mimeType && mimeType.indexOf('image/') > -1;
-	}
-
 	private encodeMedia(node: PMNode) {
-		// span.image-wrap > a > jira-attachment-thumbnail > img[data-media-*] > content
-		// span.no-br > a[data-media] > content
-		const elem = this.doc.createElement('span');
-		const a = this.doc.createElement('a');
-
-		if (
-			node.attrs.__displayType === 'file' ||
-			!(node.attrs.__displayType || this.isImageMimeType(node.attrs.__fileMimeType))
-		) {
-			elem.setAttribute('class', 'nobr');
-			this.addDataToNode(a, node, 'file');
-			a.textContent = node.attrs.__fileName || '';
-		} else {
-			elem.setAttribute('class', 'image-wrap');
-
-			const img = this.doc.createElement('img');
-			img.setAttribute('alt', node.attrs.__fileName);
-			// Newly uploaded items have collection
-			if (node.attrs.collection && this.mediaContextInfo && this.mediaContextInfo.uploadContext) {
-				img.setAttribute(
-					'src',
-					this.buildURLWithContextInfo(node.attrs.id, this.mediaContextInfo.uploadContext),
-				);
-			} else if (this.mediaContextInfo && this.mediaContextInfo.viewContext) {
-				img.setAttribute(
-					'src',
-					this.buildURLWithContextInfo(node.attrs.id, this.mediaContextInfo.viewContext),
-				);
-			}
-			this.addDataToNode(img, node);
-
-			const jiraThumb = this.doc.createElement('jira-attachment-thumbnail');
-			jiraThumb.appendChild(img);
-
-			a.appendChild(jiraThumb);
-		}
-
-		elem.appendChild(a);
-		return elem;
+		return encodeMedia(this.doc, this.mediaContextInfo, node);
 	}
 
 	private encodeTable(node: PMNode) {

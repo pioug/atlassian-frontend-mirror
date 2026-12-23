@@ -156,9 +156,7 @@ export function collab(config: CollabConfig = {}): Plugin {
 				if (tr.docChanged) {
 					return new CollabState(
 						collab.version,
-						transformUnconfirmed(
-							collab.unconfirmed.concat(unconfirmedFrom(tr as ProseMirrorTransform)),
-						),
+						transformUnconfirmed(collab.unconfirmed.concat(unconfirmedFrom(tr))),
 					);
 				}
 				return collab;
@@ -210,8 +208,7 @@ export function getDocBeforeUnconfirmedSteps(state: EditorState): Node {
 export function syncFromAnotherSource(
 	state: EditorState,
 	version: number,
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	docJSON: any,
+	docJSON: unknown,
 	unconfirmedSteps: readonly ProseMirrorStep[],
 ): Transaction {
 	const tr = state.tr;

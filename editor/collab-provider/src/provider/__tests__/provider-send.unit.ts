@@ -1,3 +1,4 @@
+import '../../__tests__/jest_mocks/socket.io-client.mock';
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
 import type { AnalyticsWebClient } from '@atlaskit/analytics-listeners/types';
 import { Slice } from '@atlaskit/editor-prosemirror/model';

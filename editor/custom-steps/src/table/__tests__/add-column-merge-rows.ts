@@ -27,6 +27,7 @@ import {
 	createCellColorB,
 	createCellColorC,
 	removeColumnAtFactory,
+	required,
 	setup,
 } from './_utils';
 import type { CreateTransaction } from './_utils';
@@ -255,18 +256,22 @@ describe('AddColumnStep', () => {
 				let { editorState, refs } = setup(originalDoc);
 
 				const transaction = firstTransaction(editorState, refs);
-				let addColumnStep: Step | null | undefined = secondTransaction(editorState, refs).steps[0];
+				let addColumnStep: Step | null = required(
+					secondTransaction(editorState, refs).steps[0],
+					'the step of the second transaction',
+				);
 
 				editorState = editorState.apply(transaction);
 
 				// Map the step with the transaction
-				// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
 				addColumnStep = addColumnStep.map(transaction.mapping);
 
 				// It should exist
 				expect(addColumnStep).toBeTruthy();
 
-				editorState = editorState.apply(editorState.tr.step(addColumnStep!));
+				editorState = editorState.apply(
+					editorState.tr.step(required(addColumnStep, 'the mapped step')),
+				);
 
 				expect(editorState.doc.toJSON()).toEqual(expectedDoc(defaultSchema).toJSON());
 			});
@@ -349,12 +354,13 @@ describe('AddColumnStep', () => {
 				${3}
 			`('should serialize/deserialize a new column at $column', ({ column }) => {
 				const { editorState, refs } = setup(originalDoc);
-				const addColumnStep = addColumnAtFactory('table', column)(editorState, refs).steps[0];
+				const addColumnStep = required(
+					addColumnAtFactory('table', column)(editorState, refs).steps[0],
+					'the add column step',
+				);
 
-				// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
 				const json = addColumnStep.toJSON();
 				const stepFromJson = Step.fromJSON(defaultSchema, json);
-				// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 				expect(editorState.apply(editorState.tr.step(addColumnStep)).doc).toEqual(
 					editorState.apply(editorState.tr.step(stepFromJson)).doc,
 				);
@@ -367,13 +373,14 @@ describe('AddColumnStep', () => {
 				${2}
 			`('should serialize/deserialize remove a column at $column', ({ column }) => {
 				const { editorState, refs } = setup(originalDoc);
-				const addColumnStep = removeColumnAtFactory('table', column)(editorState, refs).steps[0];
+				const addColumnStep = required(
+					removeColumnAtFactory('table', column)(editorState, refs).steps[0],
+					'the remove column step',
+				);
 
-				// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
 				const json = addColumnStep.toJSON();
 				const stepFromJson = Step.fromJSON(defaultSchema, json);
 
-				// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
 				expect(editorState.apply(editorState.tr.step(addColumnStep)).doc).toEqual(
 					editorState.apply(editorState.tr.step(stepFromJson)).doc,
 				);

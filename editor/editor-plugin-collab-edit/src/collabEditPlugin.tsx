@@ -161,7 +161,7 @@ export const collabEditPlugin: CollabEditPlugin = ({ config: options, api }) => 
 			getCurrentCollabState: () => {
 				// Ignored via go/ees005
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-				const adfDocument = new JSONTransformer().encode(editorViewRef.current!.state!.doc);
+				const adfDocument = new JSONTransformer().encode(editorViewRef.current!.state.doc);
 				return {
 					content: adfDocument,
 					// Ignored via go/ees005
@@ -181,7 +181,7 @@ export const collabEditPlugin: CollabEditPlugin = ({ config: options, api }) => 
 					// Ignored via go/ees005
 					// Ignored via go/ees005
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-					editorViewRef.current!.state!.schema.nodeFromJSON(child),
+					editorViewRef.current!.state.schema.nodeFromJSON(child),
 				);
 				return content.every((node) => {
 					try {

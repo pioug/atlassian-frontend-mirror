@@ -351,7 +351,7 @@ import { MessageWrapper } from '@atlaskit/form';
 		],
 		bestPractices: [
 			'Support Enter and Space for activation',
-			'Support Escape for closing/canceling',
+			'Support Escape for closing/canceling. Design System layers already close on Escape: do not add an Escape listener to close one',
 			'Ensure logical tab order',
 			'Test with keyboard navigation only',
 		],
@@ -509,8 +509,7 @@ const styles = css({
 		],
 		bestPractices: [
 			'Ensure focus is always visible',
-			'Trap focus in modals and dialogs',
-			'Restore focus after modal closes',
+			'Use a Design System layer (for example Modal) to trap focus and to return it on close. Do not add a focus trap or focus code to one: follow the Layering guideline',
 			'Provide skip links for keyboard users',
 		],
 	},

@@ -1,5 +1,10 @@
 import type { JsonSyntaxError } from './json-lines';
-import { type AdfPath, type LocatedError, pathToLabel } from './validate-adf';
+import {
+	type AdfPath,
+	type LocatedError,
+	pathToLabel,
+	type ValidateAdfOptions,
+} from './validate-adf';
 
 const NODE_JSON_LIMIT = 4000;
 
@@ -163,3 +168,22 @@ export const formatSyntaxProblem = (error: JsonSyntaxError, source: string): str
 		'```',
 	].join('\n');
 };
+
+const formatSettings = ({ allowPrivateAttributes = false, stage0 = false }: ValidateAdfOptions) =>
+	[
+		'## Schema settings',
+		'',
+		`- Allow private \`__\` attributes: ${allowPrivateAttributes ? 'on' : 'off'}`,
+		`- Stage 0 schema: ${stage0 ? 'on' : 'off'}`,
+	].join('\n');
+
+/**
+ * Every listed problem, each with its ADF path, then the schema settings they were found with,
+ * since the same document can pass or fail depending on them.
+ */
+export const formatAllProblems = (reports: string[], settings: ValidateAdfOptions): string =>
+	[
+		`# ADF validation report: ${reports.length} problem${reports.length === 1 ? '' : 's'}`,
+		...reports,
+		formatSettings(settings),
+	].join('\n\n---\n\n');

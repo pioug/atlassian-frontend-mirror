@@ -37,7 +37,7 @@ import { pluginKey } from './plugin-key';
 import { PluginState } from './plugin-state';
 
 const enforceCustomStepRegisters = () => {
-	const tryToRegisterStep = (obj: Record<string, Step>) => {
+	const tryToRegisterStep = (obj: Record<string, unknown>) => {
 		for (const customStep of Object.values(obj)) {
 			// I know this seems awful
 			// But unfortunate ProseMirror does not expose the jsonID property p
@@ -58,9 +58,7 @@ const enforceCustomStepRegisters = () => {
 		}
 	};
 
-	// @ts-expect-error
 	tryToRegisterStep(atlaskKitCustomSteps);
-	// @ts-expect-error
 	tryToRegisterStep(adfCustomSteps);
 };
 

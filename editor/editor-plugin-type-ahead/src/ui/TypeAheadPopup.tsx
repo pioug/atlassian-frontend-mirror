@@ -18,7 +18,6 @@ import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSha
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import type { DecorationSet, EditorView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorFloatingDialogZIndex } from '@atlaskit/editor-shared-styles/constants';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { fireTypeAheadClosedAnalyticsEvent } from '../pm-plugins/analytics';
@@ -127,7 +126,6 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 	);
 	const moreElementsInQuickInsertViewEnabled =
 		moreElementsInQuickInsertView && triggerHandler.id === TypeAheadAvailableNodes.QUICK_INSERT;
-	const typeAheadOptimizationsEnabled = isExperimentEnabled('platform_editor_block_control_inp');
 
 	const defaultMenuHeight = useMemo(
 		() =>
@@ -256,21 +254,13 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 		return setFitHeight(minFitHeight);
 	}, [anchorElement, defaultMenuHeight, popupsBoundariesElement, popupsMountPoint]);
 
-	const stableGetFitHeightDebounced = useMemo(
-		() => (typeAheadOptimizationsEnabled ? rafSchedule(getFitHeight) : undefined),
-		[getFitHeight, typeAheadOptimizationsEnabled],
-	);
-	// A new rafSchedule instance on every render re-runs the layout effect below (two forced
-	// layouts plus listener re-binding) on every popup render; the memoised one keeps it stable.
-	const getFitHeightDebounced = stableGetFitHeightDebounced ?? rafSchedule(getFitHeight);
+	const stableGetFitHeightDebounced = useMemo(() => rafSchedule(getFitHeight), [getFitHeight]);
 
 	useEffect(() => {
-		if (stableGetFitHeightDebounced) {
-			stableGetFitHeightDebounced();
-		}
+		stableGetFitHeightDebounced();
 		// Cancel our own pending frame so this effect does not rely on the layout effect cleanup
 		// below. raf-schd's cancel() is a no-op when nothing is scheduled, so double-cancel is safe.
-		return () => stableGetFitHeightDebounced?.cancel();
+		return () => stableGetFitHeightDebounced.cancel();
 	}, [props.decorationSet, isEmptyQuery, items, stableGetFitHeightDebounced]);
 
 	useLayoutEffect(() => {
@@ -280,31 +270,25 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 		getFitHeight();
 		// Ignored via go/ees005
 		// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
-		window.addEventListener('resize', getFitHeightDebounced);
+		window.addEventListener('resize', stableGetFitHeightDebounced);
 		if (scrollableElement) {
 			// Ignored via go/ees005
 			// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
-			scrollableElement.addEventListener('scroll', getFitHeightDebounced);
+			scrollableElement.addEventListener('scroll', stableGetFitHeightDebounced);
 		}
 
 		return () => {
 			// Ignored via go/ees005
 			// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
-			window.removeEventListener('resize', getFitHeightDebounced);
+			window.removeEventListener('resize', stableGetFitHeightDebounced);
 			if (scrollableElement) {
 				// Ignored via go/ees005
 				// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
-				scrollableElement.removeEventListener('scroll', getFitHeightDebounced);
+				scrollableElement.removeEventListener('scroll', stableGetFitHeightDebounced);
 			}
-			stableGetFitHeightDebounced?.cancel();
+			stableGetFitHeightDebounced.cancel();
 		};
-	}, [
-		anchorElement,
-		popupsScrollableElement,
-		getFitHeightDebounced,
-		getFitHeight,
-		stableGetFitHeightDebounced,
-	]);
+	}, [anchorElement, popupsScrollableElement, stableGetFitHeightDebounced, getFitHeight]);
 
 	useLayoutEffect(() => {
 		const { removePrefixTriggerOnCancel } = getPluginState(editorView.state) || {};

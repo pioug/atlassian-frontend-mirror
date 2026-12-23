@@ -1,5 +1,13 @@
 # @atlaskit/jql-ast
 
+## 4.4.0
+
+### Minor Changes
+
+- [`852fcd2034268`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/852fcd2034268) -
+  Skip the JQL lexer and parser in JastBuilder.build() for an empty or whitespace-only query, behind
+  the hsbc-706_jql_ast_skip_parser_empty_query feature gate. The result is unchanged.
+
 ## 4.3.3
 
 ### Patch Changes

@@ -276,23 +276,29 @@ const styles = css({
 		guidelines: [
 			'Ensure logical tab order',
 			'Provide visible focus indicators',
-			'Handle focus trapping in modals',
-			'Return focus when dialogs close',
+			'Design System layers (Modal, Popup, Dropdown menu, Drawer) manage focus themselves. Do not add a focus trap, or code that moves focus into a layer or back to its trigger: follow the Layering guideline',
 			'Use Focusable component for custom elements',
 			'Manage focus in dynamic content',
 		],
 		codeExamples: [
 			{
-				title: 'Focus Management in Modal',
-				code: `import { useRef, useEffect } from 'react';
+				title: 'Initial Focus in Modal',
+				code: `import ModalBody from '@atlaskit/modal-dialog/modal-body';
+import Modal from '@atlaskit/modal-dialog/modal-dialog';
+import ModalHeader from '@atlaskit/modal-dialog/modal-header';
+import ModalTitle from '@atlaskit/modal-dialog/modal-title';
+import TextField from '@atlaskit/textfield/text-field';
 
-const modalRef = useRef<HTMLDivElement>(null);
-
-useEffect(() => {
-  if (isOpen && modalRef.current) {
-    modalRef.current.focus();
-  }
-}, [isOpen]);`,
+// Modal moves focus in when it opens and returns it when it closes.
+// To choose what takes focus first, put autoFocus on that element.
+<Modal onClose={handleClose}>
+  <ModalHeader hasCloseButton>
+    <ModalTitle>Rename page</ModalTitle>
+  </ModalHeader>
+  <ModalBody>
+    <TextField autoFocus aria-label="Page name" />
+  </ModalBody>
+</Modal>`,
 			},
 			{
 				title: 'Custom Focusable Element',
@@ -314,8 +320,8 @@ useEffect(() => {
 		bestPractices: [
 			'Test focus order with keyboard navigation',
 			'Ensure focus indicators are visible in all themes',
-			'Handle focus restoration when components unmount',
-			'Use focus trapping for modal dialogs',
+			'When content removes the focused element, move focus to a logical next element',
+			'Use Modal for a dialog that must trap focus. Do not add a focus trap',
 		],
 	},
 	keyboard: {
@@ -324,7 +330,7 @@ useEffect(() => {
 		guidelines: [
 			'Support standard keyboard interactions',
 			'Use Enter and Space for activation',
-			'Use Escape for closing/canceling',
+			'Use Escape for closing/canceling. Design System layers already close on Escape: do not add an Escape listener to close one',
 			'Support arrow keys for navigation',
 			'Provide keyboard shortcuts for power users',
 			'Ensure all interactive elements are keyboard accessible',
@@ -339,10 +345,11 @@ useEffect(() => {
       handleActivate();
       break;
     case 'Escape':
-      handleClose();
-      break;
-    case 'Tab':
-      // Handle focus management
+      // A control that uses the Escape (for example, to leave edit mode) consumes it.
+      if (!event.defaultPrevented) {
+        handleCancel();
+        event.preventDefault();
+      }
       break;
   }
 };`,

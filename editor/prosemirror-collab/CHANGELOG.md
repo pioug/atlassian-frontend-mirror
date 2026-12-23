@@ -1,5 +1,14 @@
 # @atlaskit/prosemirror-collab
 
+## 1.1.86
+
+### Patch Changes
+
+- [`09538ad653385`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/09538ad653385) -
+  `syncFromAnotherSource` types its `docJSON` parameter as `unknown`, not `any`. It accepts the same
+  values as before. There is no change to runtime behaviour.
+- Updated dependencies
+
 ## 1.1.85
 
 ### Patch Changes

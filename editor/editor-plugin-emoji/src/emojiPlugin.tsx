@@ -17,13 +17,16 @@ import { EMOJI_MENU_ITEM } from '@atlaskit/editor-common/quick-insert/keys';
 import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import { TypeAheadAvailableNodes } from '@atlaskit/editor-common/type-ahead';
 import type { Command } from '@atlaskit/editor-common/types/command';
-import type { FloatingToolbarItem } from '@atlaskit/editor-common/types/floating-toolbar';
+import type {
+	FloatingToolbarConfig,
+	FloatingToolbarItem,
+} from '@atlaskit/editor-common/types/floating-toolbar';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { PMPluginFactoryParams } from '@atlaskit/editor-common/types/plugin-factory';
 import type { TypeAheadHandler, TypeAheadItem } from '@atlaskit/editor-common/types/type-ahead';
 import { calculateToolbarPositionAboveSelection } from '@atlaskit/editor-common/utils/calculate-toolbar-position';
 import type { Node as ProseMirrorNode } from '@atlaskit/editor-prosemirror/model';
-import type { EditorState, SafeStateField, Transaction } from '@atlaskit/editor-prosemirror/state';
+import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
 import { PluginKey } from '@atlaskit/editor-prosemirror/state';
 import {
 	preloadEmojiPicker,
@@ -72,9 +75,15 @@ export const emojiToTypeaheadItem = (
 	emoji,
 });
 
-export function memoize<
-	ResultFn extends (emoji: EmojiDescription, emojiProvider?: EmojiProvider) => TypeAheadItem,
->(fn: ResultFn): { call: ResultFn; clear: () => void } {
+type EmojiToTypeaheadItem = (
+	emoji: EmojiDescription,
+	emojiProvider?: EmojiProvider,
+) => TypeAheadItem;
+
+export function memoize(fn: EmojiToTypeaheadItem): {
+	call: EmojiToTypeaheadItem;
+	clear: () => void;
+} {
 	// Cache results here
 	const seen = new Map<string, TypeAheadItem>();
 
@@ -93,7 +102,7 @@ export function memoize<
 	}
 
 	return {
-		call: memoized as ResultFn,
+		call: memoized,
 		clear: seen.clear.bind(seen),
 	};
 }
@@ -108,7 +117,7 @@ type EmojiProviderChangeHandler = {
 };
 const TRIGGER = ':';
 
-function delayUntilIdle(cb: Function) {
+function delayUntilIdle(cb: () => void) {
 	if (typeof window === 'undefined') {
 		return;
 	}
@@ -122,7 +131,6 @@ function delayUntilIdle(cb: Function) {
  * Emoji plugin to be added to an `EditorPresetBuilder` and used with `ComposableEditor`
  * from `@atlaskit/editor-core`.
  */
-// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
 export const emojiPlugin: EmojiPlugin = ({ config: options, api }) => {
 	const getAICreditStatus: GetAICreditStatus = (context) =>
 		checkAICreditStatus(api?.aiExperience?.actions.getAICreditStatus, context);
@@ -359,7 +367,7 @@ export const emojiPlugin: EmojiPlugin = ({ config: options, api }) => {
 						],
 					}),
 			typeAhead,
-			floatingToolbar: (state, intl) => {
+			floatingToolbar: (state, intl): FloatingToolbarConfig | undefined => {
 				const isViewMode = () => api?.editorViewMode?.sharedState.currentState()?.mode === 'view';
 				if (!isViewMode()) {
 					return undefined;
@@ -389,6 +397,9 @@ export const emojiPlugin: EmojiPlugin = ({ config: options, api }) => {
 				};
 				return {
 					title: 'Emoji floating toolbar',
+					// @ts-expect-error TS2322: current noUncheckedIndexedAccess diagnostic.
+					// This plugin adds the emoji node, but the schema types it as possibly undefined.
+					// Removing this needs a runtime guard.
 					nodeType: [state.schema.nodes.emoji],
 					onPositionCalculated: calculateToolbarPositionAboveSelection('Emoji floating toolbar'),
 					items: (node: ProseMirrorNode): Array<FloatingToolbarItem<Command>> => {
@@ -458,21 +469,16 @@ const setAsciiMap =
  * @param limitCount Number of function calls before `onRateReached` is called (per time period)
  * @returns Wrapped function
  */
-export function createRateLimitReachedFunction<
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	LimitedFunction extends (...args: any[]) => any,
->(
-	fn: Function,
+export function createRateLimitReachedFunction<Args extends unknown[], Result>(
+	fn: (...args: Args) => Result,
 	limitTime: number,
 	limitCount: number,
 	onLimitReached: () => void,
-): (...args: Parameters<LimitedFunction>) => ReturnType<LimitedFunction> | undefined {
+): (...args: Args) => Result {
 	let lastCallTime = 0;
 	let callCount = 0;
 
-	return function wrappedFn(
-		...args: Parameters<LimitedFunction>
-	): ReturnType<LimitedFunction> | undefined {
+	return function wrappedFn(...args: Args): Result {
 		const now = Date.now();
 		if (now - lastCallTime < limitTime) {
 			if (++callCount > limitCount) {
@@ -522,7 +528,7 @@ export const emojiPluginKey: PluginKey<EmojiPluginState> = new PluginKey<EmojiPl
 );
 
 function getEmojiPluginState(state: EditorState) {
-	return (emojiPluginKey.getState(state) || {}) as EmojiPluginState;
+	return (emojiPluginKey.getState(state) || {}) satisfies EmojiPluginState;
 }
 
 function createEmojiPlugin(
@@ -576,7 +582,7 @@ function createEmojiPlugin(
 
 				return newPluginState;
 			},
-		} as SafeStateField<EmojiPluginState>,
+		},
 		props: {
 			nodeViews: {
 				emoji: (node) => {

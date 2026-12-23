@@ -1,5 +1,16 @@
 # @atlaskit/editor-bitbucket-transformer
 
+## 10.2.7
+
+### Patch Changes
+
+- [`827cd3a149bc5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/827cd3a149bc5) -
+  Move transformHtml out of util.ts into its own module. It stays exported from
+  `@atlaskit/editor-bitbucket-transformer/util`. No behaviour changes.
+- [`827cd3a149bc5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/827cd3a149bc5) -
+  Split serializer.ts into smaller modules. `nodes`, `marks` and `generateOuterBacktickChain` stay
+  exported from `@atlaskit/editor-bitbucket-transformer/serializer`. No behaviour changes.
+
 ## 10.2.6
 
 ### Patch Changes

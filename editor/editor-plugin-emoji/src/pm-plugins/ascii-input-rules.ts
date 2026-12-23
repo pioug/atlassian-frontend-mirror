@@ -281,10 +281,10 @@ const plugins = (
 	featureFlags: FeatureFlags,
 	editorAnalyticsAPI: EditorAnalyticsAPI | undefined,
 	pluginInjectionApi: ExtractInjectionAPI<EmojiPlugin> | undefined,
-) => {
+): SafePlugin[] => {
 	return [inputRulePlugin(schema, editorAnalyticsAPI, pluginInjectionApi)].filter(
 		(plugin) => !!plugin,
-	) as SafePlugin[];
+	);
 };
 
 export default plugins;

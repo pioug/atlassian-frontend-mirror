@@ -3,6 +3,7 @@ import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import type { EditorState, ReadonlyTransaction } from '@atlaskit/editor-prosemirror/state';
 import { PluginKey } from '@atlaskit/editor-prosemirror/state';
 import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { isAlignable } from '../editor-commands';
 import type { AlignmentPluginState } from './types';
@@ -39,11 +40,18 @@ export function createPlugin(
 				return createInitialPluginState(editorState, pluginConfig);
 			},
 			apply(
-				_tr: ReadonlyTransaction,
+				tr: ReadonlyTransaction,
 				state: AlignmentPluginState,
-				_prevState: EditorState,
+				prevState: EditorState,
 				nextState: EditorState,
 			) {
+				if (
+					isExperimentEnabled('platform_editor_inp_fixes') &&
+					!tr.docChanged &&
+					prevState.selection.eq(nextState.selection)
+				) {
+					return state;
+				}
 				// Ignored via go/ees005
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				const nextPluginState = getActiveAlignment(nextState)!;

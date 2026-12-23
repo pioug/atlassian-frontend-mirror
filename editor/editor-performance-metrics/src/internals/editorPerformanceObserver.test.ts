@@ -29,8 +29,8 @@ describe('EditorPerformanceObserver', () => {
 		observer = new EditorPerformanceObserver(mockTimeline);
 
 		// Reset mock calls
-		(wrapperTimers as jest.Mock).mockClear();
-		(wrapperFetch as jest.Mock).mockClear();
+		jest.mocked(wrapperTimers, { shallow: true }).mockClear();
+		jest.mocked(wrapperFetch, { shallow: true }).mockClear();
 	});
 
 	describe('wrapper application', () => {
@@ -101,8 +101,8 @@ describe('EditorPerformanceObserver', () => {
 		beforeEach(() => {
 			mockTimersCleanup = jest.fn();
 			mockFetchCleanup = jest.fn();
-			(wrapperTimers as jest.Mock).mockReturnValue(mockTimersCleanup);
-			(wrapperFetch as jest.Mock).mockReturnValue(mockFetchCleanup);
+			jest.mocked(wrapperTimers, { shallow: true }).mockReturnValue(mockTimersCleanup);
+			jest.mocked(wrapperFetch, { shallow: true }).mockReturnValue(mockFetchCleanup);
 		});
 
 		it('should set up onceAllSubscribersCleaned callback', () => {
@@ -269,8 +269,8 @@ describe('EditorPerformanceObserver', () => {
 				const mockTimersCleanup = jest.fn();
 				const mockFetchCleanup = jest.fn();
 
-				(wrapperTimers as jest.Mock).mockReturnValue(mockTimersCleanup);
-				(wrapperFetch as jest.Mock).mockReturnValue(mockFetchCleanup);
+				jest.mocked(wrapperTimers, { shallow: true }).mockReturnValue(mockTimersCleanup);
+				jest.mocked(wrapperFetch, { shallow: true }).mockReturnValue(mockFetchCleanup);
 
 				// Apply wrappers by subscribing
 				observer.onIdleBuffer(() => {});

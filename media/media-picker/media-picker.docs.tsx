@@ -51,7 +51,7 @@ const documentation: StructuredContentSource = {
 				{
 					name: 'Browse and track upload state',
 					description:
-						'Open the native picker from a button and show local upload lifecycle status.',
+						'Enable Choose files when Browser is ready and announce upload progress. Run inside the host’s MediaProvider and set the destination to a collection the current user can upload to.',
 					source: `${packagePath}/examples/ai/browser.tsx`,
 				},
 			],
@@ -81,9 +81,9 @@ const documentation: StructuredContentSource = {
 			categories: ['media'],
 			examples: [
 				{
-					name: 'Drop files with an alternative picker',
+					name: 'Drop files or open the picker',
 					description:
-						'Track upload lifecycle events while offering a browser picker as an alternative.',
+						'Offer a keyboard-accessible Choose files button alongside the drop target and share the upload handlers. Run inside the host’s MediaProvider with an authorized upload collection.',
 					source: `${packagePath}/examples/ai/dropzone.tsx`,
 				},
 			],
@@ -114,8 +114,9 @@ const documentation: StructuredContentSource = {
 			categories: ['media'],
 			examples: [
 				{
-					name: 'Paste an image into an upload area',
-					description: 'Show upload progress in a focused paste target.',
+					name: 'Paste an image or open the picker',
+					description:
+						'Upload images pasted into a focused target or chosen through Browser. Run inside the host’s MediaProvider with an authorized upload collection.',
 					source: `${packagePath}/examples/ai/clipboard.tsx`,
 				},
 			],

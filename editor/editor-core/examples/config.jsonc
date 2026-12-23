@@ -24,7 +24,6 @@
 		"@atlassian/search-provider",
 		"@atlassian/ufo",
 		"clipboard-polyfill",
-		"diff",
 		"url-search-params",
 	],
 }

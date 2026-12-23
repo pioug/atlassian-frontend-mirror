@@ -18,11 +18,11 @@ const spyCreateAndFireSafe = jest.spyOn(AnalyticsModule, 'createAndFireSafe');
 // because the rejected value is not caught and handled correctly. That make very hard to test and debug the root cause.
 // This helper will create a rejected-promise-like so the test does not need to catch the exception/error.
 
-const createSafeRejectedPromise = (error: any) => {
+const createSafeRejectedPromise = (error: unknown) => {
 	const catchError = () => {
 		// ignore the error
 	};
-	const catchFn = (callback: (error: any) => Promise<void>) => {
+	const catchFn = (callback: (error: unknown) => Promise<void>) => {
 		try {
 			const promise = callback(error);
 			if (promise.then !== undefined) {
@@ -106,10 +106,10 @@ describe('MemoryReactionsStore', () => {
 		},
 	);
 	useFakeTimers(() => {
-		(fakeClient.getReactions as jest.Mock<any>).mockReset();
-		(fakeClient.getDetailedReaction as jest.Mock<any>).mockReset();
-		(fakeClient.addReaction as jest.Mock<any>).mockReset();
-		(fakeClient.deleteReaction as jest.Mock<any>).mockReset();
+		jest.mocked(fakeClient.getReactions).mockReset();
+		jest.mocked(fakeClient.getDetailedReaction).mockReset();
+		jest.mocked(fakeClient.addReaction).mockReset();
+		jest.mocked(fakeClient.deleteReaction).mockReset();
 
 		fakeCreateAndFireSafe.mockReset();
 		successCallBackFn.mockReset();
@@ -312,11 +312,9 @@ describe('MemoryReactionsStore', () => {
 		});
 		store.addReaction(containerAri, ari, reaction.emojiId);
 		jest.advanceTimersByTime(699);
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		expect(store.getState().flash[key][reaction.emojiId]).toBe(true);
+		expect(store.getState().flash[key]?.[reaction.emojiId]).toBe(true);
 		jest.advanceTimersByTime(1);
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		expect(store.getState().flash[key][reaction.emojiId]).toBe(false);
+		expect(store.getState().flash[key]?.[reaction.emojiId]).toBe(false);
 		expect(fakeClient.addReaction).not.toHaveBeenCalled();
 	});
 
@@ -332,11 +330,9 @@ describe('MemoryReactionsStore', () => {
 		jest.mocked(fakeClient.addReaction).mockReturnValue(response);
 		store.addReaction(containerAri, ari, reaction.emojiId);
 		jest.advanceTimersByTime(1499);
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		expect(store.getState().particleEffectByEmoji[key][reaction.emojiId]).toBe(true);
+		expect(store.getState().particleEffectByEmoji[key]?.[reaction.emojiId]).toBe(true);
 		jest.advanceTimersByTime(1);
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		expect(store.getState().particleEffectByEmoji[key][reaction.emojiId]).toBe(false);
+		expect(store.getState().particleEffectByEmoji[key]?.[reaction.emojiId]).toBe(false);
 		await response;
 	});
 
@@ -351,8 +347,7 @@ describe('MemoryReactionsStore', () => {
 		const response = Promise.resolve([]);
 		jest.mocked(fakeClient.deleteReaction).mockReturnValue(response);
 		store.toggleReaction(containerAri, ari, reaction.emojiId);
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		expect(store.getState().particleEffectByEmoji[key][reaction.emojiId]).toBe(false);
+		expect(store.getState().particleEffectByEmoji[key]?.[reaction.emojiId]).toBe(false);
 		await response;
 	});
 

@@ -32,6 +32,7 @@ describe('ufoExperience', () => {
 	let succeedUfoExperience: typeof SucceedUfoExperienceType;
 	let failUfoExperience: typeof FailUfoExperienceType;
 	let addMetadataToExperience: typeof AddMetadataToExperienceType;
+	let concurrentExperienceInstantiationCalls: unknown[][] = [];
 
 	beforeAll(() => {
 		mockGetInstance.mockReturnValue({
@@ -56,6 +57,7 @@ describe('ufoExperience', () => {
 		succeedUfoExperience = require('../succeedUfoExperience').succeedUfoExperience;
 		failUfoExperience = require('../failUfoExperience').failUfoExperience;
 		addMetadataToExperience = require('../addMetadataToExperience').addMetadataToExperience;
+		concurrentExperienceInstantiationCalls = [...mockConcurrentExperience.mock.calls];
 	});
 
 	afterEach(() => {
@@ -79,27 +81,29 @@ describe('ufoExperience', () => {
 				type: ExperienceTypes.Experience,
 			};
 
-			expect(mockConcurrentExperience).toHaveBeenCalledTimes(4);
-			expect(mockConcurrentExperience).toHaveBeenCalledWith('smart-link-rendered', {
-				performanceType: ExperiencePerformanceTypes.PageSegmentLoad,
-				platform: {
-					component: 'smart-links',
-				},
-				type: ExperienceTypes.Load,
-			});
-			expect(mockConcurrentExperience).toHaveBeenCalledWith(
-				'smart-link-authenticated',
-				inlineExperienceConfig,
-			);
-			expect(mockConcurrentExperience).toHaveBeenCalledWith(
-				'smart-link-action-invocation',
-				inlineExperienceConfig,
-			);
-			expect(mockConcurrentExperience).toHaveBeenCalledWith('smart-link-ai-summary', {
-				platform: { component: 'smart-links' },
-				type: ExperienceTypes.Experience,
-				performanceType: ExperiencePerformanceTypes.InlineResult,
-			});
+			expect(concurrentExperienceInstantiationCalls).toHaveLength(4);
+			expect(concurrentExperienceInstantiationCalls).toEqual([
+				[
+					'smart-link-rendered',
+					{
+						performanceType: ExperiencePerformanceTypes.PageSegmentLoad,
+						platform: {
+							component: 'smart-links',
+						},
+						type: ExperienceTypes.Load,
+					},
+				],
+				['smart-link-authenticated', inlineExperienceConfig],
+				['smart-link-action-invocation', inlineExperienceConfig],
+				[
+					'smart-link-ai-summary',
+					{
+						platform: { component: 'smart-links' },
+						type: ExperienceTypes.Experience,
+						performanceType: ExperiencePerformanceTypes.InlineResult,
+					},
+				],
+			]);
 		});
 	});
 

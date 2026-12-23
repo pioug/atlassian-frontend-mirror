@@ -16,6 +16,7 @@ export interface InsertMenuProps {
 	pluginInjectionApi: ExtractInjectionAPI<InsertBlockPlugin> | undefined;
 	showElementBrowserLink: boolean;
 	toggleVisiblity: SimpleEventHandler<MouseEvent | KeyboardEvent>;
+	trigger?: HTMLElement;
 }
 
 export type SvgGetterParams = {

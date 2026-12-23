@@ -96,6 +96,44 @@ describe('Analytics helper function', () => {
 			expect(event.attributes).not.toHaveProperty('documentAri');
 		});
 
+		it.each([
+			['editPagePreload', undefined, 'editPagePreload', 'editPagePreload', false],
+			['editPagePreload', 'editPagePreload', 'editPagePreload', 'editPagePreload', true],
+			['unrecognized', 'livePageNavigation', 'unknown', 'livePageNavigation', true],
+		] as const)(
+			'bounds caller %s and lookup %s for a missing edit admission',
+			(creationCaller, lookupCaller, expectedCreator, expectedLookup, cacheHit) => {
+				const diagnostics = {
+					connectionAttempt: 'reconnect',
+					requestedCallbackPresent: cacheHit,
+					callbackSuppliedOnCacheHit: cacheHit,
+				} as const;
+				const snapshot = {
+					...diagnostics,
+					creationCaller: 'editPagePreload',
+					lookupCaller,
+					token: 'unexpected attribute',
+				} as const;
+				Object.assign(snapshot, { creationCaller });
+				analyticsHelper.sendMissingProviderAdmission(snapshot);
+				const { action, attributes } =
+					jest.mocked(fakeAnalyticsWebClient.sendOperationalEvent).mock.lastCall?.[0] ?? {};
+				expect(action).toBe('channelAdmission');
+				expect(attributes).toMatchObject({
+					...diagnostics,
+					milestone: 'native_provider_missing',
+					mode: 'edit',
+					eventStatus: 'SUCCESS',
+					creationCaller: expectedCreator,
+					lookupCaller: expectedLookup,
+					cacheHit,
+					cachedCallbackPresent: false,
+				});
+				expect(attributes).not.toHaveProperty('documentAri');
+				expect(attributes).not.toHaveProperty('token');
+			},
+		);
+
 		it('reports an embedded Confluence page and its Jira host', () => {
 			const attributes = sendAdmission('ari:cloud:confluence:site:page/123', {
 				product: 'embeddedConfluence',

@@ -26,6 +26,7 @@ import CopyIcon from '@atlaskit/icon/core/copy';
 import DeleteIcon from '@atlaskit/icon/core/delete';
 import ListNumberedIcon from '@atlaskit/icon/core/list-numbered';
 import TextWrapIcon from '@atlaskit/icon/core/text-wrap';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { expValEqualsNoExposure } from '@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure';
@@ -261,6 +262,15 @@ export const getToolbarConfig = (
 			type: 'separator',
 		};
 
+		// Adjacent toolbar buttons are grouped as role="radio" by default. These buttons are
+		// independent toggles or actions, so opt them out to expose button semantics instead.
+		const buttonRoleOverride: Pick<
+			FloatingToolbarButton<Command>,
+			'isRadioButton'
+		> = isExperimentEnabled('a11y_factory_a11y-51668_code_toolbar_btn_roles')
+			? { isRadioButton: false }
+			: {};
+
 		const copyToClipboardItems = !allowCopyToClipboard
 			? []
 			: ([
@@ -288,6 +298,7 @@ export const getToolbarConfig = (
 						hasNewContentOnTriggerClick: true,
 						disabled: codeBlockState.isNodeSelected,
 						tabIndex: null,
+						...buttonRoleOverride,
 					},
 					separator,
 				] as const);
@@ -361,6 +372,7 @@ export const getToolbarConfig = (
 			title: codeBlockWrapButtonTitle,
 			tabIndex: null,
 			selected: isWrapped,
+			...buttonRoleOverride,
 		};
 
 		const codeBlockLineNumbersButton: FloatingToolbarButton<Command> = {
@@ -376,6 +388,7 @@ export const getToolbarConfig = (
 			),
 			tabIndex: null,
 			selected: areLineNumbersVisible,
+			...buttonRoleOverride,
 		};
 
 		const formatLanguage = formatCodeProvider?.isSupportedLanguage(language) ? language : undefined;
@@ -399,6 +412,7 @@ export const getToolbarConfig = (
 					? codeBlockButtonMessages.formatCode
 					: codeBlockButtonMessages.formatCodeUnavailable,
 			),
+			...buttonRoleOverride,
 		};
 		return {
 			title: 'CodeBlock floating controls',

@@ -8,7 +8,12 @@ import { publish as publishToPubSub } from '../../../main';
 import type { ChatLinkDraftPayload, ChatNewPayload } from '../../../types';
 import { acceptChatLinkDraft } from '../chat-link-draft/acceptChatLinkDraft';
 import { navigateToUrl } from '../chat-link-draft/navigateToUrl';
-import { cancelLinkLaunch, hasPendingLinkHydration } from '../params/link-launch';
+import {
+	cancelLinkLaunch,
+	hasPendingLinkHydration,
+	type LinkLaunchOutcome,
+	subscribeToLinkLaunchOutcomes,
+} from '../params/link-launch';
 import * as outcomeModule from '../params/link-launch-outcome';
 import { sendChatLink } from './sendChatLink';
 
@@ -21,6 +26,10 @@ const navigateToUrlMock = navigateToUrl as jest.Mock;
 
 const BUTTON_URL = 'https://atlassian.com?rovoChatPathway=chat&rovoChatTriggerOpen=true';
 const SOURCE = 'post-office-marketing';
+// {"i":"2a05c3882c04486f9996b793404840ca","p":"rovo-chat-test"}, the tech spec's test origin.
+const ATL_ORIGIN =
+	'eyJpIjoiMmEwNWMzODgyYzA0NDg2Zjk5OTZiNzkzNDA0ODQwY2EiLCJwIjoicm92by1jaGF0LXRlc3QifQ';
+const ORIGIN_ID = '2a05c3882c04486f9996b793404840ca';
 
 const linkTo = (params: string): string => `${BUTTON_URL}&${params}`;
 
@@ -128,13 +137,14 @@ describe('sendChatLink', () => {
 	});
 
 	it.each([
-		['a slash', 'Compare Q1 and/or Q2 for /team-a'],
-		['a web address', 'Analyze https://example.com/a/b?c=d#e for me'],
-		['backticks', 'Analyze `metric` for `team`'],
-	])('sends a skill prompt with %s as written, with one skill chip', (_, prompt) => {
+		['a slash', 'get-data-insights', 'Compare Q1 and/or Q2 for /team-a'],
+		['a web address', 'get-data-insights', 'Analyze https://example.com/a/b?c=d#e for me'],
+		['backticks', 'get-data-insights', 'Analyze `metric` for `team`'],
+		['a weekly cadence', 'schedule-chat', 'Every Monday at 9 AM, remind me to plan my week'],
+	])('sends a skill prompt with %s as written, with one skill chip', (_, skill, prompt) => {
 		enableSkills();
 		const { payload } = send(
-			linkTo(`rovoChatSkill=get-data-insights&rovoChatPrompt=${encodeURIComponent(prompt)}`),
+			linkTo(`rovoChatSkill=${skill}&rovoChatPrompt=${encodeURIComponent(prompt)}`),
 		);
 
 		expect(payload).toEqual({
@@ -143,8 +153,8 @@ describe('sendChatLink', () => {
 			consumeOnce: true,
 			data: {
 				dialogues: [],
-				prompt: docOf(skillChip('get-data-insights'), { type: 'text', text: ` ${prompt}` }),
-				requestedSkills: ['get-data-insights'],
+				prompt: docOf(skillChip(skill), { type: 'text', text: ` ${prompt}` }),
+				requestedSkills: [skill],
 				placeholderType: 'skill',
 			},
 		});
@@ -303,6 +313,182 @@ describe('sendChatLink', () => {
 
 			expect(payload?.data).toEqual({ dialogues: [], prompt: 'Hi' });
 			expect(publishToPubSubMock).not.toHaveBeenCalled();
+		});
+	});
+
+	describe('link outcome', () => {
+		let outcomes: LinkLaunchOutcome[];
+		let unsubscribe: () => void;
+
+		// Forced only where the click reaches the recorder.
+		const enableRecording = () => passGate('rovo_chat_campaign_attribution');
+
+		// What a click the helper sends records. No time to open is recorded.
+		const sendOutcome = (surface: LinkLaunchOutcome['requestedSurface']): LinkLaunchOutcome => ({
+			entry: 'send',
+			requestedDraft: false,
+			requestedOpen: true,
+			requestedSurface: surface,
+			appliedDraft: false,
+			reviewBannerHidden: false,
+			appliedOpen: true,
+			appliedSurface: surface,
+			fallbackReason: 'none',
+			legacyHandling: false,
+		});
+
+		beforeEach(() => {
+			outcomes = [];
+			unsubscribe = subscribeToLinkLaunchOutcomes((outcome) => outcomes.push(outcome));
+		});
+
+		afterEach(() => {
+			unsubscribe();
+		});
+
+		it.each(['sidebar', 'mini-modal'] as const)(
+			"records one send in the %s with the link's origin ID and campaign ID",
+			(surface) => {
+				enableRecording();
+
+				const { publish } = send(
+					linkTo(
+						`rovoChatSurface=${surface}&rovoChatPrompt=Hi&atlOrigin=${ATL_ORIGIN}&rovoChatCampaign=ipm-q4`,
+					),
+				);
+
+				expect(publish).toHaveBeenCalledTimes(1);
+				expect(outcomes).toStrictEqual([
+					{ ...sendOutcome(surface), originId: ORIGIN_ID, campaignId: 'ipm-q4' },
+				]);
+			},
+		);
+
+		it('records each click on the same button', () => {
+			enableRecording();
+			const url = linkTo(`rovoChatPrompt=Hi&atlOrigin=${ATL_ORIGIN}`);
+
+			send(url);
+			send(url);
+
+			expect(outcomes).toStrictEqual([
+				{ ...sendOutcome('default'), originId: ORIGIN_ID },
+				{ ...sendOutcome('default'), originId: ORIGIN_ID },
+			]);
+		});
+
+		it('records the default panel and no join keys for a link that has none', () => {
+			enableSkills();
+			enableRecording();
+
+			send(linkTo('rovoChatSurface=large-modal&rovoChatSkill=get-data-insights&rovoChatPrompt=Hi'));
+
+			expect(outcomes).toStrictEqual([sendOutcome('default')]);
+		});
+
+		it('records a link without the chat pathway, which the button sends as a Chat link', () => {
+			enableRecording();
+
+			send(
+				`https://atlassian.com?rovoChatSurface=mini-modal&rovoChatPrompt=Hi&atlOrigin=${ATL_ORIGIN}`,
+			);
+
+			expect(outcomes).toStrictEqual([{ ...sendOutcome('mini-modal'), originId: ORIGIN_ID }]);
+		});
+
+		it('records join keys Chat cannot use as invalid', () => {
+			enableRecording();
+
+			send(linkTo('rovoChatPrompt=Hi&atlOrigin=abc&rovoChatCampaign=bad%20id'));
+
+			expect(outcomes).toStrictEqual([
+				{ ...sendOutcome('default'), originId: 'invalid', campaignId: 'invalid' },
+			]);
+		});
+
+		it('never reads join keys from the page address', () => {
+			enableRecording();
+			window.history.replaceState(
+				null,
+				'',
+				`/wiki/home?atlOrigin=${ATL_ORIGIN}&rovoChatCampaign=page-campaign`,
+			);
+
+			send(linkTo('rovoChatPrompt=Hi'));
+
+			expect(outcomes).toStrictEqual([sendOutcome('default')]);
+		});
+
+		it('records a click on a link with no prompt and no skill, which opens Chat empty', () => {
+			enableRecording();
+
+			const { payload } = send(linkTo(`rovoChatSurface=sidebar&atlOrigin=${ATL_ORIGIN}`));
+
+			expect(payload?.data).toEqual({ dialogues: [] });
+			expect(outcomes).toStrictEqual([{ ...sendOutcome('sidebar'), originId: ORIGIN_ID }]);
+		});
+
+		it('sends and records nothing while capture is off', () => {
+			failGate('rovo_chat_campaign_attribution');
+
+			const { publish } = send(linkTo(`rovoChatPrompt=Hi&atlOrigin=${ATL_ORIGIN}`));
+
+			expect(publish).toHaveBeenCalledTimes(1);
+			expect(outcomes).toEqual([]);
+		});
+
+		it('still sends when recording fails', () => {
+			enableRecording();
+			unsubscribe();
+			const failingRecorder = jest.fn(() => {
+				throw new Error('The recorder failed');
+			});
+			unsubscribe = subscribeToLinkLaunchOutcomes(failingRecorder);
+
+			const { publish } = send(linkTo('rovoChatPrompt=Hi'));
+
+			expect(publish).toHaveBeenCalledTimes(1);
+			// The click reached the recorder, and its failure stayed out of the click.
+			expect(failingRecorder).toHaveBeenCalledTimes(1);
+		});
+
+		it('opens Chat empty and does not reach the recorder for a URL that cannot be read', () => {
+			// The recorder is never reached, so nothing is recorded whatever the capture gate is.
+			const reportSpy = jest.spyOn(outcomeModule, 'reportLinkSendOutcome');
+
+			const { publish } = send('https://');
+
+			expect(publish).toHaveBeenCalledTimes(1);
+			expect(reportSpy).not.toHaveBeenCalled();
+			reportSpy.mockRestore();
+		});
+
+		it('leaves the skill browser Chat takes to the draft helper, which records it once', () => {
+			enableSkills();
+			enableRecording();
+			publishToPubSubMock.mockImplementation((_topic, payload: ChatLinkDraftPayload) => {
+				acceptChatLinkDraft(payload, { isChatAvailable: true, hasUnsentContent: false });
+			});
+
+			const { publish } = send(linkTo(`rovoChatSkill=:browse&atlOrigin=${ATL_ORIGIN}`));
+
+			expect(publish).not.toHaveBeenCalled();
+			// The helper records its launch once Chat settles it, not at the click.
+			expect(outcomes).toEqual([]);
+			cancelLinkLaunch('superseded');
+			expect(outcomes).toEqual([
+				expect.objectContaining({ entry: 'helper', requestedDraft: false, originId: ORIGIN_ID }),
+			]);
+		});
+
+		it('records a send when nothing takes the skill browser and Chat opens without it', () => {
+			enableSkills();
+			enableRecording();
+
+			const { publish } = send(linkTo('rovoChatSkill=:browse&rovoChatSurface=sidebar'));
+
+			expect(publish).toHaveBeenCalledTimes(1);
+			expect(outcomes).toStrictEqual([sendOutcome('sidebar')]);
 		});
 	});
 

@@ -1,7 +1,8 @@
-import { main } from '../atlas-cli';
+import * as versionPolicy from '@af/atlas-plugin-release/version-policy';
+
+import { main } from '../../scripts/atlas/atlas-cli';
 import { run } from '../cli';
 import * as releaseVersion from '../get-atlas-release-version';
-import * as versionPolicy from '../get-atlas-version-policy';
 import { defaultWriter } from '../output/writer';
 
 jest.mock('../cli', () => ({

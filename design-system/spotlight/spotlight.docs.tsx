@@ -27,8 +27,9 @@ const documentation: StructuredContentSource = {
 			examples: [
 				{
 					name: 'Spotlight Card',
-					description: 'Spotlight example',
-					source: `${__dirname}/examples/constellation/actions.tsx`,
+					description:
+						'Opens a single-step spotlight from its target button and closes it with Done or the dismiss control.',
+					source: `${__dirname}/examples/constellation/single-step.tsx`,
 				},
 			],
 			keywords: ['spotlight', 'onboarding', 'tour', 'feature', 'discovery', 'card'],
@@ -50,7 +51,7 @@ const documentation: StructuredContentSource = {
 				{
 					name: 'Spotlight Header',
 					description: 'SpotlightHeader example',
-					source: `${__dirname}/examples/constellation/actions.tsx`,
+					source: `${__dirname}/examples/constellation/single-step.tsx`,
 				},
 			],
 			keywords: ['spotlight', 'header'],
@@ -71,7 +72,7 @@ const documentation: StructuredContentSource = {
 				{
 					name: 'Spotlight Body',
 					description: 'SpotlightBody example',
-					source: `${__dirname}/examples/constellation/actions.tsx`,
+					source: `${__dirname}/examples/constellation/single-step.tsx`,
 				},
 			],
 			keywords: ['spotlight', 'body', 'content'],
@@ -93,7 +94,7 @@ const documentation: StructuredContentSource = {
 				{
 					name: 'Spotlight Footer',
 					description: 'SpotlightFooter example',
-					source: `${__dirname}/examples/constellation/actions.tsx`,
+					source: `${__dirname}/examples/constellation/single-step.tsx`,
 				},
 			],
 			keywords: ['spotlight', 'footer', 'actions'],
@@ -116,7 +117,7 @@ const documentation: StructuredContentSource = {
 				{
 					name: 'Popover Provider',
 					description: 'PopoverProvider example',
-					source: `${__dirname}/examples/constellation/actions.tsx`,
+					source: `${__dirname}/examples/constellation/single-step.tsx`,
 				},
 			],
 			keywords: ['spotlight', 'popover', 'provider', 'positioning'],
@@ -134,12 +135,16 @@ const documentation: StructuredContentSource = {
 				packagePath: __dirname,
 				packageJson: require('./package.json'),
 			},
-			usageGuidelines: ['Placement is static—choose placement that prevents overflow'],
+			usageGuidelines: [
+				'Control visibility with isVisible and update that same state in dismiss so Escape, outside clicks, and the dismiss control can close the spotlight.',
+				'Placement is static. Choose a placement that avoids overflow.',
+				'Follow the Layering foundation guideline for the rules that every layer shares: stacking order, focus, Escape, position in the document and close timing.',
+			],
 			examples: [
 				{
 					name: 'Popover Content',
-					description: 'PopoverContent example',
-					source: `${__dirname}/examples/constellation/actions.tsx`,
+					description: 'Controls visibility through isVisible and closes through dismiss.',
+					source: `${__dirname}/examples/constellation/single-step.tsx`,
 				},
 			],
 			keywords: ['spotlight', 'popover', 'content', 'positioning'],
@@ -162,7 +167,7 @@ const documentation: StructuredContentSource = {
 				{
 					name: 'Popover Target',
 					description: 'PopoverTarget example',
-					source: `${__dirname}/examples/constellation/actions.tsx`,
+					source: `${__dirname}/examples/constellation/single-step.tsx`,
 				},
 			],
 			keywords: ['spotlight', 'popover', 'target', 'positioning'],
@@ -187,8 +192,8 @@ const documentation: StructuredContentSource = {
 			examples: [
 				{
 					name: 'Spotlight Dismiss Control',
-					description: 'SpotlightDismissControl example',
-					source: `${__dirname}/examples/constellation/actions.tsx`,
+					description: 'Closes the spotlight through PopoverContent’s dismiss callback.',
+					source: `${__dirname}/examples/constellation/single-step.tsx`,
 				},
 			],
 			keywords: ['spotlight', 'dismiss', 'close', 'control'],
@@ -210,7 +215,7 @@ const documentation: StructuredContentSource = {
 				{
 					name: 'Spotlight Headline',
 					description: 'SpotlightHeadline example',
-					source: `${__dirname}/examples/constellation/actions.tsx`,
+					source: `${__dirname}/examples/constellation/single-step.tsx`,
 				},
 			],
 			keywords: ['spotlight', 'headline', 'title'],
@@ -227,11 +232,19 @@ const documentation: StructuredContentSource = {
 				packagePath: __dirname,
 				packageJson: require('./package.json'),
 			},
-			usageGuidelines: ['Container for primary and secondary action buttons or links'],
+			usageGuidelines: [
+				'Use SpotlightPrimaryAction or SpotlightSecondaryAction for callbacks such as completing or advancing a tour. Use SpotlightPrimaryLink or SpotlightSecondaryLink for navigation.',
+			],
 			examples: [
 				{
 					name: 'Spotlight Actions',
-					description: 'SpotlightActions example',
+					description: 'Runs a completion callback from the Done button in the footer.',
+					source: `${__dirname}/examples/constellation/single-step.tsx`,
+				},
+				{
+					name: 'Action and link variants',
+					description:
+						'Preview of a primary action next to a secondary link. Use the single-step example for opening and dismissing the spotlight.',
 					source: `${__dirname}/examples/constellation/actions.tsx`,
 				},
 			],

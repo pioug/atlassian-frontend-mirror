@@ -94,12 +94,15 @@ export function deriveAgentIdentity({
 
 	// Prefer the explicit override; otherwise validate creatorType via the
 	// type guard so the call site doesn't need an unsafe cast.
-	const isForgeAgent =
-		isForgeAgentOverride !== undefined
-			? isForgeAgentOverride
-			: creatorType && isAgentCreatorType(creatorType)
+	let isForgeAgent: boolean | undefined;
+	if (isForgeAgentOverride !== undefined) {
+		isForgeAgent = isForgeAgentOverride;
+	} else {
+		isForgeAgent =
+			creatorType && isAgentCreatorType(creatorType)
 				? isForgeAgentByCreatorType(creatorType)
 				: undefined;
+	}
 
 	return {
 		hasSpecialistIdentity: Boolean(specialistIdentity),

@@ -6,13 +6,8 @@ import type {
 	RichMediaAttributes as MediaSingleAttributes,
 	Layout as MediaSingleLayout,
 } from '@atlaskit/adf-schema/rich-media-common';
-import { tableBackgroundColorNames } from '@atlaskit/adf-schema/tableNodes';
 import type { Node as PMNode, Schema } from '@atlaskit/editor-prosemirror/model';
 import { Fragment } from '@atlaskit/editor-prosemirror/model';
-import {
-	akEditorFullPageMaxWidth,
-	akEditorTableNumberColumnWidth,
-} from '@atlaskit/editor-shared-styles/constants';
 
 import {
 	blockquoteContentWrapper,
@@ -21,26 +16,24 @@ import {
 	ensureInline,
 	docContentWrapper,
 } from './content-wrapper';
-import { AC_XMLNS, default as encodeCxhtml } from './encode-cxhtml';
+import { default as encodeCxhtml } from './encode-cxhtml';
 import parseCxhtml from './parse-cxhtml';
+import {
+	convertCodeFromView,
+	convertConfluenceMacro,
+	convertNoFormatFromView,
+	convertWYSIWYGMacro,
+} from './parse-macros';
+import { convertTable } from './parse-table';
+import { convertTaskList } from './parse-task-list';
 import {
 	findTraversalPath,
 	getNodeName,
 	addMarks,
-	parseMacro,
-	createCodeFragment,
-	getAcTagNode,
-	getMacroAttribute,
-	getMacroParameters,
 	hasClass,
 	marksFromStyle,
 	getContent,
-	getExtensionMacroParams,
-	mapPanelTypeToPm,
-	calcPixelsFromCSSValue,
 } from './utils';
-
-const WORD_CHARS_END_REGEX = /\w+$/u;
 
 const supportedSingleMediaLayouts = ['center', 'wrap-left', 'wrap-right', 'wide', 'full-width'];
 
@@ -259,7 +252,7 @@ function converter(
 				return schema.nodes.emoji.createChecked(emoji);
 
 			case 'AC:STRUCTURED-MACRO':
-				return convertConfluenceMacro(schema, node) || unsupportedInline;
+				return convertConfluenceMacro(schema, node, parseDomNode) || unsupportedInline;
 			case 'FAB:LINK':
 				if (
 					node.firstChild &&
@@ -380,7 +373,7 @@ function converter(
 				return addMarks(content, [schema.marks.confluenceInlineComment.create(attrs)]);
 
 			case 'AC:TASK-LIST':
-				return convertTaskList(schema, node) || unsupportedInline;
+				return convertTaskList(schema, node, parseDomNode) || unsupportedInline;
 
 			case 'AC:PLACEHOLDER':
 				const text = node.textContent;
@@ -404,7 +397,7 @@ function converter(
 				if (hasClass(node, 'wysiwyg-macro')) {
 					return convertWYSIWYGMacro(schema, node) || unsupportedInline;
 				} else {
-					return convertTable(schema, node as HTMLTableElement);
+					return convertTable(schema, node as HTMLTableElement, parseDomNode);
 				}
 			case 'TIME':
 				const dateStr = node.getAttribute('datetime');
@@ -446,328 +439,6 @@ function converter(
 	}
 
 	return unsupportedInline;
-}
-
-function convertConfluenceMacro(
-	schema: Schema,
-	node: Element,
-): Fragment | PMNode | null | undefined {
-	const { macroName, macroId, params, properties } = parseMacro(node);
-	const richBodyNode = getAcTagNode(node, 'ac:rich-text-body');
-	const richTextBody = richBodyNode ? parseDomNode(schema, richBodyNode).content : null;
-	const plainTextBody = properties['ac:plain-text-body'] || '';
-	const schemaVersion = node.getAttributeNS(AC_XMLNS, 'schema-version');
-
-	switch (macroName.toUpperCase()) {
-		case 'CODE':
-			const { language, title } = params;
-			return createCodeFragment(schema, plainTextBody, language, title);
-
-		case 'WARNING':
-		case 'INFO':
-		case 'NOTE':
-		case 'TIP':
-			const panelTitle = params.title;
-			let panelBody: Array<PMNode | Fragment> = [];
-
-			if (panelTitle) {
-				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
-				panelBody.push(schema.nodes.heading.createChecked({ level: 3 }, schema.text(panelTitle)));
-			}
-
-			if (richTextBody) {
-				panelBody = panelBody.concat(richTextBody);
-			} else {
-				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
-				panelBody.push(schema.nodes.paragraph.createChecked({}));
-			}
-			// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
-			return schema.nodes.panel.createChecked(
-				{ panelType: mapPanelTypeToPm(macroName) },
-				// TODO: ED-5048 - Fix any, potential issue.
-				// Ignored via go/ees005
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
-				panelBody as any,
-			);
-
-		case 'PANEL':
-			// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
-			return schema.nodes.panel.createChecked(
-				{ panelType: 'note' },
-				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
-				richTextBody || [schema.nodes.paragraph.createChecked()],
-			);
-
-		case 'JIRA':
-			const { key: issueKey } = params;
-
-			// if this is an issue list, render it as unsupported node
-			// @see https://product-fabric.atlassian.net/browse/ED-1193?focusedCommentId=26672&page=com.atlassian.jira.plugin.system.issuetabpanels:comment-tabpanel#comment-26672
-			if (!issueKey) {
-				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
-				return schema.nodes.confluenceUnsupportedInline.createChecked({
-					cxhtml: encodeCxhtml(node),
-				});
-			}
-
-			return schema.text(issueKey);
-	}
-
-	if (plainTextBody) {
-		// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
-		return schema.nodes.codeBlock.createChecked({ language: null }, schema.text(plainTextBody));
-	}
-
-	switch (properties['fab:display-type']) {
-		case 'INLINE':
-			// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
-			return schema.nodes.inlineExtension.createChecked({
-				extensionType: 'com.atlassian.confluence.macro.core',
-				extensionKey: macroName,
-				parameters: {
-					macroParams: getExtensionMacroParams(params),
-					macroMetadata: {
-						macroId: { value: macroId },
-						schemaVersion: { value: schemaVersion },
-						placeholder: [
-							{
-								data: { url: properties['fab:placeholder-url'] },
-								type: 'image',
-							},
-						],
-					},
-				},
-			});
-		case 'BLOCK':
-			const attrs = {
-				extensionType: 'com.atlassian.confluence.macro.core',
-				extensionKey: macroName,
-				parameters: {
-					macroParams: getExtensionMacroParams(params),
-					macroMetadata: {
-						macroId: { value: macroId },
-						schemaVersion: { value: schemaVersion },
-						placeholder: [
-							{
-								data: { url: properties['fab:placeholder-url'] },
-								type: 'image',
-							},
-						],
-					},
-				},
-			};
-			return richTextBody
-				? // @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
-					schema.nodes.bodiedExtension.createChecked(attrs, Fragment.from(richTextBody))
-				: // @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
-					schema.nodes.extension.createChecked(attrs);
-	}
-
-	return null;
-}
-
-function convertWYSIWYGMacro(schema: Schema, node: Element): Fragment | PMNode | null | undefined {
-	const name = getMacroAttribute(node, 'name').toUpperCase();
-
-	switch (name) {
-		case 'CODE':
-		case 'NOFORMAT':
-			// Ignored via go/ees005
-			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-			const codeContent = node.querySelector('pre')!.textContent || ' ';
-			const { language, title } = getMacroParameters(node);
-			return createCodeFragment(schema, codeContent, language, title);
-	}
-
-	return null;
-}
-
-function convertCodeFromView(schema: Schema, node: Element): Fragment | PMNode | null | undefined {
-	const container = node.querySelector('.container');
-
-	let content = '';
-	if (container) {
-		const { childNodes } = container;
-		for (let i = 0, len = childNodes.length; i < len; i++) {
-			// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
-			content += childNodes[i].textContent + (i === len - 1 ? '' : '\n');
-		}
-	}
-
-	let language;
-	if (node.className) {
-		language = (node.className.match(WORD_CHARS_END_REGEX) || [''])[0];
-	}
-
-	return createCodeFragment(schema, content, language);
-}
-
-function convertNoFormatFromView(
-	schema: Schema,
-	node: Element,
-): Fragment | PMNode | null | undefined {
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-	const codeContent = node.querySelector('pre')!.textContent || ' ';
-	return createCodeFragment(schema, codeContent);
-}
-
-const RELATIVE_TABLE_WIDTH = akEditorFullPageMaxWidth;
-const NUMBER_COL_WIDTH = akEditorTableNumberColumnWidth;
-
-function convertTable(schema: Schema, node: HTMLTableElement) {
-	const { table, tableRow, tableCell, tableHeader } = schema.nodes;
-	const rowNodes: PMNode[] = [];
-	const rows = node.querySelectorAll('tr');
-	const colgroup = node.querySelector('colgroup');
-	const columnInfos = colgroup ? colgroup.querySelectorAll('col') : [];
-
-	const tableBaseWidth = calcPixelsFromCSSValue(node.style.width || '100%', RELATIVE_TABLE_WIDTH);
-
-	const columnSizes: number[] = [];
-	for (let i = 0, len = columnInfos.length; i < len; i++) {
-		const columnInfo = columnInfos[i];
-		// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
-		if (columnInfo.style.width) {
-			// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
-			columnSizes.push(calcPixelsFromCSSValue(columnInfo.style.width, tableBaseWidth));
-		} else {
-			columnSizes.push(0);
-		}
-	}
-
-	let isNumberColumnEnabled;
-	for (let i = 0, rowsCount = rows.length; i < rowsCount; i++) {
-		// skip nested tables from query selector
-		// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
-		if (rows[i].parentNode !== null) {
-			let parent;
-
-			// Ignored via go/ees005
-			// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
-			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-			if (rows[i].parentNode!.nodeName === 'tbody') {
-				// Ignored via go/ees005
-				// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
-				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-				parent = rows[i].parentNode!.parentNode;
-			} else {
-				// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
-				parent = rows[i].parentNode;
-			}
-
-			if (parent !== node) {
-				continue;
-			}
-		}
-
-		const cellNodes: PMNode[] = [];
-		// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
-		const cols = rows[i].querySelectorAll('td,th');
-		if (typeof isNumberColumnEnabled === 'undefined') {
-			// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
-			isNumberColumnEnabled = cols[0].classList.contains('numberingColumn');
-		}
-
-		if (isNumberColumnEnabled && columnSizes.length) {
-			columnSizes[0] = NUMBER_COL_WIDTH;
-		}
-
-		let colwidthIdx = 0;
-		for (let j = 0, colsCount = cols.length; j < colsCount; j++) {
-			// skip nested tables from query selector
-			// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
-			if (cols[j].parentElement && cols[j].parentElement !== rows[i]) {
-				continue;
-			}
-
-			// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
-			const cell = cols[j].nodeName === 'td' ? tableCell : tableHeader;
-			// @ts-expect-error TS2345: noUncheckedIndexedAccess flags this pre-existing access assumption.
-			const pmNode = parseDomNode(schema, cols[j]);
-			// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
-			const colspan = parseInt(cols[j].getAttribute('colspan') || '1', 10);
-
-			// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
-			let background = cols[j].getAttribute('data-highlight-colour') || null;
-			if (background) {
-				// convert confluence color name to editor color
-				background = tableBackgroundColorNames.get(background.toLowerCase()) || background;
-			}
-
-			const colwidth = columnSizes.length
-				? columnSizes.slice(colwidthIdx, colwidthIdx + colspan)
-				: null;
-
-			const attrs = {
-				colspan,
-				colwidth:
-					colwidth && colwidth.length && colwidth.every((width) => width > 0) ? colwidth : null,
-				background,
-				// @ts-expect-error TS2532: noUncheckedIndexedAccess flags this pre-existing access assumption.
-				rowspan: parseInt(cols[j].getAttribute('rowspan') || '1', 10),
-			};
-
-			colwidthIdx += colspan;
-			// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
-			cellNodes.push(cell.createChecked(attrs, pmNode));
-		}
-		// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
-		rowNodes.push(tableRow.createChecked(undefined, Fragment.from(cellNodes)));
-	}
-
-	// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
-	return table.createChecked(
-		{
-			isNumberColumnEnabled,
-			__autoSize: columnSizes.length === 0 || columnSizes.every((width) => width === 0),
-		},
-		Fragment.from(rowNodes),
-	);
-}
-
-function convertTaskList(schema: Schema, node: Element) {
-	const nodes: PMNode[] = [];
-
-	for (let i = 0, count = node.childNodes.length; i < count; i++) {
-		const child = node.childNodes[i] as Element;
-		if (child.nodeName.toLowerCase() === 'ac:task') {
-			nodes.push(convertTaskItem(schema, child));
-		}
-	}
-
-	// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
-	return nodes.length ? schema.nodes.taskList.createChecked({}, nodes) : null;
-}
-
-function convertTaskItem(schema: Schema, node: Element) {
-	const id = getAcTagNode(node, 'ac:task-id');
-	const status = getAcTagNode(node, 'ac:task-status');
-	const body = getAcTagNode(node, 'ac:task-body');
-	const nodes: PMNode[] = [];
-
-	if (body) {
-		const { content } = parseDomNode(schema, body);
-		content.forEach((child) => {
-			child.descendants((node) => {
-				// only nested inline nodes are supported (for now)
-				if (node.isInline) {
-					nodes.push(node);
-				}
-			});
-		});
-	}
-
-	const attrs: { localId?: string | null; state?: string } = {};
-	if (id) {
-		attrs['localId'] = id.textContent;
-	}
-	if (status) {
-		attrs['state'] = status.textContent === 'complete' ? 'DONE' : 'TODO';
-	}
-
-	// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
-	return schema.nodes.taskItem.createChecked(attrs, nodes);
 }
 
 function convertADF(schema: Schema, node: Element) {

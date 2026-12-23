@@ -10,21 +10,10 @@ import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-edi
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import { SyncBlocksIcon } from '@atlaskit/editor-toolbar/sync-blocks-icon';
 import { ToolbarDropdownItem } from '@atlaskit/editor-toolbar/toolbar-dropdown-item';
-import Lozenge from '@atlaskit/lozenge/new/lozenge';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { canBeConvertedToSyncBlock } from '../pm-plugins/utils/utils';
 import type { SyncedBlockPlugin } from '../syncedBlockPluginType';
 import { SYNCED_BLOCK_BUTTON_TEST_ID } from '../types';
-
-const SyncedBlockNewLozenge = ({ label }: { label: string }) => (
-	<Lozenge
-		appearance={fg('confluence_fronend_labels_categorization_migration') ? 'discovery' : 'new'}
-	>
-		{label}
-	</Lozenge>
-);
 
 const CreateSyncedBlockDropdownItem = ({
 	api,
@@ -87,17 +76,12 @@ const CreateSyncedBlockDropdownItem = ({
 
 	const isOffline = isOfflineMode(mode);
 
-	const lozenge = !isExperimentEnabled('platform_editor_synced_block_remove_new_tag') ? (
-		<SyncedBlockNewLozenge label={formatMessage(blockMenuMessages.newLozenge)} />
-	) : undefined;
-
 	return (
 		<ToolbarDropdownItem
 			elemBefore={<SyncBlocksIcon label="" size="small" />}
 			onClick={onClick}
 			isDisabled={isOffline}
 			testId={SYNCED_BLOCK_BUTTON_TEST_ID.blockMenuCreate}
-			elemAfterText={lozenge}
 		>
 			{formatMessage(blockMenuMessages.syncBlock)}
 		</ToolbarDropdownItem>
@@ -121,15 +105,11 @@ const CopySyncedBlockDropdownItem = ({
 		api?.core?.actions.execute(api?.blockMenu?.commands.toggleBlockMenu({ closeMenu: true }));
 	};
 
-	const lozenge = !isExperimentEnabled('platform_editor_synced_block_remove_new_tag') ? (
-		<SyncedBlockNewLozenge label={formatMessage(blockMenuMessages.newLozenge)} />
-	) : undefined;
 	return (
 		<ToolbarDropdownItem
 			elemBefore={<SyncBlocksIcon label="" size="small" />}
 			onClick={onClick}
 			isDisabled={isOfflineMode(mode)}
-			elemAfterText={lozenge}
 		>
 			{formatMessage(syncBlockMessages.copyToSyncLabel)}
 		</ToolbarDropdownItem>

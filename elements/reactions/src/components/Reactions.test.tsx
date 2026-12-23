@@ -10,6 +10,7 @@ import { getTestEmojiResource } from '@atlaskit/util-data-test/get-test-emoji-re
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
+import { itemAt, required } from '../__tests__/_required';
 import { mockReactDomWarningGlobal, renderWithIntl } from '../__tests__/_testing-library';
 import type { FakeUFOInstance } from '../__tests__/_testing-library';
 import { getReactionSummary, ari, containerAri } from '../MockReactionsClient';
@@ -84,25 +85,24 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 	/**
 	 * Pre defined selected emoji ids
 	 */
-	const reactions: ReactionSummary[] = [
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		getReactionSummary(DefaultReactions[0].shortName, 4, false),
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		getReactionSummary(DefaultReactions[2].shortName, 1, true),
+	const reactions: [ReactionSummary, ReactionSummary] = [
+		getReactionSummary(itemAt(DefaultReactions, 0).shortName, 4, false),
+		getReactionSummary(itemAt(DefaultReactions, 2).shortName, 1, true),
 	];
 
 	// Dialog entrypoint shows when one emoji has 5+ reacts
-	const reactionsForDialog: ReactionSummary[] = [
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		getReactionSummary(DefaultReactions[0].shortName, 6, false),
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		getReactionSummary(DefaultReactions[1].shortName, 3, true),
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		getReactionSummary(DefaultReactions[2].shortName, 1, true),
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		getReactionSummary(DefaultReactions[3].shortName, 1, true),
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		getReactionSummary(DefaultReactions[4].shortName, 1, true),
+	const reactionsForDialog: [
+		ReactionSummary,
+		ReactionSummary,
+		ReactionSummary,
+		ReactionSummary,
+		ReactionSummary,
+	] = [
+		getReactionSummary(itemAt(DefaultReactions, 0).shortName, 6, false),
+		getReactionSummary(itemAt(DefaultReactions, 1).shortName, 3, true),
+		getReactionSummary(itemAt(DefaultReactions, 2).shortName, 1, true),
+		getReactionSummary(itemAt(DefaultReactions, 3).shortName, 1, true),
+		getReactionSummary(itemAt(DefaultReactions, 4).shortName, 1, true),
 	];
 
 	/**
@@ -111,8 +111,7 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 	const quickReactionEmojis: QuickReactionEmojiSummary = {
 		ari,
 		containerAri,
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		emojiIds: [DefaultReactions[5].id ?? ''],
+		emojiIds: [itemAt(DefaultReactions, 5).id ?? ''],
 	};
 	const status = ReactionStatus.ready;
 
@@ -157,8 +156,7 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 		renderWithIntl(<StatefulReactions />);
 		screen.getByTestId(RENDER_TRIGGER_BUTTON_TESTID).focus();
 		await userEvent.keyboard('{Enter}');
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		(await screen.findAllByTestId(RENDER_BUTTON_TESTID))[0].focus();
+		itemAt(await screen.findAllByTestId(RENDER_BUTTON_TESTID), 0).focus();
 		await userEvent.keyboard('{Enter}');
 		await waitFor(() => expect(screen.getByTestId(RENDER_REACTION_TESTID)).toHaveFocus());
 	});
@@ -168,8 +166,7 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 
 		const reactionButtons = await screen.findAllByTestId(RENDER_REACTION_TESTID);
 		expect(reactionButtons.length).toEqual(reactions.length);
-		// @ts-expect-error - TS2345 - Argument type is not assignable.
-		await userEvent.click(reactionButtons[0]);
+		await userEvent.click(itemAt(reactionButtons, 0));
 		expect(mockOnReactionsClick).toHaveBeenCalled();
 	});
 
@@ -178,8 +175,7 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 		const reactionButtons = await screen.findAllByTestId(RENDER_REACTION_TESTID);
 		expect(reactionButtons.length).toEqual(quickReactionEmojis.emojiIds.length);
 		for (let index = 0; index < reactionButtons.length; ++index) {
-			// @ts-expect-error - TS2532 - Object is possibly undefined.
-			expect(reactionButtons[index].dataset.emojiId).toEqual(quickReactionEmojis.emojiIds[index]);
+			expect(reactionButtons[index]?.dataset.emojiId).toEqual(quickReactionEmojis.emojiIds[index]);
 		}
 	});
 
@@ -218,16 +214,14 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 		});
 
 		const reactionButtons = screen.queryAllByTestId(RENDER_REACTION_TESTID);
-		// @ts-expect-error - TS2345 - Argument type is not assignable.
-		await userEvent.hover(reactionButtons[2]);
+		await userEvent.hover(itemAt(reactionButtons, 2));
 
 		// "and X others" entrypoint should be visible
 		const labelRegex = /and \d+ others/i;
 		const dialogEntrypoints = await screen.findAllByText(labelRegex);
 		expect(dialogEntrypoints.length).toBeGreaterThan(0);
 
-		// @ts-expect-error - TS2345 - Argument type is not assignable.
-		await userEvent.click(dialogEntrypoints[0]);
+		await userEvent.click(itemAt(dialogEntrypoints, 0));
 
 		await waitFor(() => expect(onDialogOpenCallback).toHaveBeenCalled());
 	});
@@ -242,15 +236,13 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 		});
 
 		const reactionButtons = screen.queryAllByTestId(RENDER_REACTION_TESTID);
-		// @ts-expect-error - TS2345 - Argument type is not assignable.
-		await userEvent.hover(reactionButtons[2]);
+		await userEvent.hover(itemAt(reactionButtons, 2));
 
 		const labelRegex = /and \d+ others/i;
 		const dialogEntrypoints = await screen.findAllByText(labelRegex);
 		expect(dialogEntrypoints.length).toBeGreaterThan(0);
 
-		// @ts-expect-error - TS2345 - Argument type is not assignable.
-		await userEvent.click(dialogEntrypoints[0]);
+		await userEvent.click(itemAt(dialogEntrypoints, 0));
 		expect(onDialogOpenCallback).not.toHaveBeenCalled();
 	});
 
@@ -264,8 +256,7 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 		});
 
 		const reactionButtons = screen.queryAllByTestId(RENDER_REACTION_TESTID);
-		// @ts-expect-error - TS2345 - Argument type is not assignable.
-		await userEvent.hover(reactionButtons[2]);
+		await userEvent.hover(itemAt(reactionButtons, 0));
 
 		const labelRegex = /and \d+ others/i;
 		const dialogEntrypoints = screen.queryAllByText(labelRegex);
@@ -285,16 +276,13 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 		});
 
 		const reactionButtons = screen.queryAllByTestId(RENDER_REACTION_TESTID);
-		// @ts-expect-error - TS2345 - Argument type is not assignable.
-		await userEvent.hover(reactionButtons[2]);
+		await userEvent.hover(itemAt(reactionButtons, 2));
 
 		const labelRegex = /and \d+ others/i;
 		const dialogEntrypoints = await screen.findAllByText(labelRegex);
-		// @ts-expect-error - TS2345 - Argument type is not assignable.
-		await userEvent.click(dialogEntrypoints[0]);
+		await userEvent.click(itemAt(dialogEntrypoints, 0));
 
 		await screen.findByTestId(RENDER_MODAL_TESTID);
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		screen.getByTestId(reactionsForDialog[1].emojiId);
 
 		const tabToClick = screen
@@ -303,23 +291,20 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 		expect(tabToClick).toBeInTheDocument();
 
 		// click a different reaction tab
-		await userEvent.click(tabToClick!);
+		await userEvent.click(required(tabToClick, 'the second reaction tab'));
 
 		const closeBtn = screen.getByText('Close Modal');
 		await userEvent.click(closeBtn);
 
 		expect(onDialogOpenCallback).toHaveBeenCalledWith(
-			// @ts-expect-error - TS2532 - Object is possibly undefined.
 			reactionsForDialog[0].emojiId,
 			'endOfPageReactions',
 		);
 		expect(onDialogCloseCallback).toHaveBeenCalled();
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(onDialogSelectReactionCallback).toHaveBeenCalledWith(reactionsForDialog[1].emojiId);
 
 		expect(fakeOpenDialogUFOExperience.success).toHaveBeenCalledWith({
 			metadata: {
-				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				emojiId: reactionsForDialog[0].emojiId,
 				source: 'Reactions',
 				reason: 'Opening Reactions Dialog successfully',
@@ -327,7 +312,6 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 		});
 		expect(fakeSelectedReactionChangeInsideDialogUFOExperience.success).toHaveBeenCalledWith({
 			metadata: {
-				// @ts-expect-error - TS2532 - Object is possibly undefined.
 				emojiId: reactionsForDialog[1].emojiId,
 				source: 'Reactions',
 				reason: 'Selected Emoji changed',
@@ -337,31 +321,31 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 
 	describe('getTooltip', () => {
 		it('status is set to loading', async () => {
-			renderWithIntl(getTooltip(ReactionStatus.loading) as JSX.Element);
+			renderWithIntl(<>{getTooltip(ReactionStatus.loading)}</>);
 			const element = screen.queryByText(messages.loadingReactions.defaultMessage);
 			expect(element).toBeDefined();
 		});
 
 		it('status is set to error', async () => {
-			renderWithIntl(getTooltip(ReactionStatus.error) as JSX.Element);
+			renderWithIntl(<>{getTooltip(ReactionStatus.error)}</>);
 			const element = screen.queryByText(messages.unexpectedError.defaultMessage);
 			expect(element).toBeDefined();
 		});
 
 		it('status is set to ready', async () => {
-			renderWithIntl(getTooltip(ReactionStatus.ready) as JSX.Element);
+			renderWithIntl(<>{getTooltip(ReactionStatus.ready)}</>);
 			const element = screen.queryByText(messages.addReaction.defaultMessage);
 			expect(element).toBeDefined();
 		});
 
 		it('when status is ready, returns custom tooltip content if it is passed in', async () => {
-			renderWithIntl(getTooltip(ReactionStatus.ready, '', 'Custom tooltip') as JSX.Element);
+			renderWithIntl(<>{getTooltip(ReactionStatus.ready, '', 'Custom tooltip')}</>);
 			const element = screen.queryByText('Custom tooltip');
 			expect(element).toBeDefined();
 		});
 
 		it('status is set to notLoaded', async () => {
-			renderWithIntl(getTooltip(ReactionStatus.notLoaded) as JSX.Element);
+			renderWithIntl(<>{getTooltip(ReactionStatus.notLoaded)}</>);
 			const element = screen.queryByText(messages.loadingReactions.defaultMessage);
 			expect(element).toBeDefined();
 		});
@@ -583,10 +567,8 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 		const summaryReactions = [
 			...reactions,
 			// adding 2 more reactions since the default array only has 2 and the default threshold to show a summary is 3
-			// @ts-expect-error - TS2532 - Object is possibly undefined.
-			getReactionSummary(DefaultReactions[2].shortName, 9, false),
-			// @ts-expect-error - TS2532 - Object is possibly undefined.
-			getReactionSummary(DefaultReactions[3].shortName, 5, false),
+			getReactionSummary(itemAt(DefaultReactions, 2).shortName, 9, false),
+			getReactionSummary(itemAt(DefaultReactions, 3).shortName, 5, false),
 		];
 
 		const renderReactionsWithSummary = (
@@ -658,8 +640,7 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 
 			const reactionButtons = await screen.findAllByTestId(RENDER_REACTION_TESTID);
 			expect(reactionButtons.length).toEqual(summaryReactions.length);
-			// @ts-expect-error - TS2345 - Argument type is not assignable.
-			await userEvent.click(reactionButtons[0]);
+			await userEvent.click(itemAt(reactionButtons, 0));
 
 			expect(mockOnReactionsClick).toHaveBeenCalled();
 		});
@@ -713,14 +694,13 @@ describe('@atlaskit/reactions/components/Reactions', () => {
 			getReactionDetails,
 			reactions: reactions.slice(0, 2).map((reaction) => ({ ...reaction, users: [] })),
 		});
-		const [first, second] = await screen.findAllByTestId('render_reaction_wrapper');
+		const reactionWrappers = await screen.findAllByTestId('render_reaction_wrapper');
+		const first = itemAt(reactionWrappers, 0);
+		const second = itemAt(reactionWrappers, 1);
 
-		// @ts-expect-error - TS2345 - Argument type is not assignable.
 		await user.hover(first);
-		// @ts-expect-error - TS18048 - Value is possibly undefined.
 		act(() => second.focus());
 
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
 		expect(getReactionDetails.mock.calls).toEqual([[reactions[0].emojiId], [reactions[1].emojiId]]);
 	});
 });

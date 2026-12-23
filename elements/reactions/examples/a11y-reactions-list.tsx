@@ -17,7 +17,6 @@ export default function AccessibilityExample(): React.JSX.Element {
 					<Tab>Grinning face</Tab>
 					<Tab>Thumbs up</Tab>
 				</TabList>
-				{/* @ts-expect-error - TS2532 - Object is possibly undefined. */}
 				<ReactionsList reactions={reactions} selectedEmojiId={reactions[0].emojiId} />
 			</Tabs>
 		</IntlProvider>

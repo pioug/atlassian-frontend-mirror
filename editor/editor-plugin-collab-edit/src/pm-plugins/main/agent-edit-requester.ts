@@ -49,7 +49,7 @@ export const isStepWithInvocation = (
 	if (typeof step !== 'object' || step === null) {
 		return false;
 	}
-	const { invocationId } = step as { invocationId?: unknown };
+	const { invocationId }: { invocationId?: unknown } = step;
 	return typeof invocationId === 'string' && invocationId.trim() !== '';
 };
 

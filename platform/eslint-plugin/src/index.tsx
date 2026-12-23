@@ -33,6 +33,7 @@ import validGateName from './rules/feature-gating/valid-gate-name';
 import noBarrelEntryImports from './rules/import/no-barrel-entry-imports';
 import noBarrelEntryJestMock from './rules/import/no-barrel-entry-jest-mock';
 import noConversationAssistantBarrelImports from './rules/import/no-conversation-assistant-barrel-imports';
+import noExportObjectBag from './rules/import/no-export-object-bag';
 import noJestMockBarrelFiles from './rules/import/no-jest-mock-barrel-files';
 import noRelativeBarrelFileImports from './rules/import/no-relative-barrel-file-imports';
 import oneValueExportPerFile from './rules/import/one-value-export-per-file';
@@ -128,6 +129,7 @@ const rules: {
 	'no-jest-mock-barrel-files': Rule.RuleModule;
 	'no-relative-barrel-file-imports': Rule.RuleModule;
 	'no-conversation-assistant-barrel-imports': Rule.RuleModule;
+	'no-export-object-bag': Rule.RuleModule;
 	'one-value-export-per-file': Rule.RuleModule;
 	'visit-example-type-import-required': Rule.RuleModule;
 	'no-xcss-in-cx': Rule.RuleModule;
@@ -182,6 +184,7 @@ const rules: {
 	'no-jest-mock-barrel-files': noJestMockBarrelFiles,
 	'no-relative-barrel-file-imports': noRelativeBarrelFileImports,
 	'no-conversation-assistant-barrel-imports': noConversationAssistantBarrelImports,
+	'no-export-object-bag': noExportObjectBag,
 	'one-value-export-per-file': oneValueExportPerFile,
 	'visit-example-type-import-required': visitExampleTypeImportRequired,
 	'no-xcss-in-cx': noXcssInCx,
@@ -295,6 +298,7 @@ const plugin: {
 		'no-jest-mock-barrel-files': Rule.RuleModule;
 		'no-relative-barrel-file-imports': Rule.RuleModule;
 		'no-conversation-assistant-barrel-imports': Rule.RuleModule;
+		'no-export-object-bag': Rule.RuleModule;
 		'one-value-export-per-file': Rule.RuleModule;
 		'visit-example-type-import-required': Rule.RuleModule;
 		'editor-example-type-import-required': Rule.RuleModule;

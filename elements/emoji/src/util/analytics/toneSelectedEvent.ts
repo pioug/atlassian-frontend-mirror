@@ -3,5 +3,5 @@ import type { AnalyticsEventPayload } from '@atlaskit/analytics-next/AnalyticsEv
 import { skintoneSelectorEvent } from './skintoneSelectorEvent';
 
 export const toneSelectedEvent = (attributes: {
-	skinToneModifier: string;
+	skinToneModifier: string | undefined;
 }): AnalyticsEventPayload => skintoneSelectorEvent('clicked', attributes);

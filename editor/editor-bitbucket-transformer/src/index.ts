@@ -1,8 +1,9 @@
 import type { Node as PMNode, Schema } from '@atlaskit/editor-prosemirror/model';
 import { DOMParser } from '@atlaskit/editor-prosemirror/model';
 
-import { MarkdownSerializer, marks, nodes } from './serializer';
-import { transformHtml } from './util';
+import { MarkdownSerializer } from './serializer';
+import { marks, nodes } from './serializer-nodes';
+import { transformHtml } from './transform-html';
 
 interface Transformer<T> {
 	encode: (node: PMNode) => T;

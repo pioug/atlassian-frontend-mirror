@@ -3,4 +3,5 @@
  * @jsx jsx
  */
 
-export const emojiPlaceholderTestId: any = (shortName: string) => `emoji-placeholder-${shortName}`;
+export const emojiPlaceholderTestId = (shortName: string): string =>
+	`emoji-placeholder-${shortName}`;

@@ -43,7 +43,7 @@ export function mockReactDomWarningGlobal(
 	});
 
 	afterAll(() => {
-		(global.console.error as jest.Mock).mockRestore();
+		jest.mocked(global.console.error).mockRestore();
 		onAfterAllCallback();
 	});
 }

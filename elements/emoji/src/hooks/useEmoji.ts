@@ -6,7 +6,7 @@ import type { EmojiProvider, UploadingEmojiProvider } from '../resource';
 const supportsUploadFeature = (
 	emojiProvider: EmojiProvider,
 ): emojiProvider is UploadingEmojiProvider => {
-	const emojiUploadProvider = emojiProvider as UploadingEmojiProvider;
+	const emojiUploadProvider: Partial<UploadingEmojiProvider> = emojiProvider;
 	return (
 		!!emojiUploadProvider.isUploadSupported &&
 		!!emojiUploadProvider.uploadCustomEmoji &&

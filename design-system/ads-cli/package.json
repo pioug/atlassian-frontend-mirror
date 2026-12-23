@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/ads-cli",
-	"version": "1.0.36",
+	"version": "1.0.38",
 	"description": "An npx-runnable command-line tool to query Atlassian Design System (ADS) structured content — components, tokens, icons, and guidelines — from the terminal.",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -24,12 +24,12 @@
 		"package:atlas:linux-arm64": "pkg --public --public-packages '*' --compress GZip --target node18-linux-arm64 --output build/atlas/ads-linux-arm64 build/atlas/ads-cli.js",
 		"package:atlas:windows-amd64": "pkg --public --public-packages '*' --compress GZip --target node18-win-x64 --output build/atlas/ads-windows-amd64.exe build/atlas/ads-cli.js",
 		"package:atlas": "afm run build:atlas && afm run package:atlas:darwin-amd64 && afm run package:atlas:darwin-arm64 && afm run package:atlas:linux-amd64 && afm run package:atlas:linux-arm64 && afm run package:atlas:windows-amd64",
-		"release:atlas:fetch-manifest": "run-ts scripts/atlas/fetch-manifest.tsx",
-		"release:atlas:prepare": "run-ts scripts/atlas/prepare-release.tsx",
-		"release:atlas:upload": "run-ts scripts/atlas/upload-release.tsx",
-		"release:atlas:promote": "run-ts scripts/atlas/promote-stable.tsx",
-		"release:atlas": "run-ts scripts/atlas/release-and-promote.tsx",
-		"release:atlas:policy": "run-ts scripts/atlas/publish-version-policy.tsx"
+		"release:atlas:fetch-manifest": "run-ts scripts/atlas/release.tsx fetch-manifest",
+		"release:atlas:prepare": "run-ts scripts/atlas/release.tsx prepare",
+		"release:atlas:upload": "run-ts scripts/atlas/release.tsx upload",
+		"release:atlas:promote": "run-ts scripts/atlas/release.tsx promote",
+		"release:atlas": "run-ts scripts/atlas/release.tsx release",
+		"release:atlas:policy": "run-ts scripts/atlas/release.tsx policy"
 	},
 	"exports": {
 		".": {
@@ -43,13 +43,12 @@
 		"@atlaskit/ads-mcp": "workspace:*",
 		"@atlaskit/cli-output": "workspace:^",
 		"@babel/runtime": "root:*",
-		"chalk": "root:*",
-		"file-system-cache": "root:*"
+		"chalk": "root:*"
 	},
 	"devDependencies": {
+		"@af/atlas-plugin-release": "workspace:^",
 		"@atlaskit/docs": "workspace:^",
 		"@atlassian/ts-loader": "workspace:^",
-		"@iarna/toml": "root:*",
 		"esbuild": "root:*",
 		"pkg": "root:*"
 	}

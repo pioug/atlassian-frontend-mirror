@@ -559,7 +559,7 @@ const EmojiPickerComponent = ({
 	}, []);
 
 	const onSelectWrapper = useCallback(
-		(emojiId: EmojiId, emoji: OptionalEmojiDescription, event?: SyntheticEvent<any>): void => {
+		(emojiId: EmojiId, emoji: OptionalEmojiDescription, event?: SyntheticEvent): void => {
 			if (onSelection) {
 				onSelection(emojiId, emoji, event);
 				fireAnalytics(

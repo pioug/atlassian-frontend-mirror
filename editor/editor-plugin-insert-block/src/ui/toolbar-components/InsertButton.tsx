@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 
 import { useIntl } from 'react-intl';
+import { mergeRefs } from 'use-callback-ref';
 
 import {
 	ACTION,
@@ -29,6 +30,9 @@ import type { Breakpoint } from '@atlaskit/editor-toolbar/show';
 import { ToolbarButton } from '@atlaskit/editor-toolbar/toolbar-button';
 import { ToolbarTooltip } from '@atlaskit/editor-toolbar/toolbar-tooltip';
 import { useToolbarUI } from '@atlaskit/editor-toolbar/ui-context';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+import { Popup as ADSPopup } from '@atlaskit/popup/popup';
+import type { PopupProps, TriggerProps } from '@atlaskit/popup/types';
 
 import type { InsertBlockPlugin } from '../../insertBlockPluginType';
 import type { ToolbarInsertBlockButtonsConfig } from '../../types';
@@ -39,6 +43,8 @@ import { useEmojiPickerPopup } from './hooks/useEmojiPickerPopup';
 import { useInsertButtonState } from './hooks/useInsertButtonState';
 import { useTableSelectorPopup } from './hooks/useTableSelectorPopup';
 import { EmojiPickerPopup } from './popups/EmojiPickerPopup';
+
+const POPUP_OFFSET: [number, number] = [0, 3];
 
 // This determines how the popup should fit. We prefer the insert menu
 // opening on the bottom as we have a search bar and should only open on
@@ -121,6 +127,13 @@ export const InsertButton = ({
 
 	const onPopupUnmount = () => {
 		requestAnimationFrame(() => api?.core.actions.focus());
+	};
+
+	const closePopup: NonNullable<PopupProps['onClose']> = (event) => {
+		setInsertMenuOpen(false);
+		if (event instanceof KeyboardEvent) {
+			onPopupUnmount();
+		}
 	};
 
 	const onClick = () => {
@@ -234,6 +247,78 @@ export const InsertButton = ({
 	const toggleVisibility = () => {
 		toggleInsertMenuOpen(!insertMenuOpen);
 	};
+
+	if (fg('platform-dst-top-layer')) {
+		const trigger = (popup: TriggerProps) => (
+			<ToolbarTooltip
+				content={
+					<ToolTipContent
+						description={formatMessage(messages.insertMenu)}
+						keymap={insertElements}
+					/>
+				}
+			>
+				<ToolbarButton
+					iconBefore={<AddIcon size="small" label={formatMessage(messages.insertMenu)} />}
+					ariaKeyshortcuts={getAriaKeyshortcuts(insertElements)}
+					aria-expanded={popup['aria-expanded']}
+					aria-controls={popup['aria-controls']}
+					ref={mergeRefs([popup.ref, insertButtonRef])}
+					onClick={onClick}
+					isSelected={insertMenuOpen}
+					isDisabled={!isTypeAheadAllowed || isDisabled}
+					testId={TOOLBAR_BUTTON_TEST_ID.INSERT}
+				/>
+			</ToolbarTooltip>
+		);
+		const content = () =>
+			editorView &&
+			insertButtonRef.current && (
+				<InsertMenu
+					trigger={insertButtonRef.current}
+					editorView={editorView}
+					dropdownItems={dropdownItems}
+					onInsert={onInsert as OnInsert}
+					toggleVisiblity={toggleVisibility}
+					showElementBrowserLink={showElementBrowserLink}
+					pluginInjectionApi={api}
+					isFullPageAppearance={isFullPageAppearance}
+				/>
+			);
+
+		const emojiPicker = emojiProvider && (
+			<EmojiPickerPopup
+				contentId={emojiContentId}
+				getAICreditStatus={api?.emoji?.actions.getAICreditStatus}
+				isOpen={emojiPickerPopup.isOpen}
+				targetRef={insertButtonRef}
+				emojiProvider={Promise.resolve(emojiProvider)}
+				onSelection={emojiPickerPopup.handleSelectedEmoji}
+				onClickOutside={emojiPickerPopup.handleClickOutside}
+				onEscapeKeydown={emojiPickerPopup.handleEscapeKeydown}
+				onUnmount={emojiPickerPopup.onPopupUnmount}
+				popupsMountPoint={popupsMountPoint}
+				popupsBoundariesElement={popupsBoundariesElement}
+				popupsScrollableElement={popupsScrollableElement}
+			/>
+		);
+
+		return (
+			<>
+				<ADSPopup
+					trigger={trigger}
+					content={content}
+					testId="popup-wrapper"
+					placement="bottom-start"
+					offset={POPUP_OFFSET}
+					shouldFitViewport
+					isOpen={insertMenuOpen && Boolean(editorView)}
+					onClose={closePopup}
+				/>
+				{emojiPicker}
+			</>
+		);
+	}
 
 	return (
 		<>

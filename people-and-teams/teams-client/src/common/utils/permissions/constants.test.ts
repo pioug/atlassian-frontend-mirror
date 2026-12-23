@@ -34,7 +34,7 @@ jest.mock('@atlaskit/platform-feature-flags/fg');
 const EDIT_EXTERNAL_GATE = 'enable_edit_team_name_external_type_teams';
 
 const mockFg = (editExternalOn = false) => {
-	(fg as jest.Mock).mockImplementation((flag: string) => {
+	jest.mocked(fg, { shallow: true }).mockImplementation((flag: string) => {
 		if (flag === EDIT_EXTERNAL_GATE) return editExternalOn;
 		return false;
 	});

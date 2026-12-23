@@ -1,5 +1,31 @@
 # @atlaskit/collab-provider
 
+## 49.0.0
+
+### Patch Changes
+
+- [`0f3d9191e51fa`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0f3d9191e51fa) -
+  Replace type escapes with correct types. The `editorApi` option of `Provider.setup` is now
+  `unknown`, not `any`, and it accepts the same values. No behaviour change.
+- Updated dependencies
+
+## 48.1.1
+
+### Patch Changes
+
+- [`6feb92c2f7850`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6feb92c2f7850) -
+  Split document-service.ts: DocumentService now extends two internal base classes that hold its
+  state and its step-receiving logic. No behaviour or package export changes.
+- Updated dependencies
+
+## 48.1.0
+
+### Minor Changes
+
+- [`d003048b15f6d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d003048b15f6d) -
+  Expose the optional nativeProviderDiagnostics config on the provider to attribute missing callback
+  admissions on native Confluence page edits under platform_editor_collab_socket_admission_metadata.
+
 ## 48.0.4
 
 ### Patch Changes

@@ -1,5 +1,26 @@
 # @atlaskit/emoji
 
+## 73.17.0
+
+### Minor Changes
+
+- [`9b99ce465ee6a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9b99ce465ee6a) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+### Patch Changes
+
+- [`89f63f7808251`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/89f63f7808251) -
+  Replace type escapes with correct types. The compiled JavaScript does not change. Four exported
+  types change:
+
+  - `emojiPlaceholderTestId` is `(shortName: string) => string`, narrowed from `any`.
+  - `EmojiPickerInternal.defaultProps.size` is `PickerSize`, narrowed from `string`.
+  - `ResolveReject.reject` takes `reason?: unknown`, widened from `any`.
+  - `toneSelectedEvent` takes `skinToneModifier: string | undefined`, widened from `string`.
+
+- Updated dependencies
+
 ## 73.16.1
 
 ### Patch Changes

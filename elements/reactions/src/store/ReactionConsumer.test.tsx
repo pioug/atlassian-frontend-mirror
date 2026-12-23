@@ -2,6 +2,7 @@ import React from 'react';
 
 import { act, render, screen, waitFor } from '@testing-library/react';
 
+import { itemAt } from '../__tests__/_required';
 import { type Actions, type State, type Store } from '../types';
 import { ReactionConsumer } from './ReactionConsumer';
 
@@ -55,8 +56,7 @@ it('passes the current store state through the state mapper', async () => {
 		particleEffectByEmoji: {},
 	};
 	jest.mocked(store.getState).mockReturnValue(state);
-	// @ts-expect-error - TS18048 - Value is possibly undefined.
-	const mapStateToProps = jest.fn((current: State) => ({ active: current.flash.item.emoji }));
+	const mapStateToProps = jest.fn((current: State) => ({ active: current.flash.item?.emoji }));
 	render(
 		<ReactionConsumer store={store} mapStateToProps={mapStateToProps}>
 			{({ active }) => (active ? 'Active' : 'Inactive')}
@@ -97,8 +97,7 @@ it('rerenders mapped state when the store notifies its listener', async () => {
 	const updatedState = { ...initialState, flash: { item: { emoji: true } } };
 	jest.mocked(store.getState).mockReturnValue(updatedState);
 	act(() => {
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		jest.mocked(store.onChange).mock.calls[0][0](updatedState);
+		itemAt(jest.mocked(store.onChange).mock.calls, 0)[0](updatedState);
 	});
 	expect(screen.getByText('Active')).toBeInTheDocument();
 });
@@ -113,8 +112,7 @@ it('reuses the mapped actions when the store actions remain the same', async () 
 	);
 	await screen.findByText('Mapped actions');
 	act(() => {
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		jest.mocked(store.onChange).mock.calls[0][0](store.getState());
+		itemAt(jest.mocked(store.onChange).mock.calls, 0)[0](store.getState());
 	});
 	expect(mapActionsToProps).toHaveBeenCalledTimes(1);
 	expect(mapActionsToProps).toHaveBeenCalledWith(store);
@@ -126,8 +124,7 @@ it('removes the registered store listener when unmounted', async () => {
 		<ReactionConsumer store={store}>{() => 'Subscribed'}</ReactionConsumer>,
 	);
 	await waitFor(() => expect(store.onChange).toHaveBeenCalledTimes(1));
-	// @ts-expect-error - TS2532 - Object is possibly undefined.
-	const listener = jest.mocked(store.onChange).mock.calls[0][0];
+	const listener = itemAt(jest.mocked(store.onChange).mock.calls, 0)[0];
 	unmount();
 	expect(store.removeOnChangeListener).toHaveBeenCalledTimes(1);
 	expect(store.removeOnChangeListener).toHaveBeenCalledWith(listener);

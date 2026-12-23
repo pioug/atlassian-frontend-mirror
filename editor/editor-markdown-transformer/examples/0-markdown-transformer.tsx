@@ -9,6 +9,7 @@ import React, { useEffect, useRef, useState } from 'react';
 
 import { jsx, css } from '@compiled/react';
 
+import type { EditorActions } from '@atlaskit/editor-core/actions';
 import Editor from '@atlaskit/editor-core/editor';
 import { EditorContext } from '@atlaskit/editor-core/EditorContext';
 import { WithEditorActions } from '@atlaskit/editor-core/WithEditorActions';
@@ -45,8 +46,7 @@ const container = css({
 	},
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Props = { actions: any };
+type Props = { actions: EditorActions };
 type State = { source: string };
 
 function Example({ actions }: Props) {

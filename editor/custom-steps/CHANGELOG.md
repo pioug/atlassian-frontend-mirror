@@ -1,5 +1,14 @@
 # @atlaskit/custom-steps
 
+## 1.1.5
+
+### Patch Changes
+
+- [`bff1819a0c7a6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bff1819a0c7a6) -
+  `AddColumnStep` and `AddColumnStep.fromJSON` use `Schema`, not `any`, as the default of their type
+  parameter. The old and new types are equivalent, and the compiled JavaScript does not change.
+- Updated dependencies
+
 ## 1.1.4
 
 ### Patch Changes

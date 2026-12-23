@@ -1,5 +1,21 @@
 # @atlaskit/editor-toolbar
 
+## 3.0.0
+
+### Major Changes
+
+- [`fd45a02544588`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/fd45a02544588) -
+  Remove the unused `platform_editor_popup_target_visibility` experiment from editor popups and
+  block menus. When upgrading, remove the `hideWhenTargetOutOfView`, `visibilityTarget`, and
+  `onTargetVisibilityChanged` props from `Popup` and the `isPopupVisible` prop from
+  `ToolbarNestedDropdownMenu`.
+
+### Minor Changes
+
+- [`74ab276fca6b1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/74ab276fca6b1) -
+  Add an optional shouldRenderToParent prop to ToolbarNestedDropdownMenu so fullscreen editors can
+  keep the submenu inside the fullscreen element.
+
 ## 2.14.7
 
 ### Patch Changes

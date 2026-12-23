@@ -47,6 +47,9 @@
 	},
 	"references": [
 		{
+			"path": "../../../build/ci/atlas-plugin-release/tsconfig.app.json"
+		},
+		{
 			"path": "../ads-mcp/tsconfig.app.json"
 		},
 		{

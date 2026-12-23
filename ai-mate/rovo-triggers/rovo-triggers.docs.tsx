@@ -609,7 +609,7 @@ const documentation: StructuredContentSource = {
 		{
 			name: 'subscribeToLinkLaunchOutcomes',
 			description:
-				'Receives the outcome of each Chat launch from a link or the draft helper once Chat has settled it, for the rovoChatLink handled event.',
+				'Receives the outcome of each Chat launch from a link or the draft helper once Chat has settled it, and of each click sendChatLink sent, for the rovoChatLink handled event.',
 			status: 'early-access',
 			import: {
 				name: 'subscribeToLinkLaunchOutcomes',
@@ -943,6 +943,7 @@ const documentation: StructuredContentSource = {
 				'rovoChatSkill=:browse without a prompt sends nothing. openChatLinkDraft opens the skill browser in place, and when nothing on the page takes it, Chat opens without it. The page is never reloaded. With a prompt, the prompt is sent alone.',
 				'Call it only while rovo_chat_campaign_new_params is on. The caller owns the rollout branch, so the old handling stays visible at the call site.',
 				'A URL that cannot be read, or one with nothing to send, opens Chat empty and sends nothing.',
+				"Each click on a URL that can be read records one rovoChatLink handled outcome, behind rovo_chat_campaign_attribution, with the origin ID of the URL's atlOrigin and its rovoChatCampaign. A click it publishes for has entry send: no draft was requested, and the applied panel repeats the requested one, because the host does not report which panel opened. The skill browser opened in place is recorded by the draft helper, with entry helper. A URL that cannot be read records nothing.",
 				'Pass only copy the button is configured with.',
 			],
 			returns: { type: 'void' },

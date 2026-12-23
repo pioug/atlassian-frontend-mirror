@@ -33,17 +33,34 @@ export const tdColorA: DocBuilder = createCellColorA();
 export const tdColorB: DocBuilder = createCellColorB();
 export const tdColorC: DocBuilder = createCellColorC();
 
+/**
+ * Returns the value, and fails the test when the fixture does not supply it.
+ * Use it where `noUncheckedIndexedAccess` types a fixture read as possibly `undefined`.
+ */
+export function required<T>(value: T | null | undefined, description: string): T {
+	if (value === undefined || value === null) {
+		throw new Error(`The test fixture does not supply ${description}.`);
+	}
+	return value;
+}
+
+/**
+ * Returns the position of the `{name}` ref, and fails the test when the document has no such ref.
+ */
+export function refPosition(refs: Refs, name: string): number {
+	return required(refs[name], `the {${name}} ref`);
+}
+
 // Helper functions
 export const applyAndInvertTransaction =
 	(doc: ProseMirrorNode) =>
 	(transaction: Transaction, editorState: EditorState): EditorState => {
 		let localState = editorState;
-		const addColumnEndStep = transaction.steps[0];
+		const addColumnEndStep = required(transaction.steps[0], 'the add column step');
 
 		// apply original transaction
 		localState = localState.apply(transaction);
 
-		// @ts-expect-error - TS18048 - the table fixture supplies the value used by this operation
 		const inverted = addColumnEndStep.invert(doc);
 
 		// apply inverted step
@@ -100,10 +117,12 @@ export const testHistory = (
 export const addColumnAtFactory =
 	(ref: string, column: number): CreateTransaction =>
 	(editorState, refs) =>
-		// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
-		editorState.tr.step(AddColumnStep.create(editorState.doc, refs[ref], column, false));
+		editorState.tr.step(
+			AddColumnStep.create(editorState.doc, refPosition(refs, ref), column, false),
+		);
 export const removeColumnAtFactory =
 	(ref: string, column: number): CreateTransaction =>
 	(editorState, refs) =>
-		// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
-		editorState.tr.step(AddColumnStep.create(editorState.doc, refs[ref], column, true));
+		editorState.tr.step(
+			AddColumnStep.create(editorState.doc, refPosition(refs, ref), column, true),
+		);

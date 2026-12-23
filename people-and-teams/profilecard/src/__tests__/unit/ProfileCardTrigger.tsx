@@ -201,9 +201,10 @@ describe('ProfileCardTrigger', () => {
 		expect(queryByTestId('profilecard-trigger')).toBeDefined();
 
 		act(() => {
-			fireEvent.keyDown(getByTestId('test-inner-trigger'), {
+			fireEvent.keyPress(getByTestId('test-inner-trigger'), {
 				key: 'Enter',
 				code: 'Enter',
+				charCode: 13,
 			});
 			jest.runAllTimers();
 		});
@@ -235,9 +236,10 @@ describe('ProfileCardTrigger', () => {
 		expect(queryByTestId('profilecard-trigger')).toBeDefined();
 
 		act(() => {
-			fireEvent.keyDown(getByTestId('test-inner-trigger'), {
+			fireEvent.keyPress(getByTestId('test-inner-trigger'), {
 				key: ' ',
 				code: 'Space',
+				charCode: 32,
 			});
 			jest.runAllTimers();
 		});

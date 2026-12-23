@@ -34,8 +34,8 @@ const createListRule =
 	(regex: RegExp, listType: TaskDecisionListType, itemAttrs?: AddItemAttrs) => {
 		return createRule(
 			regex,
-			(state: EditorState, _match: Object | undefined, start: number, end: number) => {
-				const { paragraph } = state.schema.nodes;
+			(state: EditorState, match: RegExpExecArray, start: number, end: number) => {
+				const { paragraph, hardBreak } = state.schema.nodes;
 				const { list } = getListTypes(listType, state.schema);
 				const $end = state.doc.resolve(end);
 				const $endOfParent = state.doc.resolve($end.after());
@@ -44,6 +44,18 @@ const createListRule =
 				if (
 					$end.parent.type !== paragraph ||
 					!canInsert($endOfParent, list.createAndFill() as Node)
+				) {
+					return null;
+				}
+
+				// The leaf replacement character in the regex stands for any inline leaf node
+				// (emoji, status, date, mention...), not just a hardBreak. Only a hardBreak starts a
+				// new line, so the shortcut must not apply after other inline nodes (the match
+				// starts at that node, which would then be deleted with the shortcut text).
+				if (
+					match[1] === leafNodeReplacementCharacter &&
+					state.doc.nodeAt(start)?.type !== hardBreak &&
+					isExperimentEnabled('platform_editor_bughunt_task_rule_inline_node')
 				) {
 					return null;
 				}

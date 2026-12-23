@@ -1,19 +1,18 @@
 import React, { useState } from 'react';
 
 import Button from '@atlaskit/button/default/button';
-import type { MediaClientConfig } from '@atlaskit/media-core/auth';
+import { useMediaClient } from '@atlaskit/media-client-react/use-media-client';
 import { BrowserLoader as Browser } from '@atlaskit/media-picker/browser';
 
-export default function BrowserUploadExample({
-	mediaClientConfig,
-}: {
-	mediaClientConfig: MediaClientConfig;
-}): React.JSX.Element {
-	const [browse, setBrowse] = useState<() => void>(() => () => {});
+export default function BrowserUploadExample(): React.JSX.Element {
+	const { config: mediaClientConfig } = useMediaClient();
+	const [browse, setBrowse] = useState<(() => void) | null>(null);
 	const [status, setStatus] = useState('No files selected');
 	return (
 		<div>
-			<Button onClick={() => browse()}>Choose files</Button>
+			<Button isDisabled={!browse} onClick={() => browse?.()}>
+				Choose files
+			</Button>
 			<Browser
 				mediaClientConfig={mediaClientConfig}
 				config={{

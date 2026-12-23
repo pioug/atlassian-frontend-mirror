@@ -8,6 +8,7 @@ import type { EmojiProvider, OnEmojiEvent } from '@atlaskit/emoji/types';
 import { getTestEmojiResource } from '@atlaskit/util-data-test/get-test-emoji-resource';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
+import { itemAt } from '../__tests__/_required';
 import { getReactionSummary } from '../MockReactionsClient';
 import { DefaultReactions } from '../shared/constants';
 import { type ReactionSummary } from '../types';
@@ -35,18 +36,14 @@ jest.mock('@atlaskit/emoji/emoji-picker', () => ({
 }));
 
 jest.mock('../hooks/useDelayedState', () => ({
-	useDelayedState: (defaultState: any) => useState(defaultState),
+	useDelayedState: <T,>(defaultState: T) => useState(defaultState),
 }));
 
 const reactions: ReactionSummary[] = [
-	// @ts-expect-error - TS2532 - Object is possibly undefined.
-	getReactionSummary(DefaultReactions[0].shortName, 5, false),
-	// @ts-expect-error - TS2532 - Object is possibly undefined.
-	getReactionSummary(DefaultReactions[1].shortName, 4, true),
-	// @ts-expect-error - TS2532 - Object is possibly undefined.
-	getReactionSummary(DefaultReactions[2].shortName, 3, false),
-	// @ts-expect-error - TS2532 - Object is possibly undefined.
-	getReactionSummary(DefaultReactions[3].shortName, 10, true),
+	getReactionSummary(itemAt(DefaultReactions, 0).shortName, 5, false),
+	getReactionSummary(itemAt(DefaultReactions, 1).shortName, 4, true),
+	getReactionSummary(itemAt(DefaultReactions, 2).shortName, 3, false),
+	getReactionSummary(itemAt(DefaultReactions, 3).shortName, 10, true),
 ];
 
 describe.each([
@@ -99,8 +96,7 @@ describe.each([
 		const reactionButtons = await screen.findAllByTestId(RENDER_REACTION_TESTID);
 		expect(reactionButtons.length).toEqual(reactions.length);
 
-		// @ts-expect-error - TS2345 - Argument type is not assignable.
-		await userEvent.click(reactionButtons[0]);
+		await userEvent.click(itemAt(reactionButtons, 0));
 		expect(onReactionClickMock).toHaveBeenCalled();
 
 		await expect(document.body).toBeAccessible();
@@ -120,12 +116,10 @@ describe.each([
 		const reactionButtons = await screen.findAllByTestId(RENDER_REACTION_TESTID);
 		expect(reactionButtons.length).toEqual(reactions.length);
 
-		// @ts-expect-error - TS2345 - Argument type is not assignable.
-		await userEvent.hover(reactionButtons[0]);
+		await userEvent.hover(itemAt(reactionButtons, 0));
 		expect(onReactionMouseEnterMock).toHaveBeenCalled();
 
-		// @ts-expect-error - TS2532 - Object is possibly undefined.
-		reactionButtons[0].focus();
+		itemAt(reactionButtons, 0).focus();
 		expect(onReactionFocusedMock).toHaveBeenCalled();
 
 		await expect(document.body).toBeAccessible();
@@ -144,14 +138,12 @@ describe.each([
 
 		const reactionButtons = await screen.findAllByTestId(RENDER_REACTION_TESTID);
 		expect(reactionButtons.length).toEqual(reactions.length);
-		// @ts-expect-error - TS2345 - Argument type is not assignable.
-		await userEvent.hover(reactionButtons[3]);
+		await userEvent.hover(itemAt(reactionButtons, 3));
 
 		const labelRegex = /and \d+ others/i;
 		const dialogEntrypoints = await screen.findAllByText(labelRegex);
 		expect(dialogEntrypoints.length).toBeGreaterThan(0);
-		// @ts-expect-error - TS2345 - Argument type is not assignable.
-		await userEvent.click(dialogEntrypoints[0]);
+		await userEvent.click(itemAt(dialogEntrypoints, 0));
 
 		expect(mockHandleOpenReactionsDialog).toHaveBeenCalled();
 

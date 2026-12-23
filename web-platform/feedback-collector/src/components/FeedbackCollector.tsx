@@ -21,6 +21,11 @@ type FeedbackType = {
 	fields: FieldType[];
 };
 
+type State = {
+	anonymousFeedback: boolean;
+	fetchedAccountId?: string;
+};
+
 export interface Props {
 	/** Override the URL for all HTTPS calls, only needed if service is not behind stargate (like the Atlaskit frontend itself) */
 	url?: string;
@@ -151,14 +156,22 @@ const singleLineTruncatedText = (text: string, length: number = MAX_SUMMARY_LENG
 	return truncate(singleLineText, length);
 };
 
-export default class FeedbackCollector extends Component<Props> {
-	state = {
+export default class FeedbackCollector extends Component<Props, State> {
+	state: State = {
 		anonymousFeedback: true,
 	};
 
 	async componentDidMount(): Promise<void> {
-		const anonymousFeedback = !(await this.shouldShowOptInCheckboxesNew());
-		this.setState({ anonymousFeedback });
+		if (fg('platform_feedback_collector_async_identity_fix')) {
+			if (this.props.atlassianAccountId || !this.props.shouldGetEntitlementDetails) {
+				return;
+			}
+			const fetchedAccountId = await this.getAtlassianID();
+			this.setState({ fetchedAccountId });
+		} else {
+			const anonymousFeedback = !(await this.shouldShowOptInCheckboxesNew());
+			this.setState({ anonymousFeedback });
+		}
 	}
 
 	static defaultProps: {
@@ -363,6 +376,13 @@ export default class FeedbackCollector extends Component<Props> {
 		}
 	}
 
+	private getResolvedAccountId(): string | undefined {
+		const { atlassianAccountId, shouldGetEntitlementDetails } = this.props;
+		return (
+			atlassianAccountId || (shouldGetEntitlementDetails ? this.state.fetchedAccountId : undefined)
+		);
+	}
+
 	async getAtlassianID(): Promise<string | undefined> {
 		const { atlassianAccountId, shouldGetEntitlementDetails } = this.props;
 		try {
@@ -475,7 +495,9 @@ export default class FeedbackCollector extends Component<Props> {
 			this.addEmailToContext();
 		}
 
-		const atlassianID = await this.getAtlassianID();
+		const atlassianID = fg('platform_feedback_collector_async_identity_fix')
+			? (this.getResolvedAccountId() ?? (await this.getAtlassianID()))
+			: await this.getAtlassianID();
 		this.addAccountIdToContext(atlassianID);
 
 		return {
@@ -570,7 +592,15 @@ export default class FeedbackCollector extends Component<Props> {
 	};
 
 	render(): React.JSX.Element {
-		const anonymousFeedback: boolean = !this.shouldShowOptInCheckboxes();
+		let anonymousFeedback: boolean;
+		if (fg('platform_feedback_collector_async_identity_fix')) {
+			anonymousFeedback = this.props.anonymousFeedback || !this.getResolvedAccountId();
+		} else {
+			const legacyAnonymousFeedback = !this.shouldShowOptInCheckboxes();
+			anonymousFeedback = fg('platform.proforma-form-builder-feedback_hupaz')
+				? this.state.anonymousFeedback
+				: legacyAnonymousFeedback;
+		}
 		return (
 			<FeedbackForm
 				customContent={this.props.customContent}
@@ -590,11 +620,7 @@ export default class FeedbackCollector extends Component<Props> {
 				onClose={this.props.onClose}
 				onCancel={this.props.onCancel}
 				locale={this.props.locale}
-				anonymousFeedback={
-					fg('platform.proforma-form-builder-feedback_hupaz')
-						? this.state.anonymousFeedback
-						: anonymousFeedback
-				}
+				anonymousFeedback={anonymousFeedback}
 				selectLabel={this.props.selectLabel}
 				customTextAreaLabel={this.props.customTextAreaLabel}
 				customFeedbackOptions={this.props.customFeedbackOptions}

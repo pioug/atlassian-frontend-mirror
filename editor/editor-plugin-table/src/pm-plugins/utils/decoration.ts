@@ -21,6 +21,7 @@ import { TableMap } from '@atlaskit/editor-tables/table-map';
 import { findTable } from '@atlaskit/editor-tables/utils';
 import { getCellsInRow } from '@atlaskit/editor-tables/utils/get-cells-in-row';
 import { getSelectionRect } from '@atlaskit/editor-tables/utils/get-selection-rect';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { Cell, CellColumnPositioning } from '../../types';
 import { TableCssClassName as ClassName, TableDecorations } from '../../types';
@@ -538,7 +539,7 @@ export const createColumnInsertLine = (
 					class: decorationClassName,
 				},
 				{
-					key: `${TableDecorations.COLUMN_INSERT_LINE}_${index}`,
+					key: `${fg('platform-dst-top-layer') ? TableDecorations.INSERT_LINE : TableDecorations.COLUMN_INSERT_LINE}_${index}`,
 				},
 			);
 		})
@@ -590,7 +591,7 @@ export const createRowInsertLine = (
 					class: decorationClassName,
 				},
 				{
-					key: `${TableDecorations.ROW_INSERT_LINE}_${index}`,
+					key: `${fg('platform-dst-top-layer') ? TableDecorations.INSERT_LINE : TableDecorations.ROW_INSERT_LINE}_${index}`,
 				},
 			);
 		})

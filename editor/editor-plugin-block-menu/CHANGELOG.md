@@ -1,5 +1,16 @@
 # @atlaskit/editor-plugin-block-menu
 
+## 39.0.0
+
+### Patch Changes
+
+- [`fd45a02544588`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/fd45a02544588) -
+  Remove the unused `platform_editor_popup_target_visibility` experiment from editor popups and
+  block menus. When upgrading, remove the `hideWhenTargetOutOfView`, `visibilityTarget`, and
+  `onTargetVisibilityChanged` props from `Popup` and the `isPopupVisible` prop from
+  `ToolbarNestedDropdownMenu`.
+- Updated dependencies
+
 ## 38.0.3
 
 ### Patch Changes

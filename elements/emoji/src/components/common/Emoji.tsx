@@ -220,7 +220,7 @@ export interface Props extends Omit<
 	showTooltip?: boolean;
 }
 
-const handleMouseDown = (props: Props, event: MouseEvent<any>) => {
+const handleMouseDown = (props: Props, event: MouseEvent<HTMLSpanElement>) => {
 	// Clicked emoji delete button
 	if (
 		event.target instanceof Element &&
@@ -252,14 +252,14 @@ const handleKeyDown = (props: Props, event: React.KeyboardEvent<HTMLElement>) =>
 	}
 };
 
-const handleMouseMove = (props: Props, event: MouseEvent<any>) => {
+const handleMouseMove = (props: Props, event: MouseEvent<HTMLSpanElement>) => {
 	const { emoji, onMouseMove } = props;
 	if (onMouseMove) {
 		onMouseMove(toEmojiId(emoji), emoji, event);
 	}
 };
 
-const handleFocus = (props: Props, event: FocusEvent<any>) => {
+const handleFocus = (props: Props, event: FocusEvent<HTMLSpanElement>) => {
 	const { emoji, onFocus } = props;
 	if (onFocus) {
 		onFocus(toEmojiId(emoji), emoji, event);

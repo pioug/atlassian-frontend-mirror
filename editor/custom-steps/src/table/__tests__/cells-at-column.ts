@@ -3,6 +3,7 @@ import { doc, p, table, td, tdEmpty, th, tr } from '@atlaskit/editor-test-helper
 
 import { cellsAtColumn } from '../utils/cells-at-column';
 import { getTableRectFromDoc } from '../utils/get-table-rect-from-doc';
+import { refPosition, required } from './_utils';
 
 describe('cellsAtColumn', () => {
 	it('yields absolute ranges for the requested column in row order', () => {
@@ -14,8 +15,7 @@ describe('cellsAtColumn', () => {
 				tr(tdEmpty, '{second}', td()(p('longer')), '{secondEnd}'),
 			),
 		)(defaultSchema);
-		// @ts-expect-error - TS2345 - the table fixture contains the cell or position used in this operation
-		const rect = getTableRectFromDoc(document, document.refs.start);
+		const rect = getTableRectFromDoc(document, refPosition(document.refs, 'start'));
 
 		const ranges = Array.from(cellsAtColumn(rect, 1), ({ from, to }) => [from, to]);
 
@@ -49,7 +49,6 @@ describe('cellsAtColumn', () => {
 		const document = doc(table()(tr(th()(p('header')), tdEmpty)))(defaultSchema);
 		const [cell] = Array.from(cellsAtColumn(getTableRectFromDoc(document, 0), 0));
 
-		// @ts-expect-error - TS18048 - the table map identifies the active cell at this position
-		expect(cell.type).toBe(defaultSchema.nodes.tableCell);
+		expect(required(cell, 'a cell in column 0').type).toBe(defaultSchema.nodes.tableCell);
 	});
 });

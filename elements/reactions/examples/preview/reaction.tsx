@@ -23,7 +23,11 @@ export default function Preview(): React.JSX.Element {
 	return (
 		<Box testId="component-preview" xcss={styles.subject}>
 			<IntlProvider locale="en">
-				{['1f604', '1f389', '2764'].map((emojiId, index) => (
+				{[
+					{ emojiId: '1f604', count: 4 },
+					{ emojiId: '1f389', count: 2 },
+					{ emojiId: '2764', count: 3 },
+				].map(({ emojiId, count }, index) => (
 					<Reaction
 						key={emojiId}
 						emojiProvider={getEmojiResource() as Promise<EmojiProvider>}
@@ -31,8 +35,7 @@ export default function Preview(): React.JSX.Element {
 							ari: 'reaction',
 							containerAri: 'project',
 							emojiId,
-							// @ts-expect-error - TS2322 - Type is not assignable.
-							count: [4, 2, 3][index],
+							count,
 							reacted: index === 0,
 						}}
 						onClick={() => {}}

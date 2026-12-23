@@ -88,6 +88,7 @@ import { applyInitialFocus, type MountAlignment } from './ReactEditorView/applyI
 import { getUAPrefix } from './ReactEditorView/getUAPrefix';
 import { handleEditorFocus } from './ReactEditorView/handleEditorFocus';
 import { onUserInput } from './ReactEditorView/onUserInput';
+import { isProgrammaticScroll } from './ReactEditorView/programmaticScroll';
 import { useDispatchTransaction } from './ReactEditorView/useDispatchTransaction';
 import { useFireFullWidthEvent } from './ReactEditorView/useFireFullWidthEvent';
 
@@ -993,8 +994,9 @@ export function ReactEditorView(props: EditorViewProps): React.JSX.Element {
 					possibleListeners.current.push(['wheel', wheelAbortHandler]);
 
 					const scrollAbortHandler = (event: Event) => {
-						// Programmatic scrolls are not user interactions and must not abort the load metric.
-						if (!event.isTrusted) {
+						// Programmatic scrolls are not user interactions and must not abort the load metric. The browser
+						// fires the scroll event of the editor's own scroll write as trusted, so that write marks itself.
+						if (!event.isTrusted || isProgrammaticScroll()) {
 							return;
 						}
 

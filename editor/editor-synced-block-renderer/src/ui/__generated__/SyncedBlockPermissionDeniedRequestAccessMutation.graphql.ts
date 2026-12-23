@@ -1,8 +1,7 @@
 /**
- * @generated SignedSource<<0c6c51fca90b1d8be221569188b41155>>
+ * @generated SignedSource<<4600e4c60c426c219ad24f8fe013b81e>>
  * @relayHash 676631e44ffd7d0d16b3a7e96ba02def
  * @lightSyntaxTransform
- * @nogrep
  * @codegen-command: yarn relay
  */
 
@@ -62,18 +61,18 @@ v1 = [
 ];
 return {
   "fragment": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": (v0/*:: as any*/),
     "kind": "Fragment",
     "name": "SyncedBlockPermissionDeniedRequestAccessMutation",
-    "selections": (v1/*: any*/),
+    "selections": (v1/*:: as any*/),
     "type": "Mutation"
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": (v0/*: any*/),
+    "argumentDefinitions": (v0/*:: as any*/),
     "kind": "Operation",
     "name": "SyncedBlockPermissionDeniedRequestAccessMutation",
-    "selections": (v1/*: any*/)
+    "selections": (v1/*:: as any*/)
   },
   "params": {
     "id": "68a651ca7e5a5c9b5a075954ed948672c451b0f8c255f4edbd3219fe4947484d",

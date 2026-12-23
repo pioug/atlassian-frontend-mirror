@@ -1,5 +1,16 @@
 # @atlaskit/editor-plugin-code-block
 
+## 42.0.0
+
+### Patch Changes
+
+- [`5a9f78258defc`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5a9f78258defc) -
+  Stop exposing the code block floating toolbar's wrap, line numbers, Format code and copy buttons
+  as `role="radio"` with `aria-checked`, behind the `a11y_factory_a11y-51668_code_toolbar_btn_roles`
+  experiment. They are independent toggles and actions, so they now render as buttons: the toggles
+  expose `aria-pressed` and Format code is a plain action button.
+- Updated dependencies
+
 ## 41.0.3
 
 ### Patch Changes

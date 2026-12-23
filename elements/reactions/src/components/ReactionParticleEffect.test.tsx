@@ -3,10 +3,11 @@ import React from 'react';
 import { screen } from '@testing-library/react';
 
 import ResourcedEmoji from '@atlaskit/emoji/resourced-emoji';
-import type { EmojiDescription, EmojiProvider } from '@atlaskit/emoji/types';
+import type { EmojiProvider } from '@atlaskit/emoji/types';
 import { getTestEmojiRepository } from '@atlaskit/util-data-test/get-test-emoji-repository';
 import { getTestEmojiResource } from '@atlaskit/util-data-test/get-test-emoji-resource';
 
+import { required } from '../__tests__/_required';
 import {
 	mockReactDomWarningGlobal,
 	renderWithIntl,
@@ -15,9 +16,10 @@ import {
 import { PARTICLE_COUNT, ReactionParticleEffect } from './ReactionParticleEffect';
 
 const emojiRepository = getTestEmojiRepository();
-const grinning: EmojiDescription = emojiRepository.findByShortName(
-	':grinning:',
-) as EmojiDescription;
+const grinning = required(
+	emojiRepository.findByShortName(':grinning:'),
+	'the :grinning: test emoji',
+);
 
 jest.mock('@atlaskit/emoji/resourced-emoji', () => ({
 	...jest.requireActual('@atlaskit/emoji/resourced-emoji'),
@@ -63,7 +65,7 @@ describe('@atlaskit/reactions/components/ReactionParticleEffect', () => {
 					emojiProvider={getTestEmojiResource() as Promise<EmojiProvider>}
 				/>,
 			);
-			const particleContainer = container.querySelector('div') as HTMLElement;
+			const particleContainer = container.querySelector('div');
 			expect(particleContainer).toHaveAttribute('aria-hidden', 'true');
 		});
 	});

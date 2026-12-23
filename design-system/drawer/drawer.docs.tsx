@@ -21,6 +21,7 @@ const documentation: StructuredContentSource = {
 				'Use appropriate backdrop behavior',
 				'Do not open a layer inside the drawer at the same time as the drawer (for example, a drawer that opens with its DropdownMenu, Popup or Select menu already open). Open the inner layer on a user action, after the drawer has opened. Exception: a layer that shows state, such as a field error.',
 				'Consider alternative patterns like Modal for better UX',
+				'Follow the Layering foundation guideline for the rules that every layer shares: stacking order, focus, Escape, position in the document and close timing.',
 			],
 			contentGuidelines: [
 				'Organize content logically within the drawer',
@@ -29,7 +30,7 @@ const documentation: StructuredContentSource = {
 				'Consider content hierarchy and grouping',
 			],
 			accessibilityGuidelines: [
-				'Ensure proper focus management when drawer opens/closes',
+				'Drawer manages focus when it opens and closes. Do not add a focus trap or call focus() for this.',
 				'Provide keyboard navigation support',
 				'Use appropriate ARIA attributes for drawer state',
 				'Ensure content is accessible when drawer is open',

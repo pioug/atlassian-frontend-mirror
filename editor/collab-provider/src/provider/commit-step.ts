@@ -1,6 +1,6 @@
 import countBy from 'lodash/countBy';
 
-import type { CollabEvents, StepJson } from '@atlaskit/editor-common/collab';
+import type { StepJson } from '@atlaskit/editor-common/collab';
 import {
 	AGENT_ATTRIBUTION_META,
 	type AgentAttributionTransactionMeta,
@@ -18,6 +18,7 @@ import type {
 	AcknowledgementErrorPayload,
 	AddStepAcknowledgementPayload,
 	ChannelEvent,
+	ProviderEmitCallback,
 	StepsPayload,
 } from '../types';
 import { AcknowledgementResponseTypes } from '../types';
@@ -42,9 +43,7 @@ export class CommitStepService {
 			callback?: Function,
 		) => void,
 		private analyticsHelper: AnalyticsHelper | undefined,
-		// Ignored via go/ees005
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		private emit: (evt: keyof CollabEvents, data: any) => void,
+		private emit: ProviderEmitCallback,
 		private onErrorHandled: (error: InternalError) => void,
 	) {
 		this.readyToCommit = true;
@@ -261,9 +260,7 @@ export class CommitStepService {
 					latency,
 					stepType: countBy(
 						stepsWithClientAndUserId,
-						// Ignored via go/ees005
-						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-						(stepWithClientAndUserId) => stepWithClientAndUserId.stepType!,
+						(stepWithClientAndUserId) => stepWithClientAndUserId.stepType,
 					),
 				},
 			);

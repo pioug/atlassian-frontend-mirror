@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-collab-edit
 
+## 42.0.0
+
+### Patch Changes
+
+- [`50c870cdb3fd7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/50c870cdb3fd7) -
+  Replace type escapes (`any`, `@ts-expect-error`, casts) with narrower types in internal plugin
+  code. The compiled JavaScript does not change.
+- Updated dependencies
+
 ## 41.1.1
 
 ### Patch Changes

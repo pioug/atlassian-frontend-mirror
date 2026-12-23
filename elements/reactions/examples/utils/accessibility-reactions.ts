@@ -13,7 +13,7 @@ export const thumbsUp: EmojiId = { id: '1f44d', shortName: ':thumbsup:' };
 
 export const grinningFace: EmojiId = { id: '1f600', shortName: ':grinning:' };
 
-export const reactions: ReactionSummary[] = [
+export const reactions: [ReactionSummary, ReactionSummary] = [
 	{
 		ari: 'item',
 		containerAri: 'container',

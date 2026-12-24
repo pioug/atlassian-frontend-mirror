@@ -42,6 +42,9 @@ export class BitbucketTransformer implements Transformer<string> {
 	}
 
 	buildDOMTree(html: string, additionalParseOptions: AdditionalParseOptions = {}): HTMLElement {
-		return transformHtml(html, { ...this.options, ...additionalParseOptions });
+		// Only rewrite task-list markup when the injected schema has the task nodes; otherwise a
+		// schema without them (e.g. the deprecated bitbucketSchema) would lose the list formatting.
+		const supportsTaskList = Boolean(this.schema.nodes.taskList && this.schema.nodes.taskItem);
+		return transformHtml(html, { ...this.options, ...additionalParseOptions, supportsTaskList });
 	}
 }

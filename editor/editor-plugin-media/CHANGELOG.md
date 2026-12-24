@@ -1,5 +1,19 @@
 # @atlaskit/editor-plugin-media
 
+## 43.0.2
+
+### Patch Changes
+
+- [`e18ebf04b0619`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e18ebf04b0619) -
+  Clean up experiment platform_editor_improve_inp_batch_3, keeping the shipped treatment behaviour
+- Updated dependencies
+
+## 43.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 43.0.0
 
 ### Patch Changes

@@ -69,7 +69,7 @@ describe('Menu items', () => {
 				expect(screen.getByRole('button', { name: menuItemText })).toHaveCompiledCss(
 					'backgroundColor',
 					originalPressedBackground,
-					{ target: ':active:not(:disabled)' },
+					{ target: ':active' },
 				);
 			});
 
@@ -85,7 +85,18 @@ describe('Menu items', () => {
 				expect(screen.getByRole('button', { name: menuItemText })).toHaveCompiledCss(
 					'backgroundColor',
 					finessePressedBackground,
-					{ target: ':active:not(:disabled)' },
+					{ target: ':active' },
+				);
+			});
+
+			it('should not apply pressed background color when disabled', () => {
+				failGate('platform-dst-tokens-finesse');
+				setupComponent({ testId, isDisabled: true });
+
+				expect(screen.getByRole('button', { name: menuItemText })).not.toHaveCompiledCss(
+					'backgroundColor',
+					originalPressedBackground,
+					{ target: ':active' },
 				);
 			});
 		});

@@ -57,22 +57,21 @@ $ yarn add @atlaskit/primitives
 
 ## Using primitives
 
-Use primitives for composing layouts. Primitives are not currently available in Figma, so the first
-step in implementing primitive components is identifying where they might fit in a given design.
-This involves breaking down a design into its core layout components to as granular level as is
-useful.
+Start with the elements your design needs, including semantic elements such as lists and sections.
+Use a layout primitive on an existing container when its API fits that container's job. For example,
+`<Stack as="ul">` gives a list vertical spacing on the list element itself.
 
-You might like to think first about breaking down a page into `Box` containers, identifying larger
-pieces of a design that function in a similar manner or fulfill a singular purpose in a layout and
-grouping them together under a `Box`.
+The board below illustrates layout groups. Use `Box` where a group needs its own container for
+spacing or a surface. Style a native element directly when that provides the same layout with fewer
+elements or follows your product's guidance.
 
 <Image
 	src={boxUsageExample}
 	alt="Screenshot of a typical Jira board with swimlanes. Various areas are highlighted as examples of how Box containers are used for layout"
 />
 
-The behavior within and around these boxes can then be broken down into their horizontal `Inline`
-and vertical `Stack` components.
+Use `Inline` for horizontal groups and `Stack` for vertical groups. Add a container when the group
+needs its own layout, such as aligning controls within a row.
 
 <SectionMessage>
 	The ESLint rule{' '}

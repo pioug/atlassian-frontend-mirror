@@ -26,6 +26,7 @@ import { pluginKey as mainPluginKey } from './pm-plugins/main/plugin-key';
 import { mergeUnconfirmedSteps } from './pm-plugins/mergeUnconfirmed';
 import { monitorOrganic } from './pm-plugins/monitor-organic-changes';
 import { nativeCollabProviderPlugin } from './pm-plugins/native-collab-provider-plugin';
+import { createRovoPresencePlugin } from './pm-plugins/rovo-presence';
 import {
 	sanitizeFilteredStep,
 	createPlugin as trackSpammingStepsPlugin,
@@ -217,6 +218,14 @@ export const collabEditPlugin: CollabEditPlugin = ({ config: options, api }) => 
 										transformUnconfirmed,
 									}) as SafePlugin,
 							},
+							...(fg('platform_editor_agent_telepointer_sync')
+								? [
+										{
+											name: 'rovoPresence',
+											plugin: () => createRovoPresencePlugin(collabEditProviderPromise),
+										},
+									]
+								: []),
 							{
 								name: 'nativeCollabProviderPlugin',
 								plugin: () =>

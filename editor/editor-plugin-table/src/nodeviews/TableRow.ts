@@ -20,6 +20,7 @@ import {
 import {
 	clearStickyCornerMaskPositions,
 	syncStickyRowToTable,
+	syncStickyRowToTableIfStuck,
 	updateStickyMargins as updateTableMargin,
 } from '../pm-plugins/table-resizing/utils/dom';
 import { type TableDOMElements, getTop, getTree } from '../pm-plugins/utils/dom';
@@ -237,7 +238,11 @@ export default class TableRow extends TableNodeView<HTMLTableRowElement> impleme
 		if (this.isStickyHeaderEnabled) {
 			const tbody = this.dom.parentElement;
 			const table = tbody && tbody.parentElement;
-			syncStickyRowToTable(table);
+			if (isExperimentEnabled('platform_editor_table_inp')) {
+				syncStickyRowToTableIfStuck(table);
+			} else {
+				syncStickyRowToTable(table);
+			}
 		}
 
 		return true;
@@ -723,7 +728,11 @@ export default class TableRow extends TableNodeView<HTMLTableRowElement> impleme
 
 		// run after table style changes have been committed
 		setTimeout(() => {
-			syncStickyRowToTable(tree.table);
+			if (isExperimentEnabled('platform_editor_table_inp')) {
+				syncStickyRowToTableIfStuck(tree.table);
+			} else {
+				syncStickyRowToTable(tree.table);
+			}
 		}, 0);
 	}
 

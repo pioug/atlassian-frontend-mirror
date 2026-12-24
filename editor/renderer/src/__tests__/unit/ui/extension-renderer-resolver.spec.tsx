@@ -304,9 +304,9 @@ describe('ExtensionRenderer - resolved extension provider', () => {
 		await waitForAsyncMacro();
 	});
 
-	// Inline nodes join the synchronous flow in a follow-up change, together with an inline wrapper
-	// that survives HTML parsing. Until then the resolved provider must not be asked about them.
-	it('does not ask the resolved provider about an inline node', () => {
+	// An inline node joins the synchronous flow only for a provider that opts in with
+	// `hydrationSafeInlineExtension`. Without it the provider is not asked, as before.
+	it('does not ask a resolved provider without hydrationSafeInlineExtension about an inline node', () => {
 		const manifest = createResolvedManifest();
 		const getPreloadedExtension = jest.fn(() => manifest);
 		const providers = ProviderFactory.create({});
@@ -319,6 +319,26 @@ describe('ExtensionRenderer - resolved extension provider', () => {
 
 		expect(getPreloadedExtension).not.toHaveBeenCalled();
 		expect(screen.getByTestId('extension')).toHaveTextContent('Default content');
+	});
+
+	// An inline node is wrapped in a `span` on this flow. `extension-renderer-resolver-inline.spec.tsx`
+	// has the reason and the hydration tests.
+	it('asks a resolved provider with hydrationSafeInlineExtension about an inline node and renders it in the first render', () => {
+		const manifest = createResolvedManifest();
+		const getPreloadedExtension = jest.fn(() => manifest);
+		const providers = ProviderFactory.create({});
+		providers.setResolvedProvider('extensionProvider', {
+			...createResolvedProvider(getPreloadedExtension),
+			hydrationSafeInlineExtension: true,
+		});
+
+		render(renderExtension({ providers, type: 'inlineExtension' }));
+
+		expect(getPreloadedExtension).toHaveBeenCalledWith(EXTENSION_TYPE, EXTENSION_KEY);
+		const extension = screen.getByTestId('extension');
+		expect(extension).toHaveTextContent('Resolved macro: macro');
+		expect(extension.firstElementChild?.tagName).toBe('SPAN');
+		expect(extension.firstElementChild).toHaveClass('inline-extension-renderer');
 	});
 
 	it('prefers an extension handler result and does not ask the resolved provider', () => {

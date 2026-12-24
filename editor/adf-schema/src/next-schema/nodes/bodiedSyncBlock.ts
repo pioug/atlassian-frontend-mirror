@@ -45,6 +45,7 @@ export const bodiedSyncBlock: ADFNode<[string], ADFCommonNodeSpec> = adfNode(
 				paragraph.use('with_indentation'),
 				paragraph.use('with_no_marks'),
 				blockCard,
+				blockquote.use('with_attrs'),
 				blockquote,
 				blockquote.use('legacy'),
 				bulletList,

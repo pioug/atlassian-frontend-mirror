@@ -118,7 +118,7 @@ export type EvaluationEventPayload =
 			actionSubject: 'agentRubric';
 			action: 'viewed';
 			attributes: {
-				trigger: 'tab' | 'runForm';
+				trigger: 'tab' | 'runForm' | 'results';
 				isDefaultRubric: boolean;
 				canEdit: boolean;
 			};

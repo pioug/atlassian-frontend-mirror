@@ -2,6 +2,8 @@ import React, { useRef, useState } from 'react';
 
 import { IntlProvider } from 'react-intl';
 
+import { cssMap } from '@atlaskit/css';
+import { Box } from '@atlaskit/primitives/compiled/box';
 import { layers } from '@atlaskit/theme/constants';
 import { getEmojiResourceUsageClear } from '@atlaskit/util-data-test/get-emoji-resource-usage-clear';
 
@@ -19,6 +21,10 @@ import { EmojiTypeAhead } from '../src/typeahead';
 import type { EmojiId, OptionalEmojiDescription } from '../src/types';
 import debug from '../src/util/logger';
 
+const styles = cssMap({
+	previewParagraph: { width: '400px' },
+});
+
 const tallPageStyle = {
 	height: '1000px',
 	padding: '30px',
@@ -31,10 +37,12 @@ const downPage: React.CSSProperties = {
 
 const loremContent = (
 	<div>
-		{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-		<p style={{ width: '400px' }}>{lorem}</p>
-		{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-		<p style={{ width: '400px' }}>{lorem}</p>
+		<Box as="p" xcss={styles.previewParagraph}>
+			{lorem}
+		</Box>
+		<Box as="p" xcss={styles.previewParagraph}>
+			{lorem}
+		</Box>
 	</div>
 );
 

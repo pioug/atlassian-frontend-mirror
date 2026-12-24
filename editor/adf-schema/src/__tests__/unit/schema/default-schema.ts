@@ -132,6 +132,28 @@ describe('Get Schema Based On Stage', () => {
 			expect(schema.nodes.extension.allowsMarkType(schema.marks.annotation)).toBe(true);
 		});
 
+		it('uses the blockquote with attrs spec', () => {
+			const schema = getSchemaBasedOnStage('stage0');
+
+			expect(schema.nodes.blockquote.spec.attrs).toEqual({
+				localId: { default: null },
+				style: { default: null },
+				backgroundColor: { default: null },
+				markStyle: { default: null },
+			});
+			expect(schema.nodes.blockquote.contentMatch.matchType(schema.nodes.heading)).not.toBeNull();
+			expect(schema.nodes.blockquote.allowsMarkType(schema.marks.alignment)).toBe(true);
+			expect(schema.nodes.blockquote.allowsMarkType(schema.marks.fontSize)).toBe(true);
+		});
+
+		it('keeps the base blockquote spec in the final schema', () => {
+			const schema = getSchemaBasedOnStage('final');
+
+			expect(schema.nodes.blockquote.spec.attrs).toEqual({
+				localId: { default: null },
+			});
+		});
+
 		it('uses the attribute-bearing root-only rule variant', () => {
 			const schema = getSchemaBasedOnStage('stage0');
 

@@ -34,6 +34,7 @@ import {
 	removeSelectedNode,
 	safeInsert,
 } from '@atlaskit/editor-prosemirror/utils';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type { CodeBlockPlugin } from '../codeBlockPluginType';
@@ -351,10 +352,12 @@ export const createFormatCodeOnClick =
 		api,
 		editorAnalyticsAPI,
 		formatCodeProvider,
+		onFormatted,
 	}: {
 		api?: ExtractInjectionAPI<CodeBlockPlugin>;
 		editorAnalyticsAPI: EditorAnalyticsAPI | undefined;
 		formatCodeProvider: CodeBlockFormatProvider | undefined;
+		onFormatted?: () => void;
 	}): Command =>
 	(state, dispatch) => {
 		if (!formatCodeProvider) {
@@ -414,15 +417,27 @@ export const createFormatCodeOnClick =
 					return;
 				}
 
-				api?.core?.actions.execute(({ tr }) =>
-					createResolveFormatCodeTransaction({
+				let didFormat = false;
+				api?.core?.actions.execute(({ tr }) => {
+					const transaction = createResolveFormatCodeTransaction({
 						editorAnalyticsAPI,
 						localId: currentLocalId,
 						pendingFormat,
 						result,
 						tr,
-					}),
-				);
+					});
+					didFormat = transaction.docChanged;
+					return transaction;
+				});
+				if (!didFormat || !fg('platform_editor_code_format_announcement')) {
+					return;
+				}
+
+				// The editor can reject dispatch. Applying the resolution clears its pending request.
+				const appliedState = api?.codeBlock?.sharedState.currentState();
+				if (appliedState && appliedState.pendingFormats[currentLocalId]?.requestId !== requestId) {
+					onFormatted?.();
+				}
 			});
 
 		return true;

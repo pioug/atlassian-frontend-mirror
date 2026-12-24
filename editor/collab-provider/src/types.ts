@@ -10,6 +10,7 @@ import type {
 	UserPermitType,
 	PresenceActivity,
 	CollabRecoveryRequiredPayload,
+	RemoteRovoProgress,
 } from '@atlaskit/editor-common/collab';
 import type { EditorCelebration } from '@atlaskit/editor-common/collab-editor-celebrations';
 import type { JSONDocNode } from '@atlaskit/editor-json-transformer/types';
@@ -284,6 +285,7 @@ export type PresencePayload = PresenceData & {
 };
 
 export type TelepointerPayload = PresencePayload & {
+	documentVersion?: number;
 	selection: CollabSendableSelection;
 };
 
@@ -344,6 +346,7 @@ export type ChannelEvent = {
 	};
 	disconnect: { reason: string };
 	'editor:celebration': EditorCelebration;
+	'editor:rovo-progress': RemoteRovoProgress;
 	error: InternalError;
 	init: InitPayload;
 	'metadata:changed': Metadata;

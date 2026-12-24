@@ -4,8 +4,7 @@
  */
 import React from 'react';
 
-import { css, jsx } from '@compiled/react';
-
+import { css, jsx } from '@atlaskit/css';
 import { SmartLinkActionType } from '@atlaskit/linking-types/smart-link-actions';
 import { token } from '@atlaskit/tokens';
 

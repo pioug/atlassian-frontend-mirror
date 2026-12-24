@@ -35,7 +35,7 @@ describe('useAgentUrlActions', () => {
 	const source = 'source';
 
 	const publishWithPostMessageMock = jest.fn();
-	const windowOpenSpy = jest.spyOn(window, 'open').mockImplementation(() => null);
+	const windowOpenSpy = jest.spyOn(window, 'open').mockReturnValue(null);
 	const writeTextSpy = jest.fn();
 	const onNavigateMock = jest.fn();
 

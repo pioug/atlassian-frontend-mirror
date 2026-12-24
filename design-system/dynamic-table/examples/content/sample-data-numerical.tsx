@@ -5,9 +5,8 @@
  */
 import { type FC, type ReactNode } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
 import Avatar from '@atlaskit/avatar/avatar';
+import { css, jsx } from '@atlaskit/css';
 import Link from '@atlaskit/link/link';
 import { token } from '@atlaskit/tokens';
 

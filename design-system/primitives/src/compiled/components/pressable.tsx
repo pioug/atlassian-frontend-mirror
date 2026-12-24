@@ -11,10 +11,11 @@ import {
 	useContext,
 } from 'react';
 
-import { cx, jsx, cssMap as unboundedCssMap } from '@compiled/react';
+import { cx } from '@compiled/react';
 
 import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
 import { usePlatformLeafEventHandler } from '@atlaskit/analytics-next/usePlatformLeafEventHandler';
+import { cssMap, jsx } from '@atlaskit/css';
 import { isSafari } from '@atlaskit/ds-lib/is-safari';
 import noop from '@atlaskit/ds-lib/noop';
 import InteractionContext from '@atlaskit/interaction-context';
@@ -68,7 +69,7 @@ export type PressableProps = Omit<
 	StyleProp &
 	BasePressableProps;
 
-const styles = unboundedCssMap({
+const styles = cssMap({
 	root: {
 		boxSizing: 'border-box',
 		appearance: 'none',

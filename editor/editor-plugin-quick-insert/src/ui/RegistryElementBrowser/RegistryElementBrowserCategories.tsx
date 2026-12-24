@@ -22,7 +22,6 @@ import {
 	TEXT_FORMATTING_SECTION,
 } from '@atlaskit/editor-common/quick-insert/keys';
 import { messages } from '@atlaskit/editor-common/quick-insert/messages';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
 
@@ -147,8 +146,5 @@ export const RegistryElementBrowserCategories = ({
 			))}
 		</div>
 	);
-	if (!fg('platform_editor_slash_command_analytics')) {
-		return categories;
-	}
 	return <AnalyticsContext data={COMPONENT_ANALYTICS_CONTEXT}>{categories}</AnalyticsContext>;
 };

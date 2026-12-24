@@ -4,10 +4,9 @@
  */
 import { type ReactNode, useState } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
 import ButtonGroup from '@atlaskit/button/button-group';
 import Button from '@atlaskit/button/default/button';
+import { css, jsx } from '@atlaskit/css';
 import { ConfluenceIcon } from '@atlaskit/logo/confluence-icon';
 import { JiraServiceManagementIcon } from '@atlaskit/logo/jira-service-management-icon';
 import ExitingPersistence from '@atlaskit/motion/exiting-persistence';

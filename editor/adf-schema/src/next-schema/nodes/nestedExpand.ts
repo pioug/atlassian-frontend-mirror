@@ -37,6 +37,7 @@ const nestedExpandContent = [
 	rule,
 	bodiedRule,
 	panel,
+	blockquote.use('with_attrs'),
 	blockquote,
 	unsupportedBlock,
 ];

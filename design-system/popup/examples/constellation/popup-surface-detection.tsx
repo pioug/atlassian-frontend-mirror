@@ -4,9 +4,8 @@
  */
 import { useState } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
 import Button from '@atlaskit/button/default/button';
+import { css, jsx } from '@atlaskit/css';
 import { Popup } from '@atlaskit/popup/popup';
 import { Flex } from '@atlaskit/primitives/compiled/flex';
 import { token } from '@atlaskit/tokens';

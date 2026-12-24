@@ -4,8 +4,9 @@
  */
 import { type CSSProperties, type JSX, type ReactNode } from 'react';
 
-import { cssMap, cx, jsx } from '@compiled/react';
+import { cx } from '@compiled/react';
 
+import { cssMap, jsx } from '@atlaskit/css';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 

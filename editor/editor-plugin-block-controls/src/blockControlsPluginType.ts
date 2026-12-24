@@ -25,7 +25,7 @@ import type { UiControlRegistryPlugin } from '@atlaskit/editor-plugin-ui-control
 import type { UserIntentPlugin } from '@atlaskit/editor-plugin-user-intent/user-intent-plugin-type';
 import type { WidthPlugin } from '@atlaskit/editor-plugin-width/width-plugin-type';
 import type { Node } from '@atlaskit/editor-prosemirror/model';
-import type { Selection } from '@atlaskit/editor-prosemirror/state';
+import type { Selection, Transaction } from '@atlaskit/editor-prosemirror/state';
 import type { Mapping } from '@atlaskit/editor-prosemirror/transform';
 import type { DecorationSet, EditorView } from '@atlaskit/editor-prosemirror/view';
 
@@ -152,6 +152,11 @@ export type MoveNode = (
 	formatMessage?: IntlShape['formatMessage'],
 ) => EditorCommand;
 
+export type PinChangeListener = (
+	change: { anchorName?: string; isUnpin: boolean },
+	props: { tr: Transaction },
+) => void;
+
 export type BlockControlsPluginDependencies = [
 	OptionalPlugin<BlockCollapsePlugin>,
 	OptionalPlugin<LimitedModePlugin>,
@@ -195,6 +200,13 @@ export type BlockControlsPlugin = NextEditorPlugin<
 			isRightSideControlsEnabled: () => boolean;
 			/** Notifies the host about a drag-handle click. */
 			notifyBlockHandleClick: (context: { node: Node }) => void;
+			/**
+			 * Registers a listener that block controls calls when a control pins or unpins a node,
+			 * with the transaction that carries the change. The listener can add its own effects
+			 * to that transaction. Used by the block menu plugin, which block controls cannot
+			 * depend on.
+			 */
+			registerPinChangeListener: (listener: PinChangeListener) => void;
 		};
 		commands: {
 			/**

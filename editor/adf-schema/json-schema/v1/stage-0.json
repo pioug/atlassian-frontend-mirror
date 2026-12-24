@@ -127,6 +127,9 @@
           "$ref": "#/definitions/panel_node"
         },
         {
+          "$ref": "#/definitions/blockquote_with_attrs_node"
+        },
+        {
           "$ref": "#/definitions/blockquote_node"
         },
         {
@@ -285,6 +288,158 @@
               },
               {
                 "$ref": "#/definitions/extension_with_annotation_node"
+              }
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": ["type", "content"]
+    },
+    "blockquote_with_attrs_node": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": ["blockquote"]
+        },
+        "attrs": {
+          "type": "object",
+          "properties": {
+            "localId": {
+              "type": "string"
+            },
+            "style": {
+              "enum": ["block", "illustrative", "pull"]
+            },
+            "backgroundColor": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "markStyle": {
+              "enum": ["classic", "unfilled", "playful"]
+            }
+          },
+          "additionalProperties": false
+        },
+        "content": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/paragraph_with_no_marks_node"
+              },
+              {
+                "$ref": "#/definitions/orderedList_node"
+              },
+              {
+                "$ref": "#/definitions/bulletList_node"
+              },
+              {
+                "$ref": "#/definitions/codeBlock_node"
+              },
+              {
+                "$ref": "#/definitions/mediaSingle_caption_node"
+              },
+              {
+                "$ref": "#/definitions/mediaSingle_full_node"
+              },
+              {
+                "$ref": "#/definitions/mediaGroup_node"
+              },
+              {
+                "$ref": "#/definitions/extension_with_marks_node"
+              },
+              {
+                "$ref": "#/definitions/extension_with_annotation_node"
+              },
+              {
+                "$ref": "#/definitions/paragraph_with_alignment_node"
+              },
+              {
+                "$ref": "#/definitions/heading_with_no_marks_node"
+              },
+              {
+                "$ref": "#/definitions/heading_with_alignment_node"
+              }
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": ["type", "content"]
+    },
+    "blockquote_with_attrs_root_only_node": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": ["blockquote"]
+        },
+        "marks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/breakout_mark"
+          }
+        },
+        "attrs": {
+          "type": "object",
+          "properties": {
+            "localId": {
+              "type": "string"
+            },
+            "style": {
+              "enum": ["block", "illustrative", "pull"]
+            },
+            "backgroundColor": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "markStyle": {
+              "enum": ["classic", "unfilled", "playful"]
+            }
+          },
+          "additionalProperties": false
+        },
+        "content": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/paragraph_with_no_marks_node"
+              },
+              {
+                "$ref": "#/definitions/orderedList_node"
+              },
+              {
+                "$ref": "#/definitions/bulletList_node"
+              },
+              {
+                "$ref": "#/definitions/codeBlock_node"
+              },
+              {
+                "$ref": "#/definitions/mediaSingle_caption_node"
+              },
+              {
+                "$ref": "#/definitions/mediaSingle_full_node"
+              },
+              {
+                "$ref": "#/definitions/mediaGroup_node"
+              },
+              {
+                "$ref": "#/definitions/extension_with_marks_node"
+              },
+              {
+                "$ref": "#/definitions/extension_with_annotation_node"
+              },
+              {
+                "$ref": "#/definitions/paragraph_with_alignment_node"
+              },
+              {
+                "$ref": "#/definitions/heading_with_no_marks_node"
+              },
+              {
+                "$ref": "#/definitions/heading_with_alignment_node"
               }
             ]
           },
@@ -621,6 +776,9 @@
               },
               {
                 "$ref": "#/definitions/blockCard_node"
+              },
+              {
+                "$ref": "#/definitions/blockquote_with_attrs_node"
               },
               {
                 "$ref": "#/definitions/blockquote_node"
@@ -1110,6 +1268,9 @@
                 "$ref": "#/definitions/blockquote_node"
               },
               {
+                "$ref": "#/definitions/blockquote_with_attrs_node"
+              },
+              {
                 "$ref": "#/definitions/decisionList_node"
               },
               {
@@ -1159,6 +1320,9 @@
               },
               {
                 "$ref": "#/definitions/rule_with_attrs_root_only_node"
+              },
+              {
+                "$ref": "#/definitions/blockquote_with_attrs_root_only_node"
               },
               {
                 "$ref": "#/definitions/codeBlock_root_only_node"
@@ -1579,6 +1743,9 @@
               },
               {
                 "$ref": "#/definitions/panel_node"
+              },
+              {
+                "$ref": "#/definitions/blockquote_with_attrs_node"
               },
               {
                 "$ref": "#/definitions/blockquote_node"
@@ -2715,6 +2882,9 @@
             "$ref": "#/definitions/panel_node"
           },
           {
+            "$ref": "#/definitions/blockquote_with_attrs_node"
+          },
+          {
             "$ref": "#/definitions/blockquote_node"
           },
           {
@@ -2779,6 +2949,9 @@
         },
         {
           "$ref": "#/definitions/panel_node"
+        },
+        {
+          "$ref": "#/definitions/blockquote_with_attrs_node"
         },
         {
           "$ref": "#/definitions/blockquote_node"
@@ -3623,6 +3796,9 @@
           },
           {
             "$ref": "#/definitions/panel_node"
+          },
+          {
+            "$ref": "#/definitions/blockquote_with_attrs_node"
           },
           {
             "$ref": "#/definitions/blockquote_node"

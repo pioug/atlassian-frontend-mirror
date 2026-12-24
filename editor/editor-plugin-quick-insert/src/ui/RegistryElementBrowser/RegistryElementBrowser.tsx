@@ -132,16 +132,6 @@ const getOptionKey = (element: Element): string | undefined => {
 // Gives the ADS events inside the browser (search and categories, not the footer) the element
 // browser's source hierarchy.
 const SOURCE_ANALYTICS_CONTEXT = { source: 'ElementBrowser' };
-const ElementBrowserAnalyticsContext = ({
-	children,
-}: {
-	children: React.ReactNode;
-}): React.JSX.Element =>
-	fg('platform_editor_slash_command_analytics') ? (
-		<AnalyticsContext data={SOURCE_ANALYTICS_CONTEXT}>{children}</AnalyticsContext>
-	) : (
-		<React.Fragment>{children}</React.Fragment>
-	);
 
 export const RegistryElementBrowser = ({
 	components,
@@ -587,7 +577,7 @@ export const RegistryElementBrowser = ({
 					testId={modalTestId}
 					width="min(1072px, calc(100vw - 32px))"
 				>
-					<ElementBrowserAnalyticsContext>
+					<AnalyticsContext data={SOURCE_ANALYTICS_CONTEXT}>
 						<ModalHeader>
 							<div css={headerContentStyles}>
 								<ModalTitle>{formatMessage(messages.elementBrowserTitle)}</ModalTitle>
@@ -652,7 +642,7 @@ export const RegistryElementBrowser = ({
 								/>
 							</div>
 						</ModalBody>
-					</ElementBrowserAnalyticsContext>
+					</AnalyticsContext>
 					<ModalFooter>
 						<RegistryElementBrowserFooter
 							helpUrl={helpUrl}

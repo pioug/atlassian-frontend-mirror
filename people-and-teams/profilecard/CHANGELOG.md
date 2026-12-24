@@ -1,5 +1,20 @@
 # @atlaskit/profilecard
 
+## 27.28.8
+
+### Patch Changes
+
+- [`679755d91ecec`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/679755d91ecec) -
+  Fix pre-existing Compiled strict xcss type violations in preparation for @compiled/react
+  strictness improvements
+- Updated dependencies
+
+## 27.28.7
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 27.28.6
 
 ### Patch Changes

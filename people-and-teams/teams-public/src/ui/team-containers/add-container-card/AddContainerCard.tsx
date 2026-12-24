@@ -60,7 +60,7 @@ const AddContainerCardWrapper = ({
 			xcss={styles.container}
 			onMouseEnter={handleMouseEnter}
 			onMouseLeave={handleMouseLeave}
-			onClick={onClick}
+			onClick={(event) => onClick(event as unknown as React.MouseEvent<HTMLButtonElement>)}
 		>
 			{children}
 		</Box>

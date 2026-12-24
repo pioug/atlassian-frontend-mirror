@@ -1,5 +1,4 @@
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { startEditing } from './commands';
 import { clearPendingHoverSide } from './handle-mouse-move';
@@ -28,11 +27,9 @@ export const handleKeyDown = (view: EditorView, event: KeyboardEvent): boolean =
 		return false;
 	}
 
-	// With the experiment, a queued mousemove clears the typing state when it finally runs. Typing
-	// is newer than that move, so drop it, even if we are already editing.
-	if (isExperimentEnabled('platform_editor_improve_inp_batch_3')) {
-		clearPendingHoverSide(view);
-	}
+	// A queued mousemove clears the typing state when it finally runs. Typing is newer than that
+	// move, so drop it, even if we are already editing.
+	clearPendingHoverSide(view);
 
 	const state = getInteractionTrackingState(view.state);
 

@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 
-import { SurfaceComponents } from './SurfaceComponents';
+import { renderSurfaceComponents } from './SurfaceComponents';
 import type { SurfaceRendererProps } from './types';
 import { PassThrough, resolveSurface, willComponentRender } from './utils';
 
@@ -45,14 +45,13 @@ export const SurfaceRenderer = ({
 	return (
 		// eslint-disable-next-line react/jsx-props-no-spreading -- The shared renderer forwards each registration's typed component data.
 		<RootComponent {...root.componentProps} parents={ROOT_PARENTS} surfaceContext={surfaceContext}>
-			<SurfaceComponents
-				components={topLevelChildren}
-				childrenMap={childrenMap}
-				fallbacks={fallbacks}
-				/* eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed) */
-				parents={[{ key: root.key, type: root.type }]}
-				surfaceContext={surfaceContext}
-			/>
+			{renderSurfaceComponents({
+				components: topLevelChildren,
+				childrenMap,
+				fallbacks,
+				parents: [{ key: root.key, type: root.type }],
+				surfaceContext,
+			})}
 		</RootComponent>
 	);
 };

@@ -14,9 +14,9 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 
-import { cssMap, jsx } from '@compiled/react';
 import { bind } from 'bind-event-listener';
 
+import { cssMap, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 import { Dialog } from '@atlaskit/top-layer/dialog-content';
 import { Popover } from '@atlaskit/top-layer/popover/popover';

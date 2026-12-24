@@ -9,6 +9,16 @@ typescriptEslintTester.run(
 	{
 		valid: [
 			{
+				name: 'const assertions on literal css keys',
+				code: `
+          import { css } from '@compiled/react';
+          css({
+            ['@media (min-width: 48rem)' as const]: {},
+            [('&:hover' satisfies string) as const]: {},
+          });
+        `,
+			},
+			{
 				name: 'typed static at-rule key',
 				code: `
           import { css } from '@compiled/react';
@@ -100,6 +110,34 @@ typescriptEslintTester.run(
 			},
 		],
 		invalid: [
+			{
+				name: 'Compiled cannot extract const-asserted cssMap keys',
+				code: `
+          import { cssMap } from '@atlaskit/css';
+          cssMap({
+            root: {
+              ['&:hover' as const]: {},
+              [('&:focus' as const) satisfies string]: {},
+            },
+          });
+        `,
+				errors: [{ messageId: 'no-dynamic-keys' }, { messageId: 'no-dynamic-keys' }],
+			},
+			{
+				name: 'unchecked assertions cannot bypass computed key checks',
+				code: `
+          import { css } from '@compiled/react';
+          const styles = css({
+            ['@media (min-width: 48rem)' satisfies any]: {},
+            [('&:hover' as unknown) satisfies string]: {},
+          });
+        `,
+				errors: [
+					{ messageId: 'no-unsafe-type-assertions' },
+					{ messageId: 'no-unsafe-type-assertions' },
+				],
+			},
+
 			{
 				name: 'key is a template literal',
 				code: `

@@ -8,7 +8,6 @@ import withOuterListeners from '@atlaskit/editor-common/with-outer-listeners';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import type { RegisterComponent } from '@atlaskit/editor-ui-control-model/types';
 import { componentWithFG } from '@atlaskit/platform-feature-flags-react/component-with-fg';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { InsertBlockPlugin } from '../../insertBlockPluginType';
 import { RegisteredInsertMenu } from './RegisteredInsertMenu';
@@ -74,9 +73,6 @@ export const RegisteredInsertMenuContent = ({
 		getComponents,
 	);
 	useEffect(() => {
-		if (!fg('platform_editor_slash_command_analytics')) {
-			return;
-		}
 		fireElementBrowserAnalyticsEvent(api, ACTION.OPENED);
 		api?.quickInsert?.actions.fireQuickInsertOpened('toolbar');
 		return () => {

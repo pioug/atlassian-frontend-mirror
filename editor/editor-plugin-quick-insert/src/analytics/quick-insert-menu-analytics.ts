@@ -14,7 +14,6 @@ import {
 	getNativeMenuItemName,
 	SKILL_MENU_ITEM_KEY_PREFIX,
 } from '@atlaskit/editor-common/quick-insert/keys';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { rankRecommendedItems } from '../ui/getRecommendedComponents';
 
@@ -112,8 +111,7 @@ export type QuickInsertMenuAnalytics = {
 
 /**
  * Fires the quick insert menu events the same way in the legacy and registered menus, so the two
- * slash command experiences can be compared. Does nothing unless
- * `platform_editor_slash_command_analytics` is on.
+ * slash command experiences can be compared.
  */
 export const createQuickInsertMenuAnalytics = ({
 	fireAnalyticsEvent,
@@ -146,9 +144,6 @@ export const createQuickInsertMenuAnalytics = ({
 
 	return {
 		fireOpened: (surface) => {
-			if (!fg('platform_editor_slash_command_analytics')) {
-				return;
-			}
 			fireAnalyticsEvent({
 				action: ACTION.OPENED,
 				actionSubject: ACTION_SUBJECT.QUICK_INSERT,
@@ -157,9 +152,6 @@ export const createQuickInsertMenuAnalytics = ({
 			});
 		},
 		fireLegacyItemSelected: (surface, item) => {
-			if (!fg('platform_editor_slash_command_analytics')) {
-				return;
-			}
 			const itemName = getLegacyItemName(item);
 			const key = getLegacyItemKey(item);
 			// An item without a rank is never recommended, so skip building the menu's item list.
@@ -179,9 +171,6 @@ export const createQuickInsertMenuAnalytics = ({
 			registrationKey,
 			surface,
 		}) => {
-			if (!fg('platform_editor_slash_command_analytics')) {
-				return;
-			}
 			fireItemSelected(surface, getRegisteredItemName(registrationKey), isRecommended());
 		},
 	};

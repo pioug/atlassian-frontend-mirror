@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-table
 
+## 52.0.3
+
+### Patch Changes
+
+- [`75a648454b54c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/75a648454b54c) -
+  EDITOR-10974: Behind the `platform_editor_table_inp` experiment, skip syncing the sticky header
+  row widths on column add/delete unless the header row is stuck.
+- Updated dependencies
+
+## 52.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 52.0.1
 
 ### Patch Changes

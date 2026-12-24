@@ -2,7 +2,7 @@ import React from 'react';
 
 jest.mock('../../../service/uploadServiceImpl');
 
-import Button from '@atlaskit/button/standard-button';
+import Button from '@atlaskit/button/default/button';
 import { fakeMediaClient } from '@atlaskit/media-test-helpers/fakeMediaClient';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';

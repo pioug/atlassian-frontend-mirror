@@ -4,9 +4,8 @@
  */
 import { useMemo, useState } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
 import Button from '@atlaskit/button/default/button';
+import { css, jsx } from '@atlaskit/css';
 import SmartCardClient from '@atlaskit/link-provider/client';
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import {

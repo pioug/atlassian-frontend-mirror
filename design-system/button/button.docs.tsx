@@ -5,6 +5,7 @@ import packageJson from './package.json';
 const packagePath = __dirname;
 
 const documentation: StructuredContentSource = {
+	config: { primaryComponent: 'Button' },
 	components: [
 		{
 			name: 'Button',
@@ -209,7 +210,7 @@ const documentation: StructuredContentSource = {
 				{
 					name: 'String URLs',
 					description: 'Use a string href for external and internal navigation.',
-					source: `${packagePath}/examples/ai/link-button.tsx`,
+					source: `${packagePath}/examples/constellation/new-button/link-button/link-button-default.tsx`,
 				},
 				{
 					name: 'Router link',

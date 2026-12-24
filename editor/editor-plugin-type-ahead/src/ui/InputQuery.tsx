@@ -112,6 +112,7 @@ type InputQueryProps = {
 	queryElementRef?: React.RefObject<HTMLSpanElement>;
 	activePanel?: TypeAheadItem;
 	activeDescendantId?: string;
+	allowSpaceInEmptyQuery?: boolean;
 	cancel: (props: {
 		addPrefixTrigger: boolean;
 		forceFocusOnEditor: boolean;
@@ -149,6 +150,7 @@ export const InputQuery: React.MemoExoticComponent<
 		activePanel,
 		queryElementRef,
 		activeDescendantId,
+		allowSpaceInEmptyQuery,
 		triggerQueryPrefix,
 		cancel,
 		onQueryChange,
@@ -175,6 +177,7 @@ export const InputQuery: React.MemoExoticComponent<
 		activePanel,
 		queryElementRef,
 		activeDescendantId,
+		allowSpaceInEmptyQuery,
 		triggerQueryPrefix,
 		cancel,
 		onQueryChange,
@@ -265,7 +268,7 @@ export const InputQuery: React.MemoExoticComponent<
 
 				switch (key) {
 					case ' ': // space key
-						if (text.length === 0) {
+						if (!allowSpaceInEmptyQuery && text.length === 0) {
 							cancel({
 								forceFocusOnEditor: true,
 								text: ' ',
@@ -358,6 +361,7 @@ export const InputQuery: React.MemoExoticComponent<
 				}
 			},
 			[
+				allowSpaceInEmptyQuery,
 				onUndoRedo,
 				menuInteraction,
 				onItemSelect,
@@ -719,7 +723,9 @@ export const InputQuery: React.MemoExoticComponent<
 				aria-activedescendant={activePanel ? undefined : resolvedActiveDescendantId}
 				aria-controls={panelId ?? resolvedListId}
 				aria-autocomplete={activePanel ? 'none' : 'list'}
-				aria-expanded={!!activePanel || (menuInteraction?.expanded ?? resolvedOptionCount !== 0)}
+				aria-expanded={
+					!!activePanel || (menuInteraction?.expanded ?? (!isLoading && resolvedOptionCount !== 0))
+				}
 				aria-haspopup={activePanel ? 'dialog' : menuInteraction ? 'listbox' : undefined}
 				aria-label={activePanel ? undefined : menuInteraction?.label}
 				aria-labelledby={activePanel ? panelId : menuInteraction ? undefined : assistiveHintID}
@@ -777,7 +783,9 @@ export const InputQuery: React.MemoExoticComponent<
 				</span>
 
 				<AssistiveText
-					assistiveText={!activePanel && resolvedOptionCount === 0 ? emptyListAssistiveText : ''}
+					assistiveText={
+						!activePanel && (isLoading || resolvedOptionCount === 0) ? emptyListAssistiveText : ''
+					}
 					isInFocus={resolvedOptionCount === 0 || isInFocus}
 					id={TYPE_AHEAD_DECORATION_ELEMENT_ID}
 				/>

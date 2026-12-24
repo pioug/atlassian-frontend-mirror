@@ -1,4 +1,8 @@
+import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
+import { PluginKey } from '@atlaskit/editor-prosemirror/state';
 import { expVal } from '@atlaskit/platform-feature-experiments/exp-val';
+
+import type { RemoteRovoProgress, StudioEditAgent } from './index';
 
 /**
  * Neutral transaction metadata used by agent-edit producers to request the
@@ -13,6 +17,26 @@ export type AgentEditChromeRange = {
 	from: number;
 	to: number;
 };
+
+// Tab-local request state. Remote targets never enter the requester’s lifecycle.
+export type RovoEditProgressState = {
+	agent?: StudioEditAgent;
+	applied?: boolean;
+	finished?: boolean;
+	invocationId?: string;
+	pending?: boolean;
+	ranges: AgentEditChromeRange[];
+	streamId: string;
+};
+
+export const rovoEditProgressKey: PluginKey<RovoEditProgressState | null> =
+	new PluginKey<RovoEditProgressState | null>('rovoEditProgress');
+
+export type RovoPresenceState = ReadonlyMap<string, RemoteRovoProgress>;
+
+export const rovoPresenceKey: PluginKey<RovoPresenceState> = new PluginKey<RovoPresenceState>(
+	'rovoPresence',
+);
 
 export type AgentEditChromeData = {
 	actorUserId?: string;
@@ -73,6 +97,23 @@ export type AgentEditChromeData = {
 	/** Runtime CSS color value for the telepointer's cursor line. Consumers should pass an ADS token value. */
 	telepointerLineColor?: string;
 };
+
+export type AgentEditChromeState = AgentEditChromeData & {
+	/** The highlight is fading out (`fadeOutMs`) before it is removed. */
+	fading?: boolean;
+	preview?: {
+		doc: PMNode;
+		ranges: AgentEditChromeData['ranges'];
+		// Structural rebases invalidate the cached per-textblock content ranges.
+		rangesAreTextblocks?: boolean;
+	};
+	resolvedProfileAccountId?: string;
+	revision: number;
+};
+
+// Presence falls back to a participant cursor only in editors without the AI renderer.
+export const agentEditChromePluginKey: PluginKey<AgentEditChromeState> =
+	new PluginKey<AgentEditChromeState>('agentEditChrome');
 
 export type AgentEditChromeDynamicConfig = {
 	autoDismissAfterMs: number;

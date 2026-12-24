@@ -3,6 +3,7 @@ import { containsClassName, parsePx } from '@atlaskit/editor-common/utils';
 import { closestElement } from '@atlaskit/editor-common/utils/dom';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import { TableCssClassName as ClassName } from '../../../types';
@@ -33,7 +34,11 @@ export const updateControls =
 			ClassName.NUMBERED_COLUMN_BUTTON,
 		);
 
-		syncStickyRowToTable(tableRef);
+		if (isExperimentEnabled('platform_editor_table_inp')) {
+			syncStickyRowToTableIfStuck(tableRef);
+		} else {
+			syncStickyRowToTable(tableRef);
+		}
 
 		const rowHeights = getRowHeights(tableRef);
 
@@ -115,6 +120,24 @@ export const syncStickyRowToTable = (tableRef?: HTMLElement | null): void => {
 	}
 	applyColWidthsToStickyRow(tableRef.querySelector('colgroup'), headerRow);
 	applyTableWidthToStickyRow(tableRef, headerRow);
+};
+
+/**
+ * Syncs the sticky row only while it is stuck.
+ *
+ * `tr.sticky` and the table's `TABLE_STICKY` class are added together only at the moment the code
+ * makes the header row stick (right after it syncs), and removed when it unsticks. The table class
+ * is read because it is cheaper than searching for the row. Native sticky rows never get them and
+ * don't use the synced widths.
+ */
+export const syncStickyRowToTableIfStuck = (tableRef?: HTMLElement | null): void => {
+	if (!tableRef) {
+		return;
+	}
+
+	if (tableRef.classList.contains(ClassName.TABLE_STICKY)) {
+		syncStickyRowToTable(tableRef);
+	}
 };
 
 const applyTableWidthToStickyRow = (tableRef: HTMLElement, headerRow: HTMLTableRowElement) => {

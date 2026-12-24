@@ -515,12 +515,35 @@ export type CollabPresenceActivityChangePayload = {
 };
 
 export interface CollabEventTelepointerData {
+	/** Shared document version of a server-resolved agent cursor. */
+	documentVersion?: number;
 	selection: CollabSendableSelection;
 	sessionId: string;
 	type: 'telepointer';
 }
 
 export type CollabTelepointerPayload = CollabEventTelepointerData;
+
+/** Public display identity of a customer-created Studio agent working on this document. */
+export type StudioEditAgent = {
+	agentId: string;
+	agentIdentityAccountId?: string;
+	agentName: string;
+	agentNamedId?: string;
+};
+
+/** Maximum number of ranges in a single editor:rovo-progress broadcast. */
+export const MAX_ROVO_RANGES = 128;
+
+/** Pending Rovo targets in a shared document version. Empty ranges clear this request. */
+export type RovoProgressMessage = {
+	agent?: StudioEditAgent;
+	ranges: { from: number; to: number }[];
+	requestId: string;
+	version: number;
+};
+
+export type RemoteRovoProgress = RovoProgressMessage & { sessionId: string };
 
 type ProviderParticipantPermitLevel = {
 	isPermittedToComment?: boolean;
@@ -555,6 +578,19 @@ export type ProviderParticipant = CollabParticipant & {
 	email: string;
 	userId: string;
 };
+
+/** Only a delegated edit intent guarantees that the agent suffix is an account ID. */
+export function getExternalEditAccountId(participant?: CollabParticipant): string | undefined {
+	if (
+		participant?.userId?.startsWith('agent:') &&
+		participant.actingUserId &&
+		participant.sessionId.startsWith(
+			`${participant.userId}:${participant.actingUserId}:edit-intent:`,
+		)
+	) {
+		return participant.userId.slice('agent:'.length) || undefined;
+	}
+}
 
 export interface CollabEventPresenceData {
 	joined?: ProviderParticipant[];
@@ -633,6 +669,8 @@ export interface CollabEvents {
 export type SyncUpErrorFunction = (attributes: NewCollabSyncUpErrorAttributes) => void;
 
 export interface CollabEditProvider<Events extends CollabEvents = CollabEvents> {
+	getAIProviderParticipants?: () => ProviderParticipant[];
+
 	getFinalAcknowledgedState: (reason: GetResolvedEditorStateReason) => Promise<ResolvedEditorState>;
 
 	/**
@@ -653,6 +691,10 @@ export interface CollabEditProvider<Events extends CollabEvents = CollabEvents> 
 
 	getIsNamespaceLocked: () => boolean;
 
+	getParticipants?: () => ProviderParticipant[];
+
+	getSessionId?: () => string | undefined;
+
 	// Ignored via go/ees005
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	initialize: (getState: () => any, createStep: (json: object) => Step) => this; // TO-DO: deprecate this
@@ -665,9 +707,14 @@ export interface CollabEditProvider<Events extends CollabEvents = CollabEvents> 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	on: (evt: keyof Events, handler: (...args: any) => void) => this;
 
+	/** Optional, transient progress. Separate from the author's own selection. */
+	onRovoProgress?: (listener: (message: RemoteRovoProgress) => void) => () => void;
+
 	send: (tr: Transaction, oldState: EditorState, newState: EditorState) => void;
 
 	sendMessage: <K extends keyof Events>(data: { type: K } & Events[K]) => void;
+
+	sendRovoProgress?: (message: RovoProgressMessage) => void;
 
 	setup: (props: {
 		// Ignored via go/ees005

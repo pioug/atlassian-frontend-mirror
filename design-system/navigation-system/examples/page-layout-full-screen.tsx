@@ -5,11 +5,10 @@
 
 import { useState } from 'react';
 
-import { cssMap, jsx } from '@compiled/react';
-
 import Badge from '@atlaskit/badge/badge';
 import AKBanner from '@atlaskit/banner/banner';
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import { DropdownItem } from '@atlaskit/dropdown-menu/dropdown-item';
 import { DropdownItemGroup } from '@atlaskit/dropdown-menu/dropdown-item-group';
 import { DropdownMenu } from '@atlaskit/dropdown-menu/dropdown-menu';

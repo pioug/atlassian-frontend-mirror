@@ -4,9 +4,8 @@
  */
 import { useState } from 'react';
 
-import { cssMap, jsx } from '@compiled/react';
-
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import { Popup } from '@atlaskit/popup/compositional/popup';
 import { PopupContent } from '@atlaskit/popup/compositional/popup-content';
 import { PopupTrigger } from '@atlaskit/popup/compositional/popup-trigger';

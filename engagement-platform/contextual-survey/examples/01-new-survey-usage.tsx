@@ -4,10 +4,9 @@
  */
 import React, { useCallback, useState } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
 import Button from '@atlaskit/button/default/button';
 import { Checkbox } from '@atlaskit/checkbox/checkbox';
+import { css, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 
 import { ContextualSurvey, DismissTrigger, type OnDismissArgs, SurveyMarshal } from '../src/new';

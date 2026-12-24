@@ -4,8 +4,9 @@
  */
 import { type CSSProperties, type JSX, type ReactNode } from 'react';
 
-import { css, cx, jsx } from '@compiled/react';
+import { cx } from '@compiled/react';
 
+import { css, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 
 import { getStyleProps } from '../../get-style-props';

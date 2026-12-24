@@ -19,6 +19,9 @@ import { ToolbarButtonGroup } from '@atlaskit/editor-toolbar/toolbar-button-grou
 import { ToolbarDropdownItemSection } from '@atlaskit/editor-toolbar/toolbar-dropdown-item-section';
 import { ToolbarSection } from '@atlaskit/editor-toolbar/toolbar-section';
 import type { ToolbarUIContextType } from '@atlaskit/editor-toolbar/ui-context';
+import { SurfaceRenderer } from '@atlaskit/editor-ui-control-model/surface-renderer';
+import type { SurfaceFallbacks } from '@atlaskit/editor-ui-control-model/surface-renderer/types';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { MarkdownModePlugin } from '../../types/markdown-mode';
 import type { ToolbarProps } from './toolbar-types';
@@ -48,6 +51,12 @@ export const Toolbar = (props: ToolbarProps): JSX.Element => {
 			containerElement={props.containerElement}
 		/>
 	);
+};
+
+const SURFACE_FALLBACKS: SurfaceFallbacks = {
+	group: ToolbarButtonGroup,
+	section: ToolbarSection,
+	'menu-section': ToolbarDropdownItemSection,
 };
 
 type NewToolbarProps = Pick<
@@ -124,16 +133,24 @@ export const ToolbarNext = ({
 					editorAPI?.analytics?.actions.fireAnalyticsEvent(payload as AnalyticsEventPayload);
 				}}
 			>
-				<ToolbarModelRenderer
-					toolbar={toolbar}
-					components={components}
-					// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
-					fallbacks={{
-						group: ToolbarButtonGroup,
-						section: ToolbarSection,
-						menuSection: ToolbarDropdownItemSection,
-					}}
-				/>
+				{isExperimentEnabled('platform_editor_ui_control_registry_migration') ? (
+					<SurfaceRenderer
+						surface={toolbar}
+						components={components}
+						fallbacks={SURFACE_FALLBACKS}
+					/>
+				) : (
+					<ToolbarModelRenderer
+						toolbar={toolbar}
+						components={components}
+						// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017
+						fallbacks={{
+							group: ToolbarButtonGroup,
+							section: ToolbarSection,
+							menuSection: ToolbarDropdownItemSection,
+						}}
+					/>
+				)}
 			</EditorToolbarUIProvider>
 		</EditorToolbarProvider>
 	);

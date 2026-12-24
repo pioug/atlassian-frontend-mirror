@@ -12,13 +12,14 @@ import {
 	useContext,
 } from 'react';
 
-import { cx, jsx, cssMap as unboundedCssMap } from '@compiled/react';
+import { cx } from '@compiled/react';
 import invariant from 'tiny-invariant';
 
 import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
 import { usePlatformLeafEventHandler } from '@atlaskit/analytics-next/usePlatformLeafEventHandler';
 import type { RouterLinkComponentProps } from '@atlaskit/app-provider/router-link-provider';
 import { useRouterLink } from '@atlaskit/app-provider/use-router-link';
+import { cssMap, jsx } from '@atlaskit/css';
 import noop from '@atlaskit/ds-lib/noop';
 import { useId } from '@atlaskit/ds-lib/use-id';
 import InteractionContext, { type InteractionContextType } from '@atlaskit/interaction-context';
@@ -75,7 +76,7 @@ export type AnchorProps<RouterLinkConfig extends Record<string, any> = never> =
 		StyleProp &
 		BaseAnchorProps;
 
-const styles = unboundedCssMap({
+const styles = cssMap({
 	root: {
 		boxSizing: 'border-box',
 		textDecoration: 'underline',
@@ -171,6 +172,7 @@ const AnchorNoRef = <RouterLinkConfig extends Record<string, any> = never>(
 			className={xcss}
 			style={style}
 			ref={ref}
+			// eslint-disable-next-line @repo/internal/react/no-unsafe-spread-props
 			{...safeHtmlAttributes}
 			href={!isRouterLink && typeof href !== 'string' ? undefined : href}
 			target={target}
@@ -197,6 +199,12 @@ const AnchorNoRef = <RouterLinkConfig extends Record<string, any> = never>(
 	);
 };
 
+type AnchorComponent = <RouterLinkConfig extends Record<string, any> = never>(
+	props: AnchorProps<RouterLinkConfig> & {
+		ref?: Ref<HTMLAnchorElement>;
+	},
+) => JSX.Element;
+
 // Workarounds to support generic types with forwardRef
 /**
  * __Anchor__
@@ -207,10 +215,4 @@ const AnchorNoRef = <RouterLinkConfig extends Record<string, any> = never>(
  * - [Code](https://atlassian.design/components/primitives/anchor/code)
  * - [Usage](https://atlassian.design/components/primitives/anchor/usage)
  */
-export const Anchor = forwardRef(AnchorNoRef) as <
-	RouterLinkConfig extends Record<string, any> = never,
->(
-	props: AnchorProps<RouterLinkConfig> & {
-		ref?: Ref<HTMLAnchorElement>;
-	},
-) => ReturnType<typeof AnchorNoRef>;
+export const Anchor: AnchorComponent = forwardRef(AnchorNoRef) as AnchorComponent;

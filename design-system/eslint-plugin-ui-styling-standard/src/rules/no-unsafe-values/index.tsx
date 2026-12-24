@@ -88,19 +88,22 @@ const rule: import('eslint').Rule.RuleModule = createLintRule({
 			}
 
 			const { references } = getScope(context, node);
+			const css = isCss(node.callee, references, importSources);
+			const cssMap = !css && isCssMap(node.callee, references, importSources);
+			const styled = !css && !cssMap && isStyled(node.callee, references, importSources);
 
 			if (
-				!isCss(node.callee, references, importSources) &&
-				!isStyled(node.callee, references, importSources) &&
+				!css &&
+				!cssMap &&
+				!styled &&
 				!isKeyframes(node.callee, references, importSources) &&
-				!isCssMap(node.callee, references, importSources) &&
 				!isXcss(node.callee, references, importSources)
 			) {
 				return;
 			}
 
 			if (
-				isStyled(node.callee, references, importSources) &&
+				styled &&
 				(node.parent.type === 'CallExpression' || node.parent.type === 'TaggedTemplateExpression')
 			) {
 				/**
@@ -109,7 +112,7 @@ const rule: import('eslint').Rule.RuleModule = createLintRule({
 				return;
 			}
 
-			const linter = new Linter(context, node);
+			const linter = new Linter(context, node, cssMap);
 			linter.run();
 		},
 	},

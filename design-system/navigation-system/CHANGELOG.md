@@ -1,5 +1,13 @@
 # @atlassian/navigation-system
 
+## 12.3.5
+
+### Patch Changes
+
+- [`5207351da4b39`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5207351da4b39) -
+  Cleanup `feature_gate` `platform-dst-panel-splitter-resize-direction`. The `PanelSplitter` tooltip
+  side and the keyboard slider direction now always follow the side the panel grows towards.
+
 ## 12.3.4
 
 ### Patch Changes

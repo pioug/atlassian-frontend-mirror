@@ -143,6 +143,99 @@ export const blockquoteLegacy: PMNodeSpecFactoryInstance<BlockquoteLegacyNode> =
     defining: true,
   });
 
+export interface BlockquoteWithAttrsRootOnlyStage0Definition {
+  type: 'blockquote';
+  content: Array<
+    | BulletListDefinition
+    | CodeBlockDefinition
+    | ExtensionWithAnnotationStage0Definition
+    | ExtensionWithMarksDefinition
+    | HeadingWithAlignmentDefinition
+    | HeadingWithNoMarksDefinition
+    | MediaGroupDefinition
+    | MediaSingleCaptionDefinition
+    | MediaSingleFullDefinition
+    | OrderedListDefinition
+    | ParagraphWithAlignmentDefinition
+    | ParagraphWithNoMarksDefinition
+    | UnsupportedBlockDefinition
+  >;
+  marks: Array<
+    BreakoutMark | UnsupportedMarkMark | UnsupportedNodeAttributeMark
+  >;
+  attrs: {
+    localId?: string;
+    style?: 'block' | 'illustrative' | 'pull';
+    backgroundColor?: string;
+    markStyle?: 'classic' | 'unfilled' | 'playful';
+  };
+}
+
+export type BlockquoteWithAttrsRootOnlyStage0Node = PMNode &
+  BlockquoteWithAttrsRootOnlyStage0Definition;
+
+export const blockquoteWithAttrsRootOnlyStage0: PMNodeSpecFactoryInstance<BlockquoteWithAttrsRootOnlyStage0Node> =
+  createPMNodeSpecFactory<BlockquoteWithAttrsRootOnlyStage0Node>({
+    content:
+      '(paragraph | orderedList | bulletList | unsupportedBlock | codeBlock | mediaSingle | mediaGroup | extension | heading)+',
+    marks:
+      'unsupportedMark unsupportedNodeAttribute dataConsumer fragment annotation fontSize alignment',
+    attrs: {
+      localId: { default: null },
+      style: { default: null },
+      backgroundColor: { default: null },
+      markStyle: { default: null },
+    },
+    selectable: true,
+    defining: true,
+  });
+
+export interface BlockquoteWithAttrsStage0Definition {
+  type: 'blockquote';
+  content: Array<
+    | BulletListDefinition
+    | CodeBlockDefinition
+    | ExtensionWithAnnotationStage0Definition
+    | ExtensionWithMarksDefinition
+    | HeadingWithAlignmentDefinition
+    | HeadingWithNoMarksDefinition
+    | MediaGroupDefinition
+    | MediaSingleCaptionDefinition
+    | MediaSingleFullDefinition
+    | OrderedListDefinition
+    | ParagraphWithAlignmentDefinition
+    | ParagraphWithNoMarksDefinition
+    | UnsupportedBlockDefinition
+  >;
+  marks: Array<UnsupportedMarkMark | UnsupportedNodeAttributeMark>;
+  attrs: {
+    localId?: string;
+    style?: 'block' | 'illustrative' | 'pull';
+    backgroundColor?: string;
+    markStyle?: 'classic' | 'unfilled' | 'playful';
+  };
+}
+
+export type BlockquoteWithAttrsStage0Node = PMNode &
+  BlockquoteWithAttrsStage0Definition;
+
+export const blockquoteWithAttrsStage0: PMNodeSpecFactoryInstance<BlockquoteWithAttrsStage0Node> =
+  createPMNodeSpecFactory<BlockquoteWithAttrsStage0Node>({
+    content:
+      '(paragraph | orderedList | bulletList | unsupportedBlock | codeBlock | mediaSingle | mediaGroup | extension | heading)+',
+    marks:
+      'unsupportedMark unsupportedNodeAttribute dataConsumer fragment annotation fontSize alignment',
+    group: 'block',
+    attrs: {
+      localId: { default: null },
+      style: { default: null },
+      backgroundColor: { default: null },
+      markStyle: { default: null },
+    },
+    selectable: true,
+    defining: true,
+  });
+
 export interface BlockTaskItemDefinition {
   type: 'blockTaskItem';
   content: Array<
@@ -172,6 +265,7 @@ export interface BodiedExtensionDefinition {
   content: Array<
     | BlockCardDefinition
     | BlockquoteDefinition
+    | BlockquoteWithAttrsStage0Definition
     | BodiedRuleStage0Definition
     | BulletListDefinition
     | CodeBlockDefinition
@@ -231,6 +325,7 @@ export interface BodiedExtensionRootOnlyStage0Definition {
   content: Array<
     | BlockCardDefinition
     | BlockquoteDefinition
+    | BlockquoteWithAttrsStage0Definition
     | BodiedRuleStage0Definition
     | BulletListDefinition
     | CodeBlockDefinition
@@ -404,6 +499,7 @@ export interface BodiedSyncBlockDefinition {
     | BlockCardDefinition
     | BlockquoteDefinition
     | BlockquoteLegacyDefinition
+    | BlockquoteWithAttrsStage0Definition
     | BodiedRuleStage0Definition
     | BulletListDefinition
     | CodeBlockDefinition
@@ -703,6 +799,7 @@ export interface DocDefinition {
   content: Array<
     | BlockDefinition
     | BlockRootOnlyDefinition
+    | BlockquoteWithAttrsRootOnlyStage0Definition
     | BodiedExtensionRootOnlyStage0Definition
     | BodiedRuleRootOnlyStage0Definition
     | BodiedSyncBlockDefinition
@@ -728,7 +825,7 @@ export type DocNode = PMNode & DocDefinition;
 export const doc: PMNodeSpecFactoryInstance<DocNode> =
   createPMNodeSpecFactory<DocNode>({
     content:
-      '(block | panel_c1 | rule | codeBlock | panel | panel_c1_root_only | bodiedRule | extension | bodiedExtension | multiBodiedExtension | layoutSection | blockRootOnly | expand | syncBlock | bodiedSyncBlock)+',
+      '(block | panel_c1 | rule | blockquote | codeBlock | panel | panel_c1_root_only | bodiedRule | extension | bodiedExtension | multiBodiedExtension | layoutSection | blockRootOnly | expand | syncBlock | bodiedSyncBlock)+',
     marks:
       'unsupportedMark unsupportedNodeAttribute fontSize alignment indentation dataConsumer fragment annotation breakout',
   });
@@ -818,6 +915,7 @@ export interface ExpandDefinition {
   content: Array<
     | BlockCardDefinition
     | BlockquoteDefinition
+    | BlockquoteWithAttrsStage0Definition
     | BodiedRuleStage0Definition
     | BulletListDefinition
     | CodeBlockDefinition
@@ -867,6 +965,7 @@ export interface ExpandRootOnlyDefinition {
   content: Array<
     | BlockCardDefinition
     | BlockquoteDefinition
+    | BlockquoteWithAttrsStage0Definition
     | BodiedRuleStage0Definition
     | BulletListDefinition
     | CodeBlockDefinition
@@ -1093,6 +1192,7 @@ export interface ExtensionFrameStage0Definition {
   content: Array<
     | BlockCardDefinition
     | BlockquoteDefinition
+    | BlockquoteWithAttrsStage0Definition
     | BodiedExtensionWithMarksDefinition
     | BodiedRuleStage0Definition
     | BulletListDefinition
@@ -1966,6 +2066,7 @@ export interface NestedExpandDefinition {
   type: 'nestedExpand';
   content: Array<
     | BlockquoteDefinition
+    | BlockquoteWithAttrsStage0Definition
     | BodiedRuleStage0Definition
     | BulletListDefinition
     | CodeBlockDefinition
@@ -2599,6 +2700,7 @@ export interface TableCellDefinition {
   content: Array<
     | BlockCardDefinition
     | BlockquoteDefinition
+    | BlockquoteWithAttrsStage0Definition
     | BodiedRuleStage0Definition
     | BulletListDefinition
     | CodeBlockDefinition
@@ -2659,6 +2761,7 @@ export interface TableCellWithNestedTableDefinition {
   content: Array<
     | BlockCardDefinition
     | BlockquoteDefinition
+    | BlockquoteWithAttrsStage0Definition
     | BodiedRuleStage0Definition
     | BulletListDefinition
     | CodeBlockDefinition
@@ -2721,6 +2824,7 @@ export interface TableHeaderDefinition {
   content: Array<
     | BlockCardDefinition
     | BlockquoteDefinition
+    | BlockquoteWithAttrsStage0Definition
     | BodiedRuleStage0Definition
     | BulletListDefinition
     | CodeBlockDefinition
@@ -2781,6 +2885,7 @@ export interface TableHeaderWithNestedTableDefinition {
   content: Array<
     | BlockCardDefinition
     | BlockquoteDefinition
+    | BlockquoteWithAttrsStage0Definition
     | BodiedRuleStage0Definition
     | BulletListDefinition
     | CodeBlockDefinition

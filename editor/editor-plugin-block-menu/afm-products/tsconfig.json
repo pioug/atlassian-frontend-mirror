@@ -33,6 +33,9 @@
 			"path": "../../editor-plugin-decorations/afm-products/tsconfig.json"
 		},
 		{
+			"path": "../../editor-plugin-metrics/afm-products/tsconfig.json"
+		},
+		{
 			"path": "../../editor-plugin-selection/afm-products/tsconfig.json"
 		},
 		{

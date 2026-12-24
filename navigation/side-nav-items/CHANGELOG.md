@@ -1,5 +1,13 @@
 # @atlaskit/side-nav-items
 
+## 2.9.3
+
+### Patch Changes
+
+- [`38cce5ee02f8e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/38cce5ee02f8e) -
+  Fix pre-existing Compiled strictness violations exposed by @compiled/react stricter xcss and css
+  types
+
 ## 2.9.2
 
 ### Patch Changes

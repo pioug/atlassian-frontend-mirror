@@ -294,6 +294,17 @@ export type ChatNewPayload = PayloadCore<
 		agentName?: string;
 		agentIdentityAccountId?: string;
 		/**
+		 * Studio identity selected before the new chat has loaded. This public package
+		 * mirrors StreamingLifecycleCommandProperties['agent'] from the internal bridge.
+		 * The inline Chat controller checks the same fixture against both contracts.
+		 */
+		editorAgentFromMention?: {
+			agentId: string;
+			agentName: string;
+			agentNamedId?: string;
+			agentIdentityAccountId?: string;
+		};
+		/**
 		 * Opt-in. With `agentId`, seeds the agent store with a placeholder so the header shows the
 		 * agent's name and avatar straight away, while its full details load. Ignored without `agentId`.
 		 * The avatar comes from `agentIdentityAccountId`.

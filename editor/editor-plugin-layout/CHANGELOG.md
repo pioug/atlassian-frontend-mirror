@@ -1,5 +1,15 @@
 # @atlaskit/editor-plugin-layout
 
+## 41.0.1
+
+### Patch Changes
+
+- [`7feb0500c84d1`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/7feb0500c84d1) -
+  Resizing a layout column no longer reloads the embeds inside it. The column node view now applies
+  the new width to its existing element instead of being rebuilt, so the column's content is not
+  detached from the document. Behind the platform_editor_layout_column_update_in_place experiment.
+- Updated dependencies
+
 ## 41.0.0
 
 ### Patch Changes

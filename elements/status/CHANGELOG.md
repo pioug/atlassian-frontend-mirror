@@ -1,5 +1,11 @@
 # @atlaskit/status
 
+## 5.24.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 5.24.0
 
 ### Minor Changes

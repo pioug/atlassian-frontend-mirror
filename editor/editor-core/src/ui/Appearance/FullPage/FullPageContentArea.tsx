@@ -397,9 +397,7 @@ const Content = React.forwardRef<
 							popupsMountPoint={props.popupsMountPoint}
 							popupsBoundariesElement={props.popupsBoundariesElement}
 							popupsScrollableElement={
-								isExperimentEnabled('platform_editor_improve_inp_batch_3')
-									? (props.popupsScrollableElement ?? scrollContainerRef.current ?? undefined)
-									: props.popupsScrollableElement
+								props.popupsScrollableElement ?? scrollContainerRef.current ?? undefined
 							}
 							disabled={!!props.disabled}
 							containerElement={scrollContainerRef.current}

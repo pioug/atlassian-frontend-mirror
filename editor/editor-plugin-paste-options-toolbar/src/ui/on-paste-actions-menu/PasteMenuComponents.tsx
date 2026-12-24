@@ -1,6 +1,10 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { useCallback, useSyncExternalStore } from 'react';
 
-import { cssMap, cx } from '@compiled/react';
+import { cssMap, jsx } from '@compiled/react';
 import { bind } from 'bind-event-listener';
 import { useIntl } from 'react-intl';
 
@@ -51,6 +55,7 @@ import { PasteOptionsDropdownButton } from './PasteOptionsDropdownButton';
 
 const nestedMenuStyles = cssMap({
 	narrowSection: {
+		boxSizing: 'border-box',
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		button: {
 			minWidth: '160px',
@@ -313,9 +318,9 @@ export const getPasteMenuComponents = ({
 			},
 		],
 		component: (props: Record<string, unknown>) => (
-			<Box xcss={cx(nestedMenuStyles.narrowSection)}>
+			<div css={nestedMenuStyles.narrowSection}>
 				<ToolbarDropdownItemSection>{props.children as React.ReactNode}</ToolbarDropdownItemSection>
-			</Box>
+			</div>
 		),
 	},
 	{

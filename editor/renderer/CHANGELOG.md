@@ -1,5 +1,45 @@
 # @atlaskit/renderer
 
+## 164.0.3
+
+### Patch Changes
+
+- [`b14ee72f2eedf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b14ee72f2eedf) -
+  Cleanup `experiment` `platform_editor_optional_chunk_recovery`, retaining the shipped `Test`
+  variant (`isEnabled: true`). Optional UI that fails to load is now always contained locally:
+  inline images, datasource fallbacks, agent avatars, mention profile cards and AI definition popups
+  recover instead of failing the surrounding document.
+- Updated dependencies
+
+## 164.0.2
+
+### Patch Changes
+
+- [`731cb977ebf71`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/731cb977ebf71) -
+  Behind the experiment `platform_editor_defer_layout_reads`, two reads no longer make the browser
+  recalculate style and layout while React renders or commits a page. `WidthProvider` takes its
+  starting width from `window.innerWidth` instead of `document.body.offsetWidth`; `WidthObserver`
+  still replaces it with the width of the container. A renderer table with sticky headers looks for
+  the element it scrolls in at the first scroll event instead of when it mounts, and its header
+  still sticks on that first scroll.
+- Updated dependencies
+
+## 164.0.1
+
+### Patch Changes
+
+- [`4c54a83dafb6b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4c54a83dafb6b) -
+  `ExtensionProvider` gets an optional `hydrationSafeInlineExtension` property. A provider
+  registered with `ProviderFactory.setResolvedProvider` sets it to promise that its inline
+  extensions hydrate from server HTML inside their paragraph. The renderer then asks that provider
+  about inline extension nodes too, and renders the ones it answers for in the first pass, in a
+  `span` wrapper that stays inside its paragraph when server HTML is parsed. Opt-in, with no
+  platform gate: with the property unset an inline extension renders as before, also for a product
+  that registered a resolved provider, and `InlineNodeRendererWrapper` does not change. The first
+  adopter, Confluence, sets the property only for a page in its experiment
+  `confluence_unified_ext_phase_3`.
+- Updated dependencies
+
 ## 164.0.0
 
 ### Minor Changes

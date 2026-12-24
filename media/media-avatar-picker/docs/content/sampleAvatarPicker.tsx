@@ -3,7 +3,7 @@ import type { Avatar } from '@atlaskit/media-avatar-picker/avatar-list';
 import React from 'react';
 import { useState } from 'react';
 import { generateAvatars } from '../../example-helpers';
-import Button from '@atlaskit/button/standard-button';
+import Button from '@atlaskit/button/default/button';
 import { token } from '@atlaskit/tokens';
 
 const avatars: Array<Avatar> = generateAvatars(30);

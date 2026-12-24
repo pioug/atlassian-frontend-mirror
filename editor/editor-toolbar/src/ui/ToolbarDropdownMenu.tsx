@@ -5,12 +5,11 @@
 import React, { useCallback } from 'react';
 import type { ReactNode } from 'react';
 
-import { jsx, cssMap, cx } from '@compiled/react';
+import { jsx, cssMap } from '@compiled/react';
 
 import { DropdownMenu } from '@atlaskit/dropdown-menu/dropdown-menu';
 import type { OnOpenChangeArgs } from '@atlaskit/dropdown-menu/types';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
 
 import { useToolbarUI } from '../hooks/ui-context';
@@ -19,6 +18,9 @@ import { ToolbarButton } from './ToolbarButton';
 import { useToolbarDropdownMenu } from './ToolbarDropdownMenuContext';
 
 const styles = cssMap({
+	container: {
+		boxSizing: 'border-box',
+	},
 	sectionMargin: {
 		marginBlock: token('space.025'),
 	},
@@ -172,18 +174,19 @@ export const ToolbarDropdownMenu = ({
 			tooltipComponent={tooltipComponent}
 			shouldRenderToParent={shouldRenderToParent}
 		>
-			<Box
-				xcss={cx(
+			<div
+				css={[
+					styles.container,
 					!useNewMenu && hasSectionMargin && styles.sectionMargin,
 					enableMaxHeight && styles.scrollContainer,
 					shouldRenderToParent && styles.renderToParent,
 					!useNewMenu && styles.firstSectionSeparator,
-				)}
+				]}
 				data-toolbar-component={useNewMenu ? undefined : 'menu'}
 				ref={useNewMenu ? toolbarMenuElements.registerMenu : undefined}
 			>
 				{children}
-			</Box>
+			</div>
 		</ToolbarDropdownMenuContent>
 	);
 };

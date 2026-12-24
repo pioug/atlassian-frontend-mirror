@@ -4,8 +4,7 @@
  */
 import { useState } from 'react';
 
-import { cssMap, jsx } from '@compiled/react';
-
+import { cssMap, jsx } from '@atlaskit/css';
 import { Label } from '@atlaskit/form/label/default';
 import FilterIcon from '@atlaskit/icon/core/filter';
 import WorkIcon from '@atlaskit/icon/core/folder-closed';

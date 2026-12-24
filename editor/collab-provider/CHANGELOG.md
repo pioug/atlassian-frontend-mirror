@@ -1,5 +1,18 @@
 # @atlaskit/collab-provider
 
+## 49.1.0
+
+### Minor Changes
+
+- [`dd31f7b450a97`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dd31f7b450a97) -
+  Behind `platform_editor_agent_telepointer_sync`, share the Confluence page edit target and reuse
+  the editor’s AI cursor for Rovo and Studio from request through application. Editors without AI
+  still see a collaborator cursor.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 49.0.0
 
 ### Patch Changes

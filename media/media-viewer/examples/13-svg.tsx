@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import Button from '@atlaskit/button/button';
+import Button from '@atlaskit/button/default/button';
 import { MediaClientProvider } from '@atlaskit/media-client-react/media-client-provider';
 import type { FileIdentifier } from '@atlaskit/media-client/identifier';
 import { svgFileIds } from '@atlaskit/media-client/test-helpers/example-media-items';

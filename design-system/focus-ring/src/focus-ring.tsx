@@ -21,7 +21,6 @@ const baseFocusOutsideStyles = css({
 
 const baseInsetStyles = css({
 	outlineColor: token('color.border.focused'),
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 	outlineOffset: -BORDER_WIDTH,
 	outlineStyle: 'solid',
 	outlineWidth: token('border.width.focused'),

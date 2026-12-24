@@ -29,7 +29,6 @@ import type { FileState } from '@atlaskit/media-state/file-state';
 import { MediaInlineCardLoadingView } from '@atlaskit/media-ui/LoadingView';
 import { messages as mediaMessages } from '@atlaskit/media-ui/messages';
 import type { MediaViewerExtensions } from '@atlaskit/media-viewer/types';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { token } from '@atlaskit/tokens';
 
 import { ACTION_SUBJECT } from '../../analytics/enums';
@@ -235,24 +234,21 @@ const MediaInline = (props: MediaInlineProps & WrappedComponentProps & MediaInli
 		const borderMark = marks?.find((mark) => mark?.type.name === 'border');
 		const borderColor = borderMark?.attrs.color ?? '';
 		const borderSize = borderMark?.attrs.size ?? 0;
-		const recoverImage = isExperimentEnabled('platform_editor_optional_chunk_recovery');
-		const errorLabel = recoverImage ? intl.formatMessage(mediaMessages.error_loading_file) : '';
+		const errorLabel = intl.formatMessage(mediaMessages.error_loading_file);
 
 		return (
 			<ErrorBoundary
 				component={ACTION_SUBJECT.RENDERER}
 				componentId={ACTION_SUBJECT_ID.MEDIA_INLINE_IMAGE}
 				fallbackComponent={
-					recoverImage ? (
-						<span css={styles.imageError}>
-							<WarningIcon
-								color={token('color.icon.warning')}
-								label={alt ? errorLabel : ''}
-								size="small"
-							/>
-							{alt || errorLabel}
-						</span>
-					) : undefined
+					<span css={styles.imageError}>
+						<WarningIcon
+							color={token('color.icon.warning')}
+							label={alt ? errorLabel : ''}
+							size="small"
+						/>
+						{alt || errorLabel}
+					</span>
 				}
 				createAnalyticsEvent={createAnalyticsEvent}
 			>

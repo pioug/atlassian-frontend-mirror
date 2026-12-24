@@ -3,12 +3,13 @@
  * @jsx jsx
  */
 import {
-	type ComponentPropsWithoutRef,
 	type ComponentPropsWithRef,
 	forwardRef,
 	type JSX,
 	type ReactElement,
 	type ReactNode,
+	type Ref,
+	type RefCallback,
 } from 'react';
 
 import { jsx, cssMap as unboundedCssMap } from '@compiled/react';
@@ -31,18 +32,28 @@ type AllowedElements = Exclude<keyof JSX.IntrinsicElements, SVGElements | 'butto
 
 // Basically just ElementType but without ComponentType, it makes sense to keep the "Type" suffix
 // eslint-disable-next-line @repo/internal/react/consistent-types-definitions
-type CustomElementType<P = any> = {
-	[K in AllowedElements]: P extends JSX.IntrinsicElements[K] ? K : never;
-}[AllowedElements];
+type CustomElementType = AllowedElements;
 
-export type BoxProps<T extends CustomElementType> = Omit<
-	ComponentPropsWithoutRef<T>,
-	'as' | 'className'
+export type BoxProps<T extends CustomElementType = 'div'> = Omit<
+	JSX.IntrinsicElements[T],
+	'as' | 'className' | 'ref'
 > &
 	Omit<BasePrimitiveProps, 'xcss' | 'style'> &
 	BaseBoxProps<T>;
 
-type BaseBoxProps<T extends CustomElementType> = {
+type BoxComponentProps<T extends CustomElementType = 'div'> = Omit<
+	JSX.IntrinsicElements[T],
+	'as' | 'className' | 'ref'
+> &
+	Omit<BasePrimitiveProps, 'xcss' | 'style'> &
+	BaseBoxProps<
+		T,
+		'div' extends T
+			? RefCallback<HTMLDivElement> | Ref<HTMLElement>
+			: ComponentPropsWithRef<T>['ref']
+	>;
+
+type BaseBoxProps<T extends CustomElementType = 'div', R = ComponentPropsWithRef<T>['ref']> = {
 	/**
 	 * The DOM element to render as the Box.
 	 * - This cannot be any SVG-related element such as `'svg'`, `'animate', `'circle'`, and many more
@@ -113,7 +124,7 @@ type BaseBoxProps<T extends CustomElementType> = {
 	/**
 	 * Forwarded ref.
 	 */
-	ref?: ComponentPropsWithRef<T>['ref'];
+	ref?: R;
 	/**
 	 * Inline styles to be applied to the Box. Only apply as a last resort, or where
 	 * styles cannot otherwise be calculated outside of the runtime of the component they're applied.
@@ -126,7 +137,9 @@ type BaseBoxProps<T extends CustomElementType> = {
 	xcss?: StrictXCSSProp<Exclude<XCSSAllProperties, 'background'>, XCSSAllPseudos>;
 };
 
-type BoxComponent = <T extends CustomElementType>(props: BoxProps<T>) => ReactElement | null;
+type BoxComponent = <T extends CustomElementType = 'div'>(
+	props: BoxComponentProps<T>,
+) => ReactElement | null;
 
 const baseStyles = css({
 	boxSizing: 'border-box',
@@ -823,8 +836,8 @@ const paddingInlineEndMap = cssMap({
  * - [Code](https://atlassian.design/components/primitives/box/code)
  * - [Usage](https://atlassian.design/components/primitives/box/usage)
  */
-export const Box = forwardRef(
-	<T extends CustomElementType>(
+export const Box: BoxComponent = forwardRef(
+	<T extends CustomElementType = 'div'>(
 		{
 			as: Component = 'div' as T,
 			children,

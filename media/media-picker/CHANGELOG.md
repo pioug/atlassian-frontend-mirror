@@ -1,5 +1,13 @@
 # @atlaskit/media-picker
 
+## 73.3.4
+
+### Patch Changes
+
+- [`2e39fc45f8bd8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2e39fc45f8bd8) -
+  [MAPS-4948] Name pasted clipboard images with local time instead of UTC (e.g.
+  image-YYYYMMDD-HHMMSS.png), behind feature gate platform_media_picker_clipboard_local_time.
+
 ## 73.3.3
 
 ### Patch Changes

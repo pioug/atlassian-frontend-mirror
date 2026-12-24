@@ -277,8 +277,7 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 				return;
 			}
 			cancelDeferredInsert();
-			// Loading ended without a new list, for example after a falsy rejection, so the rows on
-			// screen still belong to an older query.
+			// The plugin can finish loading before the input receives the new list.
 			if (itemsQueryRef.current !== queryRef.current) {
 				return;
 			}
@@ -359,6 +358,7 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 			<InputQuery
 				queryElementRef={queryElementRef}
 				activePanel={activePanel}
+				allowSpaceInEmptyQuery={isMentionPickerExperimentEnabled && !activePanel}
 				triggerQueryPrefix={triggerHandler?.trigger}
 				onQueryChange={setQuery}
 				onItemSelect={insertSelectedItem}

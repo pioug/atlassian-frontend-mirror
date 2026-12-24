@@ -4,7 +4,8 @@
  */
 import React, { useState } from 'react';
 
-import Button from '@atlaskit/button/standard-button';
+import Button from '@atlaskit/button/default/button';
+import IconButton from '@atlaskit/button/icon/button';
 import { cssMap, jsx } from '@atlaskit/css';
 import CrossIcon from '@atlaskit/icon/core/cross';
 import Spotlight from '@atlaskit/onboarding/spotlight';
@@ -64,8 +65,11 @@ const SpotlightDialogPlacement = (): React.JSX.Element => {
 					<Spotlight
 						heading={`Dialog placement: ${placement}`}
 						headingAfterElement={
-							<Button
-								iconBefore={<CrossIcon label="Close" color={token('color.icon.inverse')} />}
+							<IconButton
+								icon={(iconProps) => (
+									<CrossIcon {...iconProps} color={token('color.icon.inverse')} />
+								)}
+								label="Close"
 								onClick={() => end()}
 							/>
 						}

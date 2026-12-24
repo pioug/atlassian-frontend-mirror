@@ -1,12 +1,59 @@
 import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
-import { PluginKey } from '@atlaskit/editor-prosemirror/state';
+import { PluginKey, type Transaction } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { BlockMenuPlugin, FLAG_ID } from '../blockMenuPluginType';
 import { shouldSuppressKeyboardEvent } from './utils/shouldSuppressKeyboardEvent';
 
 export const blockMenuPluginKey: PluginKey = new PluginKey('blockMenuPlugin');
+
+/**
+ * Adds the block menu effects to the transaction in which block controls pins or unpins a node:
+ * the user intent and the active session timer.
+ */
+export const createPinChangeListener =
+	(api: ExtractInjectionAPI<BlockMenuPlugin> | undefined) =>
+	(
+		{ anchorName, isUnpin }: { anchorName?: string; isUnpin: boolean },
+		{ tr }: { tr: Transaction },
+	): void => {
+		const currentUserIntent = api?.userIntent?.sharedState.currentState()?.currentUserIntent;
+		const blockControlsState = api?.blockControls?.sharedState.currentState();
+		const isMenuCurrentlyOpen = blockControlsState?.isMenuOpen;
+		const menuTriggerBy = blockControlsState?.menuTriggerBy;
+
+		if (isUnpin) {
+			if (currentUserIntent === 'blockMenuOpen') {
+				api?.userIntent?.commands.setCurrentUserIntent('default')({ tr });
+			}
+			// When closing the menu, restart the active session timer
+			if (isMenuCurrentlyOpen && fg('platform_editor_ease_of_use_metrics')) {
+				api?.metrics?.commands.startActiveSessionTimer()({ tr });
+			}
+			return;
+		}
+
+		if (
+			(menuTriggerBy === undefined || (!!menuTriggerBy && menuTriggerBy === anchorName)) &&
+			currentUserIntent === 'blockMenuOpen'
+		) {
+			api?.userIntent?.commands.setCurrentUserIntent(
+				blockControlsState?.isSelectedViaDragHandle ? 'dragHandleSelected' : 'default',
+			)({ tr });
+			// When closing the menu, restart the active session timer
+			if (fg('platform_editor_ease_of_use_metrics')) {
+				api?.metrics?.commands.startActiveSessionTimer()({ tr });
+			}
+		} else if (!isMenuCurrentlyOpen && fg('platform_editor_ease_of_use_metrics')) {
+			// When opening the menu, pause the active session timer
+			api?.metrics?.commands.handleIntentToStartEdit({
+				shouldStartTimer: false,
+				shouldPersistActiveSession: true,
+			})({ tr });
+		}
+	};
 
 type BlockMenuPluginState = {
 	showFlag: FLAG_ID | false;

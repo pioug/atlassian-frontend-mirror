@@ -1,8 +1,7 @@
 import React from 'react';
 
-import { cssMap } from '@compiled/react';
-
 import Banner from '@atlaskit/banner/banner';
+import { cssMap } from '@atlaskit/css';
 import WarningIcon from '@atlaskit/icon/core/status-warning';
 import { Box } from '@atlaskit/primitives/compiled/box';
 

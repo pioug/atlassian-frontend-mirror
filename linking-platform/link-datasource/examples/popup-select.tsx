@@ -1,8 +1,8 @@
 import React, { useCallback, useState } from 'react';
 
-import { cssMap } from '@compiled/react';
 import { IntlProvider } from 'react-intl';
 
+import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Flex } from '@atlaskit/primitives/compiled/flex';
 import { Stack } from '@atlaskit/primitives/compiled/stack';

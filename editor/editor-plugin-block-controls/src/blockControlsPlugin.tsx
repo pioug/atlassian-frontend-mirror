@@ -26,6 +26,7 @@ import type {
 	ControlOptions,
 	HandleOptions,
 	MultiSelectDnD,
+	PinChangeListener,
 	TriggerByNode,
 } from './blockControlsPluginType';
 import { handleKeyDownWithPreservedSelection } from './editor-commands/handle-key-down-with-preserved-selection';
@@ -85,10 +86,15 @@ export const blockControlsPlugin: BlockControlsPlugin = ({ api, config }) => {
 		},
 	]);
 
+	const pinChangeListeners = new Set<PinChangeListener>();
+
 	return {
 		name: 'blockControls',
 
 		actions: {
+			registerPinChangeListener: (listener) => {
+				pinChangeListeners.add(listener);
+			},
 			isRightSideControlsEnabled: () => rightSideControlsEnabled,
 			notifyBlockHandleClick: (context) => {
 				try {
@@ -249,6 +255,38 @@ export const blockControlsPlugin: BlockControlsPlugin = ({ api, config }) => {
 					const currMeta = tr.getMeta(key);
 					const currentUserIntent = api?.userIntent?.sharedState.currentState()?.currentUserIntent;
 					const isMenuCurrentlyOpen = api?.blockControls?.sharedState.currentState()?.isMenuOpen;
+
+					if (fg('platform_editor_block_menu_pin_listener')) {
+						// Do not pin layout columns. Anchor resolution can lag behind a migrated surface
+						// click, so prefer the explicit node metadata when available.
+						const isUnpin = Boolean(
+							options?.closeMenu ||
+							options?.triggerByNode?.nodeType === 'layoutColumn' ||
+							options?.anchorName?.includes('layoutColumn'),
+						);
+						tr.setMeta(
+							key,
+							isUnpin
+								? { ...currMeta, closeMenu: true }
+								: {
+										...currMeta,
+										toggleMenu: {
+											anchorName: options?.anchorName,
+											triggerByNode: options?.triggerByNode,
+											...(options?.anchorName
+												? {
+														...canMoveNodeUpOrDown(tr),
+														openedViaKeyboard: options?.openedViaKeyboard,
+													}
+												: {}),
+										},
+									},
+						);
+						pinChangeListeners.forEach((listener) =>
+							listener({ anchorName: options?.anchorName, isUnpin }, { tr }),
+						);
+						return tr;
+					}
 
 					if (options?.closeMenu) {
 						tr.setMeta(key, { ...currMeta, closeMenu: true });

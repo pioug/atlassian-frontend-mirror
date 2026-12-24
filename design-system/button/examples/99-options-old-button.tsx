@@ -5,9 +5,8 @@
 
 import React from 'react';
 
-import { css, jsx } from '@compiled/react';
-
 import Button from '@atlaskit/button/button';
+import { css, jsx } from '@atlaskit/css';
 import { AtlassianIcon } from '@atlaskit/logo/atlassian-icon';
 import { token } from '@atlaskit/tokens';
 

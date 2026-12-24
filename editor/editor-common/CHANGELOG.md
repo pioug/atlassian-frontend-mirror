@@ -1,5 +1,93 @@
 # @atlaskit/editor-common
 
+## 144.4.0
+
+### Minor Changes
+
+- [`bdc9151d5794f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bdc9151d5794f) -
+  Add a shared message and announce successful code formatting to screen readers behind the
+  `platform_editor_code_format_announcement` feature gate.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 144.3.0
+
+### Minor Changes
+
+- [`dd31f7b450a97`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dd31f7b450a97) -
+  Behind `platform_editor_agent_telepointer_sync`, share the Confluence page edit target and reuse
+  the editor’s AI cursor for Rovo and Studio from request through application. Editors without AI
+  still see a collaborator cursor.
+
+### Patch Changes
+
+- [`448ef21ffe710`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/448ef21ffe710) -
+  Fix Compiled CSS strictness violations in editor packages ahead of @compiled/react strictness
+  upgrade
+- Updated dependencies
+
+## 144.2.0
+
+### Minor Changes
+
+- [`8a7ca098f60bc`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8a7ca098f60bc) -
+  Return focus to the Ask Rovo toolbar button when Escape dismisses the editor prompt. Controlled by
+  the `platform_editor_ask_rovo_escape_focus` feature gate.
+
+  Editor Common exposes `useReturnFocus` so dismissing surfaces can choose a focus target and fall
+  back to the editor when the target is unavailable.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 144.1.3
+
+### Patch Changes
+
+- [`af3483e768298`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/af3483e768298) -
+  Clean up experiment `platform_editor_first_in_activity_session`, keeping first-in-session
+  analytics enrichment always on.
+- Updated dependencies
+
+## 144.1.2
+
+### Patch Changes
+
+- [`8c65b83d7405f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8c65b83d7405f) -
+  Keep editor plugin subscriptions stable across rerenders so the Confluence AI chat can open while
+  the pointer stays on its launcher. With the compiler experiment enabled, switching plugins also
+  uses the latest selector to read the new plugin's state.
+
+## 144.1.1
+
+### Patch Changes
+
+- [`731cb977ebf71`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/731cb977ebf71) -
+  Behind the experiment `platform_editor_defer_layout_reads`, two reads no longer make the browser
+  recalculate style and layout while React renders or commits a page. `WidthProvider` takes its
+  starting width from `window.innerWidth` instead of `document.body.offsetWidth`; `WidthObserver`
+  still replaces it with the width of the container. A renderer table with sticky headers looks for
+  the element it scrolls in at the first scroll event instead of when it mounts, and its header
+  still sticks on that first scroll.
+
+## 144.1.0
+
+### Minor Changes
+
+- [`4c54a83dafb6b`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4c54a83dafb6b) -
+  `ExtensionProvider` gets an optional `hydrationSafeInlineExtension` property. A provider
+  registered with `ProviderFactory.setResolvedProvider` sets it to promise that its inline
+  extensions hydrate from server HTML inside their paragraph. The renderer then asks that provider
+  about inline extension nodes too, and renders the ones it answers for in the first pass, in a
+  `span` wrapper that stays inside its paragraph when server HTML is parsed. Opt-in, with no
+  platform gate: with the property unset an inline extension renders as before, also for a product
+  that registered a resolved provider, and `InlineNodeRendererWrapper` does not change. The first
+  adopter, Confluence, sets the property only for a page in its experiment
+  `confluence_unified_ext_phase_3`.
+
 ## 144.0.0
 
 ### Major Changes

@@ -150,11 +150,7 @@ export const RegistryElementBrowserContainer = ({
 		closeElementBrowser()(editorView.state, editorView.dispatch);
 		// Restarts the active session timer on insert or cancel. `onConfirmInsert` closes through
 		// here, so this covers both.
-		if (
-			fg('platform_editor_ease_of_use_metrics') &&
-			(fg('platform_editor_slash_command_analytics') ||
-				fg('platform_editor_fix_slash_menu_ease_of_use_metrics'))
-		) {
+		if (fg('platform_editor_ease_of_use_metrics')) {
 			pluginInjectionAPI?.core.actions.execute(
 				pluginInjectionAPI?.metrics?.commands.startActiveSessionTimer(),
 			);

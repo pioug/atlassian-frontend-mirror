@@ -10,7 +10,7 @@ import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-e
 import { Box } from '@atlaskit/primitives/compiled/box';
 
 import { ProfileCardComponent } from '../ProfileCardComponent';
-import { isAgentMention } from './utils';
+import { isAgentMention, isTeamType } from './utils';
 
 // Delay before mounting the card and fetching the profile data
 const SHOW_DELAY_MS = 600;
@@ -134,6 +134,14 @@ export function MentionItemWithProfileCard({
 				return;
 			}
 
+			// A team ARI is not a valid user ID for the profile card.
+			if (
+				isTeamType(mention.userType) &&
+				isExperimentEnabled('platform_editor_skip_team_mention_user_card')
+			) {
+				return;
+			}
+
 			const rowElement = event?.currentTarget;
 			if (!(rowElement instanceof HTMLElement)) {
 				return;
@@ -143,7 +151,14 @@ export function MentionItemWithProfileCard({
 				setReferenceElement(rowElement);
 			}, SHOW_DELAY_MS);
 		},
-		[mention.isPlaceholder, mention.id, isAgent, profilecardProvider, clearTimers],
+		[
+			mention.isPlaceholder,
+			mention.id,
+			mention.userType,
+			isAgent,
+			profilecardProvider,
+			clearTimers,
+		],
 	);
 
 	const scheduleHide = useCallback(() => {

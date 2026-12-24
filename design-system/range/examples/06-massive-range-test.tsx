@@ -4,8 +4,7 @@
  */
 import { useState } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
+import { css, jsx } from '@atlaskit/css';
 import { Label } from '@atlaskit/form/label/default';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import Range from '@atlaskit/range/range';

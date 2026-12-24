@@ -56,6 +56,11 @@ export const codeBlockButtonMessages: {
 		description: string;
 		id: string;
 	};
+	formatCodeSuccess: {
+		defaultMessage: string;
+		description: string;
+		id: string;
+	};
 	formatCodeUnavailable: {
 		defaultMessage: string;
 		description: string;
@@ -164,6 +169,11 @@ export const codeBlockButtonMessages: {
 		id: 'fabric.editor.codeBlockFormatButton.formatCode',
 		defaultMessage: 'Format code',
 		description: 'Tooltip for a code block toolbar button that formats code block content.',
+	},
+	formatCodeSuccess: {
+		id: 'editor-common.messages.codeBlockButton.formatCodeSuccess',
+		defaultMessage: 'Code formatted',
+		description: 'Screen reader announcement after code block formatting succeeds.',
 	},
 	formatCodeUnavailable: {
 		id: 'fabric.editor.codeBlockFormatButton.formatCodeUnavailable',

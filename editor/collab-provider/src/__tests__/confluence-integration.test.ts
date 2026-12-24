@@ -21,6 +21,7 @@ import { createEditorState } from '@atlaskit/editor-test-helpers/create-editor-s
 import { doc, p } from '@atlaskit/editor-test-helpers/doc-builder';
 import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
 import { collab } from '@atlaskit/prosemirror-collab';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { DocumentService } from '../document/document-service';
 import type { Provider } from '../provider';
@@ -522,6 +523,140 @@ describe('Collab Provider Integration Tests - Confluence', () => {
 				expect(onCelebration).not.toHaveBeenCalled();
 			},
 		);
+
+		describe('Rovo progress', () => {
+			const progress = {
+				requestId: 'c39c24d2-d364-4a18-be38-67b42dcd1614',
+				ranges: [{ from: 1, to: 3 }],
+				version: 3,
+			};
+
+			function prepareSocket(editor: Provider, id: string) {
+				editor.initialize(getStateMock);
+				return Object.assign(getSocket(editor), {
+					id,
+					connected: true,
+					timeout: jest.fn().mockReturnThis(),
+				});
+			}
+
+			it('relays only targets and clears between editors, independently of their cursors', () => {
+				passGate('platform_editor_agent_telepointer_sync');
+				const peer = createSocketIOCollabProvider(providerConfig);
+				try {
+					const sender = prepareSocket(provider, 'sender');
+					const receiver = prepareSocket(peer, 'receiver');
+					sender.connect();
+					receiver.connect();
+					const receive = jest.fn();
+					const stop = peer.onRovoProgress(receive);
+					const cursor = jest.fn();
+					peer.on('telepointer', cursor);
+					// Simulate the document room wrapping a broadcast with its sending socket ID.
+					sender.on('broadcast', (data: { type: string }) => {
+						receiver.emit(data.type, { data, sessionId: sender.id });
+					});
+					const agent = {
+						agentId: 'planner',
+						agentName: 'Launch planner',
+						agentNamedId: 'launch_planner',
+					};
+					const local = {
+						...progress,
+						conversationId: 'private',
+						agent: { ...agent, prompt: 'private' },
+						prompt: 'private',
+						ranges: [{ from: 1, to: 3, text: 'abc' }],
+					};
+					provider.sendRovoProgress(local);
+					expect(sender.emit).toHaveBeenCalledWith(
+						'broadcast',
+						{ type: 'editor:rovo-progress', ...progress, agent, sessionId: 'sender' },
+						expect.any(Function),
+					);
+					expect(receive).toHaveBeenCalledWith({ ...progress, agent, sessionId: 'sender' });
+					provider.sendRovoProgress({ ...progress, ranges: [] });
+					expect(receive).toHaveBeenLastCalledWith({
+						...progress,
+						sessionId: 'sender',
+						ranges: [],
+					});
+					stop();
+					provider.sendRovoProgress(progress);
+					expect(receive).toHaveBeenCalledTimes(2);
+					expect(cursor).not.toHaveBeenCalled();
+				} finally {
+					peer.destroy();
+				}
+			});
+
+			it('ignores self, stale sessions and invalid targets, and supports a collapsed insertion', () => {
+				passGate('platform_editor_agent_telepointer_sync');
+				const socket = prepareSocket(provider, 'editor');
+				socket.connect();
+				const receive = jest.fn();
+				provider.onRovoProgress(receive);
+				const data = { ...progress, sessionId: 'sender' };
+				socket.emit('editor:rovo-progress', {
+					sessionId: 'editor',
+					data: { ...data, sessionId: 'editor' },
+				});
+				socket.emit('editor:rovo-progress', { sessionId: 'old', data });
+				for (const invalid of [
+					{ version: -1 },
+					{ agent: null },
+					{ agent: { agentId: 'id', agentName: ' ' } },
+					{ agent: { agentId: 'id', agentName: 'Launch planner', agentNamedId: {} } },
+					{ requestId: 'text' },
+					{ ranges: [null] },
+					{ ranges: [{ from: 2, to: 1 }] },
+					{ ranges: [{ from: 1.5, to: 2 }] },
+					{
+						ranges: [
+							{ from: 1, to: 3 },
+							{ from: 2, to: 3 },
+						],
+					},
+					{ ranges: Array(129).fill({ from: 1, to: 1 }) },
+				]) {
+					socket.emit('editor:rovo-progress', {
+						sessionId: 'sender',
+						data: { ...data, ...invalid },
+					});
+				}
+				const insertion = { ...data, ranges: [{ from: 1, to: 1 }] };
+				socket.emit('editor:rovo-progress', { sessionId: 'sender', data: insertion });
+				expect(receive).toHaveBeenCalledTimes(1);
+				expect(receive).toHaveBeenCalledWith(insertion);
+			});
+
+			it.each(['uninitialized', 'offline', 'viewer', 'presence only', 'gate off'])(
+				'drops progress in both directions when %s',
+				(mode) => {
+					const setGate = mode === 'gate off' ? failGate : passGate;
+					setGate('platform_editor_agent_telepointer_sync');
+					const editor = mode === 'presence only' ? presenceOnlyProvider : provider;
+					const socket = prepareSocket(editor, 'editor');
+					if (mode !== 'uninitialized') {
+						socket.connect();
+					}
+					if (mode === 'offline') {
+						socket.connected = false;
+					} else if (mode === 'viewer') {
+						socket.emit('permission', { isPermittedToEdit: false, isPermittedToView: true });
+					}
+					const receive = jest.fn();
+					editor.onRovoProgress(receive);
+					editor.sendRovoProgress(progress);
+					socket.emit('editor:rovo-progress', {
+						sessionId: 'sender',
+						data: { ...progress, sessionId: 'sender' },
+					});
+					expect(socket.timeout).not.toHaveBeenCalled();
+					expect(receive).not.toHaveBeenCalled();
+				},
+			);
+		});
 
 		it('should not throw an error when sendMessage fails to broadcast', () => {
 			const telepointerData: CollabTelepointerPayload = {

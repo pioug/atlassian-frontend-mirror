@@ -5,11 +5,9 @@ import { useAnalyticsEvents } from '@atlaskit/analytics-next/useAnalyticsEvents'
 import { ACTION_SUBJECT_ID } from '@atlaskit/editor-common/analytics/types/enums';
 import { LazyLoadedDatasourceRenderFailedAnalyticsWrapper } from '@atlaskit/link-datasource/analytics/render-failed';
 import Link from '@atlaskit/link/link';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { ACTION_SUBJECT } from '../../analytics/enums';
 import { ErrorBoundary } from '../../ui/Renderer/ErrorBoundary';
-import { InlineCard } from './';
 
 function DatasourceFailureReporter({
 	datasourceId,
@@ -98,9 +96,6 @@ export class CardErrorBoundary extends React.PureComponent<
 		| React.JSX.Element
 		| null
 		| undefined {
-		// Include healthy datasource tables in the experiment's guardrail metrics.
-		const recoverDatasourceWithLink =
-			this.props.isDatasource && isExperimentEnabled('platform_editor_optional_chunk_recovery');
 		if (this.state.isError) {
 			const {
 				url,
@@ -108,7 +103,7 @@ export class CardErrorBoundary extends React.PureComponent<
 				unsupportedComponent: UnsupportedComponent,
 				datasourceId,
 			} = this.props;
-			if (recoverDatasourceWithLink) {
+			if (isDatasource) {
 				return (
 					<>
 						{url && isSafeUrl(url) ? (
@@ -121,37 +116,9 @@ export class CardErrorBoundary extends React.PureComponent<
 				);
 			}
 			if (url) {
-				const fallback = this.renderLink(url, this.onClickFallback);
-				if (isDatasource) {
-					if (isSafeUrl(url)) {
-						return (
-							<LazyLoadedDatasourceRenderFailedAnalyticsWrapper
-								datasourceId={datasourceId}
-								error={this.state.error}
-							>
-								<InlineCard
-									// Ignored via go/ees005
-									// eslint-disable-next-line react/jsx-props-no-spreading
-									{...this.props}
-								/>
-							</LazyLoadedDatasourceRenderFailedAnalyticsWrapper>
-						);
-					} else {
-						return (
-							<LazyLoadedDatasourceRenderFailedAnalyticsWrapper
-								datasourceId={datasourceId}
-								error={this.state.error}
-							>
-								{fallback}
-							</LazyLoadedDatasourceRenderFailedAnalyticsWrapper>
-						);
-					}
-				} else {
-					return fallback;
-				}
-			} else {
-				return <UnsupportedComponent />;
+				return this.renderLink(url, this.onClickFallback);
 			}
+			return <UnsupportedComponent />;
 		}
 
 		return this.props.children;

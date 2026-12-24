@@ -3,7 +3,6 @@
  * @jsx jsx
  */
 import {
-	type ComponentPropsWithoutRef,
 	type ComponentPropsWithRef,
 	forwardRef,
 	type JSX,
@@ -51,26 +50,24 @@ const insetFocusRingStyles = css({
 
 type AllowedElements = Exclude<keyof JSX.IntrinsicElements, 'button' | 'a'>;
 
-type CustomElement<P = any> = {
-	[K in AllowedElements]: P extends JSX.IntrinsicElements[K] ? K : never;
-}[AllowedElements];
+type CustomElement = AllowedElements | 'button';
 
-export type FocusableProps<T extends CustomElement> = Omit<
-	ComponentPropsWithoutRef<T>,
+export type FocusableProps<T extends CustomElement = 'button'> = Omit<
+	JSX.IntrinsicElements[T],
 	keyof BaseFocusableProps<T> | 'className' | 'style'
 > &
 	BasePrimitiveProps &
 	StyleProp &
 	BaseFocusableProps<T>;
 
-type BaseFocusableProps<T extends CustomElement> = {
+type BaseFocusableProps<T extends CustomElement = 'button'> = {
 	/**
 	 * The DOM element to render as the Focusable element.
 	 * Explicit `as` values exclude native anchors and buttons. Use Anchor for links and Pressable
 	 * for buttons. Supported values are intrinsic element tags, not arbitrary React components.
 	 * @default 'button'
 	 */
-	as?: T;
+	as?: Exclude<T, 'button'>;
 	children?: ReactNode;
 	/**
 	 * Controls whether the focus ring should be applied around or within the composed element.
@@ -82,7 +79,9 @@ type BaseFocusableProps<T extends CustomElement> = {
 	ref?: ComponentPropsWithRef<T>['ref'];
 };
 
-type FocusableComponent = <T extends CustomElement>(props: FocusableProps<T>) => ReactElement;
+type FocusableComponent = <T extends CustomElement = 'button'>(
+	props: FocusableProps<T>,
+) => ReactElement;
 
 /**
  * __Focus ring__
@@ -90,19 +89,12 @@ type FocusableComponent = <T extends CustomElement>(props: FocusableProps<T>) =>
  * A focus ring visually indicates the currently focused item.
  *
  */
-export const Focusable = forwardRef(
-	<T extends CustomElement>(
-		{
-			as: Component = 'button' as T,
-			children,
-			isInset,
-			testId,
-			style,
-			xcss,
-			...htmlAttributes
-		}: FocusableProps<T>,
+export const Focusable: FocusableComponent = forwardRef(
+	<T extends CustomElement = 'button'>(
+		{ as, children, isInset, testId, style, xcss, ...htmlAttributes }: FocusableProps<T>,
 		ref: FocusableProps<T>['ref'],
 	) => {
+		const Component = as ?? 'button';
 		// This is to remove className from safeHtmlAttributes
 		// @ts-ignore -- not using expect since it causes issues with help-center local consumption - className doesn't exist in the prop definition but we want to ensure it cannot be applied even if types are bypassed
 		const { className: _spreadClass, ...safeHtmlAttributes } = htmlAttributes;

@@ -1,5 +1,15 @@
 # @atlaskit/editor-bitbucket-transformer
 
+## 10.3.0
+
+### Minor Changes
+
+- [`ada454fba88d6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ada454fba88d6) -
+  [ux] Add task list (action item) support to Bitbucket markdown serialization and HTML parsing.
+  `encode` now serialises `taskList`/`taskItem` nodes to GFM task syntax (`* [ ] ` / `* [x] `), and
+  `parse` converts the server's `ul.task-list` / `li.task-list-item` markup into
+  `taskList`/`taskItem` ADF.
+
 ## 10.2.7
 
 ### Patch Changes

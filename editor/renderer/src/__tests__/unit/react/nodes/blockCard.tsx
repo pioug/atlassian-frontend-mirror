@@ -18,13 +18,10 @@ import { asMock } from '@atlaskit/link-test-helpers/jest/as-mock';
 import { Pressable } from '@atlaskit/primitives/compiled/pressable';
 import { Card } from '@atlaskit/smart-card/card/lazy';
 import { CardSSR } from '@atlaskit/smart-card/ssr';
-import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { act } from '@atlassian/testing-library/act';
 import { render } from '@atlassian/testing-library/render';
 import { screen } from '@atlassian/testing-library/screen';
 
-import { InlineCard } from '../../../../react/nodes';
 import BlockCard from '../../../../react/nodes/blockCard';
 import { CardErrorBoundary } from '../../../../react/nodes/fallback';
 import { getCardClickHandler } from '../../../../react/utils/getCardClickHandler';
@@ -193,44 +190,9 @@ describe('Renderer - React/Nodes/BlockCard', () => {
 			],
 		};
 
-		it('keeps the inline card inside the analytics wrapper in control', () => {
-			mockExpDisabled('platform_editor_optional_chunk_recovery');
-			const table = asMock(DatasourceTableView);
-			const originalTable = table.getMockImplementation();
-			const error = new Error('Table unavailable');
-			table.mockImplementation(() => {
-				throw error;
-			});
-			const onSetLinkTarget = jest.fn(() => '_blank' as const);
-			try {
-				render(
-					<BlockCard
-						url={url}
-						datasource={datasourceAttributeProperties}
-						onSetLinkTarget={onSetLinkTarget}
-					/>,
-				);
-				expect(onSetLinkTarget).toHaveBeenCalledWith(url);
-				expect(onSetLinkTarget.mock.contexts).toEqual(
-					onSetLinkTarget.mock.calls.map(() => undefined),
-				);
-				expect(
-					asMock(LazyLoadedDatasourceRenderFailedAnalyticsWrapper).mock.lastCall?.[0],
-				).toMatchObject({
-					error,
-					children: { type: InlineCard, props: { url } },
-				});
-			} finally {
-				if (originalTable) {
-					table.mockImplementation(originalTable);
-				}
-			}
-		});
-
 		it.each([url, undefined, 'javascript:alert(1)'])(
 			'keeps the datasource fallback mounted and reports a shared chunk failure (URL: %s)',
 			async (fallbackUrl) => {
-				mockExpEnabled('platform_editor_optional_chunk_recovery');
 				const analyticsSpy = jest.fn();
 				const error = new TypeError('Failed to fetch dynamically imported module');
 				let rejectImport!: (reason: Error) => void;

@@ -1,5 +1,19 @@
 # @atlaskit/adf-schema
 
+## 57.10.0
+
+### Minor Changes
+
+- [`2c09e8775255f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2c09e8775255f) -
+  Introduce stage-0 blockquote variants for styling, new content and resizing. Ignore invalid quote
+  settings when parsing HTML.
+
+## 57.9.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 57.9.2
 
 ### Patch Changes

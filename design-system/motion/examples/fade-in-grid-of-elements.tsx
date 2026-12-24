@@ -4,9 +4,8 @@
  */
 import { cloneElement, useState } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
 import Button from '@atlaskit/button/default/button';
+import { css, jsx } from '@atlaskit/css';
 import { BitbucketIcon } from '@atlaskit/logo/bitbucket-icon';
 import { ConfluenceIcon } from '@atlaskit/logo/confluence-icon';
 import { JiraIcon } from '@atlaskit/logo/jira-icon';

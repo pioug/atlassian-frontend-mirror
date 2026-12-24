@@ -4,10 +4,9 @@
  */
 import React, { useState } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
 import Button from '@atlaskit/button/button';
 import ButtonGroup from '@atlaskit/button/button-group';
+import { css, jsx } from '@atlaskit/css';
 
 const styles = css({
 	display: 'flex',

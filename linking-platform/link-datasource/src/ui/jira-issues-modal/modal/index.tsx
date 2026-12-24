@@ -12,6 +12,8 @@ import ModalFooter from '@atlaskit/modal-dialog/modal-footer';
 import ModalHeader from '@atlaskit/modal-dialog/modal-header';
 import ModalTitle from '@atlaskit/modal-dialog/modal-title';
 import ModalTransition from '@atlaskit/modal-dialog/modal-transition';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+import { Box } from '@atlaskit/primitives/compiled/box';
 import { Flex } from '@atlaskit/primitives/compiled/flex';
 import { token } from '@atlaskit/tokens';
 
@@ -64,6 +66,11 @@ import {
 import { modalMessages } from './messages';
 
 const styles = cssMap({
+	siteAccessDescription: {
+		color: token('color.text.subtle'),
+		maxWidth: '480px',
+		textAlign: 'center',
+	},
 	modalTitleContainer: {
 		gap: token('space.200'),
 		alignItems: 'center',
@@ -87,6 +94,24 @@ const getDisplayValue = (currentViewMode: DisplayViewModes, itemCount: number) =
 
 const jqlSupportDocumentLink =
 	'https://support.atlassian.com/jira-service-management-cloud/docs/use-advanced-search-with-jira-query-language-jql/';
+
+const unitsSupportDocumentLink =
+	'https://support.atlassian.com/organization-administration/docs/what-is-a-unit/';
+
+const JiraSiteAccessDescription = (): React.JSX.Element => (
+	<Box as="span" xcss={styles.siteAccessDescription}>
+		<FormattedMessage
+			{...modalMessages.noAccessToJiraSitesDescriptionWithUnits}
+			values={{
+				a: (text: React.ReactNode[]) => (
+					<LinkComponent href={unitsSupportDocumentLink} target="_blank">
+						{text}
+					</LinkComponent>
+				),
+			}}
+		/>
+	</Box>
+);
 
 const isValidParameters = (parameters: DatasourceParameters | undefined): boolean =>
 	typeof parameters?.jql === 'string' &&
@@ -524,7 +549,13 @@ const PlainJiraIssuesConfigModal = (props: ConnectedJiraConfigModalProps) => {
 						) : (
 							<NoInstancesView
 								title={loadingErrorMessages.noAccessToJiraSitesTitle}
-								description={loadingErrorMessages.noAccessToJiraSitesDescription}
+								description={
+									fg('linking_platform_jwi_site_access_message') ? (
+										<JiraSiteAccessDescription />
+									) : (
+										<FormattedMessage {...loadingErrorMessages.noAccessToJiraSitesDescription} />
+									)
+								}
 								testId={`no-jira-instances-content`}
 							/>
 						)}

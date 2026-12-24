@@ -1,8 +1,21 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React from 'react';
+
+import { cssMap, jsx } from '@compiled/react';
 
 import type { DocNode } from '@atlaskit/adf-schema/doc';
 
 import { RendererWithAnalytics as Renderer } from '../src/';
+
+const styles = cssMap({
+	match: {
+		color: 'red',
+		textDecoration: 'underline',
+	},
+});
 
 const doc = {
 	version: 1,
@@ -133,10 +146,7 @@ const doc = {
 };
 
 function TextHighliterComponent({ match }: { match: string }) {
-	return (
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-		<span style={{ color: 'red', textDecoration: 'underline' }}>{match}</span>
-	);
+	return <span css={styles.match}>{match}</span>;
 }
 
 export default function ExampleRendererWithTextHighlight(): React.JSX.Element {

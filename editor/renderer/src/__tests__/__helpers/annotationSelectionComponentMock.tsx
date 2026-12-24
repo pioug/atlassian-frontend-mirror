@@ -3,7 +3,7 @@ import React from 'react';
 // eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 import { v4 as uuid } from 'uuid';
 
-import Button from '@atlaskit/button/standard-button';
+import Button from '@atlaskit/button/default/button';
 import Popup from '@atlaskit/editor-common/Popup';
 import type { InlineCommentSelectionComponentProps } from '@atlaskit/editor-common/types/annotation';
 import type { JSONDocNode } from '@atlaskit/editor-json-transformer/types';
@@ -56,7 +56,7 @@ const AnnotationSelectionComponentMock = (
 				<div>
 					<Button
 						appearance="subtle"
-						iconBefore={<AddCommentIcon label="" />}
+						iconBefore={AddCommentIcon}
 						isDisabled={!isAnnotationAllowed}
 						testId="createInlineCommentButton"
 						onClick={onToolbarCreateButtonClick}

@@ -99,13 +99,20 @@ const plainTextMacroStyle = css({
  * 1. `extensionHandlers[extensionType]`: a product handler, synchronous.
  * 2. The resolved extension provider (`ProviderFactory.setResolvedProvider`), asked for the
  *    node's manifest with `getPreloadedExtension`: synchronous, opt-in, and controlled by the
- *    product through what that provider returns.
+ *    product through what that provider returns. An inline node is offered to it only when the
+ *    provider sets `hydrationSafeInlineExtension`, a second opt-in: its promise that the node
+ *    hydrates from server HTML inside its paragraph.
  * 3. The extension provider Promise (`ProviderFactory.setProvider`): asynchronous, so the node
  *    renders after the Promise settles and never during a server render.
  *
  * Steps 2 and 3 are the two supported flows for manifest-based extensions. They have to render the
  * same thing for the same node; `extension-renderer-resolver.spec.tsx` pins that. A change to one
  * of them has to account for the other.
+ *
+ * The one intended difference is the element that wraps an inline node: a `div` in step 3, a
+ * `span` in step 2 (`ResolvedInlineNodeRendererWrapper` says why).
+ * `extension-renderer-resolver-inline.spec.tsx` pins both, and that step 2 is skipped for an
+ * inline node of a provider without `hydrationSafeInlineExtension`.
  */
 export default function ExtensionRenderer(props: Props): jsx.JSX.Element {
 	const {
@@ -228,14 +235,32 @@ export default function ExtensionRenderer(props: Props): jsx.JSX.Element {
 				//   both flows.
 				//
 				// Upcoming work (tracked in CCP-10411):
-				// - Inline extensions are not offered to the provider yet. `InlineNodeRendererWrapper`
-				//   is a `div` inside the inline node's `span` inside a paragraph; an HTML parser
-				//   closes the paragraph at the `div`, so server HTML for an inline node on this path
-				//   would not hydrate. They join once this path has an inline wrapper that survives
-				//   parsing, and this condition is then removed.
 				// - A provider may answer with a manifest whose node renders a pending or not-found
 				//   state of its own. That is the product's concern and needs nothing here.
-				if (!result && node.type !== 'inlineExtension') {
+				//
+				// Inline nodes:
+				// - An inline node takes this path only when the resolved provider sets
+				//   `hydrationSafeInlineExtension`: its promise that an inline extension of it hydrates
+				//   from server HTML inside its paragraph (`ExtensionProvider` documents it).
+				//   Without it the provider is not asked about the node, whatever it would answer,
+				//   and the node takes the asynchronous path below, as it did before this branch
+				//   existed. The provider is asked by type and key and cannot tell an inline node
+				//   from a block one, so the node kind is decided here, from that property.
+				// - An inline node on this path is wrapped in `ResolvedInlineNodeRendererWrapper`, a
+				//   `span`, and not in `InlineNodeRendererWrapper`, a `div`. This path puts the node
+				//   into server HTML, and an HTML parser closes the paragraph at a `div`.
+				// - The `span` is an element and nothing else: no lazy wrapper and no Suspense
+				//   boundary. What the list above says about code splitting holds for an inline
+				//   node as it does for a block one.
+				// - The wrapper covers itself only. A component that renders a `div`, or any other
+				//   element that closes a paragraph, breaks the paragraph the same way. A provider
+				//   that returns a manifest for an inline node either gives it a component that
+				//   renders phrasing content, or repairs the parsed tree before it hydrates.
+				if (
+					!result &&
+					(node.type !== 'inlineExtension' ||
+						resolvedExtensionProvider?.hydrationSafeInlineExtension)
+				) {
 					try {
 						// The same arguments `getExtension` gets on the asynchronous path: the key
 						// without its module node part, which `getResolvedNodeRenderer` reads itself.
@@ -257,12 +282,17 @@ export default function ExtensionRenderer(props: Props): jsx.JSX.Element {
 							);
 
 						if (ResolvedNodeRenderer) {
-							result =
-								node.type === 'multiBodiedExtension' ? (
-									<ResolvedNodeRenderer node={node} actions={actions} />
-								) : (
-									<ResolvedNodeRenderer node={node} />
+							if (node.type === 'multiBodiedExtension') {
+								result = <ResolvedNodeRenderer node={node} actions={actions} />;
+							} else if (node.type === 'inlineExtension') {
+								result = (
+									<ResolvedInlineNodeRendererWrapper isPlainTextMacro={isPlainTextMacro}>
+										<ResolvedNodeRenderer node={node} />
+									</ResolvedInlineNodeRendererWrapper>
 								);
+							} else {
+								result = <ResolvedNodeRenderer node={node} />;
+							}
 						}
 					} catch {
 						// `getPreloadedExtension` is product code and `renderSync` belongs to the manifest it
@@ -372,5 +402,39 @@ export const InlineNodeRendererWrapper = ({
 		>
 			{children}
 		</div>
+	);
+};
+
+/**
+ * Wraps an inline extension that the resolved extension provider answered for. Only a provider
+ * that sets `hydrationSafeInlineExtension` is asked about one.
+ *
+ * The same class names and styles as `InlineNodeRendererWrapper`, on a `span` and not a `div`. The
+ * wrapper sits in the inline node's `span`, inside a paragraph. On the asynchronous path the node
+ * never reaches server HTML, so its `div` is only ever created with the DOM API, which accepts a
+ * `div` anywhere. On this path the node is in the server HTML: an HTML parser ends the paragraph
+ * at the `div` and moves it out, the tree no longer matches what React renders, and hydration
+ * fails for all of the content around it. A `span` stays where the server put it.
+ *
+ * `InlineNodeRendererWrapper` is exported and used by products, so it keeps its element: changing
+ * it would change the markup of consumers that never registered a resolved provider.
+ *
+ * Not exported. It has no placeholder props: those exist for a product's server-side placeholder,
+ * which this path does not have, because the node itself is in the server HTML.
+ */
+const ResolvedInlineNodeRendererWrapper = ({
+	children,
+	isPlainTextMacro,
+}: React.PropsWithChildren<{
+	isPlainTextMacro?: boolean;
+}>): jsx.JSX.Element => {
+	return (
+		<span
+			// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
+			className={`inline-extension-renderer ${isPlainTextMacro ? 'plain-text-macro' : ''}`}
+			css={[inlineExtensionStyle, isPlainTextMacro && plainTextMacroStyle]}
+		>
+			{children}
+		</span>
 	);
 };

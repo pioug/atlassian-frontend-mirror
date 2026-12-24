@@ -1,5 +1,18 @@
 # @atlaskit/eslint-plugin-ui-styling-standard
 
+## 3.1.0
+
+### Minor Changes
+
+- [`394af383d4c9a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/394af383d4c9a) -
+  Preserve static style values with const assertions and checked satisfies expressions. Report
+  unchecked type assertions and mutable bindings.
+
+### Patch Changes
+
+- [`6c565576690d5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6c565576690d5) -
+  Allow finite arithmetic in local const style values without requiring equivalent literals.
+
 ## 3.0.9
 
 ### Patch Changes

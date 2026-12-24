@@ -6,8 +6,6 @@ import { css, jsx } from '@compiled/react';
 
 import MenuButtonItem from '@atlaskit/menu/button-item';
 import type { ButtonItemProps } from '@atlaskit/menu/types';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { ButtonItem } from '@atlaskit/side-navigation/button-item';
 import { token } from '@atlaskit/tokens';
 
 import { useIsInsetViewer } from '../../insetViewerContext';
@@ -97,32 +95,13 @@ export function CustomButtonItem({
 	...rest
 }: ButtonItemProps): JSX.Element {
 	const isInsetViewer = useIsInsetViewer();
-	if (fg('platform_media_viewer_remove_nav3')) {
-		return (
-			<MenuButtonItem
-				onClick={onClick}
-				// eslint-disable-next-line @atlaskit/design-system/no-unsafe-style-overrides
-				css={[
-					menuItemStyles,
-					menuItemMotionStyles,
-					!isInsetViewer && itemStyles,
-					isInsetViewer && insetViewerItemStyles,
-					isInsetViewer && isSelected && insetViewerSelectedItemStyles,
-				]}
-				// The row draws the selected state in the inset viewer, so only the semantics come from here.
-				aria-current={isInsetViewer && isSelected ? 'true' : undefined}
-				{...rest}
-			>
-				{children}
-			</MenuButtonItem>
-		);
-	}
-
 	return (
-		<ButtonItem
+		<MenuButtonItem
 			onClick={onClick}
 			// eslint-disable-next-line @atlaskit/design-system/no-unsafe-style-overrides
 			css={[
+				menuItemStyles,
+				menuItemMotionStyles,
 				!isInsetViewer && itemStyles,
 				isInsetViewer && insetViewerItemStyles,
 				isInsetViewer && isSelected && insetViewerSelectedItemStyles,
@@ -132,6 +111,6 @@ export function CustomButtonItem({
 			{...rest}
 		>
 			{children}
-		</ButtonItem>
+		</MenuButtonItem>
 	);
 }

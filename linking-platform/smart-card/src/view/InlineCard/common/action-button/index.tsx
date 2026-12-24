@@ -10,7 +10,7 @@ import {
 } from 'react';
 
 import { cssMap, jsx } from '@atlaskit/css';
-import { Box } from '@atlaskit/primitives/compiled/box';
+import { Box, type BoxProps } from '@atlaskit/primitives/compiled/box';
 import { Pressable } from '@atlaskit/primitives/compiled/pressable';
 import { token } from '@atlaskit/tokens';
 
@@ -129,7 +129,12 @@ export const ActionButton: ForwardRefExoticComponent<
 		if (shouldUseUnauthorisedSlimStyle && !isDisabled) {
 			const { onClick, ...boxProps } = props;
 			return (
-				<Box {...boxProps} ref={ref} style={{ font: `inherit` }} xcss={styles.button}>
+				<Box
+					{...(boxProps as BoxProps<'div'>)}
+					ref={ref as unknown as BoxProps<'div'>['ref']}
+					style={{ font: `inherit` }}
+					xcss={styles.button}
+				>
 					<span css={[styles.innerContainerSocialProofConnect, styles.innerContainerNoWrap]}>
 						{children}
 					</span>

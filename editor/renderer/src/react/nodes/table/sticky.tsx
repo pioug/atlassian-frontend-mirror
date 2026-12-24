@@ -6,12 +6,14 @@ import React from 'react';
 
 /* eslint-disable @typescript-eslint/consistent-type-imports, @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766; jsx required at runtime for @jsxRuntime classic */
 import { jsx, type SerializedStyles, css } from '@emotion/react';
+import { bind } from 'bind-event-listener';
 
 import type { Layout as TableLayout } from '@atlaskit/adf-schema/tableNodes';
 import type { OverflowShadowProps } from '@atlaskit/editor-common/OverflowShadow';
 import { TableSharedCssClassName } from '@atlaskit/editor-common/styles';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import { akEditorStickyHeaderZIndex } from '@atlaskit/editor-shared-styles/constants';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 
@@ -282,11 +284,37 @@ function findHorizontalOverflowScrollParent(
 	return null;
 }
 
+type WaitingListener = {
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	args: any[];
+	cb: EventListenerOrEventListenerObject;
+	type: string;
+};
+
 /**
+ * The element a table scrolls in, which its sticky header follows: the closest ancestor that
+ * scrolls, or the window.
  *
+ * Finding it reads the computed style of every ancestor of the table, and the first of those
+ * reads recalculates the style of the whole document when anything has changed since the last
+ * recalculation. A table asks for it when it mounts, so on a server-rendered page that
+ * recalculation happens inside React's hydration commit.
+ *
+ * With the experiment `platform_editor_defer_layout_reads` the scroll parent is looked for when
+ * it is first needed: at the first scroll event in the document, or when its `id` or `top` is
+ * read. A header only starts to stick in answer to a scroll event, so nothing needs the scroll
+ * parent before that. Scroll listeners added in the meantime wait, and are added to the scroll
+ * parent while the first scroll event is on its way down from the window, so they still receive
+ * that event.
  */
 export class OverflowParent {
-	private constructor(private ref: HTMLElement | Window) {
+	private waiting: WaitingListener[] = [];
+	private stopWaitingForScroll: (() => void) | undefined;
+
+	private constructor(
+		private ref: HTMLElement | Window | undefined,
+		private readonly find: () => HTMLElement | Window,
+	) {
 		this.ref = ref;
 	}
 
@@ -297,24 +325,56 @@ export class OverflowParent {
 	 * @example
 	 */
 	static fromElement(el: HTMLElement | null, defaultScrollRootId?: string): OverflowParent {
-		return new OverflowParent(
-			findHorizontalOverflowScrollParent(el, defaultScrollRootId) || window,
-		);
+		const find = () => findHorizontalOverflowScrollParent(el, defaultScrollRootId) || window;
+
+		// Only a scroll event that passes through the window can start the search later. One inside a
+		// shadow tree or in another window's document never does, so a table there, like a table
+		// that is in no document, finds its scroll parent now.
+		if (
+			el &&
+			el.getRootNode() === el.ownerDocument &&
+			el.ownerDocument.defaultView === window &&
+			isExperimentEnabled('platform_editor_defer_layout_reads')
+		) {
+			return new OverflowParent(undefined, find);
+		}
+
+		return new OverflowParent(find(), find);
+	}
+
+	private resolve(): HTMLElement | Window {
+		if (this.ref) {
+			return this.ref;
+		}
+
+		const ref = this.find();
+		this.ref = ref;
+		this.stopWaitingForScroll?.();
+		this.stopWaitingForScroll = undefined;
+		for (const { type, cb, args } of this.waiting) {
+			// Ignored via go/ees005
+			// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
+			ref.addEventListener(type, cb, ...args);
+		}
+		this.waiting = [];
+
+		return ref;
 	}
 
 	/**
 	 *
 	 */
 	get isElement(): boolean {
-		return this.ref instanceof HTMLElement;
+		return this.resolve() instanceof HTMLElement;
 	}
 
 	/**
 	 *
 	 */
 	get id(): string {
-		if (this.ref instanceof HTMLElement) {
-			return this.ref.id;
+		const ref = this.resolve();
+		if (ref instanceof HTMLElement) {
+			return ref.id;
 		}
 
 		return '';
@@ -324,8 +384,9 @@ export class OverflowParent {
 	 *
 	 */
 	get top(): number {
-		if (this.ref instanceof HTMLElement) {
-			return this.ref.getBoundingClientRect().top;
+		const ref = this.resolve();
+		if (ref instanceof HTMLElement) {
+			return ref.getBoundingClientRect().top;
 		}
 
 		return 0;
@@ -345,9 +406,25 @@ export class OverflowParent {
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		...args: any[]
 	): void {
+		if (!this.ref && type === 'scroll') {
+			this.waiting.push({ type, cb, args });
+			if (!this.stopWaitingForScroll) {
+				// A scroll event does not bubble, but on its way down it passes the window whichever
+				// element scrolled.
+				this.stopWaitingForScroll = bind(window, {
+					type: 'scroll',
+					listener: () => {
+						this.resolve();
+					},
+					options: { capture: true, passive: true },
+				});
+			}
+			return;
+		}
+
 		// Ignored via go/ees005
 		// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
-		this.ref.addEventListener(type, cb, ...args);
+		this.resolve().addEventListener(type, cb, ...args);
 	}
 
 	/**
@@ -364,6 +441,17 @@ export class OverflowParent {
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		...args: any[]
 	): void {
+		if (!this.ref) {
+			this.waiting = this.waiting.filter(
+				(listener) => listener.type !== type || listener.cb !== cb,
+			);
+			if (!this.waiting.length) {
+				this.stopWaitingForScroll?.();
+				this.stopWaitingForScroll = undefined;
+			}
+			return;
+		}
+
 		// Ignored via go/ees005
 		// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
 		this.ref.removeEventListener(type, cb, ...args);

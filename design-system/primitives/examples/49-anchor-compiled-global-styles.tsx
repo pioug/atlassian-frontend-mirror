@@ -1,7 +1,6 @@
 import React from 'react';
 
-import { cssMap } from '@compiled/react';
-
+import { cssMap } from '@atlaskit/css';
 import { Anchor } from '@atlaskit/primitives/compiled/anchor';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';

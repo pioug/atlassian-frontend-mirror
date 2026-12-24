@@ -1,5 +1,3 @@
-import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
-
 import type { DispatchAnalyticsEvent } from '../analytics';
 import { ACTION, ACTION_SUBJECT, EVENT_TYPE } from '../analytics';
 import type {
@@ -239,11 +237,7 @@ export class Experience {
 			actionSubjectId: this.actionSubjectId,
 		});
 		let sampledAttributes: ExperienceEventAttributes | undefined;
-		// CoreEditor records exposure when it mounts the enrichment boundary.
-		if (
-			this.isSampledTrackingEnabled &&
-			UNSAFE_expValNoExposure('platform_editor_first_in_activity_session', 'isEnabled', false)
-		) {
+		if (this.isSampledTrackingEnabled) {
 			sampledAttributes = createSampledAttributes();
 			measuredEventByTransitionAttributes.set(attributes, experienceMeasuredEvent);
 			measuredEventByTransitionAttributes.set(sampledAttributes, experienceMeasuredEvent);

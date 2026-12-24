@@ -106,6 +106,32 @@ const editorNodes = {
 			state.write('\n');
 		}
 	},
+	taskList(state: MarkdownSerializerState, node: PMNode): void {
+		for (let i = 0; i < node.childCount; i++) {
+			const child = node.child(i);
+			// A taskList may contain a nested taskList as a child. Indent it (mirroring how
+			// `listItem` indents its later children) so the sub-tasks survive a save/reload instead
+			// of flattening into top-level items.
+			if (child.type.name === 'taskList') {
+				state.wrapBlock('    ', null, child, () => state.render(child, node, i));
+			} else {
+				state.render(child, node, i);
+			}
+		}
+	},
+	taskItem(state: MarkdownSerializerState, node: PMNode, parent: PMNode, index: number): void {
+		// The `[ ]` / `[x]` checkbox marker must be written raw via the block delimiter so it is
+		// never run through `escapeMarkdown` (which would escape the brackets to `\[ \]` and stop
+		// Bitbucket's python-markdown from interpreting it as a checkbox). Only the item's inline
+		// text is rendered through the normal (escaping) path.
+		const marker = node.attrs.state === 'DONE' ? '* [x] ' : '* [ ] ';
+		state.wrapBlock('  ', marker, node, () => state.renderInline(node));
+		state.flushClose(1);
+		// if we're at the final task item, add a final closing newline (mirrors `listItem`)
+		if (index === parent.childCount - 1) {
+			state.write('\n');
+		}
+	},
 	paragraph(state: MarkdownSerializerState, node: PMNode): void {
 		state.renderInline(node);
 		state.closeBlock(node);
@@ -276,6 +302,8 @@ export const nodes: {
 	tableCell: (state: MarkdownSerializerState, node: PMNode) => void;
 	tableHeader: (state: MarkdownSerializerState, node: PMNode) => void;
 	tableRow: (state: MarkdownSerializerState, node: PMNode) => void;
+	taskItem: (state: MarkdownSerializerState, node: PMNode, parent: PMNode, index: number) => void;
+	taskList: (state: MarkdownSerializerState, node: PMNode) => void;
 	text: (state: MarkdownSerializerState, node: PMNode, parent: PMNode, index: number) => void;
 } = { ...editorNodes, ...tableNodes };
 

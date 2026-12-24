@@ -10,6 +10,7 @@ import memoizeOne from 'memoize-one';
 import type { MemoizedFn } from 'memoize-one';
 import rafSchedule from 'raf-schd';
 
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { WidthObserver } from '@atlaskit/width-detector/width-observer';
 
 import { isSSR } from '../../core-utils/is-ssr';
@@ -72,10 +73,24 @@ type WidthProviderProps = {
  * a layout reflow if accessed repeatedly. To mitigate performance issues, the result
  * is cached using `memoizeOne`.
  *
+ * `WidthProvider` asks for this width while React renders, so even the one read lays out the
+ * whole document in the middle of the first render (on a server-rendered page, in the middle of
+ * hydration). With the experiment `platform_editor_defer_layout_reads` the width comes from
+ * `window.innerWidth` instead, which a top-level document answers without a layout. The two are
+ * the same number when the body fills the window and the document has no scrollbar of its own.
+ * Where they are not (a classic scrollbar on the document, a body with margins or a maximum
+ * width), `WidthObserver` replaces the width with the container's as it does for the body width.
+ *
  * @returns {number} The width of the document body or 0 if the document is undefined.
  */
 export const getBodyWidth: MemoizedFn<() => number> = memoizeOne((): number => {
-	return isSSR() ? 0 : (document.body?.offsetWidth ?? 0);
+	if (isSSR()) {
+		return 0;
+	}
+	if (isExperimentEnabled('platform_editor_defer_layout_reads')) {
+		return window.innerWidth;
+	}
+	return document.body?.offsetWidth ?? 0;
 });
 
 // eslint-disable-next-line @atlaskit/volt-strict-mode/no-multiple-exports

@@ -1,8 +1,13 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { useRef } from 'react';
 
-import { cssMap, cx } from '@compiled/react';
+import { jsx, cssMap as unboundedCssMap } from '@compiled/react';
 import { FormattedMessage } from 'react-intl';
 
+import { cssMap, cx } from '@atlaskit/css';
 import Lozenge from '@atlaskit/lozenge/new/lozenge';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Text } from '@atlaskit/primitives/compiled/text';
@@ -49,10 +54,23 @@ const styles = cssMap({
 		whiteSpace: 'nowrap',
 		font: token('font.body.large'),
 	},
+	disabledAccount: {
+		color: token('color.text'),
+	},
+	activeAccount: {
+		color: token('color.text.inverse'),
+	},
+});
+
+const nameWrapperStyles = unboundedCssMap({
+	base: {
+		display: 'flex',
+		flexDirection: 'column',
+	},
 	noMetaLabel: {
 		// Using `&` and id attribute to increase specificity
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-		'&#profilecard-name-label': {
+		'& #profilecard-name-label': {
 			marginTop: token('space.400'),
 			marginBottom: token('space.150'),
 			font: token('font.body.large'),
@@ -61,19 +79,13 @@ const styles = cssMap({
 	metaLabel: {
 		// Using `&` and id attribute to increase specificity
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
-		'&#profilecard-name-label': {
+		'& #profilecard-name-label': {
 			marginTop: token('space.150'),
+			marginRight: token('space.0'),
+			marginBottom: token('space.0'),
+			marginLeft: token('space.0'),
 			font: token('font.body.large'),
 		},
-		marginRight: '0',
-		marginBottom: '0',
-		marginLeft: '0',
-	},
-	disabledAccount: {
-		color: token('color.text'),
-	},
-	activeAccount: {
-		color: token('color.text.inverse'),
 	},
 });
 
@@ -95,33 +107,36 @@ const renderName = (
 	const displayName = isNicknameRedundant ? fullName : `${fullName}${shownNickname}`;
 
 	return (
-		<Tooltip
-			content={displayName}
-			position="top"
-			isScreenReaderAnnouncementDisabled
-			canAppear={() => {
-				if (!nameRef?.current) {
-					return false;
-				}
-				// Only showing the tooltip when the element has been truncated (ellipsis)
-				return nameRef.current.scrollWidth > nameRef.current.clientWidth;
-			}}
+		<div
+			css={[
+				nameWrapperStyles.base,
+				meta ? nameWrapperStyles.metaLabel : nameWrapperStyles.noMetaLabel,
+			]}
 		>
-			<Box
-				ref={nameRef}
-				as="h2"
-				xcss={cx(
-					styles.fullNameLabel,
-					styles.activeAccount,
-					meta ? styles.metaLabel : styles.noMetaLabel,
-				)}
-				testId="profilecard-name"
-				id="profilecard-name-label"
-				tabIndex={isTriggeredUsingKeyboard && isRenderedInPortal ? -1 : undefined}
+			<Tooltip
+				content={displayName}
+				position="top"
+				isScreenReaderAnnouncementDisabled
+				canAppear={() => {
+					if (!nameRef?.current) {
+						return false;
+					}
+					// Only showing the tooltip when the element has been truncated (ellipsis)
+					return nameRef.current.scrollWidth > nameRef.current.clientWidth;
+				}}
 			>
-				{displayName}
-			</Box>
-		</Tooltip>
+				<Box
+					ref={nameRef}
+					as="h2"
+					xcss={cx(styles.fullNameLabel, styles.activeAccount)}
+					testId="profilecard-name"
+					id="profilecard-name-label"
+					tabIndex={isTriggeredUsingKeyboard && isRenderedInPortal ? -1 : undefined}
+				>
+					{displayName}
+				</Box>
+			</Tooltip>
+		</div>
 	);
 };
 
@@ -216,14 +231,16 @@ const DisabledProfileCardDetails = (
 
 	return (
 		<DetailsGroup>
-			<Box
-				as="h2"
-				xcss={cx(styles.fullNameLabel, styles.noMetaLabel, styles.disabledAccount)}
-				testId="profilecard-name"
-				id="profilecard-name-label"
-			>
-				{name}
-			</Box>
+			<div css={[nameWrapperStyles.base, nameWrapperStyles.noMetaLabel]}>
+				<Box
+					as="h2"
+					xcss={cx(styles.fullNameLabel, styles.disabledAccount)}
+					testId="profilecard-name"
+					id="profilecard-name-label"
+				>
+					{name}
+				</Box>
+			</div>
 
 			{hasDisabledAccountLozenge && (
 				<LozengeWrapper>

@@ -1,5 +1,12 @@
 # @atlaskit/rovo-agent-analytics
 
+## 6.13.0
+
+### Minor Changes
+
+- [`46a4bdf1333a8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/46a4bdf1333a8) -
+  Support results as a trigger for agent rubric views in Studio under agent_quality_llm_judge_ga.
+
 ## 6.12.0
 
 ### Minor Changes

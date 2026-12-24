@@ -1,7 +1,7 @@
 import React from 'react';
 
 import type { ComponentIdentifier, RegisterComponent } from '../../types';
-import { SurfaceComponents } from './SurfaceComponents';
+import { renderSurfaceComponents } from './SurfaceComponents';
 import type { SurfaceRenderingContext } from './types';
 import { getComponentIdentity, PassThrough, willComponentRender } from './utils';
 
@@ -45,13 +45,13 @@ export const SurfaceComponent = ({
 	return (
 		// eslint-disable-next-line react/jsx-props-no-spreading -- The shared renderer forwards each registration's typed component data.
 		<Component {...component.componentProps} parents={parents} surfaceContext={surfaceContext}>
-			<SurfaceComponents
-				components={children}
-				childrenMap={childrenMap}
-				fallbacks={fallbacks}
-				parents={newParents}
-				surfaceContext={surfaceContext}
-			/>
+			{renderSurfaceComponents({
+				components: children,
+				childrenMap,
+				fallbacks,
+				parents: newParents,
+				surfaceContext,
+			})}
 		</Component>
 	);
 };

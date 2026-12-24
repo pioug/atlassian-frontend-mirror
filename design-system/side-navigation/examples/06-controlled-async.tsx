@@ -4,8 +4,7 @@
  */
 import { type PropsWithChildren, useEffect, useState } from 'react';
 
-import { cssMap, jsx } from '@compiled/react';
-
+import { cssMap, jsx } from '@atlaskit/css';
 import { Label } from '@atlaskit/form/label/default';
 import AsyncIcon from '@atlaskit/icon/core/clock';
 import { Box } from '@atlaskit/primitives/compiled/box';

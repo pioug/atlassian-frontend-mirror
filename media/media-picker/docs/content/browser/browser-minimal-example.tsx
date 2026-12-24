@@ -1,6 +1,6 @@
 import React from 'react';
 import { mediaPickerAuthProvider } from '@atlaskit/media-test-helpers/mediaPickerAuthProvider';
-import Button from '@atlaskit/button/standard-button';
+import Button from '@atlaskit/button/default/button';
 import {
 	type BrowserConfig,
 	type UploadsStartEventPayload,

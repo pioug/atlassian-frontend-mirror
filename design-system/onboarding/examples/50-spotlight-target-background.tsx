@@ -4,10 +4,10 @@
  */
 import { Component } from 'react';
 
-import { css, jsx } from '@compiled/react';
 import Lorem from 'react-lorem-component';
 
 import Code from '@atlaskit/code/code';
+import { css, jsx } from '@atlaskit/css';
 import Spotlight from '@atlaskit/onboarding/spotlight';
 import SpotlightManager from '@atlaskit/onboarding/spotlight-manager';
 import SpotlightTarget from '@atlaskit/onboarding/spotlight-target';

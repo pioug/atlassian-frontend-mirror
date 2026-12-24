@@ -3,7 +3,7 @@
  * @jsx jsx
  */
 
-import { css, jsx, styled } from '@compiled/react';
+import { cssMap, css, jsx } from '@compiled/react';
 import { IntlProvider } from 'react-intl';
 
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
@@ -16,19 +16,18 @@ import SmartLinkClient from '../../examples-helpers/smartLinkCustomClient';
 import { renderType } from '../../src/ui/issue-like-table/render-type/renderType';
 import { type DatasourceTypeWithOnlyValues } from '../../src/ui/issue-like-table/types';
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled -- To migrate as part of go/ui-styling-standard
-const ContainerWrapper = styled.div({
-	width: '70%',
-	margin: '2em auto',
-	padding: '0 1em',
-});
-
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled -- To migrate as part of go/ui-styling-standard
-const RenderDiv = styled.div({
-	marginTop: token('space.075'),
-	marginRight: token('space.0'),
-	marginBottom: token('space.075'),
-	marginLeft: token('space.0'),
+const layoutStyles = cssMap({
+	containerWrapper: {
+		width: '70%',
+		margin: '2em auto',
+		padding: '0 1em',
+	},
+	renderDiv: {
+		marginTop: token('space.075'),
+		marginRight: token('space.0'),
+		marginBottom: token('space.075'),
+		marginLeft: token('space.0'),
+	},
 });
 
 const tableHeaderStyles = css({
@@ -266,7 +265,7 @@ export default (): JSX.Element => {
 	return (
 		<IntlProvider locale="en">
 			<SmartCardProvider client={new SmartLinkClient()}>
-				<ContainerWrapper data-testid="link-datasource--render-all-types">
+				<div css={layoutStyles.containerWrapper} data-testid="link-datasource--render-all-types">
 					<table>
 						<thead>
 							<tr>
@@ -281,19 +280,19 @@ export default (): JSX.Element => {
 									<td>{item.type}</td>
 									<td style={item.style}>
 										{item.variations.map((variation, index) => (
-											<RenderDiv key={index}>
+											<div css={layoutStyles.renderDiv} key={index}>
 												{renderType({
 													type: item.type,
 													values: variation,
 												} as DatasourceTypeWithOnlyValues)}
-											</RenderDiv>
+											</div>
 										))}
 									</td>
 								</tr>
 							))}
 						</tbody>
 					</table>
-				</ContainerWrapper>
+				</div>
 			</SmartCardProvider>
 		</IntlProvider>
 	);

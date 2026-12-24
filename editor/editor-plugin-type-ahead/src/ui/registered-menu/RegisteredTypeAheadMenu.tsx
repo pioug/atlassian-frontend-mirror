@@ -35,7 +35,6 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorFloatingDialogZIndex } from '@atlaskit/editor-shared-styles/constants';
 import type { RegisterComponent } from '@atlaskit/editor-ui-control-model/types';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import { fireTypeAheadClosedAnalyticsEvent } from '../../pm-plugins/analytics';
@@ -161,15 +160,13 @@ export const RegisteredTypeAheadMenu = (props: Props): React.JSX.Element => {
 		(selectItem: RegisteredMenuSelection, meta: RegisteredMenuSelectionMeta) => {
 			// Fire before closing: the queued selection clears the plugin state that holds the
 			// invocation method.
-			if (fg('platform_editor_slash_command_analytics')) {
-				fireTypeAheadClosedAnalyticsEvent(
-					api,
-					meta.isViewMore ? ACTION.VIEW_MORE : ACTION.INSERTED,
-					!!query,
-					meta.inputMethod === 'keyboard' ? INPUT_METHOD.KEYBOARD : INPUT_METHOD.MOUSE,
-					getPluginState(editorView.state)?.inputMethod,
-				);
-			}
+			fireTypeAheadClosedAnalyticsEvent(
+				api,
+				meta.isViewMore ? ACTION.VIEW_MORE : ACTION.INSERTED,
+				!!query,
+				meta.inputMethod === 'keyboard' ? INPUT_METHOD.KEYBOARD : INPUT_METHOD.MOUSE,
+				getPluginState(editorView.state)?.inputMethod,
+			);
 			// View more opens a dialog whose search input takes focus on mount.
 			const skipEditorFocus =
 				meta.isViewMore &&
@@ -212,7 +209,6 @@ export const RegisteredTypeAheadMenu = (props: Props): React.JSX.Element => {
 			}),
 		[fireAnalyticsEvent, triggerHandler.id],
 	);
-	const isAnalyticsEnabled = fg('platform_editor_slash_command_analytics');
 	const registeredMenu = useMemo<RegisteredMenuContextValue>(
 		() => ({
 			components,
@@ -223,8 +219,8 @@ export const RegisteredTypeAheadMenu = (props: Props): React.JSX.Element => {
 			getItemRank: triggerHandler.getRegisteredItemRank,
 			isOffline,
 			menuOpenId,
-			onActiveItemChange: isAnalyticsEnabled ? onActiveItemChange : undefined,
-			onListRendered: isAnalyticsEnabled ? onListRendered : undefined,
+			onActiveItemChange,
+			onListRendered,
 			portalMountPoint: popupsMountPoint,
 			rootComponent,
 			query,
@@ -240,7 +236,6 @@ export const RegisteredTypeAheadMenu = (props: Props): React.JSX.Element => {
 			triggerHandler.getRegisteredItemRank,
 			isOffline,
 			menuOpenId,
-			isAnalyticsEnabled,
 			onActiveItemChange,
 			onListRendered,
 			popupsMountPoint,

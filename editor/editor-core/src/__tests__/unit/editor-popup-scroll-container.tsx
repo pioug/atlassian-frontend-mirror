@@ -1,3 +1,4 @@
+/* eslint-disable @atlassian/a11y/require-jest-coverage -- Tests popup scroll-container props passed to plugin factories only; no rendered UI is asserted. */
 import React from 'react';
 
 import { render } from '@testing-library/react';
@@ -9,8 +10,6 @@ import type { UiComponentFactoryParams } from '@atlaskit/editor-common/types/ui-
 import { basePlugin } from '@atlaskit/editor-plugins/base';
 import { featureFlagsPlugin } from '@atlaskit/editor-plugins/feature-flags';
 import type { WidthObserver } from '@atlaskit/width-detector/width-observer';
-import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 
 import { ComposableEditor } from '../../composable-editor';
 
@@ -51,15 +50,7 @@ const renderEditor = (appearance: EditorAppearance, popupsScrollableElement?: HT
 	return { container, contentComponent, primaryToolbarComponent };
 };
 
-describe.each([false, true])('popup scroll container with experiment enabled: %s', (enabled) => {
-	beforeEach(() => {
-		if (enabled) {
-			mockExpEnabled('platform_editor_improve_inp_batch_3');
-		} else {
-			mockExpDisabled('platform_editor_improve_inp_batch_3');
-		}
-	});
-
+describe('popup scroll container', () => {
 	it.each(['full-page', 'full-width', 'max'] as const)(
 		'uses the existing editor startup render to supply the container for %s',
 		(appearance) => {
@@ -74,9 +65,7 @@ describe.each([false, true])('popup scroll container with experiment enabled: %s
 			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
 			expect(callsWithEditorView[0][0].containerElement).toBe(scrollContainer);
 			// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
-			expect(callsWithEditorView[0][0].popupsScrollableElement).toBe(
-				enabled ? scrollContainer : undefined,
-			);
+			expect(callsWithEditorView[0][0].popupsScrollableElement).toBe(scrollContainer);
 			expect(primaryToolbarComponent).toHaveBeenCalledWith(
 				expect.objectContaining({ popupsScrollableElement: undefined }),
 			);

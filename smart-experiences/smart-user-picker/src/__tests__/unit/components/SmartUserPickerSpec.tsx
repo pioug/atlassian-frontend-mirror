@@ -314,6 +314,17 @@ describe('SmartUserPicker', () => {
 			expect(getUserRecommendationsMock).toHaveBeenCalledTimes(1);
 		});
 
+		it('should fetch users with fetchOptions instead of the recommendations API when provided', async () => {
+			const fetchOptions = jest.fn(() => Promise.resolve(mockReturnOptions));
+			renderSmartUserPicker({ fetchOptions });
+			await userEvent.click(screen.getByRole('combobox'));
+
+			expect(fetchOptions).toHaveBeenCalledWith('');
+			expect(getUserRecommendationsMock).not.toHaveBeenCalled();
+			// @ts-expect-error - TS2532 - Checked indexed access can be undefined under noUncheckedIndexedAccess.
+			expect(await screen.findByText(mockReturnOptions[0].name)).toBeInTheDocument();
+		});
+
 		it('forwards agent options to the recommendations request', async () => {
 			const agentFilter = { checkRunnableBy: true };
 			renderSmartUserPicker({ includeAgents: true, agentFilter, minimumAgents: 3 });

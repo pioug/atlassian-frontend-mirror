@@ -120,6 +120,7 @@ export const block_content: string[] = [
   'rule',
   'bodiedRule',
   'panel',
+  'blockquote_with_attrs',
   'blockquote',
   'extension_with_marks',
   'extension_with_annotation',
@@ -368,6 +369,206 @@ export const blockquote: {
     },
   },
 };
+
+export const blockquote_with_attrs: (
+  | string
+  | {
+      meta: {
+        stage0: boolean;
+      };
+      props: {
+        attrs: {
+          optional: boolean;
+          props: {
+            backgroundColor: {
+              optional: boolean;
+              pattern: string;
+              type: string;
+            };
+            localId: {
+              optional: boolean;
+              type: string;
+            };
+            markStyle: {
+              optional: boolean;
+              type: string;
+              values: string[];
+            };
+            style: {
+              optional: boolean;
+              type: string;
+              values: string[];
+            };
+          };
+        };
+        content: {
+          allowUnsupportedBlock: boolean;
+          items: string[][];
+          minItems: number;
+          type: string;
+        };
+      };
+    }
+)[] = [
+  'blockquote',
+  {
+    meta: {
+      stage0: true,
+    },
+    props: {
+      attrs: {
+        optional: true,
+        props: {
+          backgroundColor: {
+            optional: true,
+            pattern: '^#[0-9a-fA-F]{6}$',
+            type: 'string',
+          },
+          localId: {
+            optional: true,
+            type: 'string',
+          },
+          markStyle: {
+            optional: true,
+            type: 'enum',
+            values: ['classic', 'unfilled', 'playful'],
+          },
+          style: {
+            optional: true,
+            type: 'enum',
+            values: ['block', 'illustrative', 'pull'],
+          },
+        },
+      },
+      content: {
+        allowUnsupportedBlock: true,
+        items: [
+          [
+            'paragraph_with_no_marks',
+            'orderedList',
+            'bulletList',
+            'codeBlock',
+            'mediaSingle_caption',
+            'mediaSingle_full',
+            'mediaGroup',
+            'extension_with_marks',
+            'extension_with_annotation',
+            'paragraph_with_alignment',
+            'heading_with_no_marks',
+            'heading_with_alignment',
+          ],
+        ],
+        minItems: 1,
+        type: 'array',
+      },
+    },
+  },
+];
+
+export const blockquote_with_attrs_root_only: (
+  | string
+  | {
+      meta: {
+        stage0: boolean;
+      };
+      props: {
+        attrs: {
+          optional: boolean;
+          props: {
+            backgroundColor: {
+              optional: boolean;
+              pattern: string;
+              type: string;
+            };
+            localId: {
+              optional: boolean;
+              type: string;
+            };
+            markStyle: {
+              optional: boolean;
+              type: string;
+              values: string[];
+            };
+            style: {
+              optional: boolean;
+              type: string;
+              values: string[];
+            };
+          };
+        };
+        content: {
+          allowUnsupportedBlock: boolean;
+          items: string[][];
+          minItems: number;
+          type: string;
+        };
+        marks: {
+          items: string[];
+          optional: boolean;
+          type: string;
+        };
+      };
+    }
+)[] = [
+  'blockquote',
+  {
+    meta: {
+      stage0: true,
+    },
+    props: {
+      attrs: {
+        optional: true,
+        props: {
+          backgroundColor: {
+            optional: true,
+            pattern: '^#[0-9a-fA-F]{6}$',
+            type: 'string',
+          },
+          localId: {
+            optional: true,
+            type: 'string',
+          },
+          markStyle: {
+            optional: true,
+            type: 'enum',
+            values: ['classic', 'unfilled', 'playful'],
+          },
+          style: {
+            optional: true,
+            type: 'enum',
+            values: ['block', 'illustrative', 'pull'],
+          },
+        },
+      },
+      content: {
+        allowUnsupportedBlock: true,
+        items: [
+          [
+            'paragraph_with_no_marks',
+            'orderedList',
+            'bulletList',
+            'codeBlock',
+            'mediaSingle_caption',
+            'mediaSingle_full',
+            'mediaGroup',
+            'extension_with_marks',
+            'extension_with_annotation',
+            'paragraph_with_alignment',
+            'heading_with_no_marks',
+            'heading_with_alignment',
+          ],
+        ],
+        minItems: 1,
+        type: 'array',
+      },
+      marks: {
+        items: ['breakout'],
+        optional: true,
+        type: 'array',
+      },
+    },
+  },
+];
 
 export const blockRootOnly: string[] = ['multiBodiedExtension'];
 
@@ -763,6 +964,7 @@ export const bodiedSyncBlock: {
           'paragraph_with_indentation',
           'paragraph_with_no_marks',
           'blockCard',
+          'blockquote_with_attrs',
           'blockquote',
           'bulletList',
           'codeBlock',
@@ -1354,6 +1556,7 @@ export const doc: {
         [
           'panel_c1',
           'rule_with_attrs_root_only',
+          'blockquote_with_attrs_root_only',
           'blockCard',
           'paragraph_with_no_marks',
           'paragraph_with_alignment',
@@ -1373,6 +1576,7 @@ export const doc: {
           'rule',
           'bodiedRule',
           'panel',
+          'blockquote_with_attrs',
           'blockquote',
           'extension_with_marks',
           'extension_with_annotation',
@@ -1628,6 +1832,7 @@ export const expand: {
           'paragraph_with_no_marks',
           'paragraph_with_font_size',
           'panel',
+          'blockquote_with_attrs',
           'blockquote',
           'orderedList',
           'bulletList',
@@ -1920,6 +2125,7 @@ export const extensionFrame: {
           'paragraph_with_no_marks',
           'paragraph_with_font_size',
           'panel',
+          'blockquote_with_attrs',
           'blockquote',
           'orderedList',
           'bulletList',
@@ -2512,6 +2718,7 @@ export const layoutColumn: {
           'rule',
           'bodiedRule',
           'panel',
+          'blockquote_with_attrs',
           'blockquote',
           'extension_with_marks',
           'extension_with_annotation',
@@ -3621,6 +3828,7 @@ export const nestedExpand_content: {
       'rule',
       'bodiedRule',
       'panel',
+      'blockquote_with_attrs',
       'blockquote',
       'extension_with_marks',
       'extension_with_annotation',
@@ -3660,6 +3868,7 @@ export const non_nestable_block_content: string[] = [
   'paragraph_with_no_marks',
   'paragraph_with_font_size',
   'panel',
+  'blockquote_with_attrs',
   'blockquote',
   'orderedList',
   'bulletList',
@@ -4763,6 +4972,7 @@ export const tableCell: {
           'paragraph_with_no_marks',
           'paragraph_with_alignment',
           'panel',
+          'blockquote_with_attrs',
           'blockquote',
           'orderedList',
           'bulletList',
@@ -4885,6 +5095,7 @@ export const tableHeader: {
           'paragraph_with_no_marks',
           'paragraph_with_alignment',
           'panel',
+          'blockquote_with_attrs',
           'blockquote',
           'orderedList',
           'bulletList',

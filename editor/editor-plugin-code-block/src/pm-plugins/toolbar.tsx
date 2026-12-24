@@ -404,6 +404,11 @@ export const getToolbarConfig = (
 				api,
 				editorAnalyticsAPI,
 				formatCodeProvider,
+				onFormatted: () =>
+					api?.accessibilityUtils?.actions.ariaNotify(
+						formatMessage(codeBlockButtonMessages.formatCodeSuccess),
+						{ priority: 'important' },
+					),
 			}),
 			onFocus: preloadFormatterOnIntent(formatCodeProvider, formatLanguage),
 			onMouseEnter: preloadFormatterOnIntent(formatCodeProvider, formatLanguage),

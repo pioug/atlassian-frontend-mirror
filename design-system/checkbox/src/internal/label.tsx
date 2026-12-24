@@ -34,6 +34,9 @@ const baseStyles = css({
 	},
 	'&:focus-within': {
 		'--checkbox-outline': `${token('border.width.focused')} solid ${token('color.border.focused')}`,
+		// Safari can leave the SVG outline stale when tabbing between checkboxes.
+		// Promote the focused label to its own compositing layer to force the outline to repaint.
+		transform: 'translateZ(0)',
 	},
 	'&:active': {
 		'--checkbox-background-color': token('color.background.input.pressed'),
@@ -43,14 +46,6 @@ const baseStyles = css({
 		'--checkbox-background-color': 'Canvas',
 		'--checkbox-border-color': 'CanvasText',
 		'--checkbox-tick-color': 'CanvasText',
-	},
-});
-
-const focusOutlineStyles = css({
-	'&:focus-within': {
-		// Safari can leave the SVG outline stale when tabbing between checkboxes.
-		// Promote the focused label to its own compositing layer to force the outline to repaint.
-		transform: 'translateZ(0)',
 	},
 });
 
@@ -146,7 +141,6 @@ export default function Label({
 			className={xcss}
 			css={[
 				baseStyles,
-				fg('platform-dst-checkbox-safari-focus-outline') && focusOutlineStyles,
 				label && textLabelLayoutStyles,
 				(isChecked || isIndeterminate) && checkedStyles,
 				isInvalid && invalidStyles,

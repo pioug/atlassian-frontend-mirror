@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 
 import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
-import Button from '@atlaskit/button/standard-button';
+import Button from '@atlaskit/button/default/button';
 import { flushPromises } from '@atlaskit/link-test-helpers/promise/flush-promises';
 import { captureException } from '@atlaskit/linking-common/sentry';
 import { Popup } from '@atlaskit/popup/popup';

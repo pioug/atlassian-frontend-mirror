@@ -12,6 +12,7 @@ import {
 	emoji,
 	expand,
 	extension,
+	hardBreak,
 	h1,
 	h2,
 	h3,
@@ -29,6 +30,8 @@ import {
 	strike,
 	strong,
 	table,
+	taskItem,
+	taskList,
 	td,
 	th,
 	tr,
@@ -958,6 +961,348 @@ describe('BitbucketTransformer: parser', () => {
 					),
 				),
 			);
+		});
+	});
+
+	describe('task lists', () => {
+		it('parses a mixed TODO/DONE task list into actionList/taskItem', () => {
+			const html =
+				'<ul class="task-list">' +
+				'<li class="task-list-item"><input type="checkbox" disabled> todo text</li>' +
+				'<li class="task-list-item"><input type="checkbox" checked disabled> done text</li>' +
+				'</ul>';
+
+			expect(parse(html)).toEqualDocument(
+				doc(
+					taskList({ localId: STATIC_LOCAL_ID })(
+						taskItem({ localId: STATIC_LOCAL_ID, state: 'TODO' })('todo text'),
+						taskItem({ localId: STATIC_LOCAL_ID, state: 'DONE' })('done text'),
+					),
+				),
+			);
+		});
+
+		it('keeps surrounding content when parsing a task list', () => {
+			const html =
+				'<p>before</p>' +
+				'<ul class="task-list">' +
+				'<li class="task-list-item"><input type="checkbox" disabled> todo text</li>' +
+				'</ul>' +
+				'<p>after</p>';
+
+			expect(parse(html)).toEqualDocument(
+				doc(
+					p('before'),
+					taskList({ localId: STATIC_LOCAL_ID })(
+						taskItem({ localId: STATIC_LOCAL_ID, state: 'TODO' })('todo text'),
+					),
+					p('after'),
+				),
+			);
+		});
+
+		it('leaves a plain bullet list (no task-list class) untouched', () => {
+			expect(parse('<ul>' + '<li>foo</li>' + '<li>bar</li>' + '</ul>')).toEqualDocument(
+				doc(
+					ul(
+						liWithAttrs({ localId: STATIC_LOCAL_ID })(p('foo')),
+						liWithAttrs({ localId: STATIC_LOCAL_ID })(p('bar')),
+					),
+				),
+			);
+		});
+
+		it('does not crash on a task-list-item missing its checkbox input', () => {
+			const html =
+				'<ul class="task-list">' + '<li class="task-list-item">no checkbox</li>' + '</ul>';
+
+			// Without a checkbox <input> the list is left as a plain bullet list rather than
+			// converted to an actionList.
+			expect(() => parse(html)).not.toThrow();
+			expect(parse(html)).toEqualDocument(
+				doc(ul(liWithAttrs({ localId: STATIC_LOCAL_ID })(p('no checkbox')))),
+			);
+		});
+
+		it('parses a loose task list whose items wrap the checkbox in a paragraph', () => {
+			// A "loose" list (items separated by blank lines) has the server wrap each item's
+			// content in a <p>, so the checkbox is a grandchild of the <li>.
+			const html =
+				'<ul class="task-list">' +
+				'<li class="task-list-item"><p><input type="checkbox" disabled> todo text</p></li>' +
+				'<li class="task-list-item"><p><input type="checkbox" checked disabled> done text</p></li>' +
+				'</ul>';
+
+			expect(parse(html)).toEqualDocument(
+				doc(
+					taskList({ localId: STATIC_LOCAL_ID })(
+						taskItem({ localId: STATIC_LOCAL_ID, state: 'TODO' })('todo text'),
+						taskItem({ localId: STATIC_LOCAL_ID, state: 'DONE' })('done text'),
+					),
+				),
+			);
+		});
+
+		it('does not drop content when a task list mixes task items and plain list items', () => {
+			const html =
+				'<ul class="task-list">' +
+				'<li class="task-list-item"><input type="checkbox" disabled> task text</li>' +
+				'<li>plain text</li>' +
+				'</ul>';
+
+			const parsed = parse(html);
+
+			// A mixed list is left as a plain bullet list rather than half-converted, so neither
+			// item's content is lost.
+			expect(parsed.textContent).toContain('task text');
+			expect(parsed.textContent).toContain('plain text');
+
+			let hasTaskList = false;
+			parsed.descendants((node) => {
+				if (node.type.name === 'taskList') {
+					hasTaskList = true;
+				}
+				return true;
+			});
+			expect(hasTaskList).toBe(false);
+		});
+
+		it('does not corrupt a nested task list when the parent item has no own checkbox', () => {
+			const html =
+				'<ul class="task-list">' +
+				'<li class="task-list-item">parent text' +
+				'<ul class="task-list">' +
+				'<li class="task-list-item"><input type="checkbox" checked disabled> child text</li>' +
+				'</ul>' +
+				'</li>' +
+				'</ul>';
+
+			expect(() => parse(html)).not.toThrow();
+
+			const parsed = parse(html);
+
+			// The parent (no own checkbox) stays a plain list item and the nested checkbox item is
+			// still recognised as a DONE task — neither item's content nor state is lost.
+			expect(parsed.textContent).toContain('parent text');
+			expect(parsed.textContent).toContain('child text');
+
+			let childTaskState: string | undefined;
+			parsed.descendants((node) => {
+				if (node.type.name === 'taskItem') {
+					childTaskState = node.attrs.state;
+				}
+				return true;
+			});
+			expect(childTaskState).toBe('DONE');
+		});
+
+		it('keeps a nested task list under a parent item that has its own checkbox', () => {
+			const html =
+				'<ul class="task-list">' +
+				'<li class="task-list-item"><input type="checkbox" disabled> parent text' +
+				'<ul class="task-list">' +
+				'<li class="task-list-item"><input type="checkbox" checked disabled> child text</li>' +
+				'</ul>' +
+				'</li>' +
+				'</ul>';
+
+			expect(parse(html)).toEqualDocument(
+				doc(
+					taskList({ localId: STATIC_LOCAL_ID })(
+						taskItem({ localId: STATIC_LOCAL_ID, state: 'TODO' })('parent text'),
+						taskList({ localId: STATIC_LOCAL_ID })(
+							taskItem({ localId: STATIC_LOCAL_ID, state: 'DONE' })('child text'),
+						),
+					),
+				),
+			);
+		});
+
+		it('leaves a task list with an ordinary sublist as a plain bullet list (no corruption)', () => {
+			// A task item containing an ordinary <ol>/<ul> sublist cannot be represented as an
+			// inline-only taskItem. Converting would move the sublist into the taskItem and make
+			// ProseMirror lift it to the document root, breaking the nesting. The whole list is left
+			// as a plain bullet list instead.
+			const html =
+				'<ul class="task-list">' +
+				'<li class="task-list-item"><input type="checkbox" checked disabled> Setup' +
+				'<ol><li>Install</li><li>Configure</li></ol></li>' +
+				'<li class="task-list-item"><input type="checkbox" disabled> Deploy</li>' +
+				'</ul>';
+
+			const parsed = parse(html);
+
+			// Not converted to a task list.
+			let hasTaskList = false;
+			parsed.descendants((node) => {
+				if (node.type.name === 'taskList') {
+					hasTaskList = true;
+				}
+				return true;
+			});
+			expect(hasTaskList).toBe(false);
+
+			// The document has a single top-level bullet list — the ordered sublist is NOT lifted out
+			// to the root — and all content survives.
+			expect(parsed.childCount).toBe(1);
+			expect(parsed.firstChild?.type.name).toBe('bulletList');
+			expect(parsed.textContent).toContain('Setup');
+			expect(parsed.textContent).toContain('Install');
+			expect(parsed.textContent).toContain('Configure');
+			expect(parsed.textContent).toContain('Deploy');
+		});
+
+		it('keeps both paragraphs of a loose task item with a continuation paragraph', () => {
+			// python-markdown emits multiple <p>s for a task item with a continuation paragraph.
+			const html =
+				'<ul class="task-list">' +
+				'<li class="task-list-item"><p><input type="checkbox" disabled> first</p><p>second</p></li>' +
+				'</ul>';
+
+			expect(parse(html)).toEqualDocument(
+				doc(
+					taskList({ localId: STATIC_LOCAL_ID })(
+						taskItem({ localId: STATIC_LOCAL_ID, state: 'TODO' })('first', hardBreak(), 'second'),
+					),
+				),
+			);
+		});
+
+		it('leaves a task list as a plain bullet list when a nested task list mixes task and plain items', () => {
+			// The parent item has its own checkbox and a nested task list, so on its own it looks
+			// convertible — but the nested list mixes a task item with a plain one, so it cannot be
+			// converted. Converting the parent would leave that bullet list inside an inline-only
+			// taskItem and ProseMirror would lift it to the document root. The whole list is left as a
+			// plain bullet list instead, so nothing (content or nesting) is lost.
+			const html =
+				'<ul class="task-list">' +
+				'<li class="task-list-item"><input type="checkbox" checked disabled> parent' +
+				'<ul class="task-list">' +
+				'<li class="task-list-item"><input type="checkbox" checked disabled> nested</li>' +
+				'<li>plain</li>' +
+				'</ul>' +
+				'</li>' +
+				'<li class="task-list-item"><input type="checkbox" checked disabled> next</li>' +
+				'</ul>';
+
+			const parsed = parse(html);
+
+			let hasTaskList = false;
+			parsed.descendants((node) => {
+				if (node.type.name === 'taskList') {
+					hasTaskList = true;
+				}
+				return true;
+			});
+			expect(hasTaskList).toBe(false);
+
+			// A single top-level bullet list — the nested list is not lifted to the root — and every
+			// item's text survives.
+			expect(parsed.childCount).toBe(1);
+			expect(parsed.firstChild?.type.name).toBe('bulletList');
+			expect(parsed.textContent).toContain('parent');
+			expect(parsed.textContent).toContain('nested');
+			expect(parsed.textContent).toContain('plain');
+			expect(parsed.textContent).toContain('next');
+		});
+
+		it('leaves a task list as a plain bullet list when a task item holds a code block', () => {
+			// A <pre><code> block is block content an inline-only taskItem cannot hold. Converting would
+			// make ProseMirror lift the code block to the document root and split the task list. The
+			// item is left as a plain bullet list instead, keeping the code block nested.
+			const html =
+				'<ul class="task-list">' +
+				'<li class="task-list-item"><input type="checkbox" disabled> step' +
+				'<pre><code>run build</code></pre></li>' +
+				'</ul>';
+
+			const parsed = parse(html);
+
+			let hasTaskList = false;
+			parsed.descendants((node) => {
+				if (node.type.name === 'taskList') {
+					hasTaskList = true;
+				}
+				return true;
+			});
+			expect(hasTaskList).toBe(false);
+
+			// The code block stays nested in a single top-level bullet list rather than being lifted
+			// out to the document root, and all content survives.
+			expect(parsed.childCount).toBe(1);
+			expect(parsed.firstChild?.type.name).toBe('bulletList');
+			expect(parsed.textContent).toContain('step');
+			expect(parsed.textContent).toContain('run build');
+		});
+
+		it('leaves a task list as a plain bullet list when an inline wrapper hides block content', () => {
+			// An allowed inline wrapper (<strong> here, but equally <a>/<code>/etc.) can itself contain
+			// an <img>, which the image step turns into a block mediaSingle. If the item were converted,
+			// that media would be lifted out of the inline-only taskItem. The eligibility check walks
+			// the whole subtree, so the item is not converted and the list stays a plain bullet list.
+			const html =
+				'<ul class="task-list">' +
+				'<li class="task-list-item"><input type="checkbox" disabled> <strong><img src="x.svg" alt="badge"></strong></li>' +
+				'</ul>';
+
+			const parsed = parse(html);
+
+			let hasTaskList = false;
+			let hasTaskItem = false;
+			let hasMedia = false;
+			parsed.descendants((node) => {
+				if (node.type.name === 'taskList') {
+					hasTaskList = true;
+				}
+				if (node.type.name === 'taskItem') {
+					hasTaskItem = true;
+				}
+				if (node.type.name === 'media') {
+					hasMedia = true;
+				}
+				return true;
+			});
+
+			// Not converted to a task list/item, and the image content still survives as media.
+			expect(hasTaskList).toBe(false);
+			expect(hasTaskItem).toBe(false);
+			expect(hasMedia).toBe(true);
+		});
+
+		it('does not create a stray task from a continuation paragraph after a nested task list', () => {
+			// A task item with a paragraph, then a nested task list, then another paragraph cannot be
+			// represented faithfully: the trailing paragraph would be reparsed as a new, unchecked task.
+			// The outer list falls back to a plain bullet list (so the trailing paragraph stays an
+			// ordinary paragraph), while the nested task list is still converted on its own.
+			const html =
+				'<ul class="task-list">' +
+				'<li class="task-list-item"><p><input type="checkbox" checked disabled> parent</p>' +
+				'<ul class="task-list">' +
+				'<li class="task-list-item"><p><input type="checkbox" checked disabled> nested</p></li>' +
+				'</ul>' +
+				'<p>after</p></li>' +
+				'<li class="task-list-item"><p><input type="checkbox" checked disabled> next</p></li>' +
+				'</ul>';
+
+			const parsed = parse(html);
+
+			// No content is lost.
+			expect(parsed.textContent).toContain('parent');
+			expect(parsed.textContent).toContain('nested');
+			expect(parsed.textContent).toContain('after');
+			expect(parsed.textContent).toContain('next');
+
+			// The outer list is a plain bullet list (not a task list), so "after", "parent" and "next"
+			// are ordinary paragraphs. The only task item is the convertible nested one.
+			expect(parsed.firstChild?.type.name).toBe('bulletList');
+			const taskItemTexts: string[] = [];
+			parsed.descendants((node) => {
+				if (node.type.name === 'taskItem') {
+					taskItemTexts.push(node.textContent);
+				}
+				return true;
+			});
+			expect(taskItemTexts).toEqual(['nested']);
 		});
 	});
 

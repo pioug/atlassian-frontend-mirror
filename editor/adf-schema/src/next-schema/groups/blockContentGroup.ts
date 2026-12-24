@@ -56,6 +56,7 @@ export const blockContentGroup: ADFNodeGroup = adfNodeGroup(
 		rule,
 		bodiedRule,
 		panel,
+		blockquote.use('with_attrs'),
 		blockquote,
 		extension.use('with_marks'),
 		extension.use('with_annotation'),

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import invariant from 'tiny-invariant';
@@ -14,6 +14,7 @@ import { mockSimpleIntersectionObserver } from '@atlaskit/link-test-helpers/inte
 import { asMock } from '@atlaskit/link-test-helpers/jest/as-mock';
 import { type InlineCardAdf } from '@atlaskit/linking-common/types';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { useBasicFilterAGG } from '../../../../services/useBasicFilterAGG';
 import { type SelectOption } from '../../../common/modal/popup-select/types';
@@ -78,33 +79,46 @@ describe('JiraIssuesConfigModal', () => {
 	});
 
 	describe('when no Jira instances are returned', () => {
-		it('should not show insert button, mode switcher, or search bar, and show the no instances content', async () => {
-			asMock(getAvailableSites).mockReturnValue([]);
-			asMock(useDatasourceTableState).mockReturnValue(getDefaultHookState());
+		const renderWithoutSites = async () => {
+			await act(async () => {
+				await setup({
+					mockSiteDataOverride: [],
+					parameters: undefined,
+					dontWaitForSitesToLoad: true,
+				});
+			});
+			return screen.findByTestId('no-jira-instances-content');
+		};
 
-			render(
-				<IntlProvider locale="en">
-					<JiraIssuesConfigModal
-						datasourceId={'some-jira-datasource-id'}
-						onCancel={jest.fn()}
-						onInsert={jest.fn()}
-					/>
-				</IntlProvider>,
+		it('keeps the admin instructions and hides the search and insert controls by default', async () => {
+			failGate('linking_platform_jwi_site_access_message');
+			const content = await renderWithoutSites();
+
+			expect(getAvailableSites).toHaveBeenCalledTimes(1);
+			expect(content).toHaveTextContent('To request access, contact your admin.');
+			expect(within(content).queryByRole('link')).not.toBeInTheDocument();
+			expect(screen.queryByTestId('jira-datasource-modal--insert-button')).not.toBeInTheDocument();
+			expect(screen.queryByTestId('jira-search-container')).not.toBeInTheDocument();
+			expect(screen.queryByTestId('mode-toggle-container')).not.toBeInTheDocument();
+		});
+
+		it('explains Jira site access and links to the units documentation when enabled', async () => {
+			passGate('linking_platform_jwi_site_access_message');
+			const content = await renderWithoutSites();
+
+			expect(content).toHaveTextContent("You don't have access to any Jira sites");
+			expect(content).toHaveTextContent(
+				'You can link to Jira sites you have access to in your organisation. If',
 			);
-
-			// TODO: further refactoring in EDM-9573
-			// https://stash.atlassian.com/projects/ATLASSIAN/repos/atlassian-frontend-monorepo/pull-requests/82725/overview?commentId=6828011
-			await waitFor(() => expect(getAvailableSites).toHaveBeenCalledTimes(1));
-
-			const insertButton = screen.queryByTestId('jira-datasource-modal--insert-button');
-			const modeSwitcher = screen.queryByTestId('mode-toggle-container');
-			const searchBar = screen.queryByTestId('jira-search-container');
-
-			await screen.findByTestId('no-jira-instances-content');
-
-			expect(insertButton).not.toBeInTheDocument();
-			expect(searchBar).not.toBeInTheDocument();
-			expect(modeSwitcher).not.toBeInTheDocument();
+			expect(content).toHaveTextContent(
+				'are enabled, the Jira site must be in the same unit as this site.',
+			);
+			const link = within(content).getByRole('link', { name: /units/i });
+			expect(link).toHaveAttribute(
+				'href',
+				'https://support.atlassian.com/organization-administration/docs/what-is-a-unit/',
+			);
+			expect(link).toHaveAttribute('target', '_blank');
 		});
 	});
 

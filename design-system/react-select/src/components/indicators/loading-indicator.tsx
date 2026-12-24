@@ -5,8 +5,9 @@
 
 import { type CSSProperties, type JSX } from 'react';
 
-import { cssMap, cx, jsx } from '@compiled/react';
+import { cx } from '@compiled/react';
 
+import { cssMap, jsx } from '@atlaskit/css';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import Spinner from '@atlaskit/spinner/spinner';
 import { token } from '@atlaskit/tokens';

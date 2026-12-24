@@ -5,7 +5,7 @@
 
 import React, { forwardRef, useCallback, useMemo } from 'react';
 
-import { css, cssMap, cx, jsx } from '@compiled/react';
+import { css, cssMap, jsx } from '@compiled/react';
 
 import Button, { type ButtonProps } from '@atlaskit/button/default/button';
 import IconButton, { type IconButtonProps } from '@atlaskit/button/icon/button';
@@ -13,7 +13,6 @@ import LinkIconButton from '@atlaskit/button/icon/link';
 import LinkButton from '@atlaskit/button/link';
 import LoadingButton from '@atlaskit/button/loading-button';
 import type { IconProp } from '@atlaskit/button/variants/types';
-import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
@@ -42,6 +41,9 @@ const SizeSmall = css({
 });
 
 const styles = cssMap({
+	wrapper: {
+		boxSizing: 'border-box',
+	},
 	textSmall: {
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 		button: {
@@ -227,13 +229,13 @@ const ActionButtonRefresh = forwardRef(
 		]);
 
 		return (
-			<Box
-				testId={`${testId}-button-wrapper`}
-				ref={ref}
-				xcss={cx(isRovoSupported && size === SmartLinkSize.Small && styles.textSmall)}
+			<div
+				data-testid={`${testId}-button-wrapper`}
+				ref={ref as React.Ref<HTMLDivElement>}
+				css={[styles.wrapper, isRovoSupported && size === SmartLinkSize.Small && styles.textSmall]}
 			>
 				{button}
-			</Box>
+			</div>
 		);
 	},
 );

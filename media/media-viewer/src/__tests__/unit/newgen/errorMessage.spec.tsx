@@ -11,7 +11,7 @@ import React from 'react';
 
 import { IntlProvider } from 'react-intl';
 
-import Button from '@atlaskit/button/standard-button';
+import Button from '@atlaskit/button/default/button';
 import type { MediaTraceContext } from '@atlaskit/media-common/analytics/types';
 import { getRandomTelemetryId } from '@atlaskit/media-common/helpers';
 import type { FileState } from '@atlaskit/media-state/file-state';

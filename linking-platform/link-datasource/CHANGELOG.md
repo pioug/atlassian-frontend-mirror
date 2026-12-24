@@ -1,5 +1,14 @@
 # @atlaskit/link-datasource
 
+## 8.7.1
+
+### Patch Changes
+
+- [`81a30f201c1f5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/81a30f201c1f5) -
+  Explain which Jira sites can be linked and link to units documentation when the Jira work items
+  dialog has no available sites and `linking_platform_jwi_site_access_message` is enabled.
+- Updated dependencies
+
 ## 8.7.0
 
 ### Minor Changes

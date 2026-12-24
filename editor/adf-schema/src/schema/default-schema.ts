@@ -18,6 +18,7 @@ import {
 	tableCellWithNestedTableStage0,
 	tableHeaderWithNestedTableStage0,
 } from './nodes';
+import { blockquoteWithAttrsStage0 } from './nodes/blockquote';
 import { bodiedRuleRootOnlyStage0 } from './nodes/bodied-rule';
 import { extendedPanelC1RootOnlyStage0 } from './nodes/extended-panel-c1-root-only-stage0';
 import { extendedPanelRootOnlyStage0 } from './nodes/extended-panel-root-only-stage0';
@@ -211,6 +212,7 @@ export const getSchemaBasedOnStage: MemoizedFn<
 				panel_c1: extendedPanelC1RootOnlyStage0(true),
 				rule: ruleWithAttrsRootOnlyStage0,
 				bodiedRule: bodiedRuleRootOnlyStage0,
+				blockquote: blockquoteWithAttrsStage0,
 			};
 		}
 

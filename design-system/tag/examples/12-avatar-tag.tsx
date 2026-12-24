@@ -3,9 +3,8 @@
  * @jsx jsx
  */
 
-import { css, jsx } from '@compiled/react';
-
 import Avatar from '@atlaskit/avatar/avatar';
+import { css, jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';

@@ -3,7 +3,7 @@
  * @jsx jsx
  */
 
-import { css, jsx } from '@compiled/react';
+import { css, jsx } from '@atlaskit/css';
 
 const tableStyle = css({
 	width: '415px',

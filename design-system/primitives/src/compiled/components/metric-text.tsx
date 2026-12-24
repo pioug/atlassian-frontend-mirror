@@ -10,10 +10,9 @@ import {
 	type Ref,
 } from 'react';
 
-import { jsx, cssMap as unboundedCssMap } from '@compiled/react';
 import invariant from 'tiny-invariant';
 
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 
 import type { BasePrimitiveProps, MetricTextFontSize, TextAlign } from './types';
@@ -51,7 +50,7 @@ type MetricTextPropsBase<T extends ElementType = 'span'> = {
 export type MetricTextProps<T extends ElementType = 'span'> = MetricTextPropsBase<T> &
 	Omit<BasePrimitiveProps, 'xcss'>;
 
-const styles = unboundedCssMap({
+const styles = cssMap({
 	root: {
 		// We're doing this because our CSS reset can add top margins to elements such as `p` which is totally insane.
 		// Long term we should remove those instances from the reset - it should be a reset to 0.

@@ -2,6 +2,8 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
+import type { ReactNode } from 'react';
+
 import { cssMap, jsx } from '@compiled/react';
 import { type MessageDescriptor, useIntl } from 'react-intl';
 
@@ -25,7 +27,7 @@ const styles = cssMap({
 });
 
 interface NoInstanceViewProps {
-	description: MessageDescriptor;
+	description: ReactNode;
 	testId: string;
 	title: MessageDescriptor;
 }
@@ -43,7 +45,7 @@ export const NoInstancesView = ({
 				{formatMessage(title)}
 			</Inline>
 			<Inline as="span" xcss={styles.descriptionStyles}>
-				{formatMessage(description)}
+				{description}
 			</Inline>
 		</Flex>
 	);

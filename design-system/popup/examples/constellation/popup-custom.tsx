@@ -4,9 +4,8 @@
  */
 import { forwardRef, useState } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
 import IconButton from '@atlaskit/button/icon/button';
+import { css, jsx } from '@atlaskit/css';
 import ShowMoreHorizontalIcon from '@atlaskit/icon/core/show-more-horizontal';
 import { Popup } from '@atlaskit/popup/popup';
 import type { PopupComponentProps } from '@atlaskit/popup/types';

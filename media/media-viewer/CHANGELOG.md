@@ -1,5 +1,19 @@
 # @atlaskit/media-viewer
 
+## 54.15.4
+
+### Patch Changes
+
+- [`c46dfbfcc7bcd`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c46dfbfcc7bcd) -
+  Cleanup `feature_gate` `platform_media_viewer_remove_nav3`. Archive sidebar items now always use
+  `@atlaskit/menu` button items, and the `@atlaskit/side-navigation` dependency is removed.
+
+## 54.15.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 54.15.2
 
 ### Patch Changes

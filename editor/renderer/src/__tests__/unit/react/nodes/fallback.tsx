@@ -1,11 +1,5 @@
 import React, { useEffect } from 'react';
 
-import { isSafeUrl } from '@atlaskit/adf-schema/is-safe-url';
-import Client from '@atlaskit/link-provider/client';
-import { SmartCardProvider as Provider } from '@atlaskit/link-provider/smart-card-provider';
-import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
-import { wasExperimentExposed } from '@atlassian/experiment-test-utils/was-experiment-exposed';
 import { render } from '@atlassian/testing-library/render';
 import { screen } from '@atlassian/testing-library/screen';
 import { userEvent } from '@atlassian/testing-library/user-event';
@@ -28,27 +22,22 @@ describe('Renderer - React/Nodes/Fallback', () => {
 		global.console.error = jest.fn();
 	});
 
-	it.each([true, false])(
-		'renders healthy children and scopes exposure for isDatasource=%s',
-		(isDatasource) => {
-			render(
-				<CardErrorBoundary
-					isDatasource={isDatasource}
-					url={url}
-					unsupportedComponent={MockedUnsupportedInline}
-				>
-					<MockedChildren />
-				</CardErrorBoundary>,
-			);
+	it.each([true, false])('renders healthy children for isDatasource=%s', (isDatasource) => {
+		render(
+			<CardErrorBoundary
+				isDatasource={isDatasource}
+				url={url}
+				unsupportedComponent={MockedUnsupportedInline}
+			>
+				<MockedChildren />
+			</CardErrorBoundary>,
+		);
 
-			expect(screen.getByText('Rendered Children')).toBeVisible();
-			expect(screen.queryByRole('link')).not.toBeInTheDocument();
-			expect(wasExperimentExposed('platform_editor_optional_chunk_recovery')).toBe(isDatasource);
-		},
-	);
+		expect(screen.getByText('Rendered Children')).toBeVisible();
+		expect(screen.queryByRole('link')).not.toBeInTheDocument();
+	});
 
 	it('should render url if error occurs when datasource is not present and url is present', () => {
-		mockExpEnabled('platform_editor_optional_chunk_recovery');
 		render(
 			<CardErrorBoundary
 				url={url}
@@ -65,7 +54,6 @@ describe('Renderer - React/Nodes/Fallback', () => {
 				name: url,
 			}),
 		).toBeVisible();
-		expect(wasExperimentExposed('platform_editor_optional_chunk_recovery')).toBe(false);
 		expect(screen.queryByText('Rendered Children')).not.toBeInTheDocument();
 	});
 
@@ -79,52 +67,6 @@ describe('Renderer - React/Nodes/Fallback', () => {
 
 		expect(screen.getByText('Unsupported Inline')).toBeVisible();
 		expect(screen.queryByRole('link')).not.toBeInTheDocument();
-	});
-
-	it('should render InlineCard if error occurs, when url is present and isDatasource is true and isSafeUrl is true', async () => {
-		mockExpDisabled('platform_editor_optional_chunk_recovery');
-		render(
-			<Provider client={new Client('staging')}>
-				<CardErrorBoundary
-					url={url}
-					unsupportedComponent={MockedUnsupportedInline}
-					isDatasource={true}
-				>
-					<MockedChildren />
-					<FakeExplodingComponent />
-				</CardErrorBoundary>
-			</Provider>,
-		);
-
-		expect(isSafeUrl(url)).toBe(true);
-
-		await screen.findByRole('link', {
-			name: url,
-		});
-	});
-
-	it('should render blue link if error occurs, when url is present and isDatasource is true and isSafeUrl is false', async () => {
-		mockExpDisabled('platform_editor_optional_chunk_recovery');
-		const unsafeUrl = 'javascript:alert(1)';
-		render(
-			<Provider client={new Client('staging')}>
-				<CardErrorBoundary
-					url={unsafeUrl}
-					unsupportedComponent={MockedUnsupportedInline}
-					isDatasource={true}
-				>
-					<MockedChildren />
-					<FakeExplodingComponent />
-				</CardErrorBoundary>
-			</Provider>,
-		);
-
-		expect(isSafeUrl(unsafeUrl)).toBe(false);
-
-		await screen.findByRole('link', {
-			name: unsafeUrl,
-		});
-		expect(screen.queryByText('Rendered Children')).not.toBeInTheDocument();
 	});
 
 	it('should render url if error occurs and click on anchor should trigger onClick callback, when url is present', async () => {

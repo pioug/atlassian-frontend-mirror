@@ -109,13 +109,6 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: IsBooleanType;
 	};
-	// Added 2026-06-15
-	'cwr-staging-area-close-as-minimize-button': {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// Added 2026-06-17
 	platform_editor_emoji_hover_show_tooltip: {
 		defaultValue: boolean;
@@ -271,14 +264,6 @@ export const editorExperimentsConfig: {
 	prompt_tile_content_type_localizaiton: createBooleanExperiment({
 		productKeys: {
 			confluence: 'prompt_tile_content_type_localizaiton',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
-	// Added 2026-06-15
-	'cwr-staging-area-close-as-minimize-button': createBooleanExperiment({
-		productKeys: {
-			confluence: 'cwr-staging-area-close-as-minimize-button',
 		},
 		param: 'isEnabled',
 		defaultValue: false,

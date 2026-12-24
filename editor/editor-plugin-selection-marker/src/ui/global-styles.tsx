@@ -5,24 +5,7 @@
 // eslint-disable-next-line @atlaskit/ui-styling-standard/no-global-styles, @atlaskit/ui-styling-standard/use-compiled, @typescript-eslint/consistent-type-imports
 import { css, Global, jsx } from '@emotion/react';
 
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-
-/**
- * Unset the selection background color as we are using our own
- * Otherwise we might have a mix of grey + our selection marker depending on the state.
- *
- * Edge cases:
- * - We do not apply this reset to input fields or code blocks (ie. expand case) because otherwise
- * selection highlight will not show on those.
- * - We do not apply this reset when the editor is disabled
- */
-const globalStyles = css({
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Ignored via go/DSP-18766
-	'.ProseMirror:not(:focus):not([contenteditable="false"]) ::selection:not(input, .cm-editor)': {
-		background: 'unset',
-	},
-});
 
 // Target marker text directly rather than depending on the editor root's focus
 // state. The style-recalculation benefit still needs profiling on large documents.
@@ -57,9 +40,7 @@ const getSelectionStyles = () => {
 	if (fg('platform_editor_selection_marker_blur_fix')) {
 		return markerAndDescendantSelectionStyles;
 	}
-	return isExperimentEnabled('platform_editor_improve_inp_batch_3')
-		? markerSelectionStyles
-		: globalStyles;
+	return markerSelectionStyles;
 };
 
 export const GlobalStylesWrapper = (): jsx.JSX.Element => {

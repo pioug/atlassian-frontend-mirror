@@ -1,7 +1,6 @@
 import React from 'react';
 
-import { cssMap } from '@compiled/react';
-
+import { cssMap } from '@atlaskit/css';
 import SkeletonItem from '@atlaskit/menu/skeleton-item';
 import { token } from '@atlaskit/tokens';
 

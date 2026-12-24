@@ -2,12 +2,12 @@ import React, { Fragment, type SyntheticEvent, useMemo, useState } from 'react';
 
 import Button from '@atlaskit/button/default/button';
 import { useSmartLinkLifecycleAnalytics } from '@atlaskit/link-analytics/use-smart-link-lifecycle-analytics';
-import { token } from '@atlaskit/tokens';
 import { Scope } from '@atlassian/link-picker-atlassian-plugin';
 import { AtlassianLinkPickerPlugin } from '@atlassian/link-picker-atlassian-plugin/atlassian-link-picker-plugin';
 import { mockEndpoints } from '@atlassian/recent-work-client/mocks';
 
 import { PageWrapper } from '../example-helpers/common';
+import { ExampleSection } from '../example-helpers/ExampleSection';
 import { mockPluginEndpoints } from '../example-helpers/mock-plugin-endpoints';
 import { MOCK_DATA_V3 as mockRecentData } from '../example-helpers/mock-recents-data';
 import { LinkPicker, type LinkPickerProps } from '../src';
@@ -67,16 +67,14 @@ function AdditionalErrorHandling() {
 		<Fragment>
 			<form onSubmit={handleFormSubmit}>
 				<div>Link added to application: {applicationLink || 'None'}</div>
-				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-				<div style={{ paddingBottom: token('space.250') }}>
+				<ExampleSection>
 					Preview:
 					{/* eslint-disable-next-line @atlaskit/design-system/no-html-anchor */}
 					<a id="test-link" href={link.url} target="_blank" onClick={handleClick}>
 						{link.displayText || link.url || 'No link selected'}
 					</a>
-				</div>
-				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-				<div style={{ paddingBottom: token('space.250') }}>
+				</ExampleSection>
+				<ExampleSection>
 					<LinkPicker
 						plugins={plugins}
 						url={link.url}
@@ -86,7 +84,7 @@ function AdditionalErrorHandling() {
 						additionalError={error}
 						moveSubmitButton
 					/>
-				</div>
+				</ExampleSection>
 				<Button type="submit">Submit Form</Button>
 			</form>
 		</Fragment>

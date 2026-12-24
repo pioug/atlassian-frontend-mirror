@@ -15,32 +15,74 @@ import {
 	getAllowedFunctionCalls,
 	isAllowListedVariable,
 } from '@atlaskit/eslint-utils/allowed-function-calls';
+import { getSourceCode } from '@atlaskit/eslint-utils/context-compat';
 import { findIdentifierNode } from '@atlaskit/eslint-utils/find-identifier-node';
 import { findVariable } from '@atlaskit/eslint-utils/find-variable';
 
+import { isTypeWrapper } from '../utils/is-type-wrapper';
 import type { MessageId } from './messages';
 
+type TypeAnnotation = {
+	type: string;
+	typeName?: { type: string; name: string };
+	types?: TypeAnnotation[];
+};
+
 type TypeExpression = {
-	type: 'TSAsExpression' | 'TSSatisfiesExpression' | 'TSTypeAssertion';
+	type: string;
 	expression: Node;
+	typeAnnotation?: TypeAnnotation;
 };
 
-const unwrapSatisfiesExpression = (node: Node): Node => {
-	if ((node as { type: string }).type !== 'TSSatisfiesExpression') {
-		return node;
-	}
+function hasUncheckedType(annotation: TypeAnnotation): boolean {
+	return (
+		annotation.type === 'TSAnyKeyword' ||
+		annotation.type === 'TSUnknownKeyword' ||
+		((annotation.type === 'TSUnionType' || annotation.type === 'TSIntersectionType') &&
+			annotation.types?.some(hasUncheckedType) === true)
+	);
+}
 
-	let currentNode = node;
-	while (
-		['TSAsExpression', 'TSSatisfiesExpression', 'TSTypeAssertion'].includes(
-			(currentNode as { type: string }).type,
-		)
-	) {
-		currentNode = (currentNode as unknown as TypeExpression).expression;
+function unwrapCheckedTypeExpressions(node: Node, allowConstAssertion = true): Node {
+	let value = node;
+	while (isTypeWrapper(value)) {
+		const { type, typeAnnotation, expression } = value as unknown as TypeExpression;
+		const isConstAssertion =
+			allowConstAssertion &&
+			type === 'TSAsExpression' &&
+			typeAnnotation?.type === 'TSTypeReference' &&
+			typeAnnotation.typeName?.type === 'Identifier' &&
+			typeAnnotation.typeName.name === 'const';
+		const isSatisfies =
+			type === 'TSSatisfiesExpression' &&
+			typeAnnotation !== undefined &&
+			!hasUncheckedType(typeAnnotation);
+		if (!isConstAssertion && !isSatisfies) {
+			break;
+		}
+		value = expression;
 	}
+	return value;
+}
 
-	return currentNode;
-};
+function calculateArithmetic(operator: string, left: number, right: number): number | undefined {
+	switch (operator) {
+		case '+':
+			return left + right;
+		case '-':
+			return left - right;
+		case '*':
+			return left * right;
+		case '/':
+			return left / right;
+		case '%':
+			return left % right;
+		case '**':
+			return left ** right;
+		default:
+			return undefined;
+	}
+}
 
 function isReferenceToCssVar(variable: Variable) {
 	const definitions = variable.defs;
@@ -69,10 +111,13 @@ export class Linter {
 
 	private readonly context: Rule.RuleContext;
 	private readonly baseNode: CallExpression;
+	private readonly cssMap: boolean;
+	private readonly staticNumbers = new WeakMap<Node, number>();
 
-	constructor(context: Rule.RuleContext, baseNode: CallExpression) {
+	constructor(context: Rule.RuleContext, baseNode: CallExpression, cssMap: boolean) {
 		this.context = context;
 		this.baseNode = baseNode;
+		this.cssMap = cssMap;
 
 		this.allowedDynamicKeys = getAllowedDynamicKeys(context.options);
 		this.allowedFunctionCalls = getAllowedFunctionCalls(context.options);
@@ -90,6 +135,74 @@ export class Linter {
 	 */
 	private lintUnhandledIdentifier(identifier: Identifier) {
 		this.report({ node: identifier, messageId: 'no-variables' });
+	}
+
+	private getStaticNumber(value: Node, depth = 0, resolvedVariable?: Variable): number | undefined {
+		if (depth >= 64) {
+			return undefined;
+		}
+		const cached = this.staticNumbers.get(value);
+		if (cached !== undefined) {
+			return cached;
+		}
+
+		const expression = unwrapCheckedTypeExpressions(value);
+		const result = this.calculateStaticNumber(expression, depth, resolvedVariable);
+		const finite = result !== undefined && Number.isFinite(result) ? result : undefined;
+		// A depth-limited lookup may succeed when reached on a shorter path.
+		if (finite !== undefined) {
+			this.staticNumbers.set(value, finite);
+		}
+		return finite;
+	}
+
+	private calculateStaticNumber(
+		value: Node,
+		depth: number,
+		resolvedVariable?: Variable,
+	): number | undefined {
+		if (value.type === 'Literal' && typeof value.value === 'number') {
+			return value.value;
+		}
+
+		if (value.type === 'UnaryExpression' && (value.operator === '+' || value.operator === '-')) {
+			const argument = this.getStaticNumber(value.argument, depth + 1);
+			return argument === undefined || value.operator === '+' ? argument : -argument;
+		}
+
+		if (value.type === 'BinaryExpression' && (value.left.type as string) !== 'PrivateIdentifier') {
+			const left = this.getStaticNumber(value.left, depth + 1);
+			if (left === undefined) {
+				return undefined;
+			}
+			const right = this.getStaticNumber(value.right, depth + 1);
+			return right === undefined ? undefined : calculateArithmetic(value.operator, left, right);
+		}
+
+		if (value.type !== 'Identifier' || value.name === 'undefined') {
+			return undefined;
+		}
+
+		const variable =
+			resolvedVariable ??
+			findVariable({ identifier: value, sourceCode: getSourceCode(this.context) });
+		const [definition] = variable?.defs ?? [];
+		if (
+			variable?.defs.length !== 1 ||
+			definition?.type !== 'Variable' ||
+			definition.parent?.kind !== 'const' ||
+			definition.node.id.type !== 'Identifier'
+		) {
+			return undefined;
+		}
+
+		const initializer = definition.node.init;
+		// Require a preceding initializer. This also excludes self-references and cycles.
+		if (!initializer?.range || !value.range || initializer.range[1] > value.range[0]) {
+			return undefined;
+		}
+
+		return this.getStaticNumber(initializer, depth + 1);
 	}
 
 	private lintIdentifier(value: Identifier) {
@@ -134,16 +247,25 @@ export class Linter {
 
 		definitions.forEach((definition) => {
 			if (definition.type === 'Variable') {
-				const initializer = definition.node.init;
-				if (!initializer) {
+				if (
+					definition.parent?.kind !== 'const' ||
+					definition.node.id.type !== 'Identifier' ||
+					!definition.node.init
+				) {
 					this.lintUnhandledIdentifier(value);
 					return;
 				}
 
-				/**
-				 * Variables can be used if they resolve to a literal.
-				 */
-				if (unwrapSatisfiesExpression(initializer).type === 'Literal') {
+				const initializer = unwrapCheckedTypeExpressions(definition.node.init);
+				if (isTypeWrapper(initializer)) {
+					this.report({ node: value, messageId: 'no-unsafe-type-assertions' });
+					return;
+				}
+
+				if (
+					initializer.type === 'Literal' ||
+					this.getStaticNumber(value, 0, variable) !== undefined
+				) {
 					return;
 				}
 
@@ -189,18 +311,6 @@ export class Linter {
 	}
 
 	private isAllowedDynamicKey(expression: Expression) {
-		const typedExpression = expression as unknown as {
-			type: string;
-			expression?: Expression & { type: string; value?: unknown };
-		};
-		if (
-			typedExpression.type === 'TSSatisfiesExpression' &&
-			typedExpression.expression?.type === 'Literal' &&
-			typeof typedExpression.expression.value === 'string'
-		) {
-			return true;
-		}
-
 		const identifier = findIdentifierNode(expression);
 		if (!identifier) {
 			return false;
@@ -224,16 +334,22 @@ export class Linter {
 	private lintKey(property: Property) {
 		const key = property.key as Node;
 
-		// A type-only `satisfies` annotation preserves a static key at runtime.
-		// It is safe for the same reason as a directly written string literal.
-		const unwrappedKey = unwrapSatisfiesExpression(key);
-		const isSatisfiesExpression = unwrappedKey !== key;
+		const unwrappedKey = unwrapCheckedTypeExpressions(key);
+		if (isTypeWrapper(unwrappedKey)) {
+			this.report({ node: key, messageId: 'no-unsafe-type-assertions' });
+			return;
+		}
+
 		if (
 			property.computed &&
-			isSatisfiesExpression &&
+			unwrappedKey !== key &&
 			unwrappedKey.type === 'Literal' &&
 			typeof (unwrappedKey as { value?: unknown }).value === 'string'
 		) {
+			// Compiled supports satisfies on cssMap keys, but cannot extract a const-asserted key.
+			if (this.cssMap && unwrapCheckedTypeExpressions(key, false) !== unwrappedKey) {
+				this.report({ node: key, messageId: 'no-dynamic-keys' });
+			}
 			return;
 		}
 
@@ -286,7 +402,7 @@ export class Linter {
 		this.report({ node: value, messageId: 'no-function-calls' });
 	}
 
-	private lintObjectExpression(expression: ObjectExpression) {
+	private lintObjectExpression(expression: ObjectExpression, cssMapRoot = false) {
 		for (const property of expression.properties) {
 			if (property.type === 'SpreadElement') {
 				this.report({
@@ -295,7 +411,7 @@ export class Linter {
 				});
 			} else {
 				this.lintKey(property);
-				this.lintValue(property.value);
+				this.lintValue(property.value, cssMapRoot);
 			}
 		}
 	}
@@ -307,10 +423,15 @@ export class Linter {
 		this.report({ node: value, messageId: 'no-unsafe-values' });
 	}
 
-	private lintValue(value: Property['value']): void {
-		const unwrappedValue = unwrapSatisfiesExpression(value);
-		if (unwrappedValue !== value) {
-			this.lintValue(unwrappedValue as Property['value']);
+	private lintValue(wrappedValue: Property['value'], cssMapVariant = false): void {
+		const value = unwrapCheckedTypeExpressions(wrappedValue) as Property['value'];
+		if (isTypeWrapper(value)) {
+			this.report({ node: wrappedValue, messageId: 'no-unsafe-type-assertions' });
+			return;
+		}
+
+		if (cssMapVariant && value !== wrappedValue) {
+			this.lintUnhandledValue(wrappedValue);
 			return;
 		}
 
@@ -326,8 +447,8 @@ export class Linter {
 		 */
 		if (
 			value.type === 'UnaryExpression' &&
-			value.operator === '-' &&
-			value.argument.type === 'Literal'
+			((value.operator === '-' && value.argument.type === 'Literal') ||
+				this.getStaticNumber(value) !== undefined)
 		) {
 			return;
 		}
@@ -391,7 +512,18 @@ export class Linter {
 		this.lintUnhandledValue(value);
 	}
 
-	private lintArgument(argument: CallExpression['arguments'][number]) {
+	private lintArgument(wrappedArgument: CallExpression['arguments'][number]) {
+		const argument = unwrapCheckedTypeExpressions(wrappedArgument);
+		if (isTypeWrapper(argument)) {
+			this.report({ node: wrappedArgument, messageId: 'no-unsafe-type-assertions' });
+			return;
+		}
+
+		if (this.cssMap && argument !== wrappedArgument) {
+			this.lintUnhandledValue(wrappedArgument);
+			return;
+		}
+
 		if (argument.type === 'ArrowFunctionExpression') {
 			if (argument.body.type === 'ObjectExpression') {
 				// Something in this form:
@@ -415,7 +547,7 @@ export class Linter {
 		}
 
 		if (argument.type === 'ObjectExpression') {
-			this.lintObjectExpression(argument);
+			this.lintObjectExpression(argument, this.cssMap);
 			return;
 		}
 

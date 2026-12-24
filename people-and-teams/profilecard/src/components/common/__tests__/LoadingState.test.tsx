@@ -7,7 +7,7 @@ import { LoadingState } from '../LoadingState';
 const mockFireAnalytics = jest.fn();
 
 jest.mock('../../../util/performance', () => ({
-	getPageTime: jest.fn().mockImplementation(() => 1000),
+	getPageTime: jest.fn().mockReturnValue(1000),
 }));
 
 Object.defineProperty(performance, 'now', {

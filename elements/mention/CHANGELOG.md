@@ -1,5 +1,19 @@
 # @atlaskit/mention
 
+## 30.21.2
+
+### Patch Changes
+
+- [`92454b14aa1ef`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/92454b14aa1ef) -
+  Remove the `canvas-rovo-comment-sessions` feature gate from Canvas comment approvals and
+  `@atlaskit/mention` agent mention avatar rendering.
+
+## 30.21.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 30.21.0
 
 ### Minor Changes

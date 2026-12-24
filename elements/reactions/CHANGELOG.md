@@ -1,5 +1,11 @@
 # @atlaskit/reactions
 
+## 37.14.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.14.1
 
 ### Patch Changes

@@ -5,9 +5,8 @@
 
 import { useCallback, useState } from 'react';
 
-import { cssMap, jsx } from '@compiled/react';
-
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
 import AppsIcon from '@atlaskit/icon/core/apps';
 import InboxIcon from '@atlaskit/icon/core/inbox';

@@ -1,6 +1,6 @@
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
 
-import Button from '@atlaskit/button/button';
+import Button from '@atlaskit/button/default/button';
 import type { FileIdentifier } from '@atlaskit/media-client/identifier';
 import type { MediaApi } from '@atlaskit/media-client/media-store/types';
 import { generateItemWithBinaries } from '@atlaskit/media-test-data/items-with-binaries';

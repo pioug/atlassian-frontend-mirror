@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-mentions
 
+## 45.0.1
+
+### Patch Changes
+
+- [`c694709d12603`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/c694709d12603) -
+  Keep the mention picker open when hovering over a team by skipping the user profile card under the
+  platform_editor_skip_team_mention_user_card experiment.
+- Updated dependencies
+
 ## 45.0.0
 
 ### Patch Changes

@@ -14,6 +14,8 @@ import type {
 	UserPermitType,
 	PresenceActivity,
 	ProviderParticipant,
+	RemoteRovoProgress,
+	RovoProgressMessage,
 } from '@atlaskit/editor-common/collab';
 import type {
 	EditorCelebration,
@@ -556,6 +558,27 @@ export class Provider
 			this.permit.isPermittedToEdit === false &&
 			this.permit.isPermittedToView === true
 		);
+	}
+
+	private canShareRovoProgress(): boolean {
+		return this.isProviderInitialized && !this.config.isPresenceOnly && !this.isViewOnly();
+	}
+
+	onRovoProgress(listener: (message: RemoteRovoProgress) => void): () => void {
+		const receive = (message: RemoteRovoProgress) => {
+			if (this.canShareRovoProgress()) {
+				listener(message);
+			}
+		};
+
+		this.channel.on('editor:rovo-progress', receive);
+		return () => this.channel.off('editor:rovo-progress', receive);
+	}
+
+	sendRovoProgress(message: RovoProgressMessage): void {
+		if (this.canShareRovoProgress()) {
+			this.channel.sendRovoProgress(message);
+		}
 	}
 
 	sendEditorCelebration(effect: EditorCelebration['effect']): void {

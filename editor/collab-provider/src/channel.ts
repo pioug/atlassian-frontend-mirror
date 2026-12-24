@@ -1,7 +1,13 @@
 import { bind } from 'bind-event-listener';
 import type { Socket } from 'socket.io-client';
 
-import type { Metadata, UserPermitType } from '@atlaskit/editor-common/collab';
+import { MAX_ROVO_RANGES } from '@atlaskit/editor-common/collab';
+import type {
+	Metadata,
+	RemoteRovoProgress,
+	RovoProgressMessage,
+	UserPermitType,
+} from '@atlaskit/editor-common/collab';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import type { UFOExperience } from '@atlaskit/ufo/experience';
@@ -51,6 +57,62 @@ const MAX_TOKEN_RETRY_DELAY_MS = 30000;
 const MAX_SERVER_DISCONNECT_RECONNECT_JITTER_MS = 2000;
 
 const logger = createLogger('Channel', 'green');
+
+const REQUEST_ID_PATTERN =
+	/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
+
+// Use the same allowlist in both directions. Never forward prompt, section, or selected text.
+function isDisplayValue(value: unknown): value is string {
+	return typeof value === 'string' && !!value.trim() && value.length <= 512;
+}
+
+function rovoProgressData(message: RovoProgressMessage): RovoProgressMessage | undefined {
+	if (
+		typeof message?.requestId !== 'string' ||
+		!REQUEST_ID_PATTERN.test(message.requestId) ||
+		!Number.isSafeInteger(message.version) ||
+		message.version < 0 ||
+		!Array.isArray(message.ranges) ||
+		message.ranges.length > MAX_ROVO_RANGES
+	) {
+		return;
+	}
+
+	const ranges: RovoProgressMessage['ranges'] = [];
+	let previousEnd = 0;
+	for (const range of message.ranges) {
+		if (
+			!range ||
+			!Number.isSafeInteger(range.from) ||
+			!Number.isSafeInteger(range.to) ||
+			range.from < previousEnd ||
+			range.to < range.from
+		) {
+			return;
+		}
+		ranges.push({ from: range.from, to: range.to });
+		previousEnd = range.to;
+	}
+	const target = { requestId: message.requestId, version: message.version, ranges };
+	if (message.agent === undefined) return target;
+	const identity = message.agent;
+	if (!identity || !isDisplayValue(identity.agentId) || !isDisplayValue(identity.agentName)) return;
+	const { agentId, agentName, agentNamedId, agentIdentityAccountId } = identity;
+	if (
+		(agentNamedId !== undefined && !isDisplayValue(agentNamedId)) ||
+		(agentIdentityAccountId !== undefined && !isDisplayValue(agentIdentityAccountId))
+	)
+		return;
+	return {
+		...target,
+		agent: {
+			agentId,
+			agentName,
+			...(agentNamedId && { agentNamedId }),
+			...(agentIdentityAccountId && { agentIdentityAccountId }),
+		},
+	};
+}
 
 /**
  * NCS stamps each broadcast with the session ID of the socket that sent it. A payload may only
@@ -266,6 +328,28 @@ export class Channel extends Emitter<ChannelEvent> {
 				}
 			},
 		);
+		if (fg('platform_editor_agent_telepointer_sync')) {
+			this.socket.on(
+				'editor:rovo-progress',
+				(packet?: { data?: RemoteRovoProgress; sessionId?: string }) => {
+					const sessionId = packet?.sessionId;
+					// NCS stamps the envelope. Ignore self-echoes and packets from a previous connection.
+					if (
+						!this.socket?.connected ||
+						typeof sessionId !== 'string' ||
+						!sessionId ||
+						sessionId === this.socket.id ||
+						packet?.data?.sessionId !== sessionId
+					) {
+						return;
+					}
+					const message = rovoProgressData(packet.data);
+					if (message) {
+						this.emit('editor:rovo-progress', { ...message, sessionId });
+					}
+				},
+			);
+		}
 		this.socket.on('recovery:required', (data: ChannelEvent['recovery:required']) => {
 			this.emit('recovery:required', data);
 		});
@@ -805,17 +889,29 @@ export class Channel extends Emitter<ChannelEvent> {
 	};
 
 	sendEditorCelebration(effect: ChannelEvent['editor:celebration']['effect']): void {
-		if (!this.socket?.connected) {
+		this.sendEditorSignal({ type: 'editor:celebration', effect });
+	}
+
+	sendRovoProgress(message: RovoProgressMessage): void {
+		if (!fg('platform_editor_agent_telepointer_sync')) return;
+		const data = rovoProgressData(message);
+		if (data) {
+			this.sendEditorSignal({ type: 'editor:rovo-progress', ...data });
+		}
+	}
+
+	private sendEditorSignal(
+		event:
+			| ({ type: 'editor:celebration' } & ChannelEvent['editor:celebration'])
+			| ({ type: 'editor:rovo-progress' } & RovoProgressMessage),
+	): void {
+		if (!this.socket?.connected || !this.socket.id) {
 			return;
 		}
 		// NCS broadcasts to peers only when an acknowledgement is requested.
 		this.socket
 			.timeout(2500)
-			.emit(
-				'broadcast',
-				{ type: 'editor:celebration', effect, sessionId: this.socket.id },
-				() => undefined,
-			);
+			.emit('broadcast', { ...event, sessionId: this.socket.id }, () => undefined);
 	}
 
 	/**

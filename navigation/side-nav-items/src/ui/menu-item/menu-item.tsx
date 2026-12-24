@@ -332,20 +332,19 @@ const buttonOrAnchorStyles = cssMap({
 		color: token('color.text.subtle'),
 		alignItems: 'center',
 		textAlign: 'start',
-		// :active styles are applied on the button / anchor rather
-		// than on the container so that pressing on actions does not
-		// trigger the :active styles on the whole element.
-		// We are excluding the disabled state, so we don't respond to
-		// presses when disabled.
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
-		'&:active:not(:disabled)': {
+	},
+	// :active styles are applied on the button / anchor rather
+	// than on the container so that pressing on actions does not
+	// trigger the :active styles on the whole element.
+	// Applied only when !isDisabled so we don't respond to presses when disabled.
+	active: {
+		'&:active': {
 			backgroundColor: token('elevation.surface.pressed'),
 		},
 	},
-	// platform-dst-tokens-finesse cleanup: merge into root after rollout.
-	rootFinesse: {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
-		'&:active:not(:disabled)': {
+	// platform-dst-tokens-finesse cleanup: merge into active after rollout.
+	activeFinesse: {
+		'&:active': {
 			backgroundColor: token('color.background.neutral.subtle.pressed'),
 		},
 	},
@@ -360,12 +359,9 @@ const buttonOrAnchorStyles = cssMap({
 	},
 	selected: {
 		color: token('color.text.selected'),
-		// We are excluding the disabled state, so we don't respond to
-		// presses when disabled.
-		// We also need to match the :active selector in the non-selected styles
-		// to ensure it doesn't have a higher specificity
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-selectors
-		'&:active:not(:disabled)': {
+	},
+	selectedActive: {
+		'&:active': {
 			backgroundColor: token('color.background.selected.pressed'),
 		},
 	},
@@ -838,10 +834,12 @@ const MenuItemBaseNoRef = <T extends HTMLAnchorElement | HTMLButtonElement>(
 								xcss={cx(
 									buttonOrAnchorStyles.root,
 									buttonOrAnchorStyles.rootMotion,
-									isFinesseEnabled && buttonOrAnchorStyles.rootFinesse,
+									!isDisabled && buttonOrAnchorStyles.active,
+									!isDisabled && isFinesseEnabled && buttonOrAnchorStyles.activeFinesse,
 									topLevelSiblingStyles.root,
 									isSelected && buttonOrAnchorStyles.selected,
 									isSelected && buttonOrAnchorStyles.selectedMotion,
+									!isDisabled && isSelected && buttonOrAnchorStyles.selectedActive,
 									hasDragIndicator && buttonOrAnchorStyles.hasDragIndicator,
 								)}
 								// Needed to override Anchor style due to a compiled/emotion conflict
@@ -892,10 +890,12 @@ const MenuItemBaseNoRef = <T extends HTMLAnchorElement | HTMLButtonElement>(
 								xcss={cx(
 									buttonOrAnchorStyles.root,
 									buttonOrAnchorStyles.rootMotion,
-									isFinesseEnabled && buttonOrAnchorStyles.rootFinesse,
+									!isDisabled && buttonOrAnchorStyles.active,
+									!isDisabled && isFinesseEnabled && buttonOrAnchorStyles.activeFinesse,
 									topLevelSiblingStyles.root,
 									isSelected && buttonOrAnchorStyles.selected,
 									isSelected && buttonOrAnchorStyles.selectedMotion,
+									!isDisabled && isSelected && buttonOrAnchorStyles.selectedActive,
 									hasDragIndicator && buttonOrAnchorStyles.hasDragIndicator,
 								)}
 								aria-expanded={ariaExpanded}

@@ -1,5 +1,13 @@
 # @atlaskit/react-select
 
+## 4.13.10
+
+### Patch Changes
+
+- [`b1561b42ae287`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b1561b42ae287) -
+  Adopt strict Design System CSS imports while preserving compiled output.
+- Updated dependencies
+
 ## 4.13.9
 
 ### Patch Changes

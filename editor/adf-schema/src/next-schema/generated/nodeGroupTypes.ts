@@ -8,6 +8,7 @@ import type {
   BlockCardDefinition,
   BlockquoteDefinition,
   BlockquoteLegacyDefinition,
+  BlockquoteWithAttrsStage0Definition,
   BodiedExtensionDefinition,
   BodiedExtensionWithMarksDefinition,
   BodiedRuleStage0Definition,
@@ -84,6 +85,7 @@ export type BlockDefinition = Array<
   | BulletListDefinition
   | BlockquoteDefinition
   | BlockquoteLegacyDefinition
+  | BlockquoteWithAttrsStage0Definition
   | DecisionListDefinition
   | EmbedCardDefinition
   | ExtensionDefinition
@@ -140,6 +142,7 @@ export type NonNestableBlockContentDefinition = Array<
   | ParagraphWithNoMarksDefinition
   | ParagraphWithFontSizeDefinition
   | PanelDefinition
+  | BlockquoteWithAttrsStage0Definition
   | BlockquoteDefinition
   | OrderedListDefinition
   | BulletListDefinition

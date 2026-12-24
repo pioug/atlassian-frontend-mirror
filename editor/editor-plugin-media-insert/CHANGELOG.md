@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-media-insert
 
+## 58.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 58.0.0
 
 ### Patch Changes

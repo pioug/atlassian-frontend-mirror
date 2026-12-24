@@ -88,10 +88,9 @@ const documentation: StructuredContentSource = {
 				packageJson: require('./package.json'),
 			},
 			usageGuidelines: [
-				'Use for basic layout and container needs',
-				'Leverage compiled styling for performance',
-				'Use appropriate spacing and layout props',
-				'Consider semantic HTML when possible',
+				'Use Box when a container needs its spacing, surface, or layout API',
+				'Use the as prop when Box can render the semantic element the layout already needs',
+				'Style the native element directly with @atlaskit/css when that avoids an extra wrapper or follows a scoped product rule',
 			],
 			contentGuidelines: [
 				'Use for appropriate layout purposes',
@@ -120,8 +119,8 @@ const documentation: StructuredContentSource = {
 				packageJson: require('./package.json'),
 			},
 			usageGuidelines: [
-				'Use for flexbox layout needs',
-				'Leverage compiled styling for performance',
+				'Use Flex when the required host needs flexbox direction, alignment, or wrapping',
+				'Use a supported as value when the layout needs a semantic host, such as a list item',
 				'Use appropriate flex properties and alignment',
 				'Consider responsive behavior',
 			],
@@ -200,8 +199,8 @@ const documentation: StructuredContentSource = {
 				packageJson: require('./package.json'),
 			},
 			usageGuidelines: [
-				'Use for CSS Grid layout needs',
-				'Leverage compiled styling for performance',
+				'Use Grid on the required host when its children need CSS Grid alignment',
+				'Add an outer container when it serves a separate layout purpose, such as scrolling',
 				'Use appropriate grid properties and alignment',
 				'Consider responsive behavior',
 			],
@@ -232,8 +231,8 @@ const documentation: StructuredContentSource = {
 				packageJson: require('./package.json'),
 			},
 			usageGuidelines: [
-				'Use for horizontal layout needs',
-				'Leverage compiled styling for performance',
+				'Use Inline on the required host to arrange children in a horizontal row',
+				'Use separator for visible separation in groups that do not render as lists',
 				'Use appropriate spacing and alignment props',
 				'Consider wrapping behavior',
 			],
@@ -325,8 +324,7 @@ const documentation: StructuredContentSource = {
 		},
 		{
 			name: 'Stack',
-			description:
-				'A primitive Stack component for vertical and horizontal layout with consistent spacing.',
+			description: 'A primitive Stack component for vertical layout with consistent spacing.',
 			status: 'general-availability',
 			import: {
 				name: 'Stack',
@@ -336,8 +334,8 @@ const documentation: StructuredContentSource = {
 				packageJson: require('./package.json'),
 			},
 			usageGuidelines: [
-				'Use for consistent vertical or horizontal layouts',
-				'Leverage compiled styling for performance',
+				'Use Stack on the required host when children need vertical spacing or alignment',
+				'Use Stack as a supported list element when the stacked content is a list',
 				'Use appropriate spacing and alignment props',
 				'Consider responsive behavior',
 			],

@@ -1,5 +1,23 @@
 # @atlaskit/editor-plugin-code-block
 
+## 42.1.0
+
+### Minor Changes
+
+- [`bdc9151d5794f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bdc9151d5794f) -
+  Add a shared message and announce successful code formatting to screen readers behind the
+  `platform_editor_code_format_announcement` feature gate.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 42.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 42.0.0
 
 ### Patch Changes

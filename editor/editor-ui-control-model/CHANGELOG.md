@@ -1,5 +1,15 @@
 # @atlaskit/editor-ui-control-model
 
+## 3.2.2
+
+### Patch Changes
+
+- [`ead2002918b48`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ead2002918b48) -
+  EDITOR-10005: With `platform_editor_ui_control_registry_migration` on, render the primary toolbar
+  and the selection toolbar with `SurfaceRenderer` from `@atlaskit/editor-ui-control-model` instead
+  of `ToolbarModelRenderer`. `SurfaceRenderer` then gives a parent component one child element for
+  each registered child.
+
 ## 3.2.1
 
 ### Patch Changes

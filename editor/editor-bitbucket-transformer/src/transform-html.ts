@@ -47,6 +47,7 @@ export function transformHtml(
 		shouldParseCaptions?: boolean;
 		shouldParseCodeSuggestions?: boolean;
 		shouldParseImageResizingAttributes?: boolean;
+		supportsTaskList?: boolean;
 	},
 ): HTMLElement {
 	const el = document.createElement('div');
@@ -239,6 +240,223 @@ export function transformHtml(
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				a.parentNode!.removeChild(a);
 			});
+	}
+
+	// Convert Bitbucket task lists into the actionList/taskItem markup the ProseMirror schema
+	// expects, i.e. rewrite:
+	//   <ul class="task-list">
+	//     <li class="task-list-item"><input type="checkbox" disabled> todo text</li>
+	//     <li class="task-list-item"><input type="checkbox" checked disabled> done text</li>
+	//   </ul>
+	// into:
+	//   <div data-node-type="actionList">
+	//     <div data-task-local-id="local-task" data-task-state="TODO">todo text</div>
+	//     <div data-task-local-id="local-task" data-task-state="DONE">done text</div>
+	//   </div>
+	// A `checked` attribute on the <input> marks the item done (DONE), otherwise it is a to-do
+	// (TODO).
+	// Only rewrite task lists when the injected schema actually supports task nodes. With a schema
+	// that lacks them (e.g. the deprecated bitbucketSchema), rewriting the <ul>/<li> into actionList
+	// divs the parser can't match would drop the list formatting; leaving it alone keeps it a plain
+	// bullet list.
+	if (options.supportsTaskList) {
+		// Inline-level tags a taskItem can faithfully carry. taskItem holds inline content only, so
+		// any other element — a block such as <pre>, <blockquote>, <ol> or a plain <ul>, or an <img>
+		// that later becomes a block mediaSingle — has no valid home inside it. An item containing one
+		// is therefore left as a plain bullet list rather than converted and lifted out by ProseMirror.
+		const INLINE_TASK_ITEM_TAGS = new Set([
+			'A',
+			'ABBR',
+			'B',
+			'BR',
+			'CITE',
+			'CODE',
+			'DEL',
+			'DFN',
+			'EM',
+			'I',
+			'INS',
+			'KBD',
+			'MARK',
+			'Q',
+			'S',
+			'SAMP',
+			'SMALL',
+			'SPAN',
+			'STRIKE',
+			'STRONG',
+			'SUB',
+			'SUP',
+			'TIME',
+			'U',
+			'VAR',
+			'WBR',
+		]);
+
+		// Finds a task item's *own* checkbox. In a tight list it is a direct child of the <li>; in a
+		// loose list (items separated by blank lines) Markdown wraps the content in a paragraph, so
+		// the checkbox is the first child of a leading <p>. Both forms are accepted, but a checkbox
+		// that belongs to a nested task list is never matched (it lives under a nested <ul>/<li>, not
+		// a direct-child <input> or leading <p>).
+		const getOwnCheckbox = (li: Element): Element | null => {
+			// Tight list: the checkbox is a direct child of the <li>.
+			const directCheckbox = li.querySelector(':scope > input[type="checkbox"]');
+			if (directCheckbox) {
+				return directCheckbox;
+			}
+			const firstElement = li.firstElementChild;
+			if (firstElement && firstElement.tagName === 'P') {
+				return firstElement.querySelector(':scope > input[type="checkbox"]');
+			}
+			return null;
+		};
+
+		// A task item can be represented faithfully only when its content fits an inline-only
+		// taskItem: inline content, optionally followed by a single nested task list (parsed as a
+		// following sibling taskList) as its final content. Anything else — no own checkbox, block
+		// content taskItem cannot hold, a nested task list that is itself not convertible, or any
+		// content after the nested list (which ProseMirror would reparse as a separate task) — makes
+		// the item ineligible, so the list it belongs to is left as a plain bullet list instead.
+		const isConvertibleTaskItem = (li: Element): boolean => {
+			const ownCheckbox = getOwnCheckbox(li);
+			if (!ownCheckbox) {
+				return false;
+			}
+
+			// An element is inline-safe only when it *and every element in its subtree* is an allowed
+			// inline tag. Walking the whole subtree (not just the top tag) matters because an allowed
+			// wrapper such as <a>, <strong> or <code> can itself contain an <img> — which the image
+			// step below turns into a block mediaSingle — or other block content; converting the item
+			// would then lift that block out of the inline-only taskItem. The item's own checkbox
+			// <input> is the single permitted exception.
+			const isInlineSubtree = (element: Element): boolean => {
+				if (element !== ownCheckbox && !INLINE_TASK_ITEM_TAGS.has(element.tagName)) {
+					return false;
+				}
+				return Array.from(element.children).every(isInlineSubtree);
+			};
+
+			let seenNestedTaskList = false;
+			return Array.from(li.childNodes).every((node) => {
+				// Element nodes.
+				if (node.nodeType === 1) {
+					const element = node as Element;
+					if (element === ownCheckbox) {
+						return true;
+					}
+					if (element.tagName === 'UL' && element.classList.contains('task-list')) {
+						// One nested task list is allowed as the item's final content, and it must itself
+						// be convertible so it never leaves a bullet list trapped inside the inline taskItem.
+						if (seenNestedTaskList || !isConvertibleTaskList(element)) {
+							return false;
+						}
+						seenNestedTaskList = true;
+						return true;
+					}
+					// Nothing may follow the nested task list — it would become a separate task item.
+					if (seenNestedTaskList) {
+						return false;
+					}
+					if (element.tagName === 'P') {
+						// A loose list wraps content in <p>; it is unwrapped to inline on conversion, so
+						// every element in it (and their subtrees) must be inline-safe. The leading <p>
+						// may also carry the item's own checkbox.
+						return Array.from(element.children).every(isInlineSubtree);
+					}
+					// A direct inline element: it and its whole subtree must be inline-safe.
+					return isInlineSubtree(element);
+				}
+				// Text nodes: whitespace between block elements is noise, but real text after the nested
+				// task list cannot be represented faithfully.
+				if (node.nodeType === 3) {
+					return !(seenNestedTaskList && (node.textContent || '').trim() !== '');
+				}
+				// Comments and other node types are harmless.
+				return true;
+			});
+		};
+
+		// A <ul class="task-list"> is convertible only when it has at least one task item, every
+		// direct child is a task item (no mixed ordinary list items), and every item is itself
+		// convertible. This is mutually recursive with isConvertibleTaskItem via nested task lists.
+		const isConvertibleTaskList = (ul: Element): boolean => {
+			const children = Array.from(ul.children);
+			const taskItems = children.filter(
+				(child) => child.tagName === 'LI' && child.classList.contains('task-list-item'),
+			);
+			if (taskItems.length === 0 || taskItems.length !== children.length) {
+				return false;
+			}
+			return taskItems.every(isConvertibleTaskItem);
+		};
+
+		const convertTaskList = (ul: Element): void => {
+			const { ownerDocument, parentNode } = ul;
+			if (!ownerDocument || !parentNode) {
+				return;
+			}
+
+			const actionList = ownerDocument.createElement('div');
+			actionList.setAttribute('data-node-type', 'actionList');
+
+			Array.from(ul.querySelectorAll(':scope > li.task-list-item')).forEach((li) => {
+				const checkbox = getOwnCheckbox(li);
+				// Eligibility was verified up front, so every item has its own checkbox; guard for types.
+				if (!checkbox) {
+					return;
+				}
+				const state = checkbox.hasAttribute('checked') ? 'DONE' : 'TODO';
+
+				// Remove the <input>; its only purpose was to carry the checked state.
+				checkbox.remove();
+
+				const taskItem = ownerDocument.createElement('div');
+				taskItem.setAttribute('data-task-local-id', 'local-task');
+				taskItem.setAttribute('data-task-state', state);
+
+				// A loose list wraps each item's content in paragraph(s). taskItem only allows inline
+				// content, so unwrap every direct-child <p> in place, separating consecutive paragraphs
+				// with a hard break. This preserves a continuation paragraph instead of leaving a stray
+				// <p> that would otherwise be parsed as a separate blockTaskItem.
+				const paragraphs = Array.from(li.children).filter((child) => child.tagName === 'P');
+				paragraphs.forEach((paragraph, paragraphIndex) => {
+					if (paragraphIndex > 0) {
+						li.insertBefore(ownerDocument.createElement('br'), paragraph);
+					}
+					while (paragraph.firstChild) {
+						li.insertBefore(paragraph.firstChild, paragraph);
+					}
+					paragraph.remove();
+				});
+
+				// Move the remaining item content (the text, and any nested task list) into the task item.
+				while (li.firstChild) {
+					taskItem.appendChild(li.firstChild);
+				}
+
+				actionList.appendChild(taskItem);
+			});
+
+			parentNode.insertBefore(actionList, ul);
+			parentNode.removeChild(ul);
+		};
+
+		// Convert each task list that can be represented faithfully. Lists are visited in document
+		// order (outermost first), so a nested task list is moved into its parent taskItem before it
+		// is itself converted, ending up as a sibling taskList. An unconvertible list is skipped and
+		// left as a plain bullet list; a convertible list never contains an unconvertible nested one,
+		// so a bullet list can never end up trapped inside an inline-only taskItem.
+		Array.from(el.querySelectorAll('ul.task-list')).forEach((ul: Element) => {
+			// taskList is not valid ADF content inside a blockquote; converting one there produces a
+			// corrupt document (ProseMirror cannot place the taskList and mangles it into a stray
+			// ordered list), so leave a quoted task list as a plain bullet list.
+			if (ul.closest('blockquote')) {
+				return;
+			}
+			if (isConvertibleTaskList(ul)) {
+				convertTaskList(ul);
+			}
+		});
 	}
 
 	// Parse images

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import Button from '@atlaskit/button/button';
+import Button from '@atlaskit/button/default/button';
 import { Label } from '@atlaskit/form/label/default';
 import { isErrorFileState } from '@atlaskit/media-client';
 import { MediaClientProvider } from '@atlaskit/media-client-react/media-client-provider';

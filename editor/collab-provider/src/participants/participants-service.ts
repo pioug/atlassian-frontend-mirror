@@ -675,6 +675,7 @@ export class ParticipantsService {
 		this.emitTelepointer(
 			{
 				type: 'telepointer',
+				...(payload.documentVersion !== undefined && { documentVersion: payload.documentVersion }),
 				selection,
 				sessionId,
 			},

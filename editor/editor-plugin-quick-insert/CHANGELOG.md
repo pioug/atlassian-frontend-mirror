@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-quick-insert
 
+## 40.0.2
+
+### Patch Changes
+
+- [`acb75ff165024`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/acb75ff165024) -
+  Clean up the `platform_editor_slash_command_analytics` feature gate. Slash command and quick
+  insert menu analytics now always fire.
+- Updated dependencies
+
 ## 40.0.1
 
 ### Patch Changes

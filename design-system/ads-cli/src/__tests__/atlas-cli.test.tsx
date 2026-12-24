@@ -27,8 +27,8 @@ describe('Atlas minimum supported version', () => {
 		loadPolicy = jest
 			.spyOn(versionPolicy, 'getAtlasVersionPolicy')
 			.mockResolvedValue({ enabled: true, minimumVersion: '100-bbbbbbbb' });
-		stdout = jest.spyOn(defaultWriter, 'out').mockImplementation(() => undefined);
-		stderr = jest.spyOn(defaultWriter, 'err').mockImplementation(() => undefined);
+		stdout = jest.spyOn(defaultWriter, 'out').mockReturnValue(undefined);
+		stderr = jest.spyOn(defaultWriter, 'err').mockReturnValue(undefined);
 	});
 
 	afterEach(() => {

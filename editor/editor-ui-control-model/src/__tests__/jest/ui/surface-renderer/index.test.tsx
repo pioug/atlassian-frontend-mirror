@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
+import { resetAllExperiments } from '@atlassian/experiment-test-utils/reset-all-experiments';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 
@@ -804,6 +806,58 @@ describe('SurfaceRenderer', () => {
 
 			expect(screen.getByTestId('custom-root')).toBeInTheDocument();
 			expect(rootSpy).toHaveBeenCalledTimes(1);
+		});
+	});
+
+	// `ToolbarButtonGroup` reads `React.Children` to style its first and last button.
+	describe.each([
+		['off', false, 1],
+		['on', true, 2],
+	])('children with the registry migration experiment %s', (_, isOn, childCount) => {
+		afterEach(() => {
+			resetAllExperiments();
+		});
+
+		it(`gives a parent ${childCount} child element(s) for 2 registered children`, () => {
+			if (isOn) {
+				mockExpEnabled('platform_editor_ui_control_registry_migration');
+			}
+			const CountingGroup = ({ children }: CommonComponentProps) => (
+				<div data-testid="counting-group" data-count={React.Children.count(children)}>
+					{children}
+				</div>
+			);
+			const components: RegisterComponent[] = [
+				{ key: 'root', type: 'toolbar', component: MockToolbar },
+				{
+					key: 'section',
+					type: 'section',
+					component: MockSection,
+					parents: [{ key: 'root', type: 'toolbar', rank: 1 }],
+				},
+				{
+					key: 'group',
+					type: 'group',
+					component: CountingGroup,
+					parents: [{ key: 'section', type: 'section', rank: 1 }],
+				},
+				...['first', 'second'].map((key, index): RegisterComponent => ({
+					key,
+					type: 'button',
+					component: MockButton,
+					parents: [{ key: 'group', type: 'group', rank: index }],
+				})),
+			];
+
+			render(
+				<SurfaceRenderer surface={{ type: 'toolbar', key: 'root' }} components={components} />,
+			);
+
+			expect(screen.getByTestId('counting-group')).toHaveAttribute(
+				'data-count',
+				String(childCount),
+			);
+			expect(screen.getAllByTestId('button')).toHaveLength(2);
 		});
 	});
 

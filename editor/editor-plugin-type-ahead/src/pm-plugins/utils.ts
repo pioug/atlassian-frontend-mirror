@@ -163,7 +163,7 @@ export const moveSelectedIndex =
 	({ editorView, direction, api }: MoveSelectedIndexProps) =>
 	(): void => {
 		const typeAheadState = getPluginState(editorView.state);
-		if (!typeAheadState) {
+		if (!typeAheadState || typeAheadState.isLoading) {
 			return;
 		}
 		const { selectedIndex, items } = typeAheadState;

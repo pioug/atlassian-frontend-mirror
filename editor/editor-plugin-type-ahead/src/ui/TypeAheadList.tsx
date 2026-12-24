@@ -162,6 +162,13 @@ const TypeAheadListComponent = React.memo(
 	}: TypeAheadListProps) => {
 		const listRef = useRef<List>() as React.MutableRefObject<List>;
 		const listContainerRef = useRef<HTMLDivElement>(null);
+		// React 18 does not support the boolean inert prop. Disable the rows before the fade starts.
+		useLayoutEffect(() => {
+			if (showLoadingFade) {
+				listContainerRef.current?.toggleAttribute('inert', Boolean(isLoading));
+			}
+		}, [showLoadingFade, isLoading]);
+
 		const lastInputMethodRef = useRef<'mouse' | 'keyboard'>('keyboard');
 		const mouseMovedRef = useRef(false);
 		const lastVisibleIndexes = useRef({
@@ -676,7 +683,10 @@ const TypeAheadListComponent = React.memo(
 		);
 
 		return (
-			<MenuGroup aria-label={popupAriaLabel} aria-relevant="additions removals">
+			<MenuGroup
+				aria-label={isLoading ? undefined : popupAriaLabel}
+				aria-relevant="additions removals"
+			>
 				{showLoadingFade ? (
 					<TypeAheadListContainer id={menuGroupId} ref={listContainerRef} isLoading={isLoading}>
 						{listChildren}

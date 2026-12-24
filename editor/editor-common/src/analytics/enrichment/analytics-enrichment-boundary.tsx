@@ -2,15 +2,13 @@ import React, { useContext, useInsertionEffect, useMemo, useRef } from 'react';
 
 import AnalyticsReactContext from '@atlaskit/analytics-next/AnalyticsReactContext';
 import type { UIAnalyticsEventHandler } from '@atlaskit/analytics-next/UIAnalyticsEvent';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { getDefaultEnrichers } from './get-default-enrichers';
 import type { EventEnricher } from './types';
 
 /**
  * Enriches descendant and portal events through modern analytics context.
- * Legacy analytics providers bypass these handlers and send the original payload,
- * even when the first-in-session experiment assigns the host to treatment.
+ * Legacy analytics providers bypass these handlers and send the original payload.
  */
 export function AnalyticsEnrichmentBoundary({
 	appearance,
@@ -23,9 +21,7 @@ export function AnalyticsEnrichmentBoundary({
 	enrichers?: readonly EventEnricher[];
 }): React.JSX.Element {
 	const parent = useContext(AnalyticsReactContext);
-	const enrichAnalytics =
-		typeof window !== 'undefined' &&
-		isExperimentEnabled('platform_editor_first_in_activity_session');
+	const enrichAnalytics = typeof window !== 'undefined';
 	const activeEnrichers = useMemo(
 		() => (enrichAnalytics ? (enrichers ?? getDefaultEnrichers()) : undefined),
 		[enrichAnalytics, enrichers],
@@ -64,7 +60,7 @@ export function AnalyticsEnrichmentBoundary({
 			},
 		};
 	}, [parent]);
-	// Keep descendants mounted when the experiment assignment changes.
+	// Keep descendants mounted when the enrichers change.
 	return (
 		<AnalyticsReactContext.Provider value={context}>{children}</AnalyticsReactContext.Provider>
 	);

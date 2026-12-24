@@ -305,9 +305,7 @@ export const createInteractionTrackingPlugin = (
 					if (rightSideControlsEnabled) {
 						cancelScheduledMouseLeave();
 						unbindDocumentMouseMove?.();
-						if (isExperimentEnabled('platform_editor_improve_inp_batch_3')) {
-							clearPendingHoverSide(view);
-						}
+						clearPendingHoverSide(view);
 					}
 					unbindMouseEnter?.();
 					unbindMouseLeave?.();

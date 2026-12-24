@@ -4,10 +4,9 @@
  */
 import { useState } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
 import ButtonGroup from '@atlaskit/button/button-group';
 import Button from '@atlaskit/button/default/button';
+import { css, jsx } from '@atlaskit/css';
 import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
 import ShrinkOut from '@atlaskit/motion/shrink-out';
 import { token } from '@atlaskit/tokens';

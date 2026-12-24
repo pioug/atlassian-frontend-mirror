@@ -88,7 +88,6 @@ const flashStyle = css({
 	flexDirection: 'row',
 	alignItems: 'center',
 	borderRadius: token('radius.xsmall'),
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 	height: `${flashHeight}px`,
 });
 
@@ -97,7 +96,6 @@ const flashStyleOld = css({
 	flexDirection: 'row',
 	alignItems: 'center',
 	borderRadius: '10px',
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 	height: `${flashHeight}px`,
 });
 

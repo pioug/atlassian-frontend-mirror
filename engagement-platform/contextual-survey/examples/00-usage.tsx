@@ -4,13 +4,12 @@
  */
 import React, { useCallback, useState } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
 import Button from '@atlaskit/button/default/button';
 import { Checkbox } from '@atlaskit/checkbox/checkbox';
 import { ContextualSurvey, DismissTrigger } from '@atlaskit/contextual-survey/ContextualSurvey';
 import type { OnDismissArgs } from '@atlaskit/contextual-survey/ContextualSurvey';
 import { SurveyMarshal } from '@atlaskit/contextual-survey/SurveyMarshal';
+import { css, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 
 const styles = css({

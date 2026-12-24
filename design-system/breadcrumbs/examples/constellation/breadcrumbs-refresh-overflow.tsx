@@ -4,11 +4,10 @@
  */
 import React from 'react';
 
-import { css, jsx } from '@compiled/react';
-
 import Breadcrumbs from '@atlaskit/breadcrumbs/breadcrumbs';
 import { BreadcrumbsCurrentItem } from '@atlaskit/breadcrumbs/breadcrumbs-current-item';
 import { BreadcrumbsItem } from '@atlaskit/breadcrumbs/breadcrumbs-item';
+import { css, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 
 const resizableContainerStyles = css({

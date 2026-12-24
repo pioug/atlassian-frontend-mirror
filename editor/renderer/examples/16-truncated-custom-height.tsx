@@ -1,9 +1,23 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { Component } from 'react';
 
+import { cssMap, jsx } from '@atlaskit/css';
 import Range from '@atlaskit/range/range';
 import { token } from '@atlaskit/tokens';
 
 import RendererDemo from './helper/RendererDemo';
+
+const styles = cssMap({
+	heightControls: {
+		paddingTop: token('space.250'),
+		paddingRight: token('space.250'),
+		paddingBottom: 0,
+		paddingLeft: token('space.250'),
+	},
+});
 
 interface State {
 	fadeHeight: number;
@@ -36,8 +50,7 @@ export default class Example extends Component<{}, State> {
 	render(): React.JSX.Element {
 		return (
 			<div>
-				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-				<div style={{ padding: token('space.250'), paddingBottom: 0 }}>
+				<div css={styles.heightControls}>
 					<p>Max Height</p>
 					<Range value={this.state.maxHeight} min={0} max={300} onChange={this.onMaxHeightChange} />
 					<p>FadeOut Height</p>

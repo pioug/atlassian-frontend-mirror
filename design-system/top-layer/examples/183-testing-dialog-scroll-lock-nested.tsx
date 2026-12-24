@@ -4,8 +4,7 @@
  */
 import { type ReactNode, useState } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
+import { css, jsx } from '@atlaskit/css';
 import { Dialog } from '@atlaskit/top-layer/dialog-content';
 import { DialogScrollLock } from '@atlaskit/top-layer/dialog-scroll-lock';
 

@@ -442,7 +442,11 @@ export const PlainConfluenceSearchConfigModal = (
 					) : (
 						<NoInstancesView
 							title={confluenceSearchModalMessages.noAccessToConfluenceSitesTitle}
-							description={confluenceSearchModalMessages.noAccessToConfluenceSitesDescription}
+							description={
+								<FormattedMessage
+									{...confluenceSearchModalMessages.noAccessToConfluenceSitesDescription}
+								/>
+							}
 							testId={'no-confluence-instances-content'}
 						/>
 					)}

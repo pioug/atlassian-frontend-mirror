@@ -4,12 +4,12 @@
  */
 import { useCallback, useState } from 'react';
 
-import { css, jsx } from '@compiled/react';
 import { faker } from '@faker-js/faker';
 import { IntlProvider } from 'react-intl';
 // eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 import { v4 as uuid } from 'uuid';
 
+import { css, jsx } from '@atlaskit/css';
 import Field from '@atlaskit/form/field';
 import type { DatasourceResponseSchemaProperty } from '@atlaskit/linking-types/datasource';
 import Textfield from '@atlaskit/textfield/text-field';

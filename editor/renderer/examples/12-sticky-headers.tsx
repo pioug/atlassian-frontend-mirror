@@ -1,4 +1,11 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ * @jsxFrag React.Fragment
+ */
 import React from 'react';
+
+import { cssMap, jsx } from '@compiled/react';
 
 import type { DocNode } from '@atlaskit/adf-schema/doc';
 import ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
@@ -8,6 +15,19 @@ import { Renderer } from '@atlaskit/renderer/default';
 import Sidebar from './helper/NavigationNext';
 import document from './helper/sticky-headers.adf.json';
 
+const styles = cssMap({
+	header: {
+		position: 'fixed',
+		top: 0,
+		width: '100%',
+		background: 'green',
+		color: 'white',
+		textAlign: 'center',
+		lineHeight: '30px',
+		zIndex: 99,
+	},
+});
+
 const mediaProvider = storyMediaProviderFactory();
 const providerFactory = ProviderFactory.create({ mediaProvider });
 
@@ -15,27 +35,7 @@ export default function Example(): React.JSX.Element {
 	const [height, setHeight] = React.useState(30);
 	return (
 		<>
-			<div
-				style={{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					position: 'fixed',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					top: 0,
-					height: `${height}px`,
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					width: '100%',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					background: 'green',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					color: 'white',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					textAlign: 'center',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					lineHeight: '30px',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					zIndex: 99,
-				}}
-			>
+			<div css={styles.header} style={{ height: `${height}px` }}>
 				Hello world <button onClick={() => setHeight(height * 1.5)}>bigger</button>{' '}
 				<button onClick={() => setHeight(height * 0.8)}>smaller</button>
 			</div>

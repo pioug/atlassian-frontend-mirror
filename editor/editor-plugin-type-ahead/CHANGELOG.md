@@ -1,5 +1,32 @@
 # @atlaskit/editor-plugin-type-ahead
 
+## 41.0.4
+
+### Patch Changes
+
+- [`acb75ff165024`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/acb75ff165024) -
+  Clean up the `platform_editor_slash_command_analytics` feature gate. Slash command and quick
+  insert menu analytics now always fire.
+- Updated dependencies
+
+## 41.0.3
+
+### Patch Changes
+
+- [`0b0b232fe8c08`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0b0b232fe8c08) -
+  In the `platform_editor_mention_picker_responsiveness` experiment, Space now continues the mention
+  search regardless of the number of matches. While a new search runs, the picker disables the
+  previous results. After a short delay, the results fade and a loading bar appears above them. The
+  loading bar also stays while some mention rows, such as agents, are still loading. The rows that
+  have loaded stay selectable.
+- Updated dependencies
+
+## 41.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 41.0.1
 
 ### Patch Changes

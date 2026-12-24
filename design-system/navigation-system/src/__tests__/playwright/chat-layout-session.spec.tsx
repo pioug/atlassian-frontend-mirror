@@ -32,7 +32,7 @@ const resizeChat: Record<
 > = {
 	keyboard: async (_page, slider, _chat, target) => {
 		for (let i = 0; i < Math.abs(target - 400) / 20; i++) {
-			await slider.press(target > 400 ? 'ArrowRight' : 'ArrowLeft');
+			await slider.press(target > 400 ? 'ArrowLeft' : 'ArrowRight');
 		}
 	},
 	pointer: async (page, slider, chat, target) => {
@@ -109,7 +109,8 @@ for (const viewport of [375, 600, 639]) {
 			await slider.focus();
 			await slider.press('Home');
 			await expect.poll(async () => (await panel.boundingBox())?.width).toBe(320);
-			await slider.press('ArrowRight');
+			// Both right-hand overlays grow towards the left.
+			await slider.press('ArrowLeft');
 			const maximum = Number(await slider.getAttribute('max'));
 			await expect
 				.poll(async () => (await panel.boundingBox())?.width)
@@ -137,8 +138,8 @@ test('Chat remembers inline and overlay widths separately across close/reopen', 
 	const chat = page.getByTestId('caller-chat');
 	const slider = page.getByRole('slider', { name: 'Resize chat', exact: true });
 	for (const { viewport, before, keys, after } of [
-		{ viewport: 1600, before: 400, keys: ['ArrowLeft'], after: 380 },
-		{ viewport: 600, before: 400, keys: ['ArrowRight'], after: 420 },
+		{ viewport: 1600, before: 400, keys: ['ArrowRight'], after: 380 },
+		{ viewport: 600, before: 400, keys: ['ArrowLeft'], after: 420 },
 		{ viewport: 1600, before: 380, keys: [], after: 380 },
 		{ viewport: 600, before: 420, keys: [], after: 420 },
 	]) {

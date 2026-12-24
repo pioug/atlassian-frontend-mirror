@@ -1,5 +1,6 @@
 import { getBrowserInfo } from '@atlaskit/editor-common/browser';
 import {
+	getExternalEditAccountId,
 	TELEPOINTER_DIM_CLASS,
 	TELEPOINTER_PULSE_CLASS,
 	TELEPOINTER_PULSE_DURING_TR_CLASS,
@@ -14,11 +15,13 @@ import type { ReadonlyTransaction } from '@atlaskit/editor-prosemirror/state';
 import { Selection } from '@atlaskit/editor-prosemirror/state';
 import type { Decoration } from '@atlaskit/editor-prosemirror/view';
 import { DecorationSet } from '@atlaskit/editor-prosemirror/view';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { ReadOnlyParticipants } from '../../types';
 import { Participants } from '../participants';
 import {
 	createTelepointers,
+	getAvatarColor,
 	findPointers,
 	getPositionOfTelepointer,
 	isReplaceStep,
@@ -58,6 +61,24 @@ const getAgentName = (participant: CollabParticipant | undefined): string | unde
 	participant?.agentName || participant?.agentNamedId || participant?.agentId
 		? participant.agentName?.trim() || participant.name.trim() || 'Agent'
 		: undefined;
+
+function participantBadge(participant?: CollabParticipant) {
+	const agentName = getAgentName(participant);
+	const agentNamedId = participant?.agentNamedId;
+	const accountId = getExternalEditAccountId(participant);
+	if (!participant || !accountId || !fg('platform_editor_agent_telepointer_sync')) {
+		return { agentName, agentNamedId };
+	}
+	return {
+		agentName,
+		agentNamedId,
+		badge: {
+			...getAvatarColor(accountId, agentName, agentNamedId),
+			portalKey: `external-edit-${participant.sessionId}`,
+			accountId,
+		},
+	};
+}
 
 export class PluginState {
 	private decorationSet: DecorationSet;
@@ -200,8 +221,7 @@ export class PluginState {
 						this.getPresenceId(sessionId),
 						this.getFullName(sessionId),
 						hasExistingNudge(sessionId, this.nudgeAnimations),
-						getAgentName(participants.get(sessionId)),
-						participants.get(sessionId)?.agentNamedId,
+						participantBadge(participants.get(sessionId)),
 					),
 				);
 			}
@@ -242,8 +262,7 @@ export class PluginState {
 										presenceId,
 										this.getFullName(sessionId),
 										hasExistingNudge(sessionId, this.nudgeAnimations),
-										getAgentName(participants.get(sessionId)),
-										participants.get(sessionId)?.agentNamedId,
+										participantBadge(participants.get(sessionId)),
 									),
 								);
 							}

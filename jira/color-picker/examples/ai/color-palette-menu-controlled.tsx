@@ -6,17 +6,17 @@ import ColorPaletteMenu from '@atlaskit/color-picker/ColorPaletteMenu';
 import { ColorPaletteMenuWithoutAnalytics } from '@atlaskit/color-picker/ColorPaletteMenu';
 import type { Props as ColorPaletteMenuProps } from '@atlaskit/color-picker/ColorPaletteMenu';
 
+const blue = { label: 'Blue', value: '#0052CC' };
+const green = { label: 'Green', value: '#00875A' };
 const palette: ColorPaletteMenuProps['palette'] = [
-	{ label: 'Blue', value: '#0052CC' },
-	{ label: 'Green', value: '#00875A' },
+	blue,
+	green,
 	{ label: 'Purple', value: '#6554C0' },
 ];
 
 export default function ColorPaletteMenuControlled(): React.JSX.Element {
-	// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
-	const [color, setColor] = React.useState(palette[0].value);
-	// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
-	const [plainColor, setPlainColor] = React.useState(palette[1].value);
+	const [color, setColor] = React.useState(blue.value);
+	const [plainColor, setPlainColor] = React.useState(green.value);
 
 	return (
 		<IntlProvider locale="en">

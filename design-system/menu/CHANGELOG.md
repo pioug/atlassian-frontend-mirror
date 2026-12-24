@@ -1,5 +1,13 @@
 # @atlaskit/menu
 
+## 11.2.2
+
+### Patch Changes
+
+- [`b1561b42ae287`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b1561b42ae287) -
+  Adopt strict Design System CSS imports while preserving compiled output.
+- Updated dependencies
+
 ## 11.2.1
 
 ### Patch Changes

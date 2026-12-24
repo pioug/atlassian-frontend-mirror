@@ -72,12 +72,20 @@ export const createTelepointers = (
 	presenceId: string,
 	fullName: string,
 	isNudged: boolean,
-	agentName?: string,
-	agentNamedId?: string,
+	{
+		agentName,
+		agentNamedId,
+		badge,
+	}: {
+		agentName?: string;
+		agentNamedId?: string;
+		badge?: { accountId?: string; backgroundColor: string; portalKey: string; textColor: string };
+	} = {},
 ): Decoration[] => {
 	const decorations: Decoration[] = [];
 	const avatarColor = getAvatarColor(presenceId, agentName, agentNamedId);
 	const color = avatarColor.index.toString();
+	const { backgroundColor, textColor } = badge ?? avatarColor;
 	if (isSelection) {
 		const className = `telepointer color-${color} telepointer-selection`;
 		decorations.push(
@@ -92,8 +100,9 @@ export const createTelepointers = (
 
 	const cursor = document.createElement('span');
 	cursor.textContent = ZERO_WIDTH_JOINER;
-	cursor.className = `telepointer color-${color} ${TELEPOINTER_SELECTION_BADGE_CLASS}`;
-	cursor.style.cssText = `${style({ color: avatarColor.backgroundColor })};`;
+	const cursorColorClass = badge ? 'telepointer-with-agent-badge' : `color-${color}`;
+	cursor.className = `telepointer ${cursorColorClass} ${TELEPOINTER_SELECTION_BADGE_CLASS}`;
+	cursor.style.cssText = `${style({ color: backgroundColor })};`;
 	cursor.setAttribute('aria-label', `${fullName} cursor position`);
 	cursor.setAttribute('role', 'button');
 	cursor.setAttribute(TELEPOINTER_DATA_SESSION_ID_ATTR, sessionId);
@@ -108,18 +117,29 @@ export const createTelepointers = (
 	const fullNameEl = document.createElement('span');
 	fullNameEl.textContent = fullName;
 	fullNameEl.className = 'telepointer-fullname';
-	fullNameEl.style.backgroundColor = avatarColor.backgroundColor;
-	fullNameEl.style.color = avatarColor.textColor;
+	fullNameEl.style.backgroundColor = backgroundColor;
+	fullNameEl.style.color = textColor;
 	fullNameEl.setAttribute('aria-hidden', 'true');
 	cursor.appendChild(fullNameEl);
 
 	const initialEl = document.createElement('span');
 	initialEl.textContent = initial;
 	initialEl.className = 'telepointer-initial';
-	initialEl.style.backgroundColor = avatarColor.backgroundColor;
-	initialEl.style.color = avatarColor.textColor;
+	initialEl.style.backgroundColor = backgroundColor;
+	initialEl.style.color = textColor;
 	initialEl.setAttribute('aria-hidden', 'true');
 	cursor.appendChild(initialEl);
+
+	if (badge) {
+		// The agent-edit plugin mounts its existing avatar badge into the native cursor.
+		const host = cursor.ownerDocument.createElement('span');
+		host.className = 'ai-in-editor-telepointer-avatar';
+		host.dataset.agentEditChromeAvatarPortalKey = badge.portalKey;
+		if (badge.accountId) host.dataset.agentAccountId = badge.accountId;
+		host.setAttribute('aria-hidden', 'true');
+		cursor.style.setProperty('--agent-edit-chrome-telepointer-line-color', backgroundColor);
+		cursor.appendChild(host);
+	}
 
 	return decorations
 		.concat(

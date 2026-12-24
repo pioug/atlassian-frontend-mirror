@@ -14,20 +14,22 @@ import type {
 	CollabSendableSelection,
 	CollabTelepointerPayload,
 } from '@atlaskit/editor-common/collab';
+import { getAgentEditChangedRanges } from '@atlaskit/editor-common/collab-agent-edit-changed-ranges';
 import {
 	AGENT_EDIT_CHROME_DATA,
 	getAgentEditChromeDynamicConfig,
+	rovoEditProgressKey,
 } from '@atlaskit/editor-common/collab-agent-edit-chrome';
 import { AGENT_INVOCATION_REVIEW_BATCHES } from '@atlaskit/editor-common/collab-agent-invocation';
 import { AGENT_REMOTE_EDIT_REVIEW_DATA } from '@atlaskit/editor-common/collab-agent-remote-edit-review';
 import { logException } from '@atlaskit/editor-common/monitoring/error';
-import type { Selection, Transaction } from '@atlaskit/editor-prosemirror/state';
-import { AllSelection, NodeSelection } from '@atlaskit/editor-prosemirror/state';
+import type { Transaction } from '@atlaskit/editor-prosemirror/state';
+import { AllSelection, NodeSelection, Selection } from '@atlaskit/editor-prosemirror/state';
 import { Step } from '@atlaskit/editor-prosemirror/transform-override';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { receiveTransaction, sendableSteps } from '@atlaskit/prosemirror-collab';
+import { getCollabState, receiveTransaction, sendableSteps } from '@atlaskit/prosemirror-collab';
 import { EXTERNAL_HISTORY_EVENT_META } from '@atlaskit/prosemirror-history/external-history-event';
 
 import type { PrivateCollabEditOptions } from '../types';
@@ -44,7 +46,7 @@ import {
 } from './main/agent-external-history';
 import { getAgentInvocationReviewBatches } from './main/agent-invocation-review-batches';
 import { getAgentEditSegments } from './main/agent-review-segments';
-import { getAgentEditChromeRanges } from './main/agent-shimmer-ranges';
+import { getAgentEditChromeRanges, getMarkStepRange } from './main/agent-shimmer-ranges';
 import { getRemoteAgentChromeIdentity } from './main/remote-agent-chrome-identity';
 import { replaceDocument } from './utils';
 
@@ -118,6 +120,33 @@ const getAcknowledgedStepCount = (
 	return count;
 };
 
+// The highlight spans whole blocks, including their closing tokens. Place the cursor
+// inside the last surviving block, before any text left untouched by an inline edit.
+function getAppliedCursorEnd(tr: Transaction, indexes: number[]): number | undefined {
+	const ranges = getAgentEditChangedRanges(tr, indexes, { requireUniqueSourceIds: true });
+	const block = ranges[ranges.length - 1];
+	if (!block) return;
+
+	let end: number | undefined;
+	for (const index of indexes) {
+		const step = tr.steps[index];
+		if (!step) continue;
+		const considerEnd = (pos: number) => {
+			// Exclude later typing at the same boundary, including replayed local steps.
+			const mapped = tr.mapping.slice(index + 1).mapResult(pos, -1);
+			if (!mapped.deleted && mapped.pos > block.from && mapped.pos <= block.to) {
+				end = Math.max(end ?? 0, mapped.pos);
+			}
+		};
+		const mark = getMarkStepRange(step);
+		if (mark) considerEnd(mark.to);
+		step.getMap().forEach((_oldFrom, _oldTo, _from, to) => considerEnd(to));
+	}
+
+	const cursor = Selection.findFrom(tr.doc.resolve(end ?? block.to), -1, true);
+	return cursor && cursor.from > block.from ? cursor.from : undefined;
+}
+
 export const applyRemoteSteps = (
 	json: unknown[],
 	view: EditorView,
@@ -185,6 +214,25 @@ export const applyRemoteSteps = (
 		}
 		tr.setMeta('addToHistory', shouldRecordAgentEditInHistory);
 		tr.setMeta('isRemote', true);
+
+		const progress = rovoEditProgressKey.getState(state);
+		if (progress?.invocationId && tr.docChanged) {
+			const acknowledged = options?.useNativePlugin ? getAcknowledgedStepCount(state, userIds) : 0;
+			const rolledBack = Number(tr.getMeta('rebased')) || 0;
+			const indexes = json
+				.slice(acknowledged)
+				.flatMap((step, i) =>
+					isStepWithInvocation(step) && step.invocationId === progress.invocationId
+						? [rolledBack + i]
+						: [],
+				);
+			if (indexes.length) {
+				const end = getAppliedCursorEnd(tr, indexes);
+				if (end !== undefined) {
+					tr.setMeta(rovoEditProgressKey, { type: 'applied', streamId: progress.streamId, end });
+				}
+			}
+		}
 
 		let visualJson = json;
 		let visualSteps = steps;
@@ -277,10 +325,36 @@ export const handleTelePointer = (
 	telepointerData: CollabTelepointerPayload,
 	view: EditorView,
 ): void => {
-	const {
-		state: { tr },
-	} = view;
-	view.dispatch(tr.setMeta('telepointer', telepointerData));
+	const { documentVersion, selection } = telepointerData;
+	// Only agent sessions send server-resolved positions. A version on a human
+	// selection must not opt it into the agent gate or collapsed-cursor checks.
+	if (documentVersion !== undefined && telepointerData.sessionId.startsWith('agent:')) {
+		if (!fg('platform_editor_agent_telepointer_sync')) return;
+		const collab = getCollabState(view.state);
+		if (
+			!collab ||
+			collab.version !== documentVersion ||
+			typeof selection.head !== 'number' ||
+			!Number.isSafeInteger(selection.head) ||
+			selection.head !== selection.anchor
+		)
+			return;
+		let end = selection.head;
+		// Local unacknowledged steps are already visible in this editor.
+		for (const { step } of collab.unconfirmed) {
+			const mapped = step.getMap().mapResult(end, -1);
+			if (mapped.deleted) return;
+			end = mapped.pos;
+		}
+		if (
+			end < 1 ||
+			end > view.state.doc.content.size ||
+			!view.state.doc.resolve(end).parent.isTextblock
+		)
+			return;
+		telepointerData = { ...telepointerData, selection: { ...selection, anchor: end, head: end } };
+	}
+	view.dispatch(view.state.tr.setMeta('telepointer', telepointerData));
 };
 
 function isAllSelection(selection: Selection) {

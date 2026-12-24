@@ -5,8 +5,9 @@
 import { type Dispatch, type SetStateAction } from 'react';
 
 import { useAnalyticsEvents } from '@atlaskit/analytics-next/useAnalyticsEvents';
-import { cssMap, jsx } from '@atlaskit/css';
+import { cssMap, cx, jsx } from '@atlaskit/css';
 import ButtonItem from '@atlaskit/menu/button-item';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import Spinner from '@atlaskit/spinner/spinner';
@@ -23,10 +24,13 @@ const styles = cssMap({
 		borderRadius: token('radius.small'),
 	},
 	selectedRuleButtonStyle: {
-		borderColor: token('color.border.accent.blue'),
+		borderColor: token('color.border.selected'),
 		borderStyle: 'solid',
 		borderWidth: token('border.width.selected'),
 		borderRadius: token('radius.small'),
+	},
+	legacySelectedBorder: {
+		borderColor: token('color.border.accent.blue'),
 	},
 	ruleNameStyle: {
 		height: '28px',
@@ -69,8 +73,17 @@ export const AutomationModalRule = ({
 
 	return (
 		<Box
-			xcss={isSelectedRule ? styles.selectedRuleButtonStyle : styles.ruleButtonStyle}
-			backgroundColor={isSelectedRule ? 'color.background.accent.blue.subtlest' : undefined}
+			xcss={cx(
+				isSelectedRule ? styles.selectedRuleButtonStyle : styles.ruleButtonStyle,
+				isSelectedRule && !fg('platform-dst-tokens-finesse') && styles.legacySelectedBorder,
+			)}
+			backgroundColor={
+				isSelectedRule
+					? !fg('platform-dst-tokens-finesse')
+						? 'color.background.accent.blue.subtlest'
+						: 'color.background.selected'
+					: undefined
+			}
 		>
 			<ButtonItem
 				isDisabled={!!invokingRuleId}

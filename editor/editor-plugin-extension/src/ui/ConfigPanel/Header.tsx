@@ -66,7 +66,6 @@ const itemBodyStyles = css({
 	lineHeight: 1.4,
 	margin: `0 ${token('space.200')}`,
 	flexGrow: 3,
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 	maxWidth: `calc(100% - ${gapSizeForEllipsis}px)`,
 });
 

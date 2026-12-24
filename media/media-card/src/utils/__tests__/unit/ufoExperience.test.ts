@@ -27,7 +27,7 @@ jest.mock('@atlaskit/react-ufo/interaction-metrics', () => ({
 }));
 
 jest.mock('../../../utils/analytics/getRenderErrorRequestMetadata', () => ({
-	getRenderErrorRequestMetadata: jest.fn().mockImplementation(() => undefined),
+	getRenderErrorRequestMetadata: jest.fn().mockReturnValue(undefined),
 }));
 
 jest.mock('../../../utils/analytics/extractErrorInfo', () => ({

@@ -16,7 +16,7 @@ import type {
 } from './editor-commands/types';
 import { getBlockMenuExperiencesPlugin } from './pm-plugins/experiences/block-menu-experiences';
 import { keymapPlugin } from './pm-plugins/keymap';
-import { blockMenuPluginKey, createPlugin } from './pm-plugins/main';
+import { blockMenuPluginKey, createPinChangeListener, createPlugin } from './pm-plugins/main';
 import BlockMenu from './ui/block-menu';
 import { getBlockMenuComponents } from './ui/block-menu-components';
 import { BlockMenuProvider } from './ui/block-menu-provider';
@@ -30,6 +30,7 @@ export const blockMenuPlugin: BlockMenuPlugin = ({ api, config }) => {
 	const refs: {
 		popupsMountPoint?: HTMLElement;
 	} = {};
+	const pinChangeListener = createPinChangeListener(api);
 
 	return {
 		name: 'blockMenu',
@@ -37,7 +38,12 @@ export const blockMenuPlugin: BlockMenuPlugin = ({ api, config }) => {
 			return [
 				{
 					name: 'blockMenuPlugin',
-					plugin: () => createPlugin(api),
+					plugin: () => {
+						// Registered here, not in the plugin body, so block controls exists whatever
+						// the order of the preset. The same listener is registered once only.
+						api?.blockControls?.actions.registerPinChangeListener(pinChangeListener);
+						return createPlugin(api);
+					},
 				},
 				{
 					name: 'blockMenuKeymap',

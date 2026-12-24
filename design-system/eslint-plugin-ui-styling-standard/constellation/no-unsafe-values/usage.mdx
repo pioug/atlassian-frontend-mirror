@@ -43,6 +43,20 @@ import { css } from '@compiled/react';
 const styles = css({ width: 100 });
 ```
 
+Prefer a design token or a simple static value. Finite arithmetic is allowed when it helps explain a
+relationship between fixed dimensions. Use numeric literals and preceding local `const` bindings. A
+checked `satisfies` annotation or a literal `as const` assertion can preserve the static value.
+
+```tsx
+import { css } from '@compiled/react';
+
+const grid = 8;
+const daySize = grid * 2.5;
+const weekHeight = (grid * 15.75) satisfies number;
+
+const styles = css({ minHeight: `${weekHeight}px`, width: daySize });
+```
+
 Use the `style` prop for dynamic values.
 
 ```tsx
@@ -101,8 +115,19 @@ const paragraphStyles = css({
 });
 ```
 
-Statically written CSS at-rule keys may be annotated with a type-only `satisfies` expression. The
-annotation is erased at runtime, so it does not make the key unsafe:
+Use a value that already matches the style type. The rule looks through `as const` and checked
+`satisfies` expressions, including on local `const` initializers. For example, `24 as const`,
+`24 satisfies number` and `24 satisfies typeof width` are checked like `24` itself.
+
+The rule reports other casts, non-null assertions, and `satisfies` annotations containing `any` or
+`unknown` at the top level or in a union or intersection. A checked expression around a runtime call
+or member access still reports the underlying value.
+
+In `css()`, a checked assertion can wrap the whole style object or a computed literal string key.
+Compiled requires an object literal for the `cssMap()` argument and for each variant, and accepts
+checked `satisfies` expressions on computed literal string keys.
+
+A statically written CSS at-rule key can use a checked `satisfies` expression:
 
 ```tsx
 import { css } from '@atlaskit/css';

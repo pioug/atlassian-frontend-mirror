@@ -1,7 +1,13 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ * @jsxFrag React.Fragment
+ */
 import React from 'react';
 
 import { IntlProvider } from 'react-intl';
 
+import { css, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 
 import { getEmojiConfig } from '../example-helpers/get-emoji-config';
@@ -10,44 +16,31 @@ import { ResourcedEmojiControl } from '../example-helpers/resourced-emoji-contro
 import { type EmojiProvider, ResourcedEmoji } from '../src';
 import { emojiPickerHeight } from '../src/util/constants';
 
+const fallbackBadgeStyles = css({
+	display: 'inline-block',
+	borderRadius: token('radius.full'),
+	height: '50px',
+	width: '50px',
+	backgroundColor: token('color.background.accent.blue.bolder'),
+});
+
+const fallbackContentStyles = css({
+	display: 'flex',
+	alignItems: 'center',
+	justifyContent: 'center',
+	height: '100%',
+	width: '100%',
+	color: token('color.text.inverse'),
+});
+
 interface RenderRealEmojisProps {
 	emailProvider: Promise<EmojiProvider>;
 }
 
 const CustomFallbackElement = ({ children }: React.PropsWithChildren<unknown>) => {
 	return (
-		<span
-			style={{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				display: 'inline-block',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				borderRadius: token('radius.full'),
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				height: '50px',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				width: '50px',
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				backgroundColor: token('color.background.accent.blue.bolder'),
-			}}
-		>
-			<div
-				style={{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					display: 'flex',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					alignItems: 'center',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					justifyContent: 'center',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					height: '100%',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					width: '100%',
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-					color: token('color.text.inverse'),
-				}}
-			>
-				{children}
-			</div>
+		<span css={fallbackBadgeStyles}>
+			<div css={fallbackContentStyles}>{children}</div>
 		</span>
 	);
 };

@@ -6,12 +6,24 @@ import { IntlProvider } from 'react-intl';
 
 import type { DocNode } from '@atlaskit/adf-schema/doc';
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
+import { cssMap } from '@atlaskit/css';
 import type { SSR } from '@atlaskit/media-common/main-types';
 import type { MediaClientConfig } from '@atlaskit/media-core/auth';
 import { createStorybookMediaClientConfig } from '@atlaskit/media-test-helpers/mediaClientProvider';
+import { Box } from '@atlaskit/primitives/compiled/box';
 import { Renderer } from '@atlaskit/renderer/default';
 
 import doc from './helper/ssr-media-adf.json';
+
+const styles = cssMap({
+	page: {
+		width: '1200px',
+	},
+	heading: {
+		display: 'flex',
+		justifyContent: 'center',
+	},
+});
 
 const getMediaClientConfig = async () => {
 	const mediaClientConfig = createStorybookMediaClientConfig();
@@ -39,12 +51,10 @@ const Page = ({ ssr, title, mediaClientConfig }: PageProps) => {
 		},
 	};
 	return (
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-		<div style={{ width: 1200 }}>
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-			<div style={{ display: 'flex', justifyContent: 'center' }}>
+		<Box xcss={styles.page}>
+			<Box xcss={styles.heading}>
 				<h3>{title}</h3>
-			</div>
+			</Box>
 			<IntlProvider locale="en">
 				<Renderer
 					document={doc as DocNode}
@@ -53,7 +63,7 @@ const Page = ({ ssr, title, mediaClientConfig }: PageProps) => {
 					{...rendererProps}
 				/>
 			</IntlProvider>
-		</div>
+		</Box>
 	);
 };
 

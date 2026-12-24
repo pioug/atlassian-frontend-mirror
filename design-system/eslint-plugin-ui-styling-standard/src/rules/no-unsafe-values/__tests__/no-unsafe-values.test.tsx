@@ -9,6 +9,14 @@ typescriptEslintTester.run(
 	{
 		valid: [
 			{
+				name: 'checked assertions on whole css style objects',
+				code: `
+          import { css } from '@compiled/react';
+          css({ width: 24 } as const);
+          css({ width: 24 } satisfies { width: number });
+        `,
+			},
+			{
 				name: 'literal values wrapped in satisfies expressions',
 				code: `
           import { cssMap } from '@atlaskit/css';
@@ -17,6 +25,22 @@ typescriptEslintTester.run(
           const styles = cssMap({
             root: {
               zIndex: 510 as const satisfies Layers['modal'],
+            },
+          });
+        `,
+			},
+			{
+				name: 'const assertions and checked satisfies expressions on static style values',
+				filename: 'styles.ts',
+				code: `
+          import { cssMap } from '@compiled/react';
+
+          const size = 20;
+          const styles = cssMap({
+            root: {
+              width: 24 as const,
+              height: 20 satisfies typeof size,
+              minWidth: 16 satisfies number,
             },
           });
         `,
@@ -84,6 +108,62 @@ typescriptEslintTester.run(
         `,
 			},
 		],
-		invalid: [],
+		invalid: [
+			...[
+				'24 as any',
+				'24 as unknown',
+				'24 as number',
+				"'right' as 'right'",
+				"'not-right' as 'right'",
+				'24 satisfies any',
+				'24 satisfies (any | number)',
+				'24 satisfies (any & number)',
+				'24 satisfies unknown',
+				'24 satisfies (unknown | number)',
+				'24 satisfies (unknown & number)',
+				'(24 as any) satisfies number',
+				'(24 as const) satisfies any',
+				'(24 as const)!',
+				'<number>24',
+			].map((value) => ({
+				name: `reports unchecked style value: ${value}`,
+				filename: 'styles.ts',
+				code: `import { css } from '@compiled/react'; css({ width: ${value} });`,
+				errors: [{ messageId: 'no-unsafe-type-assertions' }],
+			})),
+
+			{
+				name: 'checked assertions cannot hide runtime values inside css arguments',
+				code: `
+          import { css } from '@compiled/react';
+          import { getWidth } from './sizes';
+          css({ width: getWidth() } as const);
+        `,
+				errors: [{ messageId: 'no-function-calls' }],
+			},
+			{
+				name: 'Compiled requires bare object literals for cssMap and its variants',
+				code: `
+          import { cssMap } from '@atlaskit/css';
+          cssMap({ root: { width: 24 } } as const);
+          cssMap({ root: { width: 24 } as const });
+        `,
+				errors: [{ messageId: 'no-unsafe-values' }, { messageId: 'no-unsafe-values' }],
+			},
+
+			{
+				name: 'checked satisfies expressions cannot make runtime values static',
+				code: `
+          import { css } from '@compiled/react';
+          import { dimensions, getHeight } from './sizes';
+
+          const styles = css({
+            width: dimensions.width satisfies number,
+            height: getHeight() satisfies number,
+          });
+        `,
+				errors: [{ messageId: 'no-object-access' }, { messageId: 'no-function-calls' }],
+			},
+		],
 	},
 );

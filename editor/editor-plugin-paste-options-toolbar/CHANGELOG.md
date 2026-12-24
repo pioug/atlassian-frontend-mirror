@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-paste-options-toolbar
 
+## 41.0.2
+
+### Patch Changes
+
+- [`448ef21ffe710`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/448ef21ffe710) -
+  Fix Compiled CSS strictness violations in editor packages ahead of @compiled/react strictness
+  upgrade
+- Updated dependencies
+
+## 41.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 41.0.0
 
 ### Patch Changes

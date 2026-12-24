@@ -15,7 +15,7 @@ const CONFLUENCE_HREF = 'https://confluence.atlassian.com/pages/123';
 let mockWindowOpen: jest.SpyInstance;
 
 beforeEach(() => {
-	mockWindowOpen = jest.spyOn(window, 'open').mockImplementation(() => null);
+	mockWindowOpen = jest.spyOn(window, 'open').mockReturnValue(null);
 });
 
 afterEach(() => {

@@ -1,5 +1,29 @@
 # @atlaskit/editor-plugins
 
+## 18.1.19
+
+### Patch Changes
+
+- Updated dependencies
+
+## 18.1.18
+
+### Patch Changes
+
+- Updated dependencies
+
+## 18.1.17
+
+### Patch Changes
+
+- Updated dependencies
+
+## 18.1.16
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 18.1.15
 
 ### Patch Changes

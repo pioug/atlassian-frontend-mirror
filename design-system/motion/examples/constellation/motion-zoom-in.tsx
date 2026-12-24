@@ -4,8 +4,7 @@
  */
 import React from 'react';
 
-import { css, jsx } from '@compiled/react';
-
+import { css, jsx } from '@atlaskit/css';
 import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
 import StaggeredEntrance from '@atlaskit/motion/staggered-entrance';
 import ZoomIn from '@atlaskit/motion/zoom-in';

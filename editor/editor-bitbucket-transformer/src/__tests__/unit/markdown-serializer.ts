@@ -20,6 +20,8 @@ import {
 	p,
 	strike,
 	strong,
+	taskList,
+	taskItem,
 	ul,
 	typeAheadQuery,
 	inlineCard,
@@ -348,6 +350,68 @@ describe('BitbucketTransformer: serializer', () => {
 					doc(ul(li(p('item 1'), p('item 1 desc')), li(p('item 2'))))(defaultSchema),
 				),
 			).toEqual('* item 1\n' + '\n' + '    item 1 desc\n' + '\n' + '\n' + '* item 2\n' + '\n');
+		});
+	});
+
+	describe('task list', () => {
+		it('serializes TODO and DONE items to GFM task syntax', () => {
+			expect(
+				markdownSerializer.serialize(
+					doc(
+						taskList()(
+							taskItem({ state: 'TODO' })('write tests'),
+							taskItem({ state: 'DONE' })('ship it'),
+						),
+					)(defaultSchema),
+				),
+			).toEqual('* [ ] write tests\n* [x] ship it\n\n');
+		});
+
+		it('does not backslash-escape the checkbox brackets', () => {
+			const result = markdownSerializer.serialize(
+				doc(taskList()(taskItem({ state: 'TODO' })('todo')))(defaultSchema),
+			);
+
+			expect(result).toContain('* [ ] todo');
+			expect(result).not.toContain('\\[');
+			expect(result).not.toContain('\\]');
+		});
+
+		it('serializes inline marks inside a task item', () => {
+			expect(
+				markdownSerializer.serialize(
+					doc(taskList()(taskItem({ state: 'DONE' })('do ', strong('this'))))(defaultSchema),
+				),
+			).toEqual('* [x] do **this**\n\n');
+		});
+
+		it('indents a nested task list so its items stay nested', () => {
+			expect(
+				markdownSerializer.serialize(
+					doc(
+						taskList()(
+							taskItem({ state: 'TODO' })('parent'),
+							taskList()(taskItem({ state: 'DONE' })('child')),
+						),
+					)(defaultSchema),
+				),
+			).toEqual('* [ ] parent\n' + '    * [x] child\n' + '    \n');
+		});
+
+		it('keeps indent and de-indent when a task item follows a nested task list', () => {
+			// Mirrors the bullet-list serializer's nesting output: the nested item is indented, then
+			// a de-indent (whitespace) line and blank line precede the trailing sibling item.
+			expect(
+				markdownSerializer.serialize(
+					doc(
+						taskList()(
+							taskItem({ state: 'TODO' })('a'),
+							taskList()(taskItem({ state: 'TODO' })('b')),
+							taskItem({ state: 'TODO' })('c'),
+						),
+					)(defaultSchema),
+				),
+			).toEqual('* [ ] a\n' + '    * [ ] b\n' + '    \n' + '\n' + '* [ ] c\n' + '\n');
 		});
 	});
 

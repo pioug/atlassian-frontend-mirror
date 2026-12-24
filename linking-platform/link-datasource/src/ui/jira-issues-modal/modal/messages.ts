@@ -72,6 +72,11 @@ export const modalMessages: {
 		description: string;
 		defaultMessage: string;
 	};
+	noAccessToJiraSitesDescriptionWithUnits: {
+		defaultMessage: string;
+		description: string;
+		id: string;
+	};
 	checkConnectionWithSource: {
 		id: string;
 		description: string;
@@ -191,6 +196,13 @@ export const modalMessages: {
 		id: 'linkDataSource.jira-issues.no.jira.sites.access.description',
 		description: 'Description that shows in the modal when user has no access to any Jira sites',
 		defaultMessage: 'To request access, contact your admin.',
+	},
+	noAccessToJiraSitesDescriptionWithUnits: {
+		id: 'link-datasource.jira-issues-modal.modal.noAccessToJiraSitesDescriptionWithUnits',
+		description:
+			'Explains which Jira sites can be linked when no sites are available. The link opens the support article about units.',
+		defaultMessage:
+			'You can link to Jira sites you have access to in your organisation. If <a>units</a> are enabled, the Jira site must be in the same unit as this site.',
 	},
 	checkConnectionWithSource: {
 		id: 'linkDataSource.jira-issues.checkConnectionWithSource',

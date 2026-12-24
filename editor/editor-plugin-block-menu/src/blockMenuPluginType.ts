@@ -8,6 +8,7 @@ import type {
 import type { AnalyticsPlugin } from '@atlaskit/editor-plugin-analytics/analyticsPluginType';
 import type { BlockControlsPlugin } from '@atlaskit/editor-plugin-block-controls/blockControlsPluginType';
 import type { DecorationsPlugin } from '@atlaskit/editor-plugin-decorations/decorationsPluginType';
+import type { MetricsPlugin } from '@atlaskit/editor-plugin-metrics/metrics-plugin-type';
 import type { SelectionPlugin } from '@atlaskit/editor-plugin-selection/selection-plugin-type';
 import type { UserIntentPlugin } from '@atlaskit/editor-plugin-user-intent/user-intent-plugin-type';
 import type { NodeType } from '@atlaskit/editor-prosemirror/model';
@@ -53,6 +54,7 @@ export type BlockMenuPlugin = NextEditorPlugin<
 			OptionalPlugin<SelectionPlugin>,
 			OptionalPlugin<DecorationsPlugin>,
 			OptionalPlugin<AnalyticsPlugin>,
+			OptionalPlugin<MetricsPlugin>,
 		];
 		pluginConfiguration?: BlockMenuPluginOptions;
 		sharedState: BlockMenuSharedState;

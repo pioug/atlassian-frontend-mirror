@@ -1,5 +1,12 @@
 # @atlaskit/checkbox
 
+## 19.3.6
+
+### Patch Changes
+
+- [`ae82c42cb4b17`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ae82c42cb4b17) -
+  Apply the Safari focus outline to checkboxes without a feature gate.
+
 ## 19.3.5
 
 ### Patch Changes

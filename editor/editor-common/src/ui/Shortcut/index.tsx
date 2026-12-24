@@ -18,9 +18,6 @@ const shortcutStyle = css({
 	color: token('color.text.subtle'),
 	backgroundColor: token('color.background.neutral'),
 	borderRadius: token('radius.small', '3px'),
-	'@media (max-width: 0px)': {
-		display: 'none',
-	},
 });
 
 const shortcutStyleUnbounded = cssUnbounded({
@@ -36,6 +33,9 @@ const shortcutStyleUnbounded = cssUnbounded({
 	 */
 	// eslint-disable-next-line @atlaskit/design-system/use-tokens-typography
 	fontSize: `${11.67 / 16}rem`,
+	'@media (max-width: 0px)': {
+		display: 'none',
+	},
 });
 
 export function Shortcut({ children }: { children?: React.ReactNode }): JSX.Element {

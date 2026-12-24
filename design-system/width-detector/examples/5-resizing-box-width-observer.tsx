@@ -17,7 +17,6 @@ const growAndShrink = keyframes({
 		background: 'skyblue',
 	},
 	'50%': {
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values -- Ignored via go/DSP-18766
 		width: `${endSize}px`,
 		background: '#00ff0d2b',
 	},
@@ -36,7 +35,7 @@ const styles = cssMap({
 		animationDuration: '5s',
 		animationTimingFunction: 'ease-in-out',
 		animationIterationCount: 'infinite',
-		width: `${startSize}px`,
+		width: startSize,
 		height: '250px',
 	},
 	relativeWrapper: {

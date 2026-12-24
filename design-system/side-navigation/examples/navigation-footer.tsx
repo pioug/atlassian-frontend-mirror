@@ -4,8 +4,7 @@
  */
 import { Fragment, type MouseEvent } from 'react';
 
-import { cssMap, jsx } from '@compiled/react';
-
+import { cssMap, jsx } from '@atlaskit/css';
 import PremiumIcon from '@atlaskit/icon/core/premium';
 import { Anchor } from '@atlaskit/primitives/compiled/anchor';
 import { Box } from '@atlaskit/primitives/compiled/box';

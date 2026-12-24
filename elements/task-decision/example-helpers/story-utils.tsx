@@ -6,31 +6,25 @@
 import React from 'react';
 import { PureComponent } from 'react';
 
-import { jsx } from '@compiled/react';
+import { css, jsx } from '@compiled/react';
+
+const gridStyles = css({
+	display: 'flex',
+	flexWrap: 'wrap',
+	flexDirection: 'row',
+});
+
+const itemStyles = css({
+	flex: '1 1 0',
+	margin: 10,
+});
 
 export const Grid = ({ children }: React.PropsWithChildren<unknown>): JSX.Element => (
-	<div
-		// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
-		css={{
-			display: 'flex',
-			flexWrap: 'wrap',
-			flexDirection: 'row',
-		}}
-	>
-		{children}
-	</div>
+	<div css={gridStyles}>{children}</div>
 );
 
 export const Item = ({ children }: React.PropsWithChildren<unknown>): JSX.Element => (
-	<div
-		// eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage -- Ignored via go/DSP-18766
-		css={{
-			flex: '1 1 0',
-			margin: 10,
-		}}
-	>
-		{children}
-	</div>
+	<div css={itemStyles}>{children}</div>
 );
 
 export const dumpRef = (ref: HTMLElement | null): void => {

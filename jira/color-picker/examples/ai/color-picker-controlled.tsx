@@ -6,17 +6,13 @@ import ColorPicker from '@atlaskit/color-picker/ColorPicker';
 import { ColorPickerWithoutAnalytics } from '@atlaskit/color-picker/ColorPicker';
 import type { Props as ColorPickerProps } from '@atlaskit/color-picker/ColorPicker';
 
-const palette: ColorPickerProps['palette'] = [
-	{ label: 'Blue', value: '#0052CC' },
-	{ label: 'Green', value: '#00875A' },
-	{ label: 'Purple', value: '#6554C0' },
-];
+const blue = { label: 'Blue', value: '#0052CC' };
+const green = { label: 'Green', value: '#00875A' };
+const palette: ColorPickerProps['palette'] = [blue, green, { label: 'Purple', value: '#6554C0' }];
 
 export default function ColorPickerControlled(): React.JSX.Element {
-	// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
-	const [color, setColor] = React.useState(palette[0].value);
-	// @ts-expect-error - TS2532 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess.
-	const [plainColor, setPlainColor] = React.useState(palette[1].value);
+	const [color, setColor] = React.useState(blue.value);
+	const [plainColor, setPlainColor] = React.useState(green.value);
 
 	return (
 		<IntlProvider locale="en">

@@ -310,10 +310,7 @@ const PortaledPanelSplitter = ({
 	);
 	const labelId = useId();
 	const panelGrowthSide = useMemo(
-		() =>
-			fg('platform-dst-panel-splitter-resize-direction')
-				? getPanelGrowthSide({ position, textDirection: getTextDirection(panel) })
-				: undefined,
+		() => getPanelGrowthSide({ position, textDirection: getTextDirection(panel) }),
 		[position, panel],
 	);
 	// Separate state used for the input range width to remove the UI's dependency on the "persisted" layout state value being updated
@@ -570,9 +567,7 @@ const PortaledPanelSplitter = ({
 					// Resolve keys against live bounds, including limits between 20px steps.
 					// Before activation, preserve the intent until the chunk is ready.
 					const current = pendingKeyboardWidth.current ?? getPixelWidth(panel);
-					const doesArrowRightIncrease = panelGrowthSide
-						? panelGrowthSide === 'right'
-						: getTextDirection(panel) === 'ltr';
+					const doesArrowRightIncrease = panelGrowthSide === 'right';
 					const increase =
 						pendingKey === 'ArrowUp' ||
 						pendingKey === (doesArrowRightIncrease ? 'ArrowRight' : 'ArrowLeft') ||
@@ -726,7 +721,7 @@ const PortaledPanelSplitter = ({
 			<MaybeTooltip
 				tooltipContent={tooltipContent}
 				shortcut={shortcut}
-				mousePosition={panelGrowthSide ?? 'right'}
+				mousePosition={panelGrowthSide}
 				testId={testId ? `${testId}-tooltip` : undefined}
 			>
 				<div
@@ -741,7 +736,7 @@ const PortaledPanelSplitter = ({
 					<VisuallyHidden>
 						<input
 							type="range"
-							dir={panelGrowthSide ? rangeInputDirs[panelGrowthSide] : undefined}
+							dir={rangeInputDirs[panelGrowthSide]}
 							value={rangeInputValue}
 							step={onResizeInternal && fg('platform-dst-chat-panel-layout') ? 'any' : 20}
 							min={rangeInputBounds.min}

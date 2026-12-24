@@ -1,5 +1,31 @@
 # @atlaskit/primitives
 
+## 23.2.3
+
+### Patch Changes
+
+- [`b1561b42ae287`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b1561b42ae287) -
+  Adopt strict Design System CSS imports while preserving compiled output.
+
+## 23.2.2
+
+### Patch Changes
+
+- [`232580e80b7e5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/232580e80b7e5) -
+  Simplify `Box` and `Focusable` generic element types (`CustomElementType = AllowedElements`,
+  default `'div'` / `'button'`, direct `JSX.IntrinsicElements[T]` lookup, explicit component export
+  annotations) to eliminate the 118-element union expansion at every call site, and update surfaced
+  call-site types accordingly.
+
+## 23.2.1
+
+### Patch Changes
+
+- [`3d7d5f0af28c4`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3d7d5f0af28c4) -
+  Add explicit export type annotations to compiled `Box`, `Focusable`, and `Anchor` components so
+  isolated-declarations typecheckers (`tsrs` / `oxc_isolated_declarations`) can emit `.d.ts` stubs
+  cleanly without falling back to full source files.
+
 ## 23.2.0
 
 ### Minor Changes

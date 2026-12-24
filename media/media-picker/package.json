@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/media-picker",
-	"version": "73.3.3",
+	"version": "73.3.4",
 	"description": "Library for handling file uploads",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -103,6 +103,9 @@
 			"type": "boolean"
 		},
 		"platform_media_picker_upload_batching": {
+			"type": "boolean"
+		},
+		"platform_media_picker_clipboard_local_time": {
 			"type": "boolean"
 		}
 	}

@@ -62,15 +62,13 @@ export type QuickInsertPlugin = NextEditorPlugin<
 	{
 		actions: {
 			/**
-			 * Fires `quickInsert selected` for an item picked from a legacy quick insert menu. Only
-			 * fires when `platform_editor_slash_command_analytics` is on.
+			 * Fires `quickInsert selected` for an item picked from a legacy quick insert menu.
 			 *
 			 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-72674 Internal documentation for deprecation (no external access)} Removed with the legacy quick insert menus once `platform_editor_slash_command` is rolled out.
 			 */
 			fireQuickInsertItemSelected: (surface: QuickInsertSurface, item: QuickInsertItem) => void;
 			/**
-			 * Fires `quickInsert opened` for a quick insert menu. Only fires when
-			 * `platform_editor_slash_command_analytics` is on.
+			 * Fires `quickInsert opened` for a quick insert menu.
 			 */
 			fireQuickInsertOpened: (surface: QuickInsertSurface) => void;
 			getSuggestions: (searchOptions: QuickInsertSearchOptions) => QuickInsertItem[];

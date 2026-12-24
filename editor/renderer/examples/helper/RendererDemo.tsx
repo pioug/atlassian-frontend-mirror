@@ -1,5 +1,10 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React from 'react';
 
+import { cssMap, jsx } from '@compiled/react';
 import Clock from 'react-live-clock';
 
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
@@ -32,6 +37,42 @@ import TextSerializer from '../../src/text';
 import type { RendererAppearance, HeadingAnchorLinksProps } from '../../src/ui/Renderer/types';
 import Sidebar, { getDefaultShowSidebarState } from './NavigationNext';
 import { document as storyDataDocument } from './story-data';
+
+const rendererDemoStyles = cssMap({
+	controls: {
+		position: 'relative',
+		paddingTop: token('space.250'),
+		paddingRight: token('space.250'),
+		paddingBottom: token('space.250'),
+		paddingLeft: token('space.250'),
+	},
+	inputOptions: {
+		marginBottom: token('space.250'),
+	},
+	documentInput: {
+		borderWidth: token('border.width'),
+		borderStyle: 'solid',
+		borderColor: token('color.border.input'),
+		boxSizing: 'border-box',
+		fontFamily: 'monospace',
+		fontSize: '16px',
+		paddingTop: token('space.150'),
+		paddingRight: token('space.150'),
+		paddingBottom: token('space.150'),
+		paddingLeft: token('space.150'),
+		width: '100%',
+		height: '320px',
+		resize: 'vertical',
+	},
+	outputStart: {
+		color: token('color.text.subtle'),
+		marginBottom: token('space.100'),
+	},
+	outputEnd: {
+		color: token('color.text.subtle'),
+		marginTop: token('space.100'),
+	},
+});
 
 type RendererProps = React.ComponentProps<typeof Renderer>;
 
@@ -244,33 +285,13 @@ export default class RendererDemo extends React.Component<DemoRendererProps, Dem
 
 	private renderExampleContent(additionalRendererProps: object) {
 		return (
-			<div
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				style={{ position: 'relative', padding: token('space.250') }}
-			>
-				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-				<fieldset style={{ marginBottom: token('space.250') }}>
+			<div css={rendererDemoStyles.controls}>
+				<fieldset css={rendererDemoStyles.inputOptions}>
 					<legend>Input</legend>
 					{/* eslint-disable-next-line @atlaskit/design-system/no-html-textarea */}
 					<textarea
 						id="renderer-value-input"
-						style={{
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							boxSizing: 'border-box',
-							border: `${token('border.width')} solid ${token('color.border.input')}`,
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							fontFamily: 'monospace',
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							fontSize: 16,
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							padding: token('space.150'),
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							width: '100%',
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							height: 320,
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							resize: 'vertical',
-						}}
+						css={rendererDemoStyles.documentInput}
 						ref={(ref) => {
 							this.inputBox = ref;
 						}}
@@ -394,16 +415,7 @@ export default class RendererDemo extends React.Component<DemoRendererProps, Dem
 
 			return (
 				<div>
-					<div
-						style={{
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							color: token('color.text.subtle'),
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							marginBottom: token('space.100'),
-						}}
-					>
-						&lt;Renderer&gt;
-					</div>
+					<div css={rendererDemoStyles.outputStart}>&lt;Renderer&gt;</div>
 					<div id="RendererOutput">
 						{Array.from({ length: copies || 1 }).map((_, index) => {
 							const rendererRef = props.innerRef ?? React.createRef<HTMLDivElement>();
@@ -431,16 +443,7 @@ export default class RendererDemo extends React.Component<DemoRendererProps, Dem
 						})}
 					</div>
 					{this.props.truncationEnabled ? expandButton : null}
-					<div
-						style={{
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							color: token('color.text.subtle'),
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-							marginTop: token('space.100'),
-						}}
-					>
-						&lt;/Renderer&gt;
-					</div>
+					<div css={rendererDemoStyles.outputEnd}>&lt;/Renderer&gt;</div>
 					<div ref={this.handlePortalRef} />
 				</div>
 			);

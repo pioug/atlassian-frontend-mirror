@@ -1,5 +1,15 @@
 # @atlaskit/editor-statsig-tmp
 
+## 309.0.0
+
+### Major Changes
+
+- [`982699ab8518d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/982699ab8518d) -
+  The CWR staging area's minimize icon on the close button is now behind the cwr-multi-create-ui-v2
+  experiment instead of cwr-staging-area-close-as-minimize-button. Remove experiment
+  `cwr-staging-area-close-as-minimize-button` from `@atlaskit/tmp-editor-statsig`; nothing reads it
+  any more.
+
 ## 308.0.0
 
 ### Major Changes

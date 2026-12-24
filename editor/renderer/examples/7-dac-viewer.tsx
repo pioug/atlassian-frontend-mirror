@@ -1,5 +1,11 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { PureComponent } from 'react';
 import type { ChangeEvent } from 'react';
+
+import { cssMap, jsx } from '@compiled/react';
 
 /**
  *
@@ -19,6 +25,24 @@ import {
 import { Renderer } from '@atlaskit/renderer/default';
 import { token } from '@atlaskit/tokens';
 import { getEmojiResource } from '@atlaskit/util-data-test/get-emoji-resource';
+
+const styles = cssMap({
+	documentInput: {
+		boxSizing: 'border-box',
+		fontFamily: 'monospace',
+		fontSize: '16px',
+		paddingTop: token('space.150'),
+		paddingRight: token('space.150'),
+		paddingBottom: token('space.150'),
+		paddingLeft: token('space.150'),
+		width: '100%',
+		height: '320px',
+	},
+	preview: {
+		maxHeight: '300px',
+		overflow: 'auto',
+	},
+});
 
 export interface State {
 	err?: Error;
@@ -157,33 +181,12 @@ export default class Example extends PureComponent<{}, State> {
 			<div>
 				{/* eslint-disable-next-line @atlaskit/design-system/no-html-textarea */}
 				<textarea
-					style={{
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						boxSizing: 'border-box',
-						border: `${token('border.width')} solid ${token('color.border')}`,
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						fontFamily: 'monospace',
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						fontSize: 16,
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						padding: token('space.150'),
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						width: '100%',
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						height: 320,
-					}}
+					css={styles.documentInput}
+					style={{ border: `${token('border.width')} solid ${token('color.border')}` }}
 					onChange={this.onChange}
 					value={this.state.value}
 				/>
-				<div
-					style={{
-						margin: `${token('space.100')} 0`,
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						maxHeight: '300px',
-						// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-						overflow: 'auto',
-					}}
-				>
+				<div css={styles.preview} style={{ margin: `${token('space.100')} 0` }}>
 					{/* Keyed on the document so editing the textarea clears a previously caught error. */}
 					<RenderErrorBoundary key={this.state.value}>{renderedContent}</RenderErrorBoundary>
 				</div>

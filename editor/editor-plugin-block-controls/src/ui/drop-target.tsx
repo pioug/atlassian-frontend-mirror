@@ -243,6 +243,7 @@ const HoverZone = ({
 			}
 
 			return css({
+				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-unsafe-values
 				top: top,
 				bottom: '4px',
 				height: 'unset',

@@ -1,3 +1,7 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { useEffect } from 'react';
 
 import { hydrateRoot } from 'react-dom/client';
@@ -6,6 +10,7 @@ import { IntlProvider } from 'react-intl';
 
 import type { DocNode } from '@atlaskit/adf-schema/doc';
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
+import { cssMap, jsx } from '@atlaskit/css';
 import CardClient from '@atlaskit/link-provider/client';
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import {
@@ -19,6 +24,20 @@ import { Renderer } from '@atlaskit/renderer/default';
 import { token } from '@atlaskit/tokens';
 
 import smartCardAdf from './helper/ssr-smart-card.json';
+
+const styles = cssMap({
+	frame: {
+		width: '1200px',
+		marginTop: token('space.150'),
+		marginRight: token('space.150'),
+		marginBottom: token('space.150'),
+		marginLeft: token('space.150'),
+	},
+	title: {
+		display: 'flex',
+		justifyContent: 'center',
+	},
+});
 
 type PageProps = {
 	title: string;
@@ -37,17 +56,8 @@ const Page = ({ title }: PageProps) => {
 		},
 	};
 	return (
-		<div
-			style={{
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				width: 1200,
-				border: `${token('border.width')} solid`,
-				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-				margin: token('space.150'),
-			}}
-		>
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-			<div style={{ display: 'flex', justifyContent: 'center' }}>
+		<div css={styles.frame} style={{ border: `${token('border.width')} solid` }}>
+			<div css={styles.title}>
 				<h3>{title}</h3>
 			</div>
 			<IntlProvider locale="en">

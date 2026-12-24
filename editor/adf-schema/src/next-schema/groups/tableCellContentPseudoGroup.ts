@@ -26,6 +26,7 @@ export const tableCellContentNodes: Array<ADFNode<any, any>> = [
 	paragraph.use('with_no_marks'),
 	paragraph.use('with_alignment'),
 	panel,
+	blockquote.use('with_attrs'),
 	blockquote,
 	orderedList,
 	bulletList,

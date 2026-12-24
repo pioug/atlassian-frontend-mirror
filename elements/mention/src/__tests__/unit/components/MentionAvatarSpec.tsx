@@ -4,7 +4,6 @@ import getAppearanceForAppType from '@atlaskit/avatar/get-appearance';
 import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
 import { mockExp } from '@atlassian/experiment-test-utils/mock-exp';
 import { resetAllExperiments } from '@atlassian/experiment-test-utils/reset-all-experiments';
-import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 
@@ -81,9 +80,8 @@ describe('MentionAvatar', () => {
 			mockMentionAgentsExperiment(false);
 		});
 
-		it('keeps agent APP mentions on the baseline appearance path when both rollouts are disabled', async () => {
+		it('keeps agent APP mentions on the baseline appearance path when mention agents are disabled', async () => {
 			mockMentionAgentsExperiment(false);
-			failGate('canvas-rovo-comment-sessions');
 			const mockGetAppearanceForAppType = getAppearanceForAppType as jest.Mock;
 			mockGetAppearanceForAppType.mockReturnValue('circle');
 
@@ -106,11 +104,8 @@ describe('MentionAvatar', () => {
 			await expect(document.body).toBeAccessible();
 		});
 
-		it.each(['Rovo', 'Canvas'])('renders agent hexagons with %s enabled', async (rollout) => {
-			mockMentionAgentsExperiment(rollout === 'Rovo');
-			if (rollout === 'Canvas') {
-				passGate('canvas-rovo-comment-sessions');
-			}
+		it('renders agent hexagons when mention agents are enabled', async () => {
+			mockMentionAgentsExperiment(true);
 
 			const props = {
 				mention: {

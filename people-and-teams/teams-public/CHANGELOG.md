@@ -1,5 +1,16 @@
 # @atlaskit/teams-public
 
+## 3.29.4
+
+### Patch Changes
+
+- [`232580e80b7e5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/232580e80b7e5) -
+  Simplify `Box` and `Focusable` generic element types (`CustomElementType = AllowedElements`,
+  default `'div'` / `'button'`, direct `JSX.IntrinsicElements[T]` lookup, explicit component export
+  annotations) to eliminate the 118-element union expansion at every call site, and update surfaced
+  call-site types accordingly.
+- Updated dependencies
+
 ## 3.29.3
 
 ### Patch Changes

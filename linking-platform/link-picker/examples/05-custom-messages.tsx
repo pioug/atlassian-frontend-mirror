@@ -4,12 +4,12 @@ import { defineMessages } from 'react-intl';
 
 import { useSmartLinkLifecycleAnalytics } from '@atlaskit/link-analytics/use-smart-link-lifecycle-analytics';
 import Link from '@atlaskit/link/link';
-import { token } from '@atlaskit/tokens';
 import { Scope } from '@atlassian/link-picker-atlassian-plugin';
 import { AtlassianLinkPickerPlugin } from '@atlassian/link-picker-atlassian-plugin/atlassian-link-picker-plugin';
 import { mockEndpoints } from '@atlassian/recent-work-client/mocks';
 
 import { PageWrapper } from '../example-helpers/common';
+import { ExampleSection } from '../example-helpers/ExampleSection';
 import { mockPluginEndpoints } from '../example-helpers/mock-plugin-endpoints';
 import { MOCK_DATA_V3 as mockRecentData } from '../example-helpers/mock-recents-data';
 import { LinkPicker, type LinkPickerProps } from '../src';
@@ -98,12 +98,11 @@ function CustomMessagesExample() {
 
 	return (
 		<Fragment>
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-			<div style={{ paddingBottom: token('space.250') }}>
+			<ExampleSection>
 				<Link id="test-link" href={link.url} target="_blank" onClick={handleClick}>
 					{link.displayText || link.url}
 				</Link>
-			</div>
+			</ExampleSection>
 			{linkPicker}
 		</Fragment>
 	);

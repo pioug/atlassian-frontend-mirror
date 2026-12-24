@@ -36,7 +36,6 @@ import { NodeSelection } from '@atlaskit/editor-prosemirror/state';
 import { findParentNodeOfTypeClosestToPos } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { getAttrsFromUrl } from '@atlaskit/media-client';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
@@ -470,10 +469,7 @@ export const MediaSingleNodeNext = (
 	} = mediaNode.attrs as ExtendedMediaAttributes;
 	// With pixel resizing, a pixel width is used as is, so skip the nested width (a layout read).
 	const skipLegacyContentWidth =
-		isExperimentEnabled('platform_editor_improve_inp_batch_3') &&
-		mediaOptions.allowPixelResizing &&
-		widthType === 'pixel' &&
-		!!mediaSingleWidthAttribute;
+		mediaOptions.allowPixelResizing && widthType === 'pixel' && !!mediaSingleWidthAttribute;
 	const contentWidthForLegacyExperience = skipLegacyContentWidth
 		? lineLength
 		: getMaxWidthForNestedNode(view, pos) || lineLength;

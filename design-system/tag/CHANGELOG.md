@@ -1,5 +1,13 @@
 # @atlaskit/tag
 
+## 17.3.1
+
+### Patch Changes
+
+- [`b1561b42ae287`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b1561b42ae287) -
+  Adopt strict Design System CSS imports while preserving compiled output.
+- Updated dependencies
+
 ## 17.3.0
 
 ### Minor Changes

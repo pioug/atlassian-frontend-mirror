@@ -58,10 +58,10 @@ export const useLoadItems = (
 			api?.core.actions.execute(clearListError());
 		});
 
-		const setLoading = (isLoading: boolean) => {
+		const startLoading = () => {
 			queueMicrotask(() => {
 				if (componentIsMounted.current && !isStaleRequest()) {
-					updateLoadingState(isLoading)(view.state, view.dispatch);
+					updateLoadingState(true)(view.state, view.dispatch);
 				}
 			});
 		};
@@ -112,12 +112,12 @@ export const useLoadItems = (
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		const handleError = (e: any) => {
 			if (showLoadingState) {
-				if (isStaleRequest()) {
+				if (!componentIsMounted.current || isStaleRequest()) {
 					return;
 				}
-				// A falsy rejection leaves the list as it is today, so only end the loading state.
+				// A request can end without an error or results. Do not re-enable the previous rows.
 				if (!e) {
-					setLoading(false);
+					renderResult(EMPTY_LIST_ITEM);
 					return;
 				}
 			}
@@ -141,7 +141,7 @@ export const useLoadItems = (
 			(triggerHandler.shouldSubscribeToItemsUpdates?.(options) ?? true)
 		) {
 			if (showLoadingState) {
-				setLoading(true);
+				startLoading();
 			}
 			let stale = false;
 			const { initial, subscribe } = subscribeToItemsUpdates(options);
@@ -171,7 +171,7 @@ export const useLoadItems = (
 			return;
 		}
 		if (showLoadingState) {
-			setLoading(true);
+			startLoading();
 		}
 		getItems(options).then(renderResult).catch(handleError);
 

@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-common",
-	"version": "144.0.0",
+	"version": "144.4.0",
 	"description": "A package that contains common classes and components for editor and renderer",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -59,6 +59,8 @@
 		"./code-block": "./src/code-block/index.ts",
 		"./collab": "./src/collab/index.ts",
 		"./collab-agent-edit-chrome": "./src/collab/agent-edit-chrome.ts",
+		"./collab-pending-rovo-target": "./src/collab/pending-rovo-target.ts",
+		"./collab-map-rovo-target": "./src/collab/map-rovo-target.ts",
 		"./collab-agent-edit-changed-ranges": "./src/collab/agent-edit-changed-ranges.ts",
 		"./collab-agent-edit-chrome-ranges": "./src/collab/agent-edit-chrome-ranges.ts",
 		"./collab-agent-invocation": "./src/collab/agent-invocation.ts",
@@ -211,6 +213,7 @@
 		"./use-component-render-tracking": "./src/utils/performance/hooks/use-component-render-tracking/index.tsx",
 		"./use-measured-after-layout": "./src/hooks/useMeasuredAfterLayout.ts",
 		"./use-plugin-state-effect": "./src/hooks/usePluginStateEffect.ts",
+		"./use-return-focus": "./src/hooks/use-return-focus.ts",
 		"./use-shared-plugin-state-selector": "./src/hooks/useSharedPluginStateSelector/index.ts",
 		"./user-intent": "./src/user-intent/index.ts",
 		"./block-type": "./src/block-type/index.ts",

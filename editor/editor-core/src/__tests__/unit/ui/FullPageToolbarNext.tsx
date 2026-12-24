@@ -10,6 +10,8 @@ import type { PublicPluginAPI } from '@atlaskit/editor-common/types/next-editor-
 import type { ToolbarPlugin } from '@atlaskit/editor-plugins/toolbar';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { createEditorFactory } from '@atlaskit/editor-test-helpers/create-editor';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
+import { resetAllExperiments } from '@atlassian/experiment-test-utils/reset-all-experiments';
 
 import type { MarkdownModePlugin, MarkdownModeView } from '../../../../src/types/markdown-mode';
 import { FullPageToolbarNext } from '../../../../src/ui/Appearance/FullPage/FullPageToolbarNext';
@@ -104,7 +106,21 @@ describe('FullPageToolbarNext', () => {
 	});
 
 	describe('when primary toolbar is registered', () => {
-		describe('and toolbarDockingPosition is "top"', () => {
+		// The experiment swaps `ToolbarModelRenderer` for `SurfaceRenderer` (EDITOR-10005).
+		describe.each([
+			['off', false],
+			['on', true],
+		])('and toolbarDockingPosition is "top", registry migration experiment %s', (_, isOn) => {
+			beforeEach(() => {
+				if (isOn) {
+					mockExpEnabled('platform_editor_ui_control_registry_migration');
+				}
+			});
+
+			afterEach(() => {
+				resetAllExperiments();
+			});
+
 			it('should render the primary toolbar', async () => {
 				const screen = render(
 					<IntlProvider locale="en">

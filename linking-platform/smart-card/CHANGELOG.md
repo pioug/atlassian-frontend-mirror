@@ -1,5 +1,39 @@
 # @atlaskit/smart-card
 
+## 46.34.4
+
+### Patch Changes
+
+- [`94ce5c97931ff`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/94ce5c97931ff) -
+  Use selected background and border tokens for the selected automation rule when
+  `platform-dst-tokens-finesse` is enabled.
+
+## 46.34.3
+
+### Patch Changes
+
+- [`38cce5ee02f8e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/38cce5ee02f8e) -
+  Fix pre-existing Compiled strictness violations exposed by @compiled/react stricter xcss and css
+  types
+- Updated dependencies
+
+## 46.34.2
+
+### Patch Changes
+
+- [`232580e80b7e5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/232580e80b7e5) -
+  Simplify `Box` and `Focusable` generic element types (`CustomElementType = AllowedElements`,
+  default `'div'` / `'button'`, direct `JSX.IntrinsicElements[T]` lookup, explicit component export
+  annotations) to eliminate the 118-element union expansion at every call site, and update surfaced
+  call-site types accordingly.
+- Updated dependencies
+
+## 46.34.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 46.34.0
 
 ### Minor Changes

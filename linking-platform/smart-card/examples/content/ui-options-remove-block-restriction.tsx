@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { cssMap } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
 import type { JsonLd } from '@atlaskit/json-ld-types/jsonld';
 import Client from '@atlaskit/link-provider/client';
@@ -13,6 +14,13 @@ import { token } from '@atlaskit/tokens';
 
 import { AuthorGroupElement, Card, PreviewElement } from '../../src';
 
+const styles = cssMap({
+	logoSpacing: {
+		paddingBottom: token('space.100'),
+		marginTop: token('space.negative.150'),
+	},
+});
+
 class CustomClient extends Client {
 	fetchData(url: string) {
 		return Promise.resolve(response1 as JsonLd.Response);
@@ -24,8 +32,7 @@ export default (): React.JSX.Element => (
 		<Card appearance="inline" ui={{ removeBlockRestriction: true }} url={response1.data.url}>
 			<PreviewElement />
 			<Bleed block="space.200">
-				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-				<Box style={{ paddingBottom: token('space.100'), marginTop: token('space.negative.150') }}>
+				<Box xcss={styles.logoSpacing}>
 					<AtlassianIcon appearance="brand" size="xlarge" />
 				</Box>
 			</Bleed>

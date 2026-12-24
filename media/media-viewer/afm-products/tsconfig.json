@@ -98,9 +98,6 @@
 			"path": "../../../react-compiler/react-compiler-gating/afm-products/tsconfig.json"
 		},
 		{
-			"path": "../../../design-system/side-navigation/afm-products/tsconfig.json"
-		},
-		{
 			"path": "../../../design-system/spinner/afm-products/tsconfig.json"
 		},
 		{

@@ -1,6 +1,11 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React from 'react';
 
 import Button from '@atlaskit/button/default/button';
+import { cssMap, jsx } from '@atlaskit/css';
 import ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
 import { extensionHandlers } from '@atlaskit/editor-test-helpers/extensions';
 import { storyMediaProviderFactory } from '@atlaskit/editor-test-helpers/media-provider';
@@ -12,6 +17,13 @@ const LOCALSTORAGE_defaultTitleKey = 'fabric.editor.example.full-page.title';
 import { Renderer } from '@atlaskit/renderer/default';
 
 import Sidebar from './helper/NavigationNext';
+
+const styles = cssMap({
+	editActions: {
+		display: 'flex',
+		justifyContent: 'flex-end',
+	},
+});
 
 const mediaProvider = storyMediaProviderFactory();
 const providerFactory = ProviderFactory.create({ mediaProvider });
@@ -33,14 +45,7 @@ export default class ExampleRenderer extends React.Component {
 			<Sidebar showSidebar={true}>
 				{(additionalProps: object) => (
 					<React.Fragment>
-						<div
-							style={{
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-								display: 'flex',
-								// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-								justifyContent: 'flex-end',
-							}}
-						>
+						<div css={styles.editActions}>
 							<Button tabIndex={-1} onClick={this.handleRedirect}>
 								Edit
 							</Button>

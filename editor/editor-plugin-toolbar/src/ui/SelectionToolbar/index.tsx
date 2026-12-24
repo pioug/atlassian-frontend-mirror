@@ -23,6 +23,9 @@ import type { RegisterToolbar, RegisterComponent } from '@atlaskit/editor-toolba
 import { ToolbarButtonGroup } from '@atlaskit/editor-toolbar/toolbar-button-group';
 import { ToolbarDropdownItemSection } from '@atlaskit/editor-toolbar/toolbar-dropdown-item-section';
 import { ToolbarSection } from '@atlaskit/editor-toolbar/toolbar-section';
+import { SurfaceRenderer } from '@atlaskit/editor-ui-control-model/surface-renderer';
+import type { SurfaceFallbacks } from '@atlaskit/editor-ui-control-model/surface-renderer/types';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { ToolbarPlugin } from '../../toolbarPluginType';
 import { SELECTION_TOOLBAR_LABEL } from '../consts';
@@ -31,6 +34,12 @@ import { getKeyboardNavigationConfig } from './keyboard-config';
 import type { Position } from './types';
 import { getDomRefFromSelection } from './utils';
 import { isSelectionToolbarSuppressedByUserIntent } from './visibility';
+
+const SURFACE_FALLBACKS: SurfaceFallbacks = {
+	section: ToolbarSection,
+	'menu-section': ToolbarDropdownItemSection,
+	group: ToolbarButtonGroup,
+};
 
 const isToolbarComponent = (component: RegisterComponent): component is RegisterToolbar => {
 	return component.type === 'toolbar' && component.key === 'inline-text-toolbar';
@@ -162,16 +171,24 @@ export const SelectionToolbar = ({
 			isOffline={isOffline}
 			keyboardNavigation={keyboardNavigation}
 		>
-			<ToolbarModelRenderer
-				toolbar={toolbar as RegisterToolbar}
-				components={components}
-				// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
-				fallbacks={{
-					section: ToolbarSection,
-					menuSection: ToolbarDropdownItemSection,
-					group: ToolbarButtonGroup,
-				}}
-			/>
+			{isExperimentEnabled('platform_editor_ui_control_registry_migration') ? (
+				<SurfaceRenderer
+					surface={toolbar as RegisterToolbar}
+					components={components}
+					fallbacks={SURFACE_FALLBACKS}
+				/>
+			) : (
+				<ToolbarModelRenderer
+					toolbar={toolbar as RegisterToolbar}
+					components={components}
+					// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
+					fallbacks={{
+						section: ToolbarSection,
+						menuSection: ToolbarDropdownItemSection,
+						group: ToolbarButtonGroup,
+					}}
+				/>
+			)}
 		</ToolbarProviders>
 	);
 

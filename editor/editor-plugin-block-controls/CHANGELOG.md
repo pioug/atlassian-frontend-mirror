@@ -1,5 +1,27 @@
 # @atlaskit/editor-plugin-block-controls
 
+## 42.1.1
+
+### Patch Changes
+
+- [`e18ebf04b0619`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e18ebf04b0619) -
+  Clean up experiment platform_editor_improve_inp_batch_3, keeping the shipped treatment behaviour
+- Updated dependencies
+
+## 42.1.0
+
+### Minor Changes
+
+- [`d7390887dc479`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d7390887dc479) -
+  Add the `registerPinChangeListener` action to the block controls plugin. Behind
+  `platform_editor_block_menu_pin_listener`, the block menu plugin uses it to own the user intent
+  and active session timer changes when the block menu opens or closes. The block menu plugin now
+  depends on `@atlaskit/editor-plugin-metrics`.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 42.0.0
 
 ### Patch Changes

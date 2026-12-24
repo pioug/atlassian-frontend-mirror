@@ -8,7 +8,6 @@ import { type WrappedComponentProps, injectIntl } from 'react-intl';
 import { v4 as uuidV4 } from 'uuid';
 
 import { useAnalyticsEvents } from '@atlaskit/analytics-next/useAnalyticsEvents';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import type { UFOExperience } from '@atlaskit/ufo/experience';
 import { UFOExperienceState } from '@atlaskit/ufo/experience-state';
 import type { CustomData } from '@atlaskit/ufo/types';
@@ -337,7 +336,7 @@ export class SmartUserPickerWithoutAnalytics extends React.Component<
 			this.fireEvent(requestUsersEvent);
 
 			let recommendedUsers;
-			if (fetchOptions && fg('smart-user-picker-load-options-gate')) {
+			if (fetchOptions) {
 				recommendedUsers = await fetchOptions(query);
 			} else {
 				const userRecommendationsPromise = getUserRecommendations(recommendationsRequest, intl);

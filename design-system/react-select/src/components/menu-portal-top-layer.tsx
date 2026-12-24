@@ -4,8 +4,9 @@
  */
 import { type ReactNode, useCallback, useContext, useMemo, useRef } from 'react';
 
-import { cssMap, cx, jsx } from '@compiled/react';
+import { cx } from '@compiled/react';
 
+import { cssMap, jsx } from '@atlaskit/css';
 import { useLayoutEffect } from '@atlaskit/ds-lib/use-layout-effect';
 import { token } from '@atlaskit/tokens';
 import { Popover } from '@atlaskit/top-layer/popover/popover';

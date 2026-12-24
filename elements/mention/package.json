@@ -141,10 +141,6 @@
 		"react-intl": "^5.25.1 || ^6.0.0 || ^7.0.0"
 	},
 	"platform-feature-flags": {
-		"canvas-rovo-comment-sessions": {
-			"type": "boolean",
-			"referenceOnly": true
-		},
 		"rovo_chat_mention_agents": {
 			"type": "experiment",
 			"referenceOnly": true
@@ -161,5 +157,5 @@
 		"*.compiled.css"
 	],
 	"types": "dist/types/index.d.ts",
-	"version": "30.21.0"
+	"version": "30.21.2"
 }

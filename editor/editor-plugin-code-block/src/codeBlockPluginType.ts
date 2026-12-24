@@ -4,6 +4,7 @@ import type {
 	NextEditorPlugin,
 	OptionalPlugin,
 } from '@atlaskit/editor-common/types/next-editor-plugin';
+import type { AccessibilityUtilsPlugin } from '@atlaskit/editor-plugin-accessibility-utils/accessibilityUtilsPluginType';
 import type { AnalyticsPlugin } from '@atlaskit/editor-plugin-analytics/analyticsPluginType';
 import type { BlockMenuPlugin } from '@atlaskit/editor-plugin-block-menu/blockMenuPluginType';
 import type { CompositionPlugin } from '@atlaskit/editor-plugin-composition/compositionPluginType';
@@ -23,6 +24,7 @@ import type { CodeBlockPluginOptions } from './types';
 type CodeBlockDependencies = [
 	DecorationsPlugin,
 	CompositionPlugin,
+	OptionalPlugin<AccessibilityUtilsPlugin>,
 	OptionalPlugin<AnalyticsPlugin>,
 	OptionalPlugin<EditorDisabledPlugin>,
 	OptionalPlugin<FeatureFlagsPlugin>,

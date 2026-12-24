@@ -9,6 +9,7 @@ import type { CloseSelectionOptions } from '../pm-plugins/constants';
 import type { TypeAheadPlugin } from '../typeAheadPluginType';
 import type { PopupMountPointReference, TypeAheadPluginSharedState } from '../types';
 import { useItemInsert } from './hooks/use-item-insert';
+import { isMentionPickerResponsivenessEnabled } from './mention-picker-experiment';
 import { TypeAheadPopup } from './TypeAheadPopup';
 
 type TypeAheadMenuType = {
@@ -89,26 +90,15 @@ export const TypeAheadMenu: React.MemoExoticComponent<
 		);
 
 		React.useEffect(() => {
-			// While results load (mention picker experiment only), the list on screen belongs to an
-			// older query, so wait for this query's results before a space inserts or dismisses.
-			if (!isOpen || !query || isLoading) {
+			if (!isOpen || !query.endsWith(' ') || isMentionPickerResponsivenessEnabled(triggerHandler)) {
 				return;
 			}
 
-			const isLastCharSpace = query[query.length - 1] === ' ';
-			if (!isLastCharSpace) {
-				return;
-			}
-
-			const result = onItemMatch({
+			onItemMatch({
 				mode: SelectItemMode.SPACE,
 				query: query.trim(),
 			});
-
-			if (!result) {
-				return;
-			}
-		}, [isOpen, query, isLoading, onItemMatch]);
+		}, [isOpen, query, triggerHandler, onItemMatch]);
 
 		// @ts-ignore
 		const openElementBrowserModal = triggerHandler?.openElementBrowserModal;

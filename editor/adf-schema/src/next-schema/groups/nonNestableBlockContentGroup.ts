@@ -27,6 +27,7 @@ export const nonNestableBlockContent: Array<ADFNode<any, any>> = [
 	paragraph.use('with_no_marks'),
 	paragraph.use('with_font_size'),
 	panel,
+	blockquote.use('with_attrs'),
 	blockquote,
 	orderedList,
 	bulletList,

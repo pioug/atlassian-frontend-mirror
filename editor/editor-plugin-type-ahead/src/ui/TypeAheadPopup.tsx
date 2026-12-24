@@ -35,10 +35,14 @@ import type {
 	TypeAheadInputMethod,
 	TypeAheadResolvedSection,
 } from '../types';
-import { isMentionPickerResponsivenessEnabled } from './mention-picker-experiment';
+import {
+	isLoadingMentionRow,
+	isMentionPickerResponsivenessEnabled,
+} from './mention-picker-experiment';
 import { PopupContentWrapper } from './styled/PopupContentWrapper';
 import { TypeAheadErrorFallback } from './TypeAheadErrorFallback';
 import { TypeAheadList } from './TypeAheadList';
+import { TypeAheadLoadingIndicator } from './TypeAheadLoadingIndicator';
 import { TypeAheadLoadingSkeleton } from './TypeAheadLoadingSkeleton';
 
 const DEFAULT_TYPEAHEAD_MENU_HEIGHT = 380;
@@ -114,9 +118,14 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 		[triggerHandler],
 	);
 	const showsLoading = isMentionPickerExperimentEnabled && Boolean(isLoading);
-	// While the skeleton is the only content, skip the rendered and viewed events so they keep
-	// their meaning: results on screen.
 	const isShowingLoadingSkeleton = showsLoading && items.length === 0 && !errorInfo;
+	// While results load, the popup shows the skeleton or disabled rows from the previous query.
+	// Skip the rendered and viewed events then, so they keep their meaning: results on screen.
+	const skipsResultEvents = showsLoading && !errorInfo;
+	// Agents can arrive after people, with loading rows in their place. Keep the indicator until
+	// they arrive, but do not disable the rows that have loaded.
+	const showsLoadingIndicator =
+		showsLoading || (isMentionPickerExperimentEnabled && items.some(isLoadingMentionRow));
 	const { moreElementsInQuickInsertView } = useSharedPluginStateWithSelector(
 		api,
 		['featureFlags'],
@@ -152,7 +161,7 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 		[items, isEmptyQuery, triggerHandler],
 	);
 	useEffect(() => {
-		if (isShowingLoadingSkeleton || !api?.analytics?.actions?.fireAnalyticsEvent) {
+		if (skipsResultEvents || !api?.analytics?.actions?.fireAnalyticsEvent) {
 			return;
 		}
 		const stopTime = performance.now();
@@ -161,9 +170,7 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 		api?.analytics?.actions?.fireAnalyticsEvent({
 			action: ACTION.RENDERED,
 			actionSubject: ACTION_SUBJECT.TYPEAHEAD,
-			...(fg('platform_editor_slash_command_analytics') && {
-				actionSubjectId: triggerHandler.id || 'not_set',
-			}),
+			actionSubjectId: triggerHandler.id || 'not_set',
 			eventType: EVENT_TYPE.OPERATIONAL,
 			attributes: {
 				time,
@@ -173,7 +180,7 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 		});
 	}, [
 		startTime,
-		isShowingLoadingSkeleton,
+		skipsResultEvents,
 		items,
 		isEmptyQuery,
 		// In case the current triggerHandler changes
@@ -184,7 +191,7 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 	]);
 
 	useEffect(() => {
-		if (isShowingLoadingSkeleton || !api?.analytics?.actions?.fireAnalyticsEvent) {
+		if (skipsResultEvents || !api?.analytics?.actions?.fireAnalyticsEvent) {
 			return;
 		}
 
@@ -195,11 +202,11 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 			attributes: {
 				index: selectedIndex,
 				items: items.length,
-				...(fg('platform_editor_slash_command_analytics') && { typeAheadId: triggerHandler.id }),
+				typeAheadId: triggerHandler.id,
 			},
 		});
 	}, [
-		isShowingLoadingSkeleton,
+		skipsResultEvents,
 		items,
 		api,
 		selectedIndex,
@@ -434,6 +441,7 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 				) : (
 					<React.Fragment>
 						<Highlight state={editorView.state} triggerHandler={triggerHandler} />
+						{showsLoadingIndicator && <TypeAheadLoadingIndicator />}
 						<TypeAheadList
 							items={items}
 							isEmptyQuery={isEmptyQuery}
@@ -443,6 +451,14 @@ export const TypeAheadPopup: React.MemoExoticComponent<
 							selectedIndex={selectedIndex}
 							// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
 							onItemClick={(mode: SelectItemMode, index: number, inputMethod) => {
+								// Plugin state can update before the popup receives its new props.
+								if (
+									showsLoading ||
+									(isMentionPickerExperimentEnabled && getPluginState(editorView.state)?.isLoading)
+								) {
+									return;
+								}
+
 								activityStateRef.current = {
 									inputMethod: inputMethod || null,
 									closeAction: ACTION.INSERTED,

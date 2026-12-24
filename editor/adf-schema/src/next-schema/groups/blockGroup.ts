@@ -40,6 +40,7 @@ export const blockGroup: ADFNodeGroup = adfNodeGroup(
 		bulletList,
 		blockquote,
 		blockquote.use('legacy'),
+		blockquote.use('with_attrs'),
 		decisionList,
 		embedCard,
 		extension,

@@ -12,6 +12,7 @@ export const messages: {
 	'no-object-access': string;
 	'no-object-references': string;
 	'no-spread-elements': string;
+	'no-unsafe-type-assertions': string;
 	'no-unsafe-values': string;
 	'no-variables': string;
 } = {
@@ -71,6 +72,13 @@ export const messages: {
     Spread elements are not allowed in style objects.
 
     Compose styles with the css prop instead.
+
+    ${whereToGetHelp}
+  `,
+
+	'no-unsafe-type-assertions': outdent`
+    Unchecked TypeScript assertions are not allowed in style values. Use a value that already
+    matches the style type, a checked satisfies expression, or as const to preserve a literal.
 
     ${whereToGetHelp}
   `,

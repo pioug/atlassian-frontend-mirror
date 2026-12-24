@@ -7,6 +7,7 @@ import type { ADFCommonNodeSpec } from '@atlaskit/adf-schema-generator/types/ADF
 import { blockContentGroup } from './groups/blockContentGroup';
 import { blockGroup } from './groups/blockGroup';
 import { blockRootOnlyGroup } from './groups/blockRootOnlyGroup';
+import { blockquote } from './nodes/blockquote';
 import { bodiedExtension } from './nodes/bodiedExtension';
 import { bodiedRule } from './nodes/bodiedRule';
 import { bodiedSyncBlock } from './nodes/bodiedSyncBlock';
@@ -36,6 +37,9 @@ const doc: ADFNode<[string], ADFCommonNodeSpec> = adfNode('doc').define({
 				// expression and leaves ProseMirror's defaultType/fill behaviour untouched.
 				panel.use('c1'),
 				rule.use('with_attrs_root_only'),
+				// Must precede `blockContentGroup`, which contributes the base `blockquote` to the validator
+				// spec. Same reason as `panel.use('c1')` above.
+				blockquote.use('with_attrs_root_only'),
 				blockContentGroup,
 				codeBlock.use('root_only'),
 				panel.use('root_only'),

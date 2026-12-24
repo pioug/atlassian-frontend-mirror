@@ -29,6 +29,7 @@ const styles = cssMap({
 		gap: token('space.050'),
 	},
 	icon: {
+		boxSizing: 'border-box',
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors,@atlaskit/ui-styling-standard/no-unsafe-selectors
 		'&, span, svg, img': {
 			display: 'inline-flex',
@@ -184,11 +185,7 @@ const BaseBadgeRefreshNew = forwardRef(
 					color,
 				}}
 			>
-				{!hideIcon && (
-					<Box as="span" xcss={styles.icon}>
-						{badgeIcon}
-					</Box>
-				)}
+				{!hideIcon && <span css={styles.icon}>{badgeIcon}</span>}
 				{!shouldHideLabel && (
 					<Box as="span" testId={`${testId}-label`} xcss={styles.text}>
 						{formattedMessageOrLabel}

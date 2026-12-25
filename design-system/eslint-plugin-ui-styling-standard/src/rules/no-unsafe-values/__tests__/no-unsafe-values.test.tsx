@@ -94,6 +94,15 @@ typescriptEslintTester.run(
         `,
 			},
 			{
+				name: 'Emotion styled default import aliased as css',
+				code: `
+					import css from '@emotion/styled';
+					import { BaseComponent } from './base-component';
+
+					css(BaseComponent)({ color: 'red' });
+				`,
+			},
+			{
 				name: 'binary operations are allowed',
 				code: `
           import { css } from '@compiled/react';

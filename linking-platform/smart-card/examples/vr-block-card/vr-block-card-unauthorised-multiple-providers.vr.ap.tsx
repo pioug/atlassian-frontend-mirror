@@ -15,9 +15,6 @@ export const BlockCardUnauthorisedMultipleProviders = (): React.JSX.Element => (
 			'https://onedrive.live.com/?cid=DB7D70440F201358&id=DB7D70440F201358%21103&parId=root&o=OneUp',
 			'https://www.dropbox.com/scl/fi/scebraopvx4bni0sechq9/Atlas23_D1_A_0014.jpg?rlkey=asdasdasd',
 		]}
-		style={{
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
-			width: '600px',
-		}}
+		viewport="providerList"
 	/>
 );

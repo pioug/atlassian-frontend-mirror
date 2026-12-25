@@ -92,12 +92,7 @@ const createPreAuthValuePropositionModalVr = (
 		preAuthValuePropositionModalService.reset();
 
 		return (
-			<VRTestWrapper
-				style={{
-					// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
-					height: '700px',
-				}}
-			>
+			<VRTestWrapper viewport="modal">
 				<SmartCardProvider
 					choreographer={ExampleChoreographer}
 					client={useLongProviderName ? new LongProviderNameUnAuthClient() : new UnAuthClient()}

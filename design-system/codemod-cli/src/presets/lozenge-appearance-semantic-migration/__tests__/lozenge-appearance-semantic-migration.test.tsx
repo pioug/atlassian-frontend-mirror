@@ -238,7 +238,7 @@ export default function App() {
 		check({
 			it: 'should not transform non-Lozenge components',
 			original: `
-import Button from '@atlaskit/button';
+import Button from '@atlaskit/button/default/button';
 import Lozenge from '@atlaskit/lozenge';
 
 export default function App() {
@@ -251,7 +251,7 @@ export default function App() {
 }
 `,
 			expected: `
-import Button from '@atlaskit/button';
+import Button from '@atlaskit/button/default/button';
 import Lozenge from '@atlaskit/lozenge';
 
 export default function App() {
@@ -268,14 +268,14 @@ export default function App() {
 		check({
 			it: 'should not transform files without Lozenge imports',
 			original: `
-import Button from '@atlaskit/button';
+import Button from '@atlaskit/button/default/button';
 
 export default function App() {
 	return <Button appearance="primary">Button</Button>;
 }
 `,
 			expected: `
-import Button from '@atlaskit/button';
+import Button from '@atlaskit/button/default/button';
 
 export default function App() {
 	return <Button appearance="primary">Button</Button>;

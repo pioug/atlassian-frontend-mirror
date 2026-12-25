@@ -8,14 +8,14 @@ describe('lozenge-to-tag-migration', () => {
 		check({
 			it: 'should not transform files with no Lozenge import',
 			original: `
-import Button from '@atlaskit/button';
+import Button from '@atlaskit/button/default/button';
 
 export default function App() {
 	return <Button appearance="primary">Click me</Button>;
 }
 `,
 			expected: `
-import Button from '@atlaskit/button';
+import Button from '@atlaskit/button/default/button';
 
 export default function App() {
 	return <Button appearance="primary">Click me</Button>;
@@ -80,7 +80,7 @@ export default function App() {
 		check({
 			it: 'should not touch non-Lozenge component appearance props when Lozenge is also imported',
 			original: `
-import Button from '@atlaskit/button';
+import Button from '@atlaskit/button/default/button';
 import Lozenge from '@atlaskit/lozenge';
 
 export default function App() {
@@ -93,7 +93,7 @@ export default function App() {
 }
 `,
 			expected: `
-import Button from '@atlaskit/button';
+import Button from '@atlaskit/button/default/button';
 import Lozenge from '@atlaskit/lozenge';
 
 export default function App() {

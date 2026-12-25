@@ -9,10 +9,15 @@ export type VRCardViewProps = CardViewLayoutProps & VRTestWrapperProps;
 
 const VRCardView = ({
 	dependencyOverrides,
-	style,
+	framePadding,
+	viewport,
 	...props
 }: VRCardViewProps): React.JSX.Element => (
-	<VRTestWrapper dependencyOverrides={dependencyOverrides} style={style}>
+	<VRTestWrapper
+		dependencyOverrides={dependencyOverrides}
+		framePadding={framePadding}
+		viewport={viewport}
+	>
 		<CardView {...props} />
 	</VRTestWrapper>
 );

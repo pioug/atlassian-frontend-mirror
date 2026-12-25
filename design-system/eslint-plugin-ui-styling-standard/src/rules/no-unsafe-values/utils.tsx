@@ -1,13 +1,6 @@
 import type { Rule } from 'eslint';
 import type { Variable } from 'eslint-scope';
-import type {
-	CallExpression,
-	Expression,
-	Identifier,
-	Node,
-	ObjectExpression,
-	Property,
-} from 'estree-jsx';
+import type { CallExpression, Identifier, Node, ObjectExpression, Property } from 'estree-jsx';
 
 import {
 	type AllowList,
@@ -19,51 +12,12 @@ import { getSourceCode } from '@atlaskit/eslint-utils/context-compat';
 import { findIdentifierNode } from '@atlaskit/eslint-utils/find-identifier-node';
 import { findVariable } from '@atlaskit/eslint-utils/find-variable';
 
+import { getLocalStaticSelector } from '../utils/get-local-static-selector';
 import { isTypeWrapper } from '../utils/is-type-wrapper';
+import { isWalkedStyleProperty } from '../utils/is-walked-style-property';
+import type { StyleCall } from '../utils/style-calls';
+import { unwrapCheckedTypeExpressions } from '../utils/unwrap-checked-type-expressions';
 import type { MessageId } from './messages';
-
-type TypeAnnotation = {
-	type: string;
-	typeName?: { type: string; name: string };
-	types?: TypeAnnotation[];
-};
-
-type TypeExpression = {
-	type: string;
-	expression: Node;
-	typeAnnotation?: TypeAnnotation;
-};
-
-function hasUncheckedType(annotation: TypeAnnotation): boolean {
-	return (
-		annotation.type === 'TSAnyKeyword' ||
-		annotation.type === 'TSUnknownKeyword' ||
-		((annotation.type === 'TSUnionType' || annotation.type === 'TSIntersectionType') &&
-			annotation.types?.some(hasUncheckedType) === true)
-	);
-}
-
-function unwrapCheckedTypeExpressions(node: Node, allowConstAssertion = true): Node {
-	let value = node;
-	while (isTypeWrapper(value)) {
-		const { type, typeAnnotation, expression } = value as unknown as TypeExpression;
-		const isConstAssertion =
-			allowConstAssertion &&
-			type === 'TSAsExpression' &&
-			typeAnnotation?.type === 'TSTypeReference' &&
-			typeAnnotation.typeName?.type === 'Identifier' &&
-			typeAnnotation.typeName.name === 'const';
-		const isSatisfies =
-			type === 'TSSatisfiesExpression' &&
-			typeAnnotation !== undefined &&
-			!hasUncheckedType(typeAnnotation);
-		if (!isConstAssertion && !isSatisfies) {
-			break;
-		}
-		value = expression;
-	}
-	return value;
-}
 
 function calculateArithmetic(operator: string, left: number, right: number): number | undefined {
 	switch (operator) {
@@ -111,13 +65,19 @@ export class Linter {
 
 	private readonly context: Rule.RuleContext;
 	private readonly baseNode: CallExpression;
+	private readonly styleFunction: StyleCall['styleFunction'];
 	private readonly cssMap: boolean;
 	private readonly staticNumbers = new WeakMap<Node, number>();
 
-	constructor(context: Rule.RuleContext, baseNode: CallExpression, cssMap: boolean) {
+	constructor(
+		context: Rule.RuleContext,
+		baseNode: CallExpression,
+		styleFunction: StyleCall['styleFunction'],
+	) {
 		this.context = context;
 		this.baseNode = baseNode;
-		this.cssMap = cssMap;
+		this.styleFunction = styleFunction;
+		this.cssMap = styleFunction === 'cssMap';
 
 		this.allowedDynamicKeys = getAllowedDynamicKeys(context.options);
 		this.allowedFunctionCalls = getAllowedFunctionCalls(context.options);
@@ -310,27 +270,6 @@ export class Linter {
 		});
 	}
 
-	private isAllowedDynamicKey(expression: Expression) {
-		const identifier = findIdentifierNode(expression);
-		if (!identifier) {
-			return false;
-		}
-
-		const variable = findVariable({
-			identifier,
-			// @ts-ignore - Jira's ESLint v10 types expose sourceCode, platform still checks with ESLint v9.
-			sourceCode: this.context.sourceCode ?? this.context.getSourceCode(),
-		});
-		if (!variable) {
-			return false;
-		}
-
-		return (
-			isReferenceToCssVar(variable) ||
-			isAllowListedVariable({ allowList: this.allowedDynamicKeys, variable })
-		);
-	}
-
 	private lintKey(property: Property) {
 		const key = property.key as Node;
 
@@ -363,14 +302,31 @@ export class Linter {
 			return;
 		}
 
-		/**
-		 * Some dynamic keys are explicitly allowed.
-		 */
-		if (this.isAllowedDynamicKey(property.key)) {
-			return;
+		const identifier = findIdentifierNode(property.key);
+		if (identifier) {
+			const variable = findVariable({
+				identifier,
+				// @ts-ignore - Jira's ESLint v10 types expose sourceCode, platform still checks with ESLint v9.
+				sourceCode: this.context.sourceCode ?? this.context.getSourceCode(),
+			});
+			if (
+				variable &&
+				(isReferenceToCssVar(variable) ||
+					isAllowListedVariable({ allowList: this.allowedDynamicKeys, variable }) ||
+					this.isLocalStaticSelector(property, variable))
+			) {
+				return;
+			}
 		}
 
 		this.report({ node: property.key, messageId: 'no-dynamic-keys' });
+	}
+
+	private isLocalStaticSelector(property: Property, variable: Variable): boolean {
+		return (
+			getLocalStaticSelector(this.context, property, variable) !== null &&
+			isWalkedStyleProperty({ node: this.baseNode, styleFunction: this.styleFunction }, property)
+		);
 	}
 
 	private isAllowedFunctionCall(value: CallExpression) {

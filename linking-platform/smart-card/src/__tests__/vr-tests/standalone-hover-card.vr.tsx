@@ -10,55 +10,98 @@ import HoverCard from '../../../examples/vr-hover-card-standalone/vr-hover-card-
 import HoverCardWithPreview from '../../../examples/vr-hover-card-standalone/vr-hover-card-with-image-preview.vr.ap';
 
 snapshot(HoverCard, {
+	resetMouseBeforeMount: true,
 	description: 'standalone hover card default',
-	states: [{ state: 'hovered', selector: { byRole: 'button' } }],
+	states: [
+		{
+			state: 'hovered',
+			selector: { byRole: 'button', options: { name: 'Hover over me!', exact: true } },
+		},
+	],
 	drawsOutsideBounds: true,
 	waitForReactLazy: true,
 });
 
 snapshot(HoverCardWithPreview, {
+	resetMouseBeforeMount: true,
 	description: 'standalone hover card with image Preview',
-	states: [{ state: 'hovered', selector: { byRole: 'button' } }],
+	states: [
+		{
+			state: 'hovered',
+			selector: { byRole: 'button', options: { name: 'Hover over me!', exact: true } },
+		},
+	],
 	drawsOutsideBounds: true,
 	waitForReactLazy: true,
 });
 
 snapshot(HoverCardForSlackMessage, {
+	resetMouseBeforeMount: true,
 	description: 'standalone hover card for Slack message',
-	states: [{ state: 'hovered', selector: { byRole: 'button' } }],
+	states: [
+		{
+			state: 'hovered',
+			selector: { byRole: 'button', options: { name: 'Hover over me!', exact: true } },
+		},
+	],
 	drawsOutsideBounds: true,
 	waitForReactLazy: true,
 });
 
 snapshot(HoverCardConfluence, {
+	resetMouseBeforeMount: true,
 	description: 'standalone hover card for Confluence',
-	states: [{ state: 'hovered', selector: { byRole: 'button' } }],
+	states: [
+		{
+			state: 'hovered',
+			selector: { byRole: 'button', options: { name: 'Hover over me!', exact: true } },
+		},
+	],
 	drawsOutsideBounds: true,
 	waitForReactLazy: true,
 });
 
 snapshot(HoverCardAssignedJiraIssue, {
+	resetMouseBeforeMount: true,
 	description: 'standalone hover card for Assigned Jira Issue',
-	states: [{ state: 'hovered', selector: { byRole: 'button' } }],
+	states: [
+		{
+			state: 'hovered',
+			selector: { byRole: 'button', options: { name: 'Hover over me!', exact: true } },
+		},
+	],
 	drawsOutsideBounds: true,
 	waitForReactLazy: true,
 });
 
 snapshot(HoverCardUnassignedJiraIssue, {
+	resetMouseBeforeMount: true,
 	description: 'standalone hover card for Unassigned Jira Issue',
-	states: [{ state: 'hovered', selector: { byRole: 'button' } }],
+	states: [
+		{
+			state: 'hovered',
+			selector: { byRole: 'button', options: { name: 'Hover over me!', exact: true } },
+		},
+	],
 	drawsOutsideBounds: true,
 	waitForReactLazy: true,
 });
 
 snapshot(HoverCardJiraProject, {
+	resetMouseBeforeMount: true,
 	description: 'standalone hover card for Jira Project',
-	states: [{ state: 'hovered', selector: { byRole: 'button' } }],
+	states: [
+		{
+			state: 'hovered',
+			selector: { byRole: 'button', options: { name: 'Hover over me!', exact: true } },
+		},
+	],
 	drawsOutsideBounds: true,
 	waitForReactLazy: true,
 });
 
 snapshot(HoverCardForbiddenJira, {
+	resetMouseBeforeMount: true,
 	description: 'standalone hover card forbidden view with direct_access context for Jira',
 	states: [
 		{
@@ -70,6 +113,7 @@ snapshot(HoverCardForbiddenJira, {
 });
 
 snapshot(HoverCardForbiddenJira, {
+	resetMouseBeforeMount: true,
 	description: 'standalone hover card forbidden view with request_access context for Jira',
 	states: [
 		{
@@ -82,6 +126,7 @@ snapshot(HoverCardForbiddenJira, {
 });
 
 snapshot(HoverCardForbiddenJira, {
+	resetMouseBeforeMount: true,
 	description: 'standalone hover card forbidden view with pending_request_exists context for Jira',
 	states: [
 		{

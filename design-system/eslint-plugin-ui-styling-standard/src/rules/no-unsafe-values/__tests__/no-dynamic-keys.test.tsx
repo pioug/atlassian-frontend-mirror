@@ -9,6 +9,50 @@ typescriptEslintTester.run(
 	{
 		valid: [
 			{
+				name: 'recognizes escaped aliased style imports from a configured source',
+				code: String.raw`
+					import { \u0063ss as makeStyles } from '@custom/\x73tyling';
+					const SELECTOR = '&:hover';
+					makeStyles({ [SELECTOR]: { color: 'red' } });
+				`,
+				options: [{ importSources: ['@custom/styling'] }],
+			},
+			{
+				name: 'keeps styled precedence for an Emotion default import named cssMap',
+				code: `
+					import cssMap from '@emotion/styled';
+					const SELECTOR = '&:hover';
+					cssMap.div(() => ({ [SELECTOR]: { color: 'red' } }));
+				`,
+			},
+			{
+				name: 'recognizes a direct arrow body below a computed styled member',
+				code: `
+					import { styled } from '@compiled/react';
+					const SELECTOR = '&:hover';
+					styled['div'](() => ({ root: { [SELECTOR]: { color: 'red' } } }));
+				`,
+			},
+			{
+				name: 'allows a named selector in a style object',
+				code: `
+					import { css, cssMap } from '@compiled/react';
+					const SELECTOR = '&:hover';
+					css({ [SELECTOR]: { color: 'red' } });
+					cssMap({ root: { [SELECTOR]: { color: 'red' } } });
+				`,
+			},
+			{
+				name: 'allows private literal selectors with checked annotations',
+				code: `
+					import { css, cssMap } from '@compiled/react';
+					const HOVER = ('&:hover' as const) satisfies string;
+					const FOCUS = '&:focus' satisfies string;
+					css({ [HOVER]: { opacity: 0.5 } });
+					cssMap({ root: { [FOCUS]: { opacity: 0.5 } } });
+				`,
+			},
+			{
 				name: 'const assertions on literal css keys',
 				code: `
           import { css } from '@compiled/react';
@@ -110,6 +154,126 @@ typescriptEslintTester.run(
 			},
 		],
 		invalid: [
+			{
+				name: 'keeps unchecked type expressions from qualifying a named selector',
+				code: `
+					import { css } from '@compiled/react';
+					const CAST = ('&:hover' as string) satisfies string;
+					const ANY = '&:focus' satisfies string | any;
+					const UNKNOWN = '&:active' satisfies unknown;
+					const NON_NULL = ('&:focus-visible' as const)!;
+					css({ [CAST]: { opacity: 0.5 }, [ANY]: { opacity: 0.5 }, [UNKNOWN]: { opacity: 0.5 }, [NON_NULL]: { opacity: 0.5 } });
+				`,
+				errors: [
+					{ messageId: 'no-dynamic-keys' },
+					{ messageId: 'no-dynamic-keys' },
+					{ messageId: 'no-dynamic-keys' },
+					{ messageId: 'no-dynamic-keys' },
+				],
+			},
+			{
+				name: 'keeps the diagnostic when an array obscures a selector argument',
+				code: `
+					import { css } from '@compiled/react';
+					const SELECTOR = '&:hover';
+					css([{ [SELECTOR]: { color: 'red' } }]);
+				`,
+				errors: [{ messageId: 'no-dynamic-keys' }],
+			},
+			{
+				name: 'keeps the diagnostic when a type wrapper obscures a nested style object',
+				code: `
+					import { css } from '@compiled/react';
+					const SELECTOR = '&:hover';
+					css({ root: ({ [SELECTOR]: { color: 'red' } }) satisfies object });
+				`,
+				errors: [{ messageId: 'no-dynamic-keys' }],
+			},
+			{
+				name: 'keeps the diagnostic at keyframe steps and visits their nested objects',
+				code: `
+					import { keyframes } from '@compiled/react';
+					const SELECTOR = '&:hover';
+					keyframes({ [SELECTOR]: { [SELECTOR]: { color: 'red' } } });
+				`,
+				errors: [{ messageId: 'no-dynamic-keys' }],
+			},
+			{
+				name: 'preserves the diagnostic for a functional selector constant',
+				code: `
+					import { cssMap } from '@compiled/react';
+					const NESTED_POPUP = '&:has([aria-expanded="true"][aria-haspopup="true"])';
+					cssMap({ root: { [NESTED_POPUP]: { color: 'red' } } });
+				`,
+				errors: [{ messageId: 'no-dynamic-keys' }],
+			},
+			{
+				name: 'preserves the diagnostic for an exported selector declaration',
+				code: `
+					import { css } from '@compiled/react';
+					export const SELECTOR = '&:hover';
+					css({ [SELECTOR]: { color: 'red' } });
+				`,
+				errors: [{ messageId: 'no-dynamic-keys' }],
+			},
+			{
+				name: 'preserves the diagnostic for a separately exported selector',
+				code: `
+					import { css } from '@compiled/react';
+					const SELECTOR = '&:hover';
+					css({ [SELECTOR]: { color: 'red' } });
+					export { SELECTOR as publicSelector };
+				`,
+				errors: [{ messageId: 'no-dynamic-keys' }],
+			},
+			{
+				name: 'preserves the diagnostic before the initializer',
+				code: `
+					import { css } from '@compiled/react';
+					css({ [SELECTOR]: { color: 'red' } });
+					const SELECTOR = '&:hover';
+				`,
+				errors: [{ messageId: 'no-dynamic-keys' }],
+			},
+			{
+				name: 'preserves a dynamic diagnostic for a reserved key',
+				code: `
+					import { css } from '@compiled/react';
+					const SELECTOR = '__proto__';
+					css({ [SELECTOR]: { color: 'red' } });
+				`,
+				errors: [{ messageId: 'no-dynamic-keys' }],
+			},
+			{
+				name: 'preserves a dynamic diagnostic for variant map keys',
+				code: `
+					import { cssMap } from '@compiled/react';
+					const SELECTOR = '&:hover';
+					cssMap({ [SELECTOR]: { color: 'red' } });
+				`,
+				errors: [{ messageId: 'no-dynamic-keys' }],
+			},
+			{
+				name: 'preserves a dynamic diagnostic for a shadowed name',
+				code: `
+					import { css } from '@compiled/react';
+					const SELECTOR = '&:hover';
+					function makeStyles(SELECTOR: string) {
+					  return css({ [SELECTOR]: { color: 'red' } });
+					}
+				`,
+				errors: [{ messageId: 'no-dynamic-keys' }],
+			},
+			{
+				name: 'preserves a dynamic diagnostic for a mutable binding',
+				code: `
+					import { css } from '@compiled/react';
+					let SELECTOR = '&:hover';
+					SELECTOR = '&:active';
+					css({ [SELECTOR]: { color: 'red' } });
+				`,
+				errors: [{ messageId: 'no-dynamic-keys' }],
+			},
 			{
 				name: 'Compiled cannot extract const-asserted cssMap keys',
 				code: `

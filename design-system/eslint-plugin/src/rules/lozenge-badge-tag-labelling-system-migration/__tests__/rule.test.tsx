@@ -92,7 +92,7 @@ tester.run('lozenge-badge-tag-labelling-system-migration', rule, {
 		{
 			name: 'Non-Lozenge components should not be affected',
 			code: `
-				import Button from '@atlaskit/button';
+				import Button from '@atlaskit/button/default/button';
 				<Button appearance="primary">Button</Button>
 			`,
 		},

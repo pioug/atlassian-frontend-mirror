@@ -19,6 +19,38 @@ tester.run('no-legacy-pseudo-element-syntax', rule, {
 	],
 	invalid: [
 		{
+			name: 'reports each named selector violation once per use site',
+			code: `
+				import { css } from '@compiled/react';
+				const SELECTOR = '&:before, &:after';
+				css({ [SELECTOR]: { color: 'red' } });
+				css({ [SELECTOR]: { color: 'blue' } });
+			`,
+			output: null,
+			errors: [
+				{ messageId: 'no-legacy-pseudo-element-syntax', type: 'Identifier' },
+				{ messageId: 'no-legacy-pseudo-element-syntax', type: 'Identifier' },
+			],
+		},
+		{
+			name: 'reports the computed key without editing the shared constant',
+			code: `
+				import { css } from '@compiled/react';
+				const SELECTOR = '&:before';
+				css({ [SELECTOR]: { color: 'red' } });
+			`,
+			output: null,
+			errors: [
+				{
+					messageId: 'no-legacy-pseudo-element-syntax',
+					type: 'Identifier',
+					line: 4,
+					column: 12,
+					endColumn: 20,
+				},
+			],
+		},
+		{
 			name: 'single colon syntax for pseudo elements',
 			code: `
         import { css } from '@compiled/react';

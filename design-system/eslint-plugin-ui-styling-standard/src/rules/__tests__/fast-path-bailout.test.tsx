@@ -497,6 +497,58 @@ describe('fast-path bailouts avoid unnecessary scopeManager and comment work', (
 			expect(fnExpr).toHaveLength(1);
 		});
 
+		it('keeps named selector results local to each file with a reused Oxlint listener', () => {
+			const positive = createTrackedContext(`
+				import { css } from '@compiled/react';
+				const SELECTOR = '&:hover';
+				css({ [SELECTOR]: { color: 'blue' } });
+			`);
+			const plain = createTrackedContext(`const SELECTOR = 'color';`);
+			const negative = createTrackedContext(`
+				import { css } from '@compiled/react';
+				const SELECTOR = 'color';
+				css({ [SELECTOR]: { color: 'blue' } });
+			`);
+			let active = positive.context;
+			const context = {
+				get sourceCode() {
+					return active.sourceCode;
+				},
+				get options() {
+					return active.options;
+				},
+				report(descriptor: Rule.ReportDescriptor) {
+					active.report(descriptor);
+				},
+			} as Rule.RuleContext;
+			const listener = (noUnsafeValues as FastRuleModule).createOnce!(context);
+
+			for (const file of [positive, plain, negative]) {
+				active = file.context;
+				if (file === plain) {
+					expect(listener.before()).toBe(false);
+					expect(file.getAstAccessCount()).toBe(0);
+					expect(file.getScopeManagerAccessCount()).toBe(0);
+					continue;
+				}
+
+				expect(listener.before()).toBe(true);
+				const usage = file.context.sourceCode.ast.body.at(-1);
+				if (usage?.type !== 'ExpressionStatement' || usage.expression.type !== 'CallExpression') {
+					throw new Error('Expected a style call in the fixture');
+				}
+				expect(typeof listener.CallExpression).toBe('function');
+				listener.CallExpression!(
+					usage.expression as typeof usage.expression & Rule.NodeParentExtension,
+				);
+			}
+
+			expect(positive.getReports()).toEqual([]);
+			expect(negative.getReports()).toEqual([
+				expect.objectContaining({ messageId: 'no-dynamic-keys' }),
+			]);
+		});
+
 		it('no-unsafe-values, no-array-arguments, no-exported-styles, no-imported-style-values, enforce-style-prop, and no-classname-prop bail on unrelated files', () => {
 			const plain = `const a = 'hello\\nworld'; const b = a.trim();`;
 			for (const rule of [

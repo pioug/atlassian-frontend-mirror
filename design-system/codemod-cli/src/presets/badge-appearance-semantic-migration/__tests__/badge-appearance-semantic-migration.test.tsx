@@ -254,7 +254,7 @@ export default function App() {
 		check({
 			it: 'should not transform non-Badge components',
 			original: `
-import Button from '@atlaskit/button';
+import Button from '@atlaskit/button/default/button';
 import Badge from '@atlaskit/badge';
 
 export default function App() {
@@ -267,7 +267,7 @@ export default function App() {
 }
 `,
 			expected: `
-import Button from '@atlaskit/button';
+import Button from '@atlaskit/button/default/button';
 import Badge from '@atlaskit/badge';
 
 export default function App() {
@@ -284,14 +284,14 @@ export default function App() {
 		check({
 			it: 'should not transform files without Badge imports',
 			original: `
-import Button from '@atlaskit/button';
+import Button from '@atlaskit/button/default/button';
 
 export default function App() {
 	return <Button appearance="primary">Button</Button>;
 }
 `,
 			expected: `
-import Button from '@atlaskit/button';
+import Button from '@atlaskit/button/default/button';
 
 export default function App() {
 	return <Button appearance="primary">Button</Button>;

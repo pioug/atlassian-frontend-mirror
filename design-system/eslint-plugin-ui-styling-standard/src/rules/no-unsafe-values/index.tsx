@@ -4,11 +4,8 @@ import { getScope, getSourceCode } from '@atlaskit/eslint-utils/context-compat';
 import { getSupportedImportNames } from '@atlaskit/eslint-utils/get-supported-import-names';
 import {
 	getImportSources,
-	isCss,
-	isCssMap,
-	isKeyframes,
+	getStyleFunction,
 	isStyled,
-	isXcss,
 } from '@atlaskit/eslint-utils/is-supported-import';
 import { isSupportedImportName } from '@atlaskit/eslint-utils/is-supported-import-name';
 
@@ -88,22 +85,18 @@ const rule: import('eslint').Rule.RuleModule = createLintRule({
 			}
 
 			const { references } = getScope(context, node);
-			const css = isCss(node.callee, references, importSources);
-			const cssMap = !css && isCssMap(node.callee, references, importSources);
-			const styled = !css && !cssMap && isStyled(node.callee, references, importSources);
-
-			if (
-				!css &&
-				!cssMap &&
-				!styled &&
-				!isKeyframes(node.callee, references, importSources) &&
-				!isXcss(node.callee, references, importSources)
-			) {
+			let styleFunction = getStyleFunction(node.callee, references, importSources);
+			if (!styleFunction) {
 				return;
 			}
 
+			// Preserve styled precedence when its default import uses another style API's name.
+			if (styleFunction !== 'styled' && isStyled(node.callee, references, importSources)) {
+				styleFunction = 'styled';
+			}
+
 			if (
-				styled &&
+				styleFunction === 'styled' &&
 				(node.parent.type === 'CallExpression' || node.parent.type === 'TaggedTemplateExpression')
 			) {
 				/**
@@ -112,7 +105,7 @@ const rule: import('eslint').Rule.RuleModule = createLintRule({
 				return;
 			}
 
-			const linter = new Linter(context, node, cssMap);
+			const linter = new Linter(context, node, styleFunction);
 			linter.run();
 		},
 	},

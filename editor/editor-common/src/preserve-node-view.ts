@@ -5,7 +5,6 @@ import type {
 	EditorView,
 	NodeView,
 } from '@atlaskit/editor-prosemirror/view';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { getPosHandler } from './react-node-view/types';
 
@@ -146,11 +145,7 @@ export function preserveNodeView({
 		}
 	};
 
-	if (
-		node.type.name === 'embedCard' &&
-		view.isDestroyed &&
-		fg('platform_editor_embed_hydration_cls_fix')
-	) {
+	if (node.type.name === 'embedCard' && view.isDestroyed) {
 		// ProseMirror builds node views before assigning docView, so isDestroyed is true here.
 		// Register the portal now so React can render the embed's height before the first paint.
 		mount();

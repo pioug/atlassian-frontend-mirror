@@ -5,8 +5,7 @@ import RelatedLinksErroredView from '../../src/view/RelatedLinksModal/views/erro
 import VRTestWrapper from '../utils/vr-test-wrapper';
 
 export default (): React.JSX.Element => (
-	// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
-	<VRTestWrapper style={{ height: '700px' }}>
+	<VRTestWrapper viewport="modal">
 		<RelatedLinksModal onClose={() => {}} showModal={true}>
 			<RelatedLinksErroredView />
 		</RelatedLinksModal>

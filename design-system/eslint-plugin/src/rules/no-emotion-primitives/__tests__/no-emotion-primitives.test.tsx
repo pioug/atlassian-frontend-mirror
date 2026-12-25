@@ -13,7 +13,7 @@ tester.run('no-emotion-primitives', rule, {
 		`import Stack from '@atlaskit/primitives/compiled/stack';`,
 		`import { type XCSS } from '@atlaskit/primitives/compiled/types';`,
 		// other imports should be ignored
-		`import Button  from '@atlaskit/button';`,
+		`import Button  from '@atlaskit/button/default/button';`,
 		`import { cssMap } from '@compiled/react';`,
 		// unrelated packages that share a prefix should be ignored
 		`import { Box } from '@atlaskit/primitives-next';`,

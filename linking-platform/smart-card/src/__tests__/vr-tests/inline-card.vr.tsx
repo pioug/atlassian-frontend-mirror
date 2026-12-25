@@ -350,6 +350,7 @@ snapshot(InlineCardWithStatus, {
 });
 
 snapshot(VRInlineProfileCard, {
+	resetMouseBeforeMount: true,
 	drawsOutsideBounds: true,
 	states: [
 		{

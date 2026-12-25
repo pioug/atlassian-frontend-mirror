@@ -92,6 +92,30 @@ tester.run('no-ambiguous-pseudos', rule, {
 	],
 	invalid: [
 		{
+			name: 'reports each named selector violation once per use site',
+			code: `
+				import { css } from '@compiled/react';
+				const SELECTOR = ':hover, :focus';
+				css({ [SELECTOR]: { color: 'red' } });
+				css({ [SELECTOR]: { color: 'blue' } });
+			`,
+			output: null,
+			errors: [
+				{ messageId: 'no-ambiguous-pseudos', type: 'Identifier' },
+				{ messageId: 'no-ambiguous-pseudos', type: 'Identifier' },
+			],
+		},
+		{
+			name: 'reports an ambiguous named selector without editing the definition',
+			code: `
+				import { css } from '@compiled/react';
+				const SELECTOR = ':hover';
+				css({ [SELECTOR]: { color: 'red' } });
+			`,
+			output: null,
+			errors: [{ messageId: 'no-ambiguous-pseudos' }],
+		},
+		{
 			name: 'missing &',
 			code: outdent`
         import { css } from '@compiled/react';

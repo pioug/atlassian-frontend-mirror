@@ -59,6 +59,27 @@ tester.run('no-restricted-pseudos', rule, {
 	],
 	invalid: [
 		{
+			name: 'checks a restricted pseudo in a named selector',
+			code: `
+				import { css } from '@compiled/react';
+				const SELECTOR = '&::-webkit-scrollbar';
+				css({ [SELECTOR]: { color: 'red' } });
+			`,
+			errors: [{ messageId: 'no-restricted-pseudos' }],
+		},
+		{
+			name: 'reports distinct restricted pseudos once per named selector use',
+			code: `
+				import { css } from '@compiled/react';
+				const SELECTOR = '&:first-of-type, &:first-of-type, &:last-of-type';
+				css({ [SELECTOR]: {} });
+			`,
+			errors: [
+				{ messageId: 'no-restricted-pseudos', data: { pseudo: ':first-of-type' } },
+				{ messageId: 'no-restricted-pseudos', data: { pseudo: ':last-of-type' } },
+			],
+		},
+		{
 			name: 'vendor pseudo-element outside the allowlist',
 			code: `
         import { css } from '@compiled/react';

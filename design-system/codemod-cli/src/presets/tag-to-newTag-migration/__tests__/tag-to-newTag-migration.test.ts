@@ -389,14 +389,14 @@ export default function App() {
 		check({
 			it: 'should not transform files without Tag imports',
 			original: `
-import Button from '@atlaskit/button';
+import Button from '@atlaskit/button/default/button';
 
 export default function App() {
 	return <Button>Click me</Button>;
 }
 `,
 			expected: `
-import Button from '@atlaskit/button';
+import Button from '@atlaskit/button/default/button';
 
 export default function App() {
 	return <Button>Click me</Button>;

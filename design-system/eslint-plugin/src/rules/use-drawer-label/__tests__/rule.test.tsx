@@ -41,7 +41,7 @@ tester.run('ensure-design-token-usage', rule, {
 `,
 		`
   import AwesomeDrawer from '@atlaskit/drawer';
-  import Drawer from '@atlaskit/button';
+  import Drawer from '@atlaskit/button/default/button';
   <Drawer>
     Drawer
   </Drawer>

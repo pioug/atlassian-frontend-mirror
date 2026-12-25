@@ -3,7 +3,7 @@ import type * as ESTree from 'eslint-codemod-utils';
 import type { StyleCall } from './style-calls';
 
 export function walkStyleCallProperties(
-	styleCall: StyleCall,
+	styleCall: Pick<StyleCall, 'node' | 'styleFunction'>,
 	visitor: (property: ESTree.Property) => void,
 	options?: { includeTopLevel?: boolean },
 ): void {

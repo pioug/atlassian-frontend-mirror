@@ -42,12 +42,7 @@ const initialState = Object.entries({
 );
 
 export default (): React.JSX.Element => (
-	<VRTestWrapper
-		style={{
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
-			height: '700px',
-		}}
-	>
+	<VRTestWrapper viewport="modal">
 		<Provider storeOptions={{ initialState }}>
 			<RelatedLinksBaseModal onClose={() => {}} showModal={true}>
 				<RelatedLinksResolvedView

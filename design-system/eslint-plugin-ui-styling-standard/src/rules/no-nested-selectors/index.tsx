@@ -5,6 +5,7 @@ import { getSourceCode } from '@atlaskit/eslint-utils/context-compat';
 import { importSources } from '@atlaskit/eslint-utils/schema';
 
 import { createLintRuleWithTypedConfig } from '../utils/create-rule-with-typed-config';
+import { getLocalStaticSelector } from '../utils/get-local-static-selector';
 import { isSimpleSelector } from '../utils/is-simple-selector';
 import { mayContainStyleImportText } from '../utils/may-contain-style-import-text';
 import { parseSelector } from '../utils/parse-selector';
@@ -100,12 +101,13 @@ const rule: import('eslint').Rule.RuleModule = createLintRuleWithTypedConfig({
 				if (!importSources.includes(styleCall.importSource)) {
 					continue;
 				}
-				walkStyleCallProperties(styleCall, ({ key, value }) => {
+				walkStyleCallProperties(styleCall, (property) => {
+					const { key, value } = property;
 					if (value.type !== 'ObjectExpression') {
 						return;
 					}
 
-					const selectorText = getCssSelector(key);
+					const selectorText = getLocalStaticSelector(context, property) ?? getCssSelector(key);
 					if (selectorText === null || selectorText.includes('@')) {
 						return;
 					}

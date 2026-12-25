@@ -125,6 +125,24 @@ typescriptEslintTester.run(
 		],
 		invalid: [
 			{
+				name: 'checks named child selectors at the computed key',
+				code: `
+					import { css } from '@compiled/react';
+					const SELECTOR = '.ProseMirror-focused .pm-layout-column-empty';
+					css({ [SELECTOR]: { color: 'red' } });
+				`,
+				errors: [{ messageId: 'no-nested-selectors' }],
+			},
+			{
+				name: 'checks a named child selector on an aliased Emotion styled call',
+				code: `
+					import cssMap from '@emotion/styled';
+					const SELECTOR = '.child';
+					cssMap.div(() => ({ [SELECTOR]: { color: 'red' } }));
+				`,
+				errors: [{ messageId: 'no-nested-selectors', type: 'Identifier' }],
+			},
+			{
 				name: 'Object value after a comment',
 				code: `
           import { css } from '@compiled/react';

@@ -785,7 +785,7 @@ const ButtonBase: React.ForwardRefExoticComponent<
 					rootXcss,
 				)}
 				isDisabled={isDisabled}
-				aria-live={fg('rovo_chat_accessible_responses') ? ariaLive : 'polite'}
+				aria-live={ariaLive}
 				{...(isLoading && { 'aria-disabled': true })}
 				aria-label={
 					isLoading && ariaLabel && !ariaLabelledBy ? `${ariaLabel} ${LOADING_LABEL}` : ariaLabel

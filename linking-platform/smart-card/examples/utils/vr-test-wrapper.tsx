@@ -2,21 +2,24 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import React, { type PropsWithChildren } from 'react';
+import type { PropsWithChildren } from 'react';
 
 import { css, jsx } from '@compiled/react';
 import { IntlProvider } from 'react-intl';
 import { DiProvider, injectable, type Injectable } from 'react-magnetic-di';
 
+import { cssMap } from '@atlaskit/css';
+import { token } from '@atlaskit/tokens';
+
 import { IFrame } from '../../src/view/EmbedCard/components/IFrame';
 import HoverCardControl from '../../src/view/FlexibleCard/components/container/hover-card-control';
 import { HoverCardComponent } from '../../src/view/HoverCard/components/HoverCardComponent';
 
-const defaultStyle: React.CSSProperties = {
-	// We are keeping this padding as a hardcoded variable as it is not a standard token size and needs
-	// to be thoroughly checked with a designer so that we do not miss an unintended visual change
-	padding: '10px',
-};
+// Keep the existing fixture padding until a design review approves a replacement.
+const defaultPadding = css({
+	paddingBlock: '10px',
+	paddingInline: '10px',
+});
 
 const iframeContent = `
 <html>
@@ -40,16 +43,18 @@ const mockHoverCardComponent = injectable(HoverCardComponent, (props) => (
 
 const dependencies = [MockIFrame, mockHoverCardControl, mockHoverCardComponent];
 
+type VRViewport = 'modal' | 'wideBlockCard' | 'providerList' | 'clippedEmbed';
+
 export type VRTestWrapperProps = PropsWithChildren<{
 	/**
 	 * Additional react-magnetic-di overrides for focused VR scenarios.
 	 */
 	dependencyOverrides?: Injectable[];
 
-	/**
-	 * Add / override additional CSS styles
-	 */
-	style?: React.CSSProperties;
+	/** Use the embed frame's tokenized padding. */
+	framePadding?: boolean;
+	/** Select fixed dimensions for this fixture. */
+	viewport?: VRViewport;
 }>;
 
 const globalStyles = css({
@@ -66,16 +71,38 @@ const globalStyles = css({
 	},
 });
 
+const styles = cssMap({
+	framePadding: {
+		paddingBlock: token('space.250'),
+		paddingInline: token('space.250'),
+	},
+});
+
+const viewports = cssMap({
+	modal: { height: '700px' },
+	wideBlockCard: { width: '760px' },
+	providerList: { width: '600px' },
+	clippedEmbed: { width: '300px', height: '200px' },
+});
+
 const VRTestWrapper = ({
 	children,
-	style,
+	framePadding = false,
+	viewport,
 	dependencyOverrides = [] as Injectable[],
 }: VRTestWrapperProps): JSX.Element => {
 	return (
 		<DiProvider use={[...dependencies, ...dependencyOverrides]}>
 			<IntlProvider locale="en">
-				{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop, @atlaskit/ui-styling-standard/enforce-style-prop */}
-				<div className="vr-test-wrapper" style={{ ...defaultStyle, ...style }} css={globalStyles}>
+				<div
+					// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop
+					className="vr-test-wrapper"
+					css={[
+						globalStyles,
+						framePadding ? styles.framePadding : defaultPadding,
+						viewport && viewports[viewport],
+					]}
+				>
 					{children}
 				</div>
 			</IntlProvider>

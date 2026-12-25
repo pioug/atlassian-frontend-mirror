@@ -141,9 +141,6 @@ describe('JQLEditor', () => {
 		);
 
 		it('keeps the action label out of a live region when the button supports it', async () => {
-			if (visualRefresh) {
-				passGate('rovo_chat_accessible_responses');
-			}
 			mockExpEnabled('jql_editor_expand_toggle_accessible_label_exp');
 			renderCompactEditor();
 

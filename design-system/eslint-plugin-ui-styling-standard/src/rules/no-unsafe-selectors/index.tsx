@@ -5,6 +5,7 @@ import { getSourceCode } from '@atlaskit/eslint-utils/context-compat';
 import { importSources } from '@atlaskit/eslint-utils/schema';
 
 import { createLintRuleWithTypedConfig } from '../utils/create-rule-with-typed-config';
+import { getLocalStaticSelector } from '../utils/get-local-static-selector';
 import { isSimpleSelector } from '../utils/is-simple-selector';
 import { mayContainStyleImportText } from '../utils/may-contain-style-import-text';
 import { parseSelector } from '../utils/parse-selector';
@@ -218,12 +219,10 @@ const rule: Rule.RuleModule = createLintRuleWithTypedConfig({
 					});
 				}
 
-				walkStyleCallProperties(styleCall, ({ key, value }) => {
+				walkStyleCallProperties(styleCall, (property) => {
+					const { key, value } = property;
 					const keyType = (key as { type: string }).type;
-					if (
-						value.type !== 'ObjectExpression' ||
-						(keyType !== 'Literal' && keyType !== 'TSSatisfiesExpression')
-					) {
+					if (value.type !== 'ObjectExpression') {
 						return;
 					}
 
@@ -241,7 +240,8 @@ const rule: Rule.RuleModule = createLintRuleWithTypedConfig({
 						return;
 					}
 
-					const selectorText = (key as { value: unknown }).value;
+					const selectorText =
+						key.type === 'Literal' ? key.value : getLocalStaticSelector(context, property);
 					if (typeof selectorText !== 'string') {
 						return;
 					}
@@ -260,11 +260,14 @@ const rule: Rule.RuleModule = createLintRuleWithTypedConfig({
 
 					try {
 						const selectorList = parseSelector(context, selectorText);
+						const reportedIdentifierMessages =
+							key.type === 'Identifier' ? new Set<string>() : undefined;
 						for (const selector of selectorList.nodes) {
 							lintSelector({
 								context,
 								sourceNode: key,
 								selector,
+								reportedIdentifierMessages,
 								config,
 								isXcssCall: styleCall.styleFunction === 'xcss',
 							});

@@ -1,5 +1,13 @@
 # @atlaskit/user-picker
 
+## 14.17.0
+
+### Minor Changes
+
+- [`baf51f921e546`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/baf51f921e546) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
 ## 14.16.0
 
 ### Minor Changes

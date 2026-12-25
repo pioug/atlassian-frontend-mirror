@@ -89,14 +89,14 @@ export default function App() {
 		check({
 			it: 'should not transform files without Avatar import',
 			original: `
-import Button from '@atlaskit/button/button';
+import Button from '@atlaskit/button/default/button';
 
 export default function App() {
 	return <Button isDecorative>Click me</Button>;
 }
 `,
 			expected: `
-import Button from '@atlaskit/button/button';
+import Button from '@atlaskit/button/default/button';
 
 export default function App() {
 	return <Button isDecorative>Click me</Button>;

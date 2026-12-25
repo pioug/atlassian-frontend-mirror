@@ -1,5 +1,26 @@
 # @atlaskit/editor-common
 
+## 144.5.0
+
+### Minor Changes
+
+- [`baf51f921e546`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/baf51f921e546) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 144.4.1
+
+### Patch Changes
+
+- [`aec07e0d532fe`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/aec07e0d532fe) -
+  Clean up the `platform_editor_embed_hydration_cls_fix` feature gate. Smart Link embed portals are
+  now always registered at initial editor mount, so they keep their height during Live Doc
+  hydration.
+
 ## 144.4.0
 
 ### Minor Changes

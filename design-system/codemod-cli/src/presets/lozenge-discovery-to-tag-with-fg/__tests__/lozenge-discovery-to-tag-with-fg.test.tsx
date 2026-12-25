@@ -266,14 +266,14 @@ export default function App() {
 		check({
 			it: 'should not transform files without Lozenge imports',
 			original: `
-import Button from '@atlaskit/button';
+import Button from '@atlaskit/button/default/button';
 
 export default function App() {
 	return <Button appearance="primary">Button</Button>;
 }
 `,
 			expected: `
-import Button from '@atlaskit/button';
+import Button from '@atlaskit/button/default/button';
 
 export default function App() {
 	return <Button appearance="primary">Button</Button>;

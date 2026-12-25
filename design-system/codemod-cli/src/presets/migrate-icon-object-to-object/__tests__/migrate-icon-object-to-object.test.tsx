@@ -213,7 +213,7 @@ describe('Migrate icon-object to object', () => {
 			it: 'should preserve existing imports and add new ones',
 			original: `
 				import React from 'react';
-				import Button from '@atlaskit/button';
+				import Button from '@atlaskit/button/default/button';
 				import TaskIcon from '@atlaskit/icon-object/glyph/task/16';
 
 				export default () => (
@@ -225,7 +225,7 @@ describe('Migrate icon-object to object', () => {
 			expected: `
 				import TaskObject from '@atlaskit/object/task';
 				import React from 'react';
-				import Button from '@atlaskit/button';
+				import Button from '@atlaskit/button/default/button';
 
 				export default () => (
 					<Button>

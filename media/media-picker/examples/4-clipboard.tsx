@@ -1,7 +1,7 @@
 import React from 'react';
 import { Component } from 'react';
 
-import Button from '@atlaskit/button/button';
+import Button from '@atlaskit/button/default/button';
 import { defaultMediaPickerCollectionName } from '@atlaskit/media-test-helpers/collectionNames';
 import { mediaPickerAuthProvider } from '@atlaskit/media-test-helpers/mediaPickerAuthProvider';
 import { fileToDataURI } from '@atlaskit/media-ui/fileToDataURI';
@@ -121,11 +121,12 @@ class ClipboardWrapper extends Component<{}, ClipboardWrapperState> {
 					<PopupHeader>
 						Connected to users collection
 						<Toggle
+							label="Connected to users collection"
 							defaultChecked={isConnectedToUsersCollection}
 							onChange={this.onConnectionChange}
 						/>
 						Active
-						<Toggle defaultChecked={isActive} onChange={this.onActiveChange} />
+						<Toggle label="Active" defaultChecked={isActive} onChange={this.onActiveChange} />
 					</PopupHeader>
 					<DropzoneContentWrapper>
 						<ClipboardContainer isWindowFocused={isWindowFocused}>
@@ -229,14 +230,12 @@ class ClipboardWrapper extends Component<{}, ClipboardWrapperState> {
 						/>
 						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766 */}
 						<div className="info">{`${width}x${height}`}</div>
-						<Button
-							// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
-							className="close_button"
-							appearance="primary"
-							onClick={this.onCloseImg}
-						>
-							X
-						</Button>
+						{/* eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Keep the example overlay positioning on its wrapper. */}
+						<span className="close_button">
+							<Button appearance="primary" onClick={this.onCloseImg}>
+								X
+							</Button>
+						</span>
 					</>
 				) : null}
 			</InfoContainer>

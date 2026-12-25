@@ -82,9 +82,13 @@ function getStyleFunctionFromSpecifier(
 		return null;
 	}
 
+	if (defaultStyledImportSources.has(importSource)) {
+		return 'styled';
+	}
+
 	if (styleFunctionNames.has(specifier.local.name as StyleFunctionName)) {
 		return specifier.local.name as StyleFunctionName;
 	}
 
-	return defaultStyledImportSources.has(importSource) ? 'styled' : null;
+	return null;
 }

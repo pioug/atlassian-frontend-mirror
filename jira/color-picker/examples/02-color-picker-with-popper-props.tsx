@@ -1,13 +1,25 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React from 'react';
 
 import { IntlProvider } from 'react-intl';
 import { DiProvider, injectable } from 'react-magnetic-di';
 
+import { css, jsx } from '@atlaskit/css';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import { simplePalette } from '../mock-data';
 import ColorPicker from '../src';
+
+const colorPickerExampleStyles = css({
+	paddingTop: token('space.250'),
+	paddingRight: token('space.250'),
+	paddingBottom: token('space.250'),
+	paddingLeft: token('space.250'),
+});
 
 const platformFgInjectable = injectable(fg, () => true);
 
@@ -18,8 +30,7 @@ class ColorPickerExample extends React.Component<{}, { color: string }> {
 
 	render() {
 		return (
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-			<div style={{ padding: token('space.250') }}>
+			<div css={colorPickerExampleStyles}>
 				<IntlProvider locale="en">
 					<ColorPicker
 						label="Change color"

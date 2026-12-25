@@ -26,8 +26,6 @@ import {
 	tr,
 } from '@atlaskit/editor-test-helpers/doc-builder';
 import { getTestEmojiResource } from '@atlaskit/util-data-test/get-test-emoji-resource';
-import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 
 import Editor from '../../../editor';
 import { EditorActions } from '../../../index';
@@ -44,11 +42,54 @@ describe('Editor Actions', () => {
 	};
 
 	describe('registration ownership', () => {
-		const experiment = 'platform_editor_registration_ownership';
 		const createEditor = createEditorFactory();
 
+		it('updates dependencies without notifying subscribers again when the same view registers', async () => {
+			const owner = createEditor({ doc: doc(p('Owner')) });
+			const updated = createEditor({ doc: doc(p('Updated')) });
+			const editorActions = EditorActions.from(owner.editorView, owner.eventDispatcher);
+			const onRegistration = jest.fn();
+			editorActions._privateSubscribe(onRegistration);
+
+			expect(() =>
+				editorActions._privateRegisterEditor(owner.editorView, updated.eventDispatcher, {
+					encode: () => 'Updated',
+					parse: jest.fn(),
+				}),
+			).not.toThrow();
+
+			expect(editorActions._privateGetEditorView()).toBe(owner.editorView);
+			expect(editorActions._privateGetEventDispatcher()).toBe(updated.eventDispatcher);
+			await expect(editorActions.getValue()).resolves.toBe('Updated');
+			expect(onRegistration).toHaveBeenCalledTimes(1);
+			expect(onRegistration).toHaveBeenCalledWith(owner.editorView, owner.eventDispatcher);
+		});
+
+		it('allows no-view cleanup and registering a new editor afterwards', async () => {
+			const owner = createEditor({ doc: doc(p('Owner')) });
+			const next = createEditor({ doc: doc(p('Next')) });
+			const editorActions = EditorActions.from(owner.editorView, owner.eventDispatcher, {
+				encode: () => 'Owner',
+				parse: jest.fn(),
+			});
+
+			editorActions._privateUnregisterEditor();
+
+			expect(editorActions._privateGetEditorView()).toBeUndefined();
+			expect(editorActions._privateGetEventDispatcher()).toBeUndefined();
+			await expect(editorActions.getValue()).resolves.toBeUndefined();
+
+			editorActions._privateRegisterEditor(next.editorView, next.eventDispatcher);
+			expect(editorActions._privateGetEditorView()).toBe(next.editorView);
+			expect(editorActions._privateGetEventDispatcher()).toBe(next.eventDispatcher);
+			await expect(editorActions.getValue()).resolves.toEqual({
+				type: 'doc',
+				version: 1,
+				content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Next' }] }],
+			});
+		});
+
 		it('preserves the registered editor when a rejected editor unregisters', async () => {
-			mockExpEnabled(experiment);
 			const owner = createEditor({ doc: doc(p('Owner')) });
 			const rejected = createEditor({ doc: doc(p('Rejected')) });
 			const ownerTransformer = { encode: jest.fn(() => 'Owner'), parse: jest.fn() };
@@ -82,20 +123,6 @@ describe('Editor Actions', () => {
 			expect(editorActions._privateGetEventDispatcher()).toBeUndefined();
 			editorActions._privateRegisterEditor(rejected.editorView, rejected.eventDispatcher);
 			expect(editorActions._privateGetEditorView()).toBe(rejected.editorView);
-		});
-
-		it('keeps the existing duplicate registration and cleanup behavior in control', () => {
-			mockExpDisabled(experiment);
-			const owner = createEditor({ doc: doc(p('Owner')) });
-			const rejected = createEditor({ doc: doc(p('Rejected')) });
-			const editorActions = EditorActions.from(owner.editorView, owner.eventDispatcher);
-
-			expect(() =>
-				editorActions._privateRegisterEditor(rejected.editorView, rejected.eventDispatcher),
-			).toThrow('Editor has already been registered!');
-			expect(editorActions._privateGetEventDispatcher()).toBe(rejected.eventDispatcher);
-			editorActions._privateUnregisterEditor(rejected.editorView);
-			expect(editorActions._privateGetEditorView()).toBeUndefined();
 		});
 	});
 

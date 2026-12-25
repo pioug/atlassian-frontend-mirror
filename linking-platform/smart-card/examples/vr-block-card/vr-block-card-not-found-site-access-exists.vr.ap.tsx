@@ -8,10 +8,7 @@ export const BlockCardNotFoundSiteAccessExists = (): React.JSX.Element => (
 	<VRCardView
 		appearance="block"
 		client={new NotFoundWithSiteAccessExistsClient()}
-		style={{
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
-			width: '760px',
-		}}
+		viewport="wideBlockCard"
 		url="https://site.atlassian.net/browse/key-1"
 	/>
 );

@@ -12,6 +12,7 @@ import HoverCardUnauthorisedWithRovo, {
 import { mockPersonalizationRequests } from './mock-personalization-requests';
 
 snapshot(HoverCard, {
+	resetMouseBeforeMount: true,
 	drawsOutsideBounds: true,
 	states: [
 		{
@@ -31,6 +32,7 @@ snapshot(HoverCard, {
 });
 
 snapshot(HoverCardWithEntities, {
+	resetMouseBeforeMount: true,
 	description: 'hover-card: Entities support',
 	drawsOutsideBounds: true,
 	states: [
@@ -51,6 +53,7 @@ snapshot(HoverCardWithEntities, {
 });
 
 snapshot(HoverCardActions, {
+	resetMouseBeforeMount: true,
 	drawsOutsideBounds: true,
 	states: [
 		{
@@ -63,6 +66,7 @@ snapshot(HoverCardActions, {
 });
 
 snapshot(HoverCardActions, {
+	resetMouseBeforeMount: true,
 	description: 'Hover card actions with related urls',
 	drawsOutsideBounds: true,
 	states: [
@@ -75,6 +79,7 @@ snapshot(HoverCardActions, {
 });
 
 snapshot(HoverCardUnauthorisedWithRovo, {
+	resetMouseBeforeMount: true,
 	mockRequests: mockPersonalizationRequests,
 	drawsOutsideBounds: true,
 	states: [
@@ -85,6 +90,7 @@ snapshot(HoverCardUnauthorisedWithRovo, {
 });
 
 snapshot(HoverCardUnauthorisedWithoutRovo, {
+	resetMouseBeforeMount: true,
 	mockRequests: mockPersonalizationRequests,
 	drawsOutsideBounds: true,
 	states: [
@@ -95,6 +101,7 @@ snapshot(HoverCardUnauthorisedWithoutRovo, {
 });
 
 snapshot(HoverCardSSRLoading, {
+	resetMouseBeforeMount: true,
 	drawsOutsideBounds: true,
 	states: [
 		{
@@ -106,6 +113,7 @@ snapshot(HoverCardSSRLoading, {
 });
 
 snapshot(HoverCardSSRError, {
+	resetMouseBeforeMount: true,
 	drawsOutsideBounds: true,
 	states: [
 		{
@@ -117,6 +125,7 @@ snapshot(HoverCardSSRError, {
 });
 
 snapshot(HoverCardPositioning, {
+	resetMouseBeforeMount: true,
 	description: 'hover-card: can open in left position',
 	drawsOutsideBounds: true,
 	states: [
@@ -129,6 +138,7 @@ snapshot(HoverCardPositioning, {
 });
 
 snapshot(HoverCardPositioning, {
+	resetMouseBeforeMount: true,
 	description: 'hover-card: can not open when disabled',
 	drawsOutsideBounds: true,
 	states: [
@@ -141,6 +151,7 @@ snapshot(HoverCardPositioning, {
 });
 
 snapshot(HoverCardPositioning, {
+	resetMouseBeforeMount: true,
 	description: 'hover-card: can open in right position',
 	drawsOutsideBounds: true,
 	states: [

@@ -1,5 +1,26 @@
 # @atlaskit/editor-core
 
+## 252.1.0
+
+### Minor Changes
+
+- [`baf51f921e546`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/baf51f921e546) -
+  Update i18n NPM package versions for editor,editor-extensions,activity-platform,media,elements
+  (Group 3)
+
+### Patch Changes
+
+- Updated dependencies
+
+## 252.0.3
+
+### Patch Changes
+
+- [`ab51ef88c69b6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ab51ef88c69b6) -
+  Remove platform_editor_registration_ownership experiment, preserving editor registration ownership
+  and isolated page action editor contexts.
+- Updated dependencies
+
 ## 252.0.2
 
 ### Patch Changes

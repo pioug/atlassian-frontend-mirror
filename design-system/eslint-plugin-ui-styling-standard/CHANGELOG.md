@@ -1,5 +1,25 @@
 # @atlaskit/eslint-plugin-ui-styling-standard
 
+## 3.2.1
+
+### Patch Changes
+
+- [`1c3328362c946`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1c3328362c946) -
+  Recognize named private selectors with checked TypeScript annotations and preserve selector
+  diagnostics at the use site.
+
+## 3.2.0
+
+### Minor Changes
+
+- [`a57d3892da61d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a57d3892da61d) -
+  Check private constant selector keys at their use sites. Unsupported selectors can now report
+  under `no-nested-selectors` or `no-unsafe-selectors`. Review existing `no-unsafe-values`
+  suppressions at these sites and move a suppression to the selector rule only when the exception is
+  still needed.
+
+  Reuse selector binding checks and avoid walking the entire style object for each key.
+
 ## 3.1.0
 
 ### Minor Changes

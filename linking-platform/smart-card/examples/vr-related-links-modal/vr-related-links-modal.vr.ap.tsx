@@ -4,12 +4,7 @@ import RelatedLinksBaseModal from '../../src/view/RelatedLinksModal/components/R
 import VRTestWrapper from '../utils/vr-test-wrapper';
 
 export default (): React.JSX.Element => (
-	<VRTestWrapper
-		style={{
-			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
-			height: '700px',
-		}}
-	>
+	<VRTestWrapper viewport="modal">
 		<RelatedLinksBaseModal onClose={() => {}} showModal={true} children={undefined} />
 	</VRTestWrapper>
 );

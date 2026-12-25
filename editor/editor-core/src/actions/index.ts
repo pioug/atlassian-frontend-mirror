@@ -22,7 +22,6 @@ import type { EditorState, PluginKey } from '@atlaskit/editor-prosemirror/state'
 import { NodeSelection, TextSelection } from '@atlaskit/editor-prosemirror/state';
 import { findParentNode, safeInsert } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import { getEditorValueWithMedia } from '../utils/action';
 import deprecationWarnings from '../utils/deprecation-warnings';
@@ -99,10 +98,7 @@ export default class EditorActions<T = any> implements EditorActionsOptions<T> {
 		const isFirstRegistration = !this.editorView && Boolean(editorView);
 		const isDuplicateRegistration = !isFirstRegistration && this.editorView !== editorView;
 
-		if (
-			!isDuplicateRegistration ||
-			!isExperimentEnabled('platform_editor_registration_ownership')
-		) {
+		if (!isDuplicateRegistration) {
 			this.contentTransformer = contentTransformer;
 			this.eventDispatcher = eventDispatcher;
 			this.getFeatureFlags = getFeatureFlags;
@@ -126,11 +122,7 @@ export default class EditorActions<T = any> implements EditorActionsOptions<T> {
 
 	// This method needs to be public for EditorContext component.
 	_privateUnregisterEditor(editorView?: EditorView): void {
-		if (
-			editorView &&
-			editorView !== this.editorView &&
-			isExperimentEnabled('platform_editor_registration_ownership')
-		) {
+		if (editorView && editorView !== this.editorView) {
 			return;
 		}
 

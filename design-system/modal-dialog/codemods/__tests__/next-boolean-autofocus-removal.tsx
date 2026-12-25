@@ -157,7 +157,7 @@ describe('Remove autoFocus prop', () => {
 		{},
 		`
       import React from 'react';
-      import Button from '@atlaskit/button';
+      import Button from '@atlaskit/button/default/button';
       import { ModalDialog } from '@atlaskit/modal-dialog';
 
       const SimpleModalDialog = () => {
@@ -172,7 +172,7 @@ describe('Remove autoFocus prop', () => {
     `,
 		`
       import React from 'react';
-      import Button from '@atlaskit/button';
+      import Button from '@atlaskit/button/default/button';
       import { ModalDialog } from '@atlaskit/modal-dialog';
 
       const SimpleModalDialog = () => {
@@ -192,7 +192,7 @@ describe('Remove autoFocus prop', () => {
 		{},
 		`
       import React from 'react';
-      import Button from '@atlaskit/button';
+      import Button from '@atlaskit/button/default/button';
       import { ModalDialog } from '@atlaskit/modal-dialog';
 
       const SimpleModalDialog = () => {
@@ -207,7 +207,7 @@ describe('Remove autoFocus prop', () => {
     `,
 		`
       import React from 'react';
-      import Button from '@atlaskit/button';
+      import Button from '@atlaskit/button/default/button';
       import { ModalDialog } from '@atlaskit/modal-dialog';
 
       const SimpleModalDialog = () => {

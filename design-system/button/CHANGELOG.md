@@ -1,5 +1,12 @@
 # @atlaskit/button
 
+## 25.8.7
+
+### Patch Changes
+
+- [`a31599e2adee7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a31599e2adee7) -
+  Remove the Rovo response accessibility rollout gate and retain the enabled behavior.
+
 ## 25.8.6
 
 ### Patch Changes

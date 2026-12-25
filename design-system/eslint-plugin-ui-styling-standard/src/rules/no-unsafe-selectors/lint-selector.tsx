@@ -27,6 +27,7 @@ type CheckArgs = {
 	context: Rule.RuleContext;
 	sourceNode: ESTree.Node;
 	selector: SelectorLike;
+	reportedIdentifierMessages: Set<string> | undefined;
 	config: { shouldAlwaysInsertNestingSelectorForAmbiguousPseudos: boolean };
 	isXcssCall: boolean;
 };
@@ -49,6 +50,19 @@ export function lintSelector(args: CheckArgs): void {
 	checkNoIncreasedSpecificity(args, nestings);
 }
 
+function reportIdentifier(
+	{ context, sourceNode, reportedIdentifierMessages }: CheckArgs,
+	messageId: string,
+	data?: { pseudo: string },
+) {
+	const key = data ? messageId + ':' + data.pseudo : messageId;
+	if (reportedIdentifierMessages?.has(key)) {
+		return;
+	}
+	reportedIdentifierMessages?.add(key);
+	context.report({ node: sourceNode, messageId, data });
+}
+
 const legacyPseudoElements: Set<string> = new Set([
 	':after',
 	':before',
@@ -59,7 +73,8 @@ const legacyPseudoElements: Set<string> = new Set([
 /**
  * Ensures the use of a nesting selector `&` with pseudo-selectors.
  */
-function checkNoAmbiguousPseudos({ context, sourceNode, selector, config, isXcssCall }: CheckArgs) {
+function checkNoAmbiguousPseudos(args: CheckArgs) {
+	const { context, sourceNode, selector, config, isXcssCall } = args;
 	if (isXcssCall) {
 		/**
 		 * The `xcss` API does not currently support a leading `&`.
@@ -70,6 +85,11 @@ function checkNoAmbiguousPseudos({ context, sourceNode, selector, config, isXcss
 	}
 
 	if (selector.first.type !== 'pseudo') {
+		return;
+	}
+
+	if (sourceNode.type === 'Identifier') {
+		reportIdentifier(args, 'no-ambiguous-pseudos');
 		return;
 	}
 
@@ -100,10 +120,8 @@ function checkNoAmbiguousPseudos({ context, sourceNode, selector, config, isXcss
 	}
 }
 
-function checkNoRestrictedPseudos(
-	{ context, sourceNode }: CheckArgs,
-	pseudos: readonly SelectorNodeLike[],
-) {
+function checkNoRestrictedPseudos(args: CheckArgs, pseudos: readonly SelectorNodeLike[]) {
+	const { context, sourceNode } = args;
 	for (const pseudo of pseudos) {
 		if (allowedPseudos.has(pseudo.value) || isInAllowedPseudoChain(pseudo)) {
 			continue;
@@ -120,16 +138,17 @@ function checkNoRestrictedPseudos(
 		}
 
 		if (!allowedPseudos.has(pseudo.value)) {
-			const range = getRangeFromNode({ node: pseudo, sourceNode });
-			const loc = getSourceLocationFromRange(context, range);
-
-			context.report({
-				loc,
-				messageId: 'no-restricted-pseudos',
-				data: {
-					pseudo: pseudo.value,
-				},
-			});
+			const data = { pseudo: pseudo.value };
+			if (sourceNode.type === 'Identifier') {
+				reportIdentifier(args, 'no-restricted-pseudos', data);
+			} else {
+				const range = getRangeFromNode({ node: pseudo, sourceNode });
+				context.report({
+					loc: getSourceLocationFromRange(context, range),
+					messageId: 'no-restricted-pseudos',
+					data,
+				});
+			}
 		}
 	}
 }
@@ -175,12 +194,14 @@ function isInAllowedPseudoChain(pseudo: SelectorNodeLike): boolean {
  *
  * https://developer.mozilla.org/en-US/docs/Web/CSS/Pseudo-elements
  */
-function checkNoLegacyPseudoElementSyntax(
-	{ context, sourceNode }: CheckArgs,
-	pseudos: readonly SelectorNodeLike[],
-) {
+function checkNoLegacyPseudoElementSyntax(args: CheckArgs, pseudos: readonly SelectorNodeLike[]) {
+	const { context, sourceNode } = args;
 	for (const pseudo of pseudos) {
 		if (legacyPseudoElements.has(pseudo.value)) {
+			if (sourceNode.type === 'Identifier') {
+				reportIdentifier(args, 'no-legacy-pseudo-element-syntax');
+				continue;
+			}
 			const range = getRangeFromNode({ node: pseudo, sourceNode });
 			const loc = getSourceLocationFromRange(context, range);
 
@@ -195,10 +216,8 @@ function checkNoLegacyPseudoElementSyntax(
 	}
 }
 
-function checkNoIncreasedSpecificity(
-	{ context, sourceNode }: CheckArgs,
-	nestings: readonly SelectorNodeLike[],
-) {
+function checkNoIncreasedSpecificity(args: CheckArgs, nestings: readonly SelectorNodeLike[]) {
+	const { context, sourceNode } = args;
 	for (const nesting of nestings) {
 		/**
 		 * If it's not the start of a chain, then it's already been reported.
@@ -221,6 +240,11 @@ function checkNoIncreasedSpecificity(
 		while (isNesting(next as Parameters<typeof isNesting>[0])) {
 			lastNesting = next as SelectorNodeLike;
 			next = lastNesting.next();
+		}
+
+		if (sourceNode.type === 'Identifier') {
+			reportIdentifier(args, 'no-increased-specificity');
+			continue;
 		}
 
 		const [start] = getRangeFromNode({ node: nesting, sourceNode });

@@ -28,13 +28,12 @@
 		"./plugin": "./src/plugin/index.ts"
 	},
 	"scripts": {
-		"lint": "(cd ../../.. && eslint 'packages/connect/simple-xdm/**/*.{ts,tsx}')",
+		"lint": "afm lint .",
 		"test": "(cd ../../.. && afm run test -- 'packages/connect/simple-xdm')",
 		"test:watch": "(cd ../../.. && afm run test -- 'packages/connect/simple-xdm' --watch)",
 		"typecheck": "NODE_OPTIONS=--max-old-space-size=4096 tsc --noEmit --project ./tsconfig.json",
 		"format:prettier": "afm format .",
-		"eslint:fix": "(cd ../../.. && eslint --fix 'packages/connect/simple-xdm/**/*.{ts,tsx}')",
-		"lint:fix": "afm run eslint:fix && afm run format:prettier"
+		"lint:fix": "afm lint . --fix && afm run format:prettier"
 	},
 	"dependencies": {
 		"@atlaskit/platform-feature-flags": "workspace:^",

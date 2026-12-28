@@ -28,7 +28,7 @@ jest.mock('../directoryGraphqlQuery', () => {
 
 const mockDirectoryGraphqlQuery = directoryGraphqlQuery as jest.Mock;
 const mockFg = fg as jest.MockedFunction<typeof fg>;
-const mockGetOrgIdForCloudIdFromAGG = getOrgIdForCloudIdFromAGG as jest.Mock;
+const mockGetOrgIdForCloudIdFromAGG = jest.mocked(getOrgIdForCloudIdFromAGG, { shallow: true });
 
 const mockGates = ({
 	unsharded,

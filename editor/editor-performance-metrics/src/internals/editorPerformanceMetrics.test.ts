@@ -46,7 +46,7 @@ describe('EditorPerformanceMetrics', () => {
 	describe('calculateLatencyPercents', () => {
 		it('should calculate latency percentiles for each user event category', async () => {
 			const mockPercentiles = { p50: 100, p85: 200, p90: 300, p95: 400, p99: 500 };
-			(getLatencyPercentiles as jest.Mock).mockReturnValue(mockPercentiles);
+			jest.mocked(getLatencyPercentiles, { shallow: true }).mockReturnValue(mockPercentiles);
 
 			const mockEvents: UserEvent[] = [
 				{

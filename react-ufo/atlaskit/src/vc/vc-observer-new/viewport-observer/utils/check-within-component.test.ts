@@ -4,7 +4,7 @@ import checkWithinComponent from './check-within-component';
 
 // Mock the feature flag
 jest.mock('@atlaskit/platform-feature-flags/fg');
-const mockFg = fg as jest.Mock;
+const mockFg = jest.mocked(fg, { shallow: true });
 
 beforeEach(() => {
 	mockFg.mockReset();

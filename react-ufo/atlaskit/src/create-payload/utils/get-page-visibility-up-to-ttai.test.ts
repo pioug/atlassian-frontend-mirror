@@ -28,7 +28,7 @@ describe('getPageVisibilityUpToTTAI', () => {
 		const end = 2000;
 		const interaction = createInteractionMetrics(start, end);
 
-		(getPageVisibilityState as jest.Mock).mockReturnValue('visible');
+		jest.mocked(getPageVisibilityState, { shallow: true }).mockReturnValue('visible');
 
 		const result = getPageVisibilityUpToTTAI(interaction);
 
@@ -40,7 +40,7 @@ describe('getPageVisibilityUpToTTAI', () => {
 	it('should return hidden state', () => {
 		const interaction = createInteractionMetrics(1000, 2000);
 
-		(getPageVisibilityState as jest.Mock).mockReturnValue('hidden');
+		jest.mocked(getPageVisibilityState, { shallow: true }).mockReturnValue('hidden');
 
 		const result = getPageVisibilityUpToTTAI(interaction);
 
@@ -51,7 +51,7 @@ describe('getPageVisibilityUpToTTAI', () => {
 	it('should return mixed state', () => {
 		const interaction = createInteractionMetrics(1000, 2000);
 
-		(getPageVisibilityState as jest.Mock).mockReturnValue('mixed');
+		jest.mocked(getPageVisibilityState, { shallow: true }).mockReturnValue('mixed');
 
 		const result = getPageVisibilityUpToTTAI(interaction);
 
@@ -62,7 +62,7 @@ describe('getPageVisibilityUpToTTAI', () => {
 	it('should handle zero start and end times', () => {
 		const interaction = createInteractionMetrics(0, 0);
 
-		(getPageVisibilityState as jest.Mock).mockReturnValue('visible');
+		jest.mocked(getPageVisibilityState, { shallow: true }).mockReturnValue('visible');
 
 		const result = getPageVisibilityUpToTTAI(interaction);
 
@@ -73,7 +73,7 @@ describe('getPageVisibilityUpToTTAI', () => {
 	it('should handle negative time differences', () => {
 		const interaction = createInteractionMetrics(2000, 1000);
 
-		(getPageVisibilityState as jest.Mock).mockReturnValue('hidden');
+		jest.mocked(getPageVisibilityState, { shallow: true }).mockReturnValue('hidden');
 
 		const result = getPageVisibilityUpToTTAI(interaction);
 

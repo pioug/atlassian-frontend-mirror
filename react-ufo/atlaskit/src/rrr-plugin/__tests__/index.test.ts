@@ -5,7 +5,7 @@ jest.mock('../../preload-hold', () => ({
 	beginUFOPreloadHold: jest.fn(() => jest.fn()),
 }));
 
-const mockBeginHold = beginUFOPreloadHold as jest.Mock;
+const mockBeginHold = jest.mocked(beginUFOPreloadHold, { shallow: true });
 
 const context = (
 	ufoName?: string,

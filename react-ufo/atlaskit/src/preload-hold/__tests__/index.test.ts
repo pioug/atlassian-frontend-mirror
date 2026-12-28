@@ -21,8 +21,8 @@ jest.mock('../../interaction-metrics', () => ({
 	}),
 }));
 
-const mockAdoptActive = adoptPreloadHoldForActiveInteraction as jest.Mock;
-const mockRegisterPreloadInfo = registerPreloadInfo as jest.Mock;
+const mockAdoptActive = jest.mocked(adoptPreloadHoldForActiveInteraction, { shallow: true });
+const mockRegisterPreloadInfo = jest.mocked(registerPreloadInfo, { shallow: true });
 
 const getHook = (): ((interactionId: string, ufoName: string, preloadKey?: string) => void) => {
 	if (!mockHookHolder.current) {

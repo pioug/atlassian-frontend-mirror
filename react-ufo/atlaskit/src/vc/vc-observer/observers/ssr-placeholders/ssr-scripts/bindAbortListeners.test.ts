@@ -14,8 +14,8 @@ describe('bindAbortListeners', () => {
 		jest.clearAllMocks();
 
 		// Set up basic mocks
-		(getViewportWidth as jest.Mock).mockReturnValue(1024);
-		(getViewportHeight as jest.Mock).mockReturnValue(768);
+		jest.mocked(getViewportWidth, { shallow: true }).mockReturnValue(1024);
+		jest.mocked(getViewportHeight, { shallow: true }).mockReturnValue(768);
 		(attachAbortListenersModule.attachAbortListeners as jest.Mock).mockReturnValue(['unbind1']);
 	});
 

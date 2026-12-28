@@ -20,7 +20,7 @@ jest.mock('./observers/index', () => ({
 	})),
 }));
 
-const mockedIsFedrampModerate = isFedrampModerate as jest.Mock;
+const mockedIsFedrampModerate = jest.mocked(isFedrampModerate, { shallow: true });
 
 const FORCED_OFF_SELECTOR_CONFIG = {
 	id: false,

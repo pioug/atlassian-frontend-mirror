@@ -5,7 +5,7 @@ import isNonVisualStyleMutation from './is-non-visual-style-mutation';
 
 jest.mock('@atlaskit/platform-feature-flags/fg');
 
-const mockFg = fg as jest.Mock;
+const mockFg = jest.mocked(fg, { shallow: true });
 
 describe('isNonVisualStyleMutation', () => {
 	beforeEach(() => {

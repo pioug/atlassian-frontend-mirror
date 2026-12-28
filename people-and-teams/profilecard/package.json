@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/profilecard",
-	"version": "27.28.8",
+	"version": "27.29.0",
 	"description": "A React component to display a card with user information.",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -69,7 +69,7 @@
 	},
 	"scripts": {
 		"ak-postbuild": "ls -d dist/* | xargs -n 1 copyfiles -u 1 -V 'src/**/*.svg'",
-		"lint": "(cd ../../.. && eslint 'packages/people-and-teams/profilecard/**/*.{ts,tsx}')",
+		"lint": "afm lint .",
 		"test": "(cd ../../.. && afm run test -- 'packages/people-and-teams/profilecard')",
 		"test:watch": "(cd ../../.. && afm run test -- 'packages/people-and-teams/profilecard' --watch)",
 		"test:coverage": "(cd ../../.. && afm run test -- 'packages/people-and-teams/profilecard/src' --coverage --coverageProvider=v8 --collectCoverageFrom='[\"packages/people-and-teams/profilecard/src/**\", \"!packages/people-and-teams/profilecard/src/__tests__/**\", \"!packages/people-and-teams/profilecard/src/i18n/**\", \"!packages/people-and-teams/profilecard/src/mocks/**\"]')",

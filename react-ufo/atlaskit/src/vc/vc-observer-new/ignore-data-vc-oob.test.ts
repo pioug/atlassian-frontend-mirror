@@ -31,7 +31,7 @@ describe('VCObserverNew', () => {
 		// @ts-ignore
 		vcObserver.intersectionObserver.watchAndTag = jest.fn();
 		// Enable feature flag to exclude flags from VC calculations
-		(expVal as jest.Mock).mockImplementation((gate: string) => {
+		jest.mocked(expVal, { shallow: true }).mockImplementation((gate: string) => {
 			if (gate === 'cc_editor_vc_exclude_flags') {
 				return true;
 			}

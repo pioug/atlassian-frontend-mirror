@@ -16,7 +16,7 @@ jest.mock('@atlaskit/editor-common/is-performance-api-available', () => ({
 	isPerformanceAPIAvailable: () => true,
 }));
 
-const mockGetTimeSince = getTimeSince as jest.Mock;
+const mockGetTimeSince = jest.mocked(getTimeSince, { shallow: true });
 
 describe('bumpDispatchCounter', () => {
 	let tracker: TransactionTracker;

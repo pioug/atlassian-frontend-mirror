@@ -54,9 +54,11 @@ describe('VC mutation observer: top-layer flag host', () => {
 	});
 
 	function setExperiment(isEnabled: boolean) {
-		(expVal as jest.Mock).mockImplementation((gate: string) =>
-			gate === 'cc_editor_vc_exclude_flags' ? isEnabled : false,
-		);
+		jest
+			.mocked(expVal, { shallow: true })
+			.mockImplementation((gate: string) =>
+				gate === 'cc_editor_vc_exclude_flags' ? isEnabled : false,
+			);
 	}
 
 	function addNodes(nodes: HTMLElement[]) {

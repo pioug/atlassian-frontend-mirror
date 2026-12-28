@@ -32,7 +32,7 @@ beforeEach(() => {
 	(useMultiBodiedExtensionActions as jest.Mock).mockReturnValue({
 		updateActiveChild: jest.fn(),
 	});
-	(useMultiBodiedExtensionContext as jest.Mock).mockReturnValue({
+	jest.mocked(useMultiBodiedExtensionContext, { shallow: true }).mockReturnValue({
 		loading: false,
 		extensionContext: {
 			NodeRenderer: ({ node }: any) => {

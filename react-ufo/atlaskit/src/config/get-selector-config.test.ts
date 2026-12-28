@@ -12,7 +12,7 @@ jest.mock('@atlaskit/atlassian-context/is-fedramp-moderate', () => ({
 	isFedrampModerate: jest.fn(),
 }));
 
-const mockedIsFedrampModerate = isFedrampModerate as jest.Mock;
+const mockedIsFedrampModerate = jest.mocked(isFedrampModerate, { shallow: true });
 
 const CONFIGURED_SELECTOR_CONFIG = {
 	id: true,

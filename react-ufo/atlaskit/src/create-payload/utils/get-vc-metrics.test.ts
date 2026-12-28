@@ -60,7 +60,7 @@ describe('getVCMetrics', () => {
 			originalInteractionStatus: 'SUCCEEDED',
 		});
 
-		(getPageVisibilityUpToTTAI as jest.Mock).mockReturnValue('visible');
+		jest.mocked(getPageVisibilityUpToTTAI, { shallow: true }).mockReturnValue('visible');
 	});
 
 	it('should return empty object if VC is not enabled', async () => {

@@ -61,8 +61,8 @@ describe('attachAbortListeners', () => {
 	});
 
 	it('should call the callback and unbind resize listener if viewport size changes', () => {
-		(getViewportWidth as jest.Mock).mockReturnValue(1024);
-		(getViewportHeight as jest.Mock).mockReturnValue(768);
+		jest.mocked(getViewportWidth, { shallow: true }).mockReturnValue(1024);
+		jest.mocked(getViewportHeight, { shallow: true }).mockReturnValue(768);
 		attachAbortListeners(window, initialViewport, callbackMock);
 		const resizeListener = (bind as jest.Mock).mock.calls.find(
 			(call) => call[1].type === AbortEvent.resize,
@@ -73,8 +73,8 @@ describe('attachAbortListeners', () => {
 	});
 
 	it('should not call the callback for resize if viewport size does not change', () => {
-		(getViewportWidth as jest.Mock).mockReturnValue(initialViewport.w);
-		(getViewportHeight as jest.Mock).mockReturnValue(initialViewport.h);
+		jest.mocked(getViewportWidth, { shallow: true }).mockReturnValue(initialViewport.w);
+		jest.mocked(getViewportHeight, { shallow: true }).mockReturnValue(initialViewport.h);
 		attachAbortListeners(window, initialViewport, callbackMock);
 		const resizeListener = (bind as jest.Mock).mock.calls.find(
 			(call) => call[1].type === AbortEvent.resize,

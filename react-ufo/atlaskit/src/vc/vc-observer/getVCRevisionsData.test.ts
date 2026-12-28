@@ -5,13 +5,13 @@ import { getPageVisibilityState } from '../../hidden-timing';
 import { getVCRevisionsData } from './getVCRevisionsData';
 
 jest.mock('@atlaskit/platform-feature-flags/fg');
-const mockFg = fg as jest.Mock;
+const mockFg = jest.mocked(fg, { shallow: true });
 
 jest.mock('../../config');
-const mockIsVCRevisionEnabled = isVCRevisionEnabled as jest.Mock;
+const mockIsVCRevisionEnabled = jest.mocked(isVCRevisionEnabled, { shallow: true });
 
 jest.mock('../../hidden-timing');
-const mockGetPageVisibilityState = getPageVisibilityState as jest.Mock;
+const mockGetPageVisibilityState = jest.mocked(getPageVisibilityState, { shallow: true });
 
 describe('getVCRevisionsData', () => {
 	mockGetPageVisibilityState.mockReturnValue('visible');

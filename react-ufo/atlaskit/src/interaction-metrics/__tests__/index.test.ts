@@ -16,7 +16,7 @@ import {
 } from '../index';
 
 jest.mock('@atlaskit/platform-feature-flags/fg');
-const mockFg = fg as jest.Mock;
+const mockFg = jest.mocked(fg, { shallow: true });
 
 // Mock performance.now() for consistent testing
 const mockPerformanceNow = jest.fn(() => 1000);

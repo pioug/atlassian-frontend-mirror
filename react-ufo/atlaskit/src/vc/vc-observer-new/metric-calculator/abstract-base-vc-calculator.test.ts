@@ -9,7 +9,7 @@ import * as getViewportHeight from './utils/get-viewport-height';
 import * as getViewportWidth from './utils/get-viewport-width';
 
 jest.mock('@atlaskit/platform-feature-flags/fg');
-const mockFg = fg as jest.Mock;
+const mockFg = jest.mocked(fg, { shallow: true });
 
 // Mock canvas functionality for tests
 jest.mock('./percentile-calc/canvas-heatmap/viewport-canvas', () => ({

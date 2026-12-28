@@ -32,7 +32,7 @@ jest.mock('../../route-name-context', () => ({
 jest.mock('../../experience-trace-id-context/get-active-trace', () => ({
 	getActiveTrace: jest.fn(),
 }));
-const mockGetActiveTrace = getActiveTrace as jest.Mock;
+const mockGetActiveTrace = jest.mocked(getActiveTrace, { shallow: true });
 
 // Mock performance.now() for consistent testing
 const mockPerformanceNow = jest.fn(() => 1000);

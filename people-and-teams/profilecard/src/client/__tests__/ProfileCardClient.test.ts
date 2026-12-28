@@ -21,7 +21,7 @@ jest.mock('../TeamProfileCardClient', () => jest.fn().mockImplementation(() => {
 
 jest.mock('../UserProfileCardClient', () => jest.fn().mockImplementation(() => {}));
 
-const mockGetATLContextUrl = getATLContextUrl as jest.Mock;
+const mockGetATLContextUrl = jest.mocked(getATLContextUrl, { shallow: true });
 const mockIsFedRamp = jest.mocked(isFedRamp, { shallow: true });
 const mockTeamCentralCardClient = TeamCentralCardClient as jest.Mock;
 

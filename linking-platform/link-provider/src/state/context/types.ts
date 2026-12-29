@@ -107,6 +107,18 @@ export type ConnectAuthFlagRegistrationProps = {
 	renderFlagContent: (hostFlagId: string | number) => React.ReactElement;
 };
 
+/** A host controls where the dialog is presented. Smart Links owns its content and actions. */
+export type SmartLinkPreConnectModalProps = {
+	/**
+	 * Render in an independent product modal stack with its own close callbacks.
+	 * Call without arguments to let Smart Links manage visibility and the exit transition.
+	 */
+	renderDialog: (lifecycle?: {
+		onClose: () => void;
+		onCloseComplete?: () => void;
+	}) => React.ReactElement;
+};
+
 export interface CardProviderRenderers {
 	adf?: (adf: string) => React.ReactNode;
 	/** Create an element that registers one Connect flag with the host when mounted. */
@@ -114,6 +126,8 @@ export interface CardProviderRenderers {
 	/** Host product for Connect prompts when the Smart Card product is unavailable. */
 	connectAuthFallbackProduct?: 'confluence' | 'jira';
 	emoji?: (emoji?: string, parentComponent?: CardAppearance) => React.ReactNode;
+	/** Opts the host into presenting pre-connection requests from eligible Smart Link clicks. */
+	preConnectModal?: React.ComponentType<SmartLinkPreConnectModalProps>;
 	snippet?: (props: SnippetRendererProps) => React.ReactNode;
 }
 

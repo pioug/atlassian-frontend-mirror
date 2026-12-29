@@ -131,6 +131,7 @@ exports.run = async (argv = process.argv.slice(2), writer, options = {}) => {
 }
 
 function evaluate(fixture: Fixture, body: string) {
+	// oxlint-disable-next-line @atlaskit/platform/no-subprocess-in-tests -- MAGMA-9461
 	return spawnSync(
 		process.execPath,
 		[
@@ -304,6 +305,7 @@ it.each([
 	'shares source startup with the bin while preserving invocation and exit code: $argv',
 	(item) => {
 		const fixture = createFixture();
+		// oxlint-disable-next-line @atlaskit/platform/no-subprocess-in-tests -- MAGMA-9461
 		const result = spawnSync(
 			process.execPath,
 			[
@@ -338,6 +340,7 @@ it('keeps published index delegation unchanged', () => {
 
 it('keeps the published bin on its built CLI without source preparation', () => {
 	const fixture = createFixture({ published: true });
+	// oxlint-disable-next-line @atlaskit/platform/no-subprocess-in-tests -- MAGMA-9461
 	const result = spawnSync(
 		process.execPath,
 		[
@@ -379,6 +382,7 @@ it('drains a complete large JSON response through the real bin before exiting', 
   return 0;
 };`,
 	);
+	// oxlint-disable-next-line @atlaskit/platform/no-subprocess-in-tests -- MAGMA-9461
 	const result = spawnSync(
 		process.execPath,
 		[

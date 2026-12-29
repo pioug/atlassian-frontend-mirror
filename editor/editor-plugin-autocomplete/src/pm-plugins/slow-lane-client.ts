@@ -21,13 +21,13 @@ import { CTC_STYLES, ctcTag } from './debug-mode';
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 /** Request payload for typeahead-encodings endpoint. */
-export interface TypeaheadEncodingsRequest {
+interface TypeaheadEncodingsRequest {
 	session_id: string;
 	text: string;
 }
 
 /** Response from typeahead-encodings endpoint. */
-export interface TypeaheadEncodingsResponse {
+interface TypeaheadEncodingsResponse {
 	lm_logits: Record<string, number>;
 	semantic_vector: number[];
 }
@@ -52,7 +52,7 @@ export const isWordBoundary = (text: string): boolean => {
 
 // ─── Slow Lane Client ────────────────────────────────────────────────────────
 
-export interface SlowLaneClientConfig {
+interface SlowLaneClientConfig {
 	baseUrl: string;
 	debounceMs?: number;
 	endpoint?: string;
@@ -243,12 +243,12 @@ export const createSlowLaneClient = (config: SlowLaneClientConfig): SlowLaneClie
 
 export type SlowLaneClientKind = 'localLlm' | 'server';
 
-export interface SlowLaneClientRegistration {
+interface SlowLaneClientRegistration {
 	clientId: string;
 	kind: SlowLaneClientKind;
 }
 
-export interface SlowLaneClientStatus {
+interface SlowLaneClientStatus {
 	canonicalScoringSupported: boolean;
 	canonicalSurfaceCount: number | null;
 	clientId: string | null;

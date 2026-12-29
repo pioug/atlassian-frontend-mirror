@@ -68,10 +68,12 @@ test.describe('Escape Keydown: insert block', () => {
 		page,
 	}) => {
 		await editor.page.evaluate(() => {
+			// A top-layer popup takes its Escape with `preventDefault()` on `document`, so the page
+			// listens after it, on `window`.
 			// Ignored via go/ees005
 			// eslint-disable-next-line @repo/internal/dom-events/no-unsafe-event-listeners
-			document.addEventListener('keydown', (event) => {
-				if (event.key === 'Escape') {
+			window.addEventListener('keydown', (event) => {
+				if (event.key === 'Escape' && !event.defaultPrevented) {
 					const elem = document.createElement('div');
 					elem.setAttribute('data-testid', 'bubble');
 					document.body.appendChild(elem);
@@ -85,6 +87,8 @@ test.describe('Escape Keydown: insert block', () => {
 
 		await editor.keyboard.press('Escape');
 		await expect(editor.page.locator('[data-testid="bubble"]')).toHaveCount(0);
+		await expect(insertMenuModel.searchInput).toHaveCount(0);
+		await expect(insertMenuModel.insertMenu).toBeFocused();
 
 		await editor.keyboard.press('Escape');
 		await expect(editor.page.locator('[data-testid="bubble"]')).toHaveCount(0);

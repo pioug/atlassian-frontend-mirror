@@ -89,19 +89,25 @@ export const readCampaignId = (query: URLSearchParams): string | undefined => {
 };
 
 /**
- * The join keys of a link, read from the page's address. Origin tracing removes `atlOrigin` from
- * the address as the page starts, often before Chat reads the launch. For the launch the page
- * was loaded with, pass the page-load query so the origin is read from it when the address has
- * lost it. The origin is read the way the tracing library reads it.
+ * Read the campaign and origin from the current address. Origin tracing can remove `atlOrigin`
+ * before Chat reads the launch. If it is absent, fall back to the page-load origin unless both
+ * campaign IDs are present and differ.
  */
 export const readLinkAttribution = (
 	pageLoadQuery?: URLSearchParams,
 ): Pick<LinkLaunchRecord, 'originId' | 'campaignId'> => {
 	try {
 		const query = new URLSearchParams(window.location.search);
-		const atlOrigin = query.get(ATL_ORIGIN_PARAM) ?? pageLoadQuery?.get(ATL_ORIGIN_PARAM);
-		const originId = toOriginId(atlOrigin);
 		const campaignId = readCampaignId(query);
+		const initialCampaign = pageLoadQuery && readCampaignId(pageLoadQuery);
+		// Adding or removing a campaign ID alone doesn't establish a different launch.
+		// Keep the origin for the matching page-load link unless the IDs conflict.
+		const changedCampaign =
+			initialCampaign !== undefined && campaignId !== undefined && initialCampaign !== campaignId;
+		const originId = toOriginId(
+			query.get(ATL_ORIGIN_PARAM) ??
+				(changedCampaign ? undefined : pageLoadQuery?.get(ATL_ORIGIN_PARAM)),
+		);
 		return {
 			...(originId !== undefined && { originId }),
 			...(campaignId !== undefined && { campaignId }),

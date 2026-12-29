@@ -15,10 +15,6 @@ const setTopLayer = (enabled: boolean) => {
 	(enabled ? passGate : failGate)('platform-dst-top-layer');
 };
 
-const setCalendarButtonDefault = (enabled: boolean) => {
-	(enabled ? passGate : failGate)('platform-dst-calendar-button-default');
-};
-
 describe.each(topLayerStates)('public picker behaviour (top layer: %s)', (topLayerEnabled) => {
 	beforeEach(() => {
 		setTopLayer(topLayerEnabled);
@@ -249,6 +245,7 @@ describe('top-layer focus when the calendar closes', () => {
 					onChange={onChange}
 					onFocus={onFocus}
 					selectProps={{ classNamePrefix: 'date' }}
+					shouldShowCalendarButton={false}
 					testId="date"
 				/>,
 			);
@@ -308,7 +305,13 @@ describe('top-layer focus when the calendar closes', () => {
 	it('does not reopen after a pick when the calendar reopened with focus in the picker', async () => {
 		const user = userEvent.setup();
 		render(
-			<DatePicker defaultIsOpen defaultValue="2018-06-08" label="Appointment date" testId="date" />,
+			<DatePicker
+				defaultIsOpen
+				defaultValue="2018-06-08"
+				label="Appointment date"
+				shouldShowCalendarButton={false}
+				testId="date"
+			/>,
 		);
 		const input = screen.getByRole('combobox', { name: 'Appointment date' });
 
@@ -425,7 +428,14 @@ describe('top-layer focus when the calendar closes', () => {
 
 	it('opens the calendar when focus comes back from nowhere after it left the picker', async () => {
 		const user = userEvent.setup();
-		render(<DatePicker defaultValue="2018-06-08" label="Appointment date" testId="date" />);
+		render(
+			<DatePicker
+				defaultValue="2018-06-08"
+				label="Appointment date"
+				shouldShowCalendarButton={false}
+				testId="date"
+			/>,
+		);
 		const input = screen.getByRole('combobox', { name: 'Appointment date' });
 
 		// The calendar opens with focus in the picker. Close it, then move focus out to `<body>`.
@@ -447,6 +457,7 @@ describe('top-layer focus when the calendar closes', () => {
 					defaultIsOpen
 					defaultValue="2018-06-08"
 					label="Appointment date"
+					shouldShowCalendarButton={false}
 					testId="date"
 				/>,
 			);
@@ -489,6 +500,7 @@ describe('top-layer focus when the calendar closes', () => {
 						defaultValue="2018-06-08"
 						label="Appointment date"
 						onChange={() => setIsPicked(true)}
+						shouldShowCalendarButton={false}
 						testId="date"
 					/>
 					<button type="button">Elsewhere</button>
@@ -517,43 +529,24 @@ describe.each(topLayerStates)('calendar button default (top layer: %s)', (topLay
 		setTopLayer(topLayerEnabled);
 	});
 
-	it.each([false, true])(
-		'matches the calendar button default to the feature gate: %s',
-		(enabled) => {
-			setCalendarButtonDefault(enabled);
-			render(<DatePicker label="Appointment date" testId="date" />);
+	it('shows the calendar button by default', () => {
+		render(<DatePicker label="Appointment date" testId="date" />);
 
-			const calendarButton = screen.queryByTestId('date--open-calendar-button');
-			if (enabled) {
-				expect(calendarButton).toBeVisible();
-			} else {
-				expect(calendarButton).not.toBeInTheDocument();
-			}
-		},
-	);
+		expect(screen.getByTestId('date--open-calendar-button')).toBeVisible();
+	});
 
-	it.each([false, true])(
-		'applies the feature-gated calendar button default to DateTimePicker: %s',
-		(enabled) => {
-			setCalendarButtonDefault(enabled);
-			render(
-				<DateTimePicker
-					datePickerProps={{ label: 'Appointment date', testId: 'date' }}
-					timePickerProps={{ label: 'Appointment time' }}
-				/>,
-			);
+	it('shows the calendar button by default in DateTimePicker', () => {
+		render(
+			<DateTimePicker
+				datePickerProps={{ label: 'Appointment date', testId: 'date' }}
+				timePickerProps={{ label: 'Appointment time' }}
+			/>,
+		);
 
-			const calendarButton = screen.queryByTestId('date--open-calendar-button');
-			if (enabled) {
-				expect(calendarButton).toBeVisible();
-			} else {
-				expect(calendarButton).not.toBeInTheDocument();
-			}
-		},
-	);
+		expect(screen.getByTestId('date--open-calendar-button')).toBeVisible();
+	});
 
-	it('preserves explicit hidden calendar buttons when the feature gate is enabled', () => {
-		setCalendarButtonDefault(true);
+	it('preserves explicit hidden calendar buttons', () => {
 		render(
 			<>
 				<DatePicker label="Default appointment date" testId="default-date" />

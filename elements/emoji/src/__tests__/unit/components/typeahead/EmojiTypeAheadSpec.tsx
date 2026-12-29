@@ -89,11 +89,22 @@ const itemsVisible = async (container: RenderResult['container']) =>
 
 describe('EmojiTypeAhead', () => {
 	const emojiRecordUFO = ufoExperiences['emoji-selection-recorded'];
-	const ufoEmojiRecordedStartSpy = jest.spyOn(emojiRecordUFO, 'start');
-	const ufoEmojiRecordedSuccessSpy = jest.spyOn(emojiRecordUFO, 'success');
-	const ufoEmojiRecordedFailureSpy = jest.spyOn(emojiRecordUFO, 'failure');
+	let ufoEmojiRecordedStartSpy: jest.SpyInstance;
+	let ufoEmojiRecordedSuccessSpy: jest.SpyInstance;
+	let ufoEmojiRecordedFailureSpy: jest.SpyInstance;
 
-	afterEach(jest.clearAllMocks);
+	beforeEach(() => {
+		ufoEmojiRecordedStartSpy = jest.spyOn(emojiRecordUFO, 'start');
+		ufoEmojiRecordedSuccessSpy = jest.spyOn(emojiRecordUFO, 'success');
+		ufoEmojiRecordedFailureSpy = jest.spyOn(emojiRecordUFO, 'failure');
+	});
+
+	afterEach(() => {
+		ufoEmojiRecordedStartSpy.mockRestore();
+		ufoEmojiRecordedSuccessSpy.mockRestore();
+		ufoEmojiRecordedFailureSpy.mockRestore();
+		jest.clearAllMocks();
+	});
 
 	it('waits for an anchor before displaying a positioned typeahead', async () => {
 		const emojiProvider = getEmojiResourcePromise();

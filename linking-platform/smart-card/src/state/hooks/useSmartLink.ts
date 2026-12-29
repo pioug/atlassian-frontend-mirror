@@ -33,6 +33,7 @@ export function useSmartLink(
 ): {
 	actions: {
 		authorize: ReturnType<typeof useSmartLinkActions>['authorize'];
+		connect: ReturnType<typeof useSmartLinkActions>['connect'];
 		invoke: (
 			opts: InvokeClientOpts | InvokeServerOpts,
 			appearance: CardInnerAppearance,

@@ -2,9 +2,14 @@ import { shouldIgnoreLog } from '@af/suppress-react-warnings';
 import { cleanup, hydrateWithAct, ssr } from '@atlaskit/ssr/emotion';
 import { screen } from '@atlassian/testing-library/screen';
 
-jest.spyOn(console, 'error').mockImplementation(() => {});
+let consoleErrorSpy: jest.SpyInstance;
+
+beforeEach(() => {
+	consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+});
 
 afterEach(() => {
+	consoleErrorSpy.mockRestore();
 	jest.resetAllMocks();
 });
 
@@ -20,9 +25,7 @@ test('should ssr then hydrate example component correctly', async () => {
 	await screen.findByTestId('rovo-agent-selector');
 
 	// Assert there's no hydration errors
-	const mockCalls = (global.console.error as jest.Mock).mock.calls.filter(
-		(call) => !shouldIgnoreLog(call),
-	);
+	const mockCalls = consoleErrorSpy.mock.calls.filter((call) => !shouldIgnoreLog(call));
 	expect(mockCalls.length).toBe(0);
 
 	cleanup();

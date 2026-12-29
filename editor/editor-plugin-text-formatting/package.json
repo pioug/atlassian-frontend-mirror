@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-plugin-text-formatting",
-	"version": "41.0.0",
+	"version": "42.0.0",
 	"description": "Text-formatting plugin for @atlaskit/editor-core",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -59,10 +59,5 @@
 		"@atlaskit/editor-common": "workspace:^",
 		"react": "^19.2.0",
 		"react-intl": "root:*"
-	},
-	"platform-feature-flags": {
-		"editor_inline_comments_on_inline_nodes": {
-			"type": "boolean"
-		}
 	}
 }

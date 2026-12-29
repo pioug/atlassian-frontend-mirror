@@ -175,7 +175,7 @@ const addItem =
 		return tr;
 	};
 
-export const inputRulePlugin =
+const inputRulePlugin =
 	(
 		editorAnalyticsAPI: EditorAnalyticsAPI | undefined,
 		getContextIdentifierProvider: GetContextIdentifier,

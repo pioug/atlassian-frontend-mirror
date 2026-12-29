@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
 import { IntlProvider } from 'react-intl';
 
@@ -22,13 +22,6 @@ import EditorContext from '../src/ui/EditorContext';
 import ToolbarHelp from '../src/ui/ToolbarHelp';
 import WithEditorActions from '../src/ui/WithEditorActions';
 import { usePreset } from '../src/use-preset';
-
-declare global {
-	interface Window {
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		jQuery: any;
-	}
-}
 
 const SAVE_ACTION = () => console.log('Save');
 const CANCEL_ACTION = () => console.log('Cancel');
@@ -66,68 +59,113 @@ type Props = {
 	replacementDoc?: any;
 };
 
-const CommentEditorConfluence = ({ editorProps, replacementDoc }: Props): React.JSX.Element => {
-	const [hasJquery, setHasJquery] = useState(false);
-	const [isExpanded, setIsExpanded] = useState(false);
+type ConfluenceCommentEditorProps = {
+	activityProvider: any;
+	contextIdentifierProvider: any;
+	disabled: boolean;
+	editorProps?: EditorProps;
+	emojiProvider: any;
+	mediaProvider: any;
+	mentionProvider: any;
+	onChange: EditorProps['onChange'];
+	taskDecisionProvider: any;
+};
 
-	const universalPreset = useUniversalPreset({
-		props: {
-			appearance: 'comment',
-			allowAnalyticsGASV3: true,
-			shouldFocus: true,
-			quickInsert: true,
-			allowTextColor: true,
-			allowRule: true,
-			allowTables: {
-				advanced: true,
-				allowControls: true,
-				allowTableAlignment: true,
-				allowTableResizing: true,
-			},
-			allowExpand: {
-				allowInsertion: false,
-			},
-			allowHelpDialog: true,
-			allowExtension: true,
-			textFormatting: { responsiveToolbarMenu: true },
-			...editorProps,
+const initialPluginConfiguration = {
+	insertBlockPlugin: {
+		toolbarButtons: {
+			insert: { enabled: true },
+			media: { enabled: true },
+			emoji: { enabled: true },
+			codeBlock: { enabled: true },
 		},
-		initialPluginConfiguration: {
-			insertBlockPlugin: {
-				toolbarButtons: {
-					insert: { enabled: true },
-					media: { enabled: true },
-					emoji: { enabled: true },
-					codeBlock: { enabled: true },
-				},
-			},
+	},
+};
+
+// Help, panel and table options follow the Confluence comment preset.
+const ConfluenceCommentEditor = ({
+	activityProvider,
+	contextIdentifierProvider,
+	disabled,
+	editorProps,
+	emojiProvider,
+	mediaProvider,
+	mentionProvider,
+	onChange,
+	taskDecisionProvider,
+}: ConfluenceCommentEditorProps): React.JSX.Element => {
+	// The preset and the editor get the same props, so that the preset adds the media and grid plugins.
+	const props: EditorProps = {
+		appearance: 'comment',
+		placeholder: 'What do you want to say?',
+		allowAnalyticsGASV3: true,
+		shouldFocus: true,
+		quickInsert: true,
+		allowTextColor: true,
+		allowRule: true,
+		allowTables: {
+			advanced: true,
+			allowTableAlignment: true,
+			allowTableResizing: true,
 		},
-	});
+		allowPanel: {
+			allowCustomPanel: true,
+			allowCustomPanelEdit: true,
+		},
+		allowExpand: {
+			allowInsertion: false,
+		},
+		allowHelpDialog: true,
+		allowExtension: true,
+		extensionHandlers,
+		textFormatting: { responsiveToolbarMenu: true },
+		disabled,
+		activityProvider,
+		mentionProvider,
+		emojiProvider,
+		media: {
+			provider: mediaProvider,
+			allowMediaSingle: true,
+			allowResizing: true,
+			allowResizingInTables: false,
+		},
+		taskDecisionProvider,
+		contextIdentifierProvider,
+		onChange,
+		onSave: SAVE_ACTION,
+		onCancel: CANCEL_ACTION,
+		feedbackInfo: {
+			product: 'confluence',
+			packageVersion: version,
+			packageName: name,
+			labels: ['atlaskit-comment'],
+		},
+		...editorProps,
+	};
+
+	const universalPreset = useUniversalPreset({ props, initialPluginConfiguration });
 	const { preset, editorApi } = usePreset(
 		() => universalPreset.add(highlightPlugin),
 		[universalPreset],
 	);
 
-	useEffect(() => {
-		delete window.jQuery;
-		loadJquery();
-	}, []);
+	return (
+		<ComposableEditor
+			preset={preset}
+			{...props}
+			primaryToolbarComponents={
+				<ToolbarHelp
+					key="toolbar-help"
+					editorApi={editorApi as ExtractInjectionAPI<HelpDialogPlugin>}
+				/>
+			}
+			secondaryToolbarComponents={[<LockCircleIcon key="permission" label="Permissions" />]}
+		/>
+	);
+};
 
-	const loadJquery = () => {
-		const scriptElem = document.createElement('script');
-		scriptElem.type = 'text/javascript';
-		scriptElem.src = 'https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js';
-
-		scriptElem.onload = () => {
-			setHasJquery(true);
-		};
-
-		document.body.appendChild(scriptElem);
-	};
-
-	if (!hasJquery) {
-		return <h3>Please wait, loading jQuery ...</h3>;
-	}
+const CommentEditorConfluence = ({ editorProps, replacementDoc }: Props): React.JSX.Element => {
+	const [isExpanded, setIsExpanded] = useState(false);
 
 	const onFocus = () => setIsExpanded(!isExpanded);
 
@@ -163,55 +201,16 @@ const CommentEditorConfluence = ({ editorProps, replacementDoc }: Props): React.
 								onFocus={onFocus}
 								onExpand={EXPAND_ACTION}
 							>
-								<ComposableEditor
-									preset={preset}
-									appearance="comment"
-									placeholder="What do you want to say?"
-									allowAnalyticsGASV3={true}
-									shouldFocus={true}
-									quickInsert={true}
-									allowTextColor
-									allowRule={true}
-									allowTables={{
-										advanced: true,
-										allowControls: true,
-									}}
-									allowHelpDialog={true}
-									disabled={disabled}
+								<ConfluenceCommentEditor
 									activityProvider={activityProvider}
-									mentionProvider={mentionProvider}
-									emojiProvider={emojiProvider}
-									media={{
-										provider: mediaProvider,
-										allowMediaSingle: true,
-										allowResizing: true,
-										allowResizingInTables: false,
-									}}
-									taskDecisionProvider={taskDecisionProvider}
 									contextIdentifierProvider={contextIdentifierProvider}
+									disabled={disabled}
+									editorProps={editorProps}
+									emojiProvider={emojiProvider}
+									mediaProvider={mediaProvider}
+									mentionProvider={mentionProvider}
 									onChange={onChange}
-									onSave={SAVE_ACTION}
-									onCancel={CANCEL_ACTION}
-									feedbackInfo={{
-										product: 'bitbucket',
-										packageVersion: version,
-										packageName: name,
-										labels: ['atlaskit-comment'],
-									}}
-									primaryToolbarComponents={
-										<>
-											<ToolbarHelp
-												key="toolbar-help"
-												editorApi={editorApi as ExtractInjectionAPI<HelpDialogPlugin>}
-											/>
-										</>
-									}
-									allowExtension={true}
-									extensionHandlers={extensionHandlers}
-									secondaryToolbarComponents={[
-										<LockCircleIcon key="permission" label="Permissions" />,
-									]}
-									{...editorProps}
+									taskDecisionProvider={taskDecisionProvider}
 								/>
 							</CollapsedEditor>
 						</div>

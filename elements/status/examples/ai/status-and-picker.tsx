@@ -9,9 +9,9 @@ import { StatusPicker } from '@atlaskit/status/status-picker';
 export default function StatusAndPicker(): React.JSX.Element {
 	const [text, setText] = React.useState('In progress');
 	const [draftColor, setDraftColor] = React.useState<Color>('blue');
-	const [savedStatus, setSavedStatus] = React.useState({
+	const [savedStatus, setSavedStatus] = React.useState<{ color: Color; text: string }>({
 		text: 'In progress',
-		color: 'blue' as Color,
+		color: 'blue',
 	});
 
 	return (

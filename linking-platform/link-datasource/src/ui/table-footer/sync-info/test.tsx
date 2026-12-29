@@ -13,9 +13,20 @@ import { SyncInfo } from './index';
 skipAutoA11yFile();
 
 describe('SyncInfo Component', () => {
+	let dateNowSpy: jest.SpyInstance;
+
 	beforeAll(() => {
 		jest.useFakeTimers();
-		jest.spyOn(Date, 'now').mockReturnValue(new Date(Date.UTC(2022, 0, 20, 0, 0, 0)).valueOf());
+	});
+
+	beforeEach(() => {
+		dateNowSpy = jest
+			.spyOn(Date, 'now')
+			.mockReturnValue(new Date(Date.UTC(2022, 0, 20, 0, 0, 0)).valueOf());
+	});
+
+	afterEach(() => {
+		dateNowSpy.mockRestore();
 	});
 
 	afterAll(() => {

@@ -26,7 +26,7 @@ export const BlockCard = ({
 	cardState,
 	authFlow,
 	handleAuthorize,
-	launchConnectAuth,
+	onConnect,
 	handleFrameClick,
 	handleFrameAuxClick,
 	handleFrameContextMenu,
@@ -73,7 +73,7 @@ export const BlockCard = ({
 					<UnauthorisedView
 						{...blockCardProps}
 						onAuthorize={handleAuthorize}
-						launchConnectAuth={launchConnectAuth}
+						onConnect={onConnect}
 					/>
 				);
 			}
@@ -81,11 +81,7 @@ export const BlockCard = ({
 			return <ResolvedView {...blockCardProps} />;
 		case 'unauthorized':
 			return (
-				<UnauthorisedView
-					{...blockCardProps}
-					onAuthorize={handleAuthorize}
-					launchConnectAuth={launchConnectAuth}
-				/>
+				<UnauthorisedView {...blockCardProps} onAuthorize={handleAuthorize} onConnect={onConnect} />
 			);
 		case 'forbidden':
 			return <ForbiddenView {...blockCardProps} onAuthorize={handleAuthorize} />;

@@ -2,10 +2,9 @@ declare var global: any;
 
 import { disableMockGlobalImage } from '../../test-helpers/disableMockGlobalImage';
 import { enableMockGlobalImage } from '../../test-helpers/enableMockGlobalImage';
-import { mockFileReader } from '../../test-helpers/mockFileReader';
+import { MockFileReader } from '../../test-helpers/fileReader/MockFileReader';
+import { MockFileReaderWithError } from '../../test-helpers/fileReader/MockFileReaderWithError';
 import { mockFileReaderError } from '../../test-helpers/mockFileReaderError';
-import { mockFileReaderWithError } from '../../test-helpers/mockFileReaderWithError';
-import { unmockFileReader } from '../../test-helpers/unmockFileReader';
 
 const GlobalFile = global.File;
 const GlobalFileCtor = (blobParts: [], filename: string, flags?: {}) =>
@@ -65,14 +64,16 @@ describe('Image Meta Data Util', () => {
 	});
 
 	describe('fileToDataURI()', () => {
-		let fileReader: any;
+		let fileReader: MockFileReader;
+		let fileReaderSpy: jest.SpyInstance;
 
 		beforeEach(() => {
-			fileReader = mockFileReader('some-result');
+			fileReader = new MockFileReader('some-result');
+			fileReaderSpy = jest.spyOn(global, 'FileReader').mockImplementation(() => fileReader);
 		});
 
 		afterEach(() => {
-			unmockFileReader();
+			fileReaderSpy.mockRestore();
 		});
 
 		it('should convert File to dataURI', async () => {
@@ -84,7 +85,7 @@ describe('Image Meta Data Util', () => {
 		});
 
 		it('should reject if error', async () => {
-			mockFileReaderWithError();
+			fileReaderSpy.mockImplementation(() => new MockFileReaderWithError());
 
 			const mockFile = new File([], '');
 			await expect(fileToDataURI(mockFile)).rejects.toBe(mockFileReaderError);
@@ -99,14 +100,16 @@ describe('Image Meta Data Util', () => {
 
 	describe('fileToArrayBuffer()', () => {
 		const file = new File([], 'filename.png', { type: 'image/png' });
-		let fileReader: any;
+		let fileReader: MockFileReader;
+		let fileReaderSpy: jest.SpyInstance;
 
 		beforeEach(() => {
-			fileReader = mockFileReader(new ArrayBuffer(5));
+			fileReader = new MockFileReader(new ArrayBuffer(5));
+			fileReaderSpy = jest.spyOn(global, 'FileReader').mockImplementation(() => fileReader);
 		});
 
 		afterEach(() => {
-			unmockFileReader();
+			fileReaderSpy.mockRestore();
 		});
 
 		it('should return a Uint8Array with data from a file with data', async () => {

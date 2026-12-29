@@ -1,5 +1,43 @@
 # @atlaskit/editor-plugins
 
+## 18.1.25
+
+### Patch Changes
+
+- Updated dependencies
+
+## 18.1.24
+
+### Patch Changes
+
+- Updated dependencies
+
+## 18.1.23
+
+### Patch Changes
+
+- Updated dependencies
+
+## 18.1.22
+
+### Patch Changes
+
+- [`a27cbbf2fd569`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a27cbbf2fd569) -
+  Remove `editor_inline_comments_on_inline_nodes` and keep inline comments enabled for emojis,
+  statuses, dates, mentions and inline Smart Links.
+
+  `@atlaskit/editor-common` removes `annotationMessages.createCommentInvalid`. Replace it with
+  `annotationMessages.createCommentDisabled`. If you use `@atlaskit/editor-plugin-annotation`,
+  upgrade it together with `@atlaskit/editor-common`.
+
+- Updated dependencies
+
+## 18.1.21
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 18.1.20
 
 ### Patch Changes

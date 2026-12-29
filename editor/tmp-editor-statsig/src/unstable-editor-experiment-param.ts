@@ -35,6 +35,7 @@ export function unstable_editorExperimentParam<
 		return _paramOverrides[experimentName][paramName];
 	}
 
+	// eslint-disable-next-line @atlaskit/platform/use-recommended-utils
 	const experimentValue = FeatureGates.getExperimentValue(
 		experimentName,
 		paramName,

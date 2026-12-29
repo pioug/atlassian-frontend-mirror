@@ -10,7 +10,6 @@ import { WithProviders } from '@atlaskit/editor-common/provider-factory/with-pro
 import type { EmojiResourceConfig } from '@atlaskit/emoji/emoji-resource';
 import ResourcedEmoji from '@atlaskit/emoji/resourced-emoji';
 import type { EmojiId, EmojiProviderLookupOrder } from '@atlaskit/emoji/types';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { useInlineAnnotationProps } from '../../ui/annotations/element/useInlineAnnotationProps';
 import type { MarkDataAttributes } from '../../ui/annotations/element/useInlineAnnotationProps';
@@ -128,26 +127,7 @@ export const EmojiItemComponent: FC<EmojiProps> = (props) => {
 
 	const inlineAnnotationProps = useInlineAnnotationProps(props);
 
-	if (fg('editor_inline_comments_on_inline_nodes')) {
-		return (
-			// Ignored via go/ees005
-			// eslint-disable-next-line react/jsx-props-no-spreading
-			<span {...inlineAnnotationProps}>
-				<EmojiNode
-					allowTextFallback={true}
-					id={id}
-					shortName={shortName}
-					fallback={text}
-					providers={providers}
-					fitToHeight={fitToHeight}
-					emojiProviderLookupOrder={emojiProviderLookupOrder}
-					resourceConfig={resourceConfig}
-				/>
-			</span>
-		);
-	}
-
-	return (
+	const emoji = (
 		<EmojiNode
 			allowTextFallback={true}
 			id={id}
@@ -158,6 +138,16 @@ export const EmojiItemComponent: FC<EmojiProps> = (props) => {
 			emojiProviderLookupOrder={emojiProviderLookupOrder}
 			resourceConfig={resourceConfig}
 		/>
+	);
+
+	if (!props.dataAttributes) {
+		return emoji;
+	}
+
+	return (
+		// Ignored via go/ees005
+		// eslint-disable-next-line react/jsx-props-no-spreading
+		<span {...inlineAnnotationProps}>{emoji}</span>
 	);
 };
 

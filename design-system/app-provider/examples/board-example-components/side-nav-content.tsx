@@ -5,9 +5,7 @@
 
 import type { JSX } from 'react';
 
-import { jsx } from '@compiled/react';
-
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import BoardIcon from '@atlaskit/icon/core/board';
 import ClockIcon from '@atlaskit/icon/core/clock';
 import CustomizeIcon from '@atlaskit/icon/core/customize';

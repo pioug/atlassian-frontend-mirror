@@ -9,11 +9,11 @@ const mockLocationHref = (url: string) => {
 	}
 };
 
-beforeAll(() => {
+beforeEach(() => {
 	locationSpy = jest.spyOn(window.location, 'href', 'get');
 });
 
-afterAll(() => {
+afterEach(() => {
 	if (locationSpy) {
 		locationSpy.mockRestore();
 	}

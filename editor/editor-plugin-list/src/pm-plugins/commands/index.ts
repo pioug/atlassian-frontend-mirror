@@ -47,7 +47,7 @@ import { joinListItemForward } from './join-list-item-forward';
 import { listBackspace } from './listBackspace';
 import { outdentList } from './outdent-list';
 
-export type InputMethod = INPUT_METHOD.KEYBOARD | INPUT_METHOD.TOOLBAR | INPUT_METHOD.FLOATING_TB;
+type InputMethod = INPUT_METHOD.KEYBOARD | INPUT_METHOD.TOOLBAR | INPUT_METHOD.FLOATING_TB;
 
 export const enterKeyCommand =
 	(editorAnalyticsAPI: EditorAnalyticsAPI | undefined) =>

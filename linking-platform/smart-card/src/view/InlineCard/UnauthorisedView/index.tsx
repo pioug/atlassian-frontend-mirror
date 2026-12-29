@@ -17,10 +17,7 @@ import { Pressable } from '@atlaskit/primitives/compiled/pressable';
 import { token } from '@atlaskit/tokens';
 
 import { messages } from '../../../messages';
-import {
-	type LaunchConnectAuth,
-	useConnectHandler,
-} from '../../../state/actions/use-connect-handler';
+import { type OnConnect, useConnectHandler } from '../../../state/actions/use-connect-handler';
 import { getCachedProviderPctMapAndRefresh } from '../../../state/services/personalization/getCachedProviderPctMapAndRefresh';
 import { HoverCard } from '../../HoverCard';
 import { ActionButton } from '../common/action-button';
@@ -38,11 +35,11 @@ export interface InlineCardUnauthorizedViewProps {
 	id?: string;
 	/** A flag that determines whether the card is selected in edit mode. */
 	isSelected?: boolean;
-	launchConnectAuth?: LaunchConnectAuth;
-	/** Called when the user chooses Connect. */
+	/** Enables Connect and handles it when the view is rendered without a card. */
 	onAuthorise?: () => void;
 	/** The optional click handler */
 	onClick?: React.EventHandler<React.MouseEvent | React.KeyboardEvent>;
+	onConnect?: OnConnect;
 	/** Enables showing a custom preview on hover of link */
 	showHoverPreview?: boolean;
 	/** A `testId` prop is provided for specified elements, which is a unique string that appears as a data attribute `data-testid` in the rendered code, serving as a hook for automated tests */
@@ -267,7 +264,7 @@ export const InlineCardUnauthorizedView = ({
 	id,
 	icon,
 	onAuthorise,
-	launchConnectAuth,
+	onConnect,
 	onClick,
 	isSelected,
 	testId = 'inline-card-unauthorized-view',
@@ -277,7 +274,7 @@ export const InlineCardUnauthorizedView = ({
 	extensionKey,
 }: InlineCardUnauthorizedViewProps): JSX.Element => {
 	const frameRef = React.useRef<HTMLSpanElement & null>(null);
-	const connect = useConnectHandler(onAuthorise, launchConnectAuth);
+	const connect = useConnectHandler(onAuthorise, onConnect);
 
 	const handleConnectAccount = React.useCallback(
 		(event: React.MouseEvent<HTMLElement>) => {

@@ -118,7 +118,7 @@ describe('emitTelepointersFromSteps', () => {
 
 	describe('on failure to emit', () => {
 		const analyticsHelper = new AnalyticsHelper('fakeDocumentAri');
-		jest.spyOn(analyticsHelper, 'sendErrorEvent');
+		let sendErrorEventSpy: jest.SpyInstance;
 		const fakeError = new Error('fake error');
 
 		const emit = jest.fn().mockImplementation(() => {
@@ -129,6 +129,14 @@ describe('emitTelepointersFromSteps', () => {
 			analyticsHelper,
 			participantsState,
 			emit,
+		});
+
+		beforeEach(() => {
+			sendErrorEventSpy = jest.spyOn(analyticsHelper, 'sendErrorEvent');
+		});
+
+		afterEach(() => {
+			sendErrorEventSpy.mockRestore();
 		});
 
 		it('should not throw', () => {

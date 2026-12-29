@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useId, useState } from 'react';
 
 import { IntlProvider } from 'react-intl';
 
@@ -76,6 +76,10 @@ const productsMap = products
 	.reduce((acc, val) => ({ ...acc, ...val }), {});
 
 const SmartUserPickerCustomizableExample = (): React.JSX.Element => {
+	const includeGuestsId = useId();
+	const publicRepositoryId = useId();
+	const userPickerId = useId();
+
 	useEndpointMocks();
 
 	let [state, setState] = useState<State>({
@@ -356,7 +360,7 @@ const SmartUserPickerCustomizableExample = (): React.JSX.Element => {
 						{/* eslint-disable-next-line @atlaskit/design-system/no-html-checkbox */}
 						<input
 							checked={Boolean(state.confluenceAttributes.isEntitledConfluenceExternalCollaborator)}
-							id="includeGuests"
+							id={includeGuestsId}
 							onChange={(e) => {
 								setState({
 									...state,
@@ -369,7 +373,7 @@ const SmartUserPickerCustomizableExample = (): React.JSX.Element => {
 							}}
 							type="checkbox"
 						/>
-						<label htmlFor="includeGuests">include Guests</label>
+						<label htmlFor={includeGuestsId}>include Guests</label>
 					</div>
 				</Fragment>
 			)}
@@ -409,7 +413,7 @@ const SmartUserPickerCustomizableExample = (): React.JSX.Element => {
 						{/* eslint-disable-next-line @atlaskit/design-system/no-html-checkbox */}
 						<input
 							checked={Boolean(state.bitbucketAttributes.isPublicRepo)}
-							id="isPublicRepo"
+							id={publicRepositoryId}
 							onChange={(e) => {
 								setState({
 									...state,
@@ -421,12 +425,12 @@ const SmartUserPickerCustomizableExample = (): React.JSX.Element => {
 							}}
 							type="checkbox"
 						/>
-						<label htmlFor="isPublicRepo">is Public Repository (isPublicRepo)</label>
+						<label htmlFor={publicRepositoryId}>is Public Repository (isPublicRepo)</label>
 					</div>
 				</Fragment>
 			)}
 			<hr role="presentation" />
-			<label htmlFor="smart-user-picker-example">User Picker</label>
+			<label htmlFor={userPickerId}>User Picker</label>
 			<AnalyticsListener onEvent={onEvent} channel="fabric-elements">
 				<IntlProvider locale={state.locale}>
 					<SmartUserPicker
@@ -455,7 +459,7 @@ const SmartUserPickerCustomizableExample = (): React.JSX.Element => {
 							console.error(e);
 						}}
 						overrideByline={overrideByline}
-						inputId="smart-user-picker-example"
+						inputId={userPickerId}
 						userResolvers={state.includeThirdPartyResolvers ? userResolvers : undefined}
 					/>
 				</IntlProvider>

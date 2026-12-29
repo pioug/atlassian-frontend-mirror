@@ -47,6 +47,7 @@ const ignoredPaths = [
 	'to-json-2',
 ];
 
+// oxlint-disable-next-line @atlaskit/platform/no-subprocess-in-tests -- MAGMA-9461
 const REPO_ROOT = execSync('git rev-parse --show-toplevel', {
 	encoding: 'utf-8',
 }).trim();

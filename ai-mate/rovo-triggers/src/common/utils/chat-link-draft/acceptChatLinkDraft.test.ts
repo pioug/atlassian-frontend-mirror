@@ -229,7 +229,7 @@ describe('acceptChatLinkDraft', () => {
 	});
 
 	it('does not claim or read a gate when Chat is not available', () => {
-		const fgSpy = jest.mocked(featureFlags.fg);
+		const fgSpy = jest.spyOn(featureFlags, 'fg');
 		fgSpy.mockClear();
 		const claim = jest.fn(() => true);
 

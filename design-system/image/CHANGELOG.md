@@ -1,5 +1,13 @@
 # @atlaskit/image
 
+## 5.2.5
+
+### Patch Changes
+
+- [`f795bb15eec21`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f795bb15eec21) -
+  Fix `Image` keeping the old source after the app colour mode changes in React Compiler output. The
+  compiled code only runs behind `confluence_enable_react-compiler-runtime-platform`.
+
 ## 5.2.4
 
 ### Patch Changes

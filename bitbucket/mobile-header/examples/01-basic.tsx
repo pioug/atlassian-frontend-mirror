@@ -7,8 +7,7 @@ import ButtonGroup from '@atlaskit/button/button-group';
 import Button from '@atlaskit/button/default/button';
 import IconButton from '@atlaskit/button/icon/button';
 import MenuIcon from '@atlaskit/icon/core/menu';
-
-import MobileHeader from '../src';
+import MobileHeader from '@atlaskit/mobile-header';
 
 // eslint-disable-next-line @atlaskit/ui-styling-standard/no-styled -- To migrate as part of go/ui-styling-standard
 const FakeSideBar = styled.div({

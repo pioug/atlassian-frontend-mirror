@@ -19,6 +19,7 @@ import {
 	KeyboardNavigationDirection,
 	KeyboardKeys,
 } from '../../util/constants';
+import { emojiDeleteButton } from '../common/styles';
 
 const virtualList = css({
 	overflowX: 'hidden',
@@ -47,13 +48,24 @@ type Props = {
 	width: number;
 };
 
+/**
+ * Which control of an emoji cell should end up with browser focus.
+ * `deleteButton` is used to return focus to the delete button that opened the delete preview.
+ */
+export type EmojiFocusTarget = 'emoji' | 'deleteButton';
+
 export type ListRef = {
 	/**
 	 * Focus on a emoji in virtual list, only scrolling if the emoji is not currently visible
 	 * @param rIndex row index of virtual list
 	 * @param cIndex column index of virtual list
+	 * @param focusTarget which control of the emoji cell to focus, defaults to the emoji itself
 	 */
-	focusEmojiPreservingScroll: (rIndex: number, cIndex: number) => void;
+	focusEmojiPreservingScroll: (
+		rIndex: number,
+		cIndex: number,
+		focusTarget?: EmojiFocusTarget,
+	) => void;
 	/**
 	 * Scroll to a emoji in virtual list and focus on it
 	 * @param rIndex row index of virtual list
@@ -86,6 +98,18 @@ type EmojiFocusInfo = {
 };
 
 export const virtualListScrollContainerTestId = 'virtual-list-scroll-container';
+
+/**
+ * The per emoji delete button rendered by `DeleteButton`. The test id is matched first, with the
+ * wrapper class as a fallback so the lookup survives changes to either.
+ */
+const emojiDeleteButtonSelector = `[data-testid="emoji-delete-button"], .${emojiDeleteButton} button`;
+
+/**
+ * Finds the delete button of an emoji cell, if that emoji has one (only "Your uploads" emojis do).
+ */
+const findEmojiDeleteButton = (emojiElement: HTMLElement) =>
+	emojiElement.querySelector<HTMLElement>(emojiDeleteButtonSelector);
 
 export const VirtualList: React.ForwardRefExoticComponent<Props & React.RefAttributes<ListRef>> =
 	React.forwardRef<ListRef, Props>((props, ref) => {
@@ -363,14 +387,24 @@ export const VirtualList: React.ForwardRefExoticComponent<Props & React.RefAttri
 				scrollToEmojiAndFocus(rowIndex: number, columnIndex: number) {
 					focusEmoji(rowIndex, columnIndex, KeyboardNavigationDirection.Left, true);
 				},
-				focusEmojiPreservingScroll(rowIndex: number, columnIndex: number) {
+				focusEmojiPreservingScroll(
+					rowIndex: number,
+					columnIndex: number,
+					focusTarget: EmojiFocusTarget = 'emoji',
+				) {
 					const getEmojiElement = (): HTMLElement | null | undefined =>
 						virtualistItemsRef.current?.querySelector(
 							`[data-focus-index="${rowIndex}-${columnIndex}"]`,
 						);
 					const focusEmojiElement = (emojiElement: HTMLElement) => {
 						setEmojisFocus({ rowIndex, columnIndex });
+						// Focus the emoji first. Its delete button is only revealed while the emoji cell has
+						// focus within, and focus stays within the cell once the delete button takes it.
 						emojiElement.focus({ preventScroll: true });
+						if (focusTarget === 'deleteButton') {
+							// If the emoji has no delete button, focus stays on the emoji itself
+							findEmojiDeleteButton(emojiElement)?.focus({ preventScroll: true });
+						}
 					};
 
 					// keep the current scroll position if the emoji is still visible in the list

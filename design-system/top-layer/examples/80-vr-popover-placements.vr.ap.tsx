@@ -4,9 +4,7 @@
  */
 import { Fragment, type ReactNode, useRef, useState } from 'react';
 
-import { jsx } from '@compiled/react';
-
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';

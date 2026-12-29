@@ -28,7 +28,6 @@ import type { NodeType } from '@atlaskit/editor-prosemirror/model';
 import type { SelectionBookmark, EditorState } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import CommentIcon from '@atlaskit/icon/core/comment';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { AnnotationPlugin } from '../annotationPluginType';
 import { setInlineCommentDraftState } from '../editor-commands';
@@ -150,11 +149,7 @@ export const buildToolbar: (editorAnalyticsAPI: EditorAnalyticsAPI | undefined) 
 		}
 
 		const createCommentMessage = intl.formatMessage(annotationMessages.createComment);
-		const commentDisabledMessage = intl.formatMessage(
-			fg('editor_inline_comments_on_inline_nodes')
-				? annotationMessages.createCommentDisabled
-				: annotationMessages.createCommentInvalid,
-		);
+		const commentDisabledMessage = intl.formatMessage(annotationMessages.createCommentDisabled);
 
 		const canAddComments = getCanAddComments();
 

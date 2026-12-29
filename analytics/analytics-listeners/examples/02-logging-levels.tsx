@@ -26,7 +26,7 @@ const logLevels = [
 	{ name: 'WARN', level: LOG_LEVEL.WARN },
 	{ name: 'ERROR', level: LOG_LEVEL.ERROR },
 	{ name: 'OFF', level: LOG_LEVEL.OFF },
-];
+] as const;
 
 class Example extends React.Component {
 	state = {
@@ -40,9 +40,8 @@ class Example extends React.Component {
 	};
 
 	render(): React.JSX.Element {
-		const logLevel = logLevels[this.state.loggingLevelIdx];
+		const logLevel = logLevels[this.state.loggingLevelIdx] ?? logLevels[0];
 		return (
-			/* @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess. */
 			<FabricAnalyticsListeners client={createAnalyticsWebClientMock()} logLevel={logLevel.level}>
 				<div>
 					{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
@@ -55,7 +54,6 @@ class Example extends React.Component {
 								padding: `${token('space.200', '16px')} ${token('space.100', '8px')}`,
 							}}
 						>
-							{/* @ts-expect-error - TS18048 - FUN-1770: indexed values may be undefined with noUncheckedIndexedAccess. */}
 							Level: {logLevel.name}
 						</div>
 					</div>

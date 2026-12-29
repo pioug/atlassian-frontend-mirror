@@ -22,7 +22,7 @@ describe('isPerformanceAPIAvailable', () => {
 
 describe('Performance unit tests', () => {
 	const fakeError = new Error();
-	const sendErrorEventSpy = jest.spyOn(AnalyticsHelper.prototype, 'sendErrorEvent');
+	let sendErrorEventSpy: jest.SpyInstance;
 	const fakeAnalyticsWebClient: AnalyticsWebClient = {
 		sendOperationalEvent: jest.fn(),
 		sendScreenEvent: jest.fn(),
@@ -34,6 +34,7 @@ describe('Performance unit tests', () => {
 	let analyticsHelper: AnalyticsHelper;
 
 	beforeEach(() => {
+		sendErrorEventSpy = jest.spyOn(AnalyticsHelper.prototype, 'sendErrorEvent');
 		performance.clearMeasures = jest.fn();
 		performance.clearMarks = jest.fn();
 		performance.getEntriesByName = jest.fn(() => []);
@@ -44,7 +45,10 @@ describe('Performance unit tests', () => {
 		analyticsHelper = new AnalyticsHelper(fakeDocumentAri, 'live', fakeAnalyticsWebClient);
 	});
 
-	afterEach(jest.resetAllMocks);
+	afterEach(() => {
+		sendErrorEventSpy.mockRestore();
+		jest.resetAllMocks();
+	});
 
 	it('should sucessfully return a measurement', () => {
 		// startMeasure

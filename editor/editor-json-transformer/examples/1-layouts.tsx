@@ -2,15 +2,12 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-/* eslint-disable @typescript-eslint/consistent-type-imports */
 import React from 'react';
 
 import { css, jsx } from '@compiled/react';
-/* eslint-enable @typescript-eslint/consistent-type-imports */
 
 import { getSchemaBasedOnStage } from '@atlaskit/adf-schema/schema-default';
 import { ComposableEditor } from '@atlaskit/editor-core/composable-editor';
-import { createDefaultPreset } from '@atlaskit/editor-core/preset-default';
 import { usePreset } from '@atlaskit/editor-core/use-preset';
 import { JSONTransformer } from '@atlaskit/editor-json-transformer/JSONTransformer-2';
 import { gridPlugin } from '@atlaskit/editor-plugin-grid/gridPlugin';
@@ -20,6 +17,7 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { storyMediaProviderFactory } from '@atlaskit/editor-test-helpers/media-provider';
 import { token } from '@atlaskit/tokens';
 import { getMockTaskDecisionResource } from '@atlaskit/util-data-test/task-decision-story-data';
+import { createDefaultPreset } from '@atlassian/editor-standalone/preset-default';
 
 const container = css({
 	display: 'grid',
@@ -93,7 +91,7 @@ const createPreset = () =>
 
 const schema = getSchemaBasedOnStage('stage0');
 
-const Layouts = (): jsx.JSX.Element => {
+const Layouts = (): React.JSX.Element => {
 	const [{ output }, setOutput] = React.useState<{ output: string }>({ output: '' });
 	const { current: transformer } = React.useRef(new JSONTransformer(schema));
 	const { preset } = usePreset(createPreset);

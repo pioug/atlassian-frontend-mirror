@@ -5,7 +5,6 @@ import { useSharedPluginState } from '@atlaskit/editor-common/useSharedPluginSta
 import type { DomAtPos } from '@atlaskit/editor-prosemirror/utils';
 import { findDomRefAtPos } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { commitStatusPicker, updateStatus } from '../pm-plugins/actions';
@@ -100,16 +99,13 @@ export function ContentComponent({
 	);
 
 	const suggestedStatuses = useMemo(() => {
-		if (
-			typeof showStatusPickerAt !== 'number' ||
-			!isExperimentEnabled('platform_editor_status_popup_suggestions')
-		) {
+		if (typeof showStatusPickerAt !== 'number') {
 			return [];
 		}
 
 		// Read the node directly from the current doc so suggestions reflect the latest
-		// document state (the memoized `statusNode` intentionally preserves the original
-		// recompute cadence for the ungated path).
+		// document state (the memoized `statusNode` intentionally preserves its original
+		// recompute cadence).
 		const currentNode = editorView.state.doc.nodeAt(showStatusPickerAt);
 		if (!currentNode || currentNode.type.name !== 'status') {
 			return [];

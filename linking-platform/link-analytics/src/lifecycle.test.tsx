@@ -492,7 +492,15 @@ describe('useSmartLinkLifecycleAnalytics', () => {
 	});
 
 	describe('runWhenIdle', () => {
-		const fireEventSpy = jest.spyOn(jest.requireActual('./fire-event'), 'default');
+		let fireEventSpy: jest.SpyInstance;
+
+		beforeEach(() => {
+			fireEventSpy = jest.spyOn(jest.requireActual('./fire-event'), 'default');
+		});
+
+		afterEach(() => {
+			fireEventSpy.mockRestore();
+		});
 
 		it('calls `fireEvent` at a later time when run with `runWhenIdle`', async () => {
 			const { result } = setup();

@@ -15,6 +15,12 @@ import { messages } from '../i18n';
 export const emojiActionsTestId = 'emoji-actions';
 export const uploadEmojiTestId = 'upload-emoji';
 
+/**
+ * Stable id of the picker footer's "Add custom emoji" button. The upload panel uses it to return
+ * focus to the trigger after the panel closes, so the trigger can be re-found after it remounts.
+ */
+export const addCustomEmojiButtonId = 'add-custom-emoji';
+
 const addCustomEmoji = css({
 	alignSelf: 'center',
 	marginTop: token('space.150'),
@@ -49,7 +55,7 @@ export const AddOwnEmoji = (props: AddOwnEmojiProps): JSX.Element => {
 				<div css={addCustomEmoji} data-testid={uploadEmojiTestId}>
 					<FormattedMessage {...messages.addEmojiLabel}>
 						{(label) => (
-							<Button onClick={handleOpenUpload} tabIndex={0} id="add-custom-emoji">
+							<Button onClick={handleOpenUpload} tabIndex={0} id={addCustomEmojiButtonId}>
 								{label}
 							</Button>
 						)}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 
 import { IntlProvider } from 'react-intl';
 
@@ -7,6 +7,7 @@ import type { LoadParameters } from '@atlaskit/media-avatar-picker/image-navigat
 import Slider from '@atlaskit/media-avatar-picker/slider';
 
 export default function ImageNavigatorExample(): React.JSX.Element {
+	const headingId = useId();
 	const [status, setStatus] = useState('Upload an image to begin editing.');
 	const [exportImage, setExportImage] = useState<LoadParameters['export']>();
 	const [preview, setPreview] = useState<string>();
@@ -14,8 +15,8 @@ export default function ImageNavigatorExample(): React.JSX.Element {
 
 	return (
 		<IntlProvider locale="en">
-			<section aria-labelledby="navigator-heading">
-				<h2 id="navigator-heading">Edit a profile image</h2>
+			<section aria-labelledby={headingId}>
+				<h2 id={headingId}>Edit a profile image</h2>
 				<ImageNavigator
 					onImageLoaded={(file) => setStatus(`Loaded ${file.name || 'image'}.`)}
 					onImageUploaded={(file) => setStatus(`Selected ${file.name || 'image'} for editing.`)}

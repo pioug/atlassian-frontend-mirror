@@ -30,14 +30,19 @@ const selectedUsers = [
 	},
 ];
 
-const mockPostResource = jest
-	.spyOn(RestClient.prototype, 'postResource')
-	.mockReturnValue(Promise.resolve());
+let mockPostResource: jest.SpyInstance;
 
 describe('publicApiClient', () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
+		mockPostResource = jest
+			.spyOn(RestClient.prototype, 'postResource')
+			.mockReturnValue(Promise.resolve());
 		publicApiClient.setContext(contextMock);
+	});
+
+	afterEach(() => {
+		jest.restoreAllMocks();
 	});
 
 	describe('addUsersToTeam', () => {

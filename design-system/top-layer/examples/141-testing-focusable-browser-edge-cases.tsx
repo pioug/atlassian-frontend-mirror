@@ -4,10 +4,9 @@
  */
 import { type ReactNode, type RefObject, useEffect, useRef } from 'react';
 
-import { jsx } from '@compiled/react';
 import { bind } from 'bind-event-listener';
 
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import { getNextFocusable } from '@atlaskit/top-layer/get-next-focusable';
 import type { TFocusableFilter } from '@atlaskit/top-layer/types';
 

@@ -1,5 +1,11 @@
 # @atlaskit/editor-synced-block-renderer
 
+## 39.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 38.0.0
 
 ### Patch Changes

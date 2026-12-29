@@ -3,7 +3,7 @@ import $ from '../../src/plugin/dollar';
 
 describe('dollar', () => {
 	const actual = jest.requireActual('../../src/plugin/dollar');
-	const spy = jest.spyOn(actual, 'default');
+	let spy: jest.SpyInstance;
 
 	let mockReadyState = 'complete';
 
@@ -13,6 +13,14 @@ describe('dollar', () => {
 				return mockReadyState;
 			},
 		});
+	});
+
+	beforeEach(() => {
+		spy = jest.spyOn(actual, 'default');
+	});
+
+	afterEach(() => {
+		spy.mockRestore();
 	});
 
 	describe('onDomLoad', () => {

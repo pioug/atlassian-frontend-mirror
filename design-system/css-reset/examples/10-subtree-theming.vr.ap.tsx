@@ -2,7 +2,6 @@
 /**
  * @jsxRuntime classic
  * @jsx jsx
- * @jsxFrag Fragment
  */
 
 /* eslint-disable @atlaskit/design-system/no-html-heading */

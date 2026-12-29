@@ -208,21 +208,14 @@ export const MarkComponent = ({
 				return;
 			}
 
-			if (fg('editor_inline_comments_on_inline_nodes')) {
-				// We only want to interfere with click events if the click is on some ui inside the renderer document
-				// This is to prevent the click events from portaled content (such as link previews and mention profiles)
-				if (event.target instanceof HTMLElement && event.target.closest('.ak-renderer-document')) {
-					if (event.target.closest('[data-mention-id]')) {
-						// don't prevent default for mentions
-					} else {
-						// prevents from opening link URL inside webView in Safari
-						event.preventDefault();
-						event.stopPropagation();
-					}
-				}
-			} else {
-				// prevents from opening link URL inside webView in Safari
+			// Prevent link navigation while preserving clicks on mentions and content in portals.
+			if (
+				event.target instanceof HTMLElement &&
+				event.target.closest('.ak-renderer-document') &&
+				!event.target.closest('[data-mention-id]')
+			) {
 				event.preventDefault();
+				event.stopPropagation();
 			}
 
 			if (isAnnotationManagerEnabled) {
@@ -291,14 +284,14 @@ export const MarkComponent = ({
 		{
 			ref: id === currentSelectedAnnotationId ? markRef : undefined,
 			id,
-			[fg('editor_inline_comments_on_inline_nodes') ? 'onClickCapture' : 'onClick']: onMarkClick,
+			onClickCapture: onMarkClick,
 			...accessibility,
 			...overriddenData,
 			...(!useBlockLevel && {
 				css: [
 					markStyles,
 					markStylesLayeringFix,
-					fg('editor_inline_comments_on_inline_nodes') && markStylesWithInlineComments,
+					markStylesWithInlineComments,
 					markStylesWithCommentsPanel,
 					!isMobile() && accessibilityStylesNew,
 					markStylesWithUpdatedShadow,

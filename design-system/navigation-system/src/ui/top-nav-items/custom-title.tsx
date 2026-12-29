@@ -5,9 +5,7 @@
 
 import { forwardRef, type ReactNode } from 'react';
 
-import { jsx } from '@compiled/react';
-
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 

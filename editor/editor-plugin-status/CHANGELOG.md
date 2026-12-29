@@ -1,5 +1,19 @@
 # @atlaskit/editor-plugin-status
 
+## 42.0.1
+
+### Patch Changes
+
+- [`415fb6adfd3d5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/415fb6adfd3d5) -
+  Clean up the shipped `platform_editor_status_popup_suggestions` experiment, keeping status
+  suggestions, suggestion-aware Tab navigation and the taller popup height always on.
+
+## 42.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 41.0.1
 
 ### Patch Changes

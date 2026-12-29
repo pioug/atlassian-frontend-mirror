@@ -397,7 +397,7 @@ describe('openChatLinkDraft when it does nothing', () => {
 	// Without a gate set up the rollout reads as off, which also rejects. This case has to return
 	// before that, so it checks that no gate was read.
 	it('rejects input that is not a usable chat link before reading the rollout', () => {
-		const fgSpy = jest.mocked(featureFlags.fg);
+		const fgSpy = jest.spyOn(featureFlags, 'fg');
 		fgSpy.mockClear();
 
 		expect(openChatLinkDraft({ prompt: '  ' })).toBe('rejected');

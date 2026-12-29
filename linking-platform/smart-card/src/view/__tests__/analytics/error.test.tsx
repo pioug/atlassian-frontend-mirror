@@ -27,7 +27,7 @@ describe('smart-card: error analytics', () => {
 	let mockWindowOpen: jest.Mock;
 	let mockUrl: string;
 	const actualLazyComponent = lazyComponent.default;
-	const mockedLazyComponent = jest.spyOn(lazyComponent, 'default');
+	let mockedLazyComponent: jest.SpyInstance;
 	let consoleErrorFn: jest.SpyInstance;
 	const mockAnalyticsClient = {
 		sendUIEvent: jest.fn().mockResolvedValue(undefined),
@@ -42,11 +42,13 @@ describe('smart-card: error analytics', () => {
 		mockWindowOpen = jest.fn();
 		mockUrl = 'https://my.url';
 		global.open = mockWindowOpen;
+		mockedLazyComponent = jest.spyOn(lazyComponent, 'default');
 		consoleErrorFn = jest.spyOn(console, 'error').mockImplementation(() => jest.fn());
 	});
 
 	afterEach(() => {
 		jest.clearAllMocks();
+		mockedLazyComponent.mockRestore();
 		consoleErrorFn.mockRestore();
 	});
 

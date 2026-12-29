@@ -210,14 +210,21 @@ describe('onParticpantUpdated updateParticipantEager', () => {
 			throw fakeError;
 		});
 		const analyticsHelper = new AnalyticsHelper('fakeDocumentAri');
-		const sendErrorEventSpy = jest.spyOn(analyticsHelper, 'sendErrorEvent');
+		let sendErrorEventSpy: jest.SpyInstance;
 
 		const participantsService = participantsServiceConstructor({
 			analyticsHelper,
 			getUser,
 		});
 
-		beforeEach(() => jest.clearAllMocks());
+		beforeEach(() => {
+			jest.clearAllMocks();
+			sendErrorEventSpy = jest.spyOn(analyticsHelper, 'sendErrorEvent');
+		});
+
+		afterEach(() => {
+			sendErrorEventSpy.mockRestore();
+		});
 
 		it('should not throw', async () => {
 			expect(async () => await participantsService.onParticipantUpdated(payload)).not.toThrow(

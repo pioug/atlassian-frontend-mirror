@@ -800,22 +800,16 @@ describe('renderer rendered analytics event', () => {
 		],
 	} as DocNode;
 
-	beforeAll(() => {
-		rafStub = createStub();
-		rafSpy = jest.spyOn(window, 'requestAnimationFrame').mockImplementation(rafStub.add);
-	});
-
-	afterAll(() => {
-		rafSpy.mockRestore();
-	});
-
 	beforeEach(() => {
 		jest.clearAllMocks();
+		rafStub = createStub();
+		rafSpy = jest.spyOn(window, 'requestAnimationFrame').mockImplementation(rafStub.add);
 		// The renderer started/rendered events are sampled, so pin the sample draw.
 		jest.spyOn(Math, 'random').mockReturnValue(0);
 	});
 
 	afterEach(() => {
+		rafSpy.mockRestore();
 		(Math.random as jest.Mock).mockRestore();
 	});
 

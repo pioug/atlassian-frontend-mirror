@@ -2,7 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { useCallback, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 
 import { css } from '@compiled/react';
 
@@ -27,6 +27,8 @@ type WeekStartDayOption = {
 };
 
 const _default: () => JSX.Element = () => {
+	const localeId = useId();
+	const weekStartDayId = useId();
 	const [locale, setLocale] = useState('en-AU');
 	const [weekStartDay, setWeekStartDay] = useState<WeekDay>(0);
 
@@ -51,13 +53,13 @@ const _default: () => JSX.Element = () => {
 				testId="test"
 			/>
 			<Box xcss={styles.localeContainer}>
-				<Label htmlFor="locale-input">Locale</Label>
+				<Label htmlFor={localeId}>Locale</Label>
 				<div css={localeInputStyles}>
-					<LocaleSelect id="locale-input" onLocaleChange={handleLocaleChange} />
+					<LocaleSelect id={localeId} onLocaleChange={handleLocaleChange} />
 				</div>
-				<Label htmlFor="week-start-day">Start of the week</Label>
+				<Label htmlFor={weekStartDayId}>Start of the week</Label>
 				<Select<WeekStartDayOption>
-					inputId="week-start-day"
+					inputId={weekStartDayId}
 					options={[
 						{ label: 'Sunday', value: 0 },
 						{ label: 'Monday', value: 1 },

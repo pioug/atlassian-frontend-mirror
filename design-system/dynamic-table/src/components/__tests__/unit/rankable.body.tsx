@@ -25,8 +25,15 @@ const createProps = () => ({
 });
 
 describe('RankableBody', () => {
+	let extractClosestEdge: jest.SpyInstance;
+
 	beforeEach(() => {
 		HTMLElement.prototype.scrollIntoView = jest.fn();
+		extractClosestEdge = jest.spyOn(closestEdge, 'extractClosestEdge');
+	});
+
+	afterEach(() => {
+		extractClosestEdge.mockRestore();
 	});
 
 	test('onDragEnd - onRankEnd is called with proper empty destination if drag was cancelled', () => {
@@ -65,8 +72,6 @@ describe('RankableBody', () => {
 			document.elementsFromPoint = originalElementsFromPoint;
 		};
 	}
-
-	const extractClosestEdge = jest.spyOn(closestEdge, 'extractClosestEdge');
 
 	function dragAndDrop({
 		handle,

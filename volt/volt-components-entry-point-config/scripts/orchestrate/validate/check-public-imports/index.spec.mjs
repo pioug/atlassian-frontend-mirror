@@ -20,6 +20,7 @@ function run(files) {
 				writeFileSync(filePath, content);
 			}
 		}
+		// oxlint-disable-next-line @atlaskit/platform/no-subprocess-in-tests -- MAGMA-9461
 		return execFileSync(process.execPath, [script.pathname, join(directory, 'package.json')], {
 			encoding: 'utf8',
 			stdio: 'pipe',

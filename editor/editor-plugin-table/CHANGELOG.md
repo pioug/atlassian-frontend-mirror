@@ -1,5 +1,17 @@
 # @atlaskit/editor-plugin-table
 
+## 53.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
+## 52.0.4
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 52.0.3
 
 ### Patch Changes

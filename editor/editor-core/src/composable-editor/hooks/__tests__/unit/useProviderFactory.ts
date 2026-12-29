@@ -6,9 +6,17 @@ import useProviderFactory from '../../useProviderFactory';
 
 describe('useProviderFactory', () => {
 	describe('should not render unnecessarily', () => {
-		const handleProviderSpy = jest.spyOn(handleProvidersUtils, 'default');
+		let handleProviderSpy: jest.SpyInstance;
 		const actions = new EditorActions();
 		const createAnalyticsAPI = jest.fn() as any;
+
+		beforeEach(() => {
+			handleProviderSpy = jest.spyOn(handleProvidersUtils, 'default');
+		});
+
+		afterEach(() => {
+			handleProviderSpy.mockRestore();
+		});
 
 		it('only runs once after a rerender with irrelevant props', () => {
 			const { rerender } = renderHook(

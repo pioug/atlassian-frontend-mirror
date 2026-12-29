@@ -103,6 +103,11 @@ const emojiPickerHeightDeleteRefresh = 339;
 const emojiPickerWidth = 350;
 const emojiPickerMinHeight = 260;
 const heightOffset = 80;
+// Vertical space reserved for the surrounding chrome by `maxHeight` below: mobile header is 40px
+// (Jira) - 56px (Confluence and Atlas), reaction picker height is 24px with margin 6px.
+const emojiPickerChromeOffset = 86;
+// The smallest viewport height WCAG 1.4.10 Reflow is tested at.
+const reflowMinViewportHeight = 256;
 
 const emojiPickerNew = css({
 	display: 'flex',
@@ -119,6 +124,34 @@ const emojiPickerNew = css({
 	position: 'relative',
 });
 
+// A11Y-54951 / WCAG 1.4.10 Reflow. At a 320 CSS px viewport the fixed 350px shell forced the whole
+// page to scroll horizontally, and clamping it alone just moved the problem: the content was
+// clipped instead. Clamp the shell to the viewport and keep a usable height floor.
+// - `minWidth` has to be clamped too, because in CSS `min-width` beats `max-width`.
+// - The shell is sized content-box, so the viewport budget has to leave room for its 1px border on
+//   each side. Switching to border-box instead would shrink the content box below the 350px the
+//   emoji grid needs and add a scrollbar at every size.
+// - `calc(80vh - 86px)` collapses to ~119px at the 256 CSS px test height, which leaves no room for
+//   the picker body, so fall back to the full height the 86px chrome allowance leaves at that
+//   viewport. The floor can never exceed the viewport, since 256 - 86 < 256.
+const emojiPickerReflow = css({
+	// 2px is the shell's 1px border on each side
+	width: `min(${emojiPickerWidth}px, calc(100vw - 2px))`,
+	minWidth: `min(${emojiPickerWidth}px, calc(100vw - 2px))`,
+	maxWidth: 'calc(100vw - 2px)',
+	maxHeight: `max(calc(80vh - ${emojiPickerChromeOffset}px), ${
+		reflowMinViewportHeight - emojiPickerChromeOffset
+	}px)`,
+});
+
+// Applied after the per-size heights so it releases their `minHeight`, which would otherwise beat
+// the clamped `maxHeight` above (a min-height always wins over a max-height) and leave the picker
+// taller than the viewport. Kept separate so the per-size and upload `maxHeight` overrides are not
+// clobbered.
+const emojiPickerReflowMinHeight = css({
+	minHeight: 0,
+});
+
 const emojiPickerWrapper = css({
 	display: 'flex',
 	flexDirection: 'column',
@@ -126,6 +159,16 @@ const emojiPickerWrapper = css({
 	flex: 1,
 	minHeight: 0,
 	overflow: 'hidden',
+});
+
+// Pair of `emojiPickerReflow`: once the shell is clamped, its content must stay reachable rather
+// than being cut off by `overflow: hidden`, so scroll it instead. The emoji grid is a fixed
+// 8 x 40px cell layout that cannot reflow any narrower, and a grid is the part of the content that
+// WCAG 1.4.10 allows to keep a two-dimensional layout — so it may scroll sideways inside the
+// dialog, as long as the page itself does not.
+const emojiPickerWrapperReflow = css({
+	overflowX: 'auto',
+	overflowY: 'auto',
 });
 
 // When the "Create an emoji with Rovo" section is shown in the upload panel the
@@ -335,7 +378,7 @@ const EmojiPickerComponent = ({
 		[createAnalyticsEvent],
 	);
 
-	const onEmojiActive = useCallback(
+	const onEmojiActiveLegacy = useCallback(
 		(emojiId?: EmojiId, emoji?: EmojiDescription) => {
 			if (!selectedEmoji || selectedEmoji.id !== emojiId?.id) {
 				setSelectedEmoji(emoji);
@@ -343,6 +386,14 @@ const EmojiPickerComponent = ({
 		},
 		[selectedEmoji],
 	);
+	// Keeps its identity when the selected emoji changes, so hovering or focusing an emoji
+	// does not rebuild every row in the list.
+	const onEmojiActiveStable = useCallback((emojiId?: EmojiId, emoji?: EmojiDescription) => {
+		setSelectedEmoji((current) => (!current || current.id !== emojiId?.id ? emoji : current));
+	}, []);
+	const onEmojiActive = isExperimentEnabled('platform_emoji_reduce_rerenders')
+		? onEmojiActiveStable
+		: onEmojiActiveLegacy;
 
 	const uploadEnabled = isUploadSupported && !uploading;
 	const onEmojiLeave = useCallback(() => {
@@ -946,6 +997,8 @@ const EmojiPickerComponent = ({
 		<div
 			css={[
 				emojiPickerNew,
+				// Must sit before the height overrides below so they keep precedence over its maxHeight
+				fg('platform_ally_emoji_fixes_various_2') && emojiPickerReflow,
 				!!emojiToDelete
 					? isSearchOnTop
 						? withPreviewHeight[size]
@@ -966,6 +1019,8 @@ const EmojiPickerComponent = ({
 				// Override the fixed upload height when the AI section is present.
 				showAiUpload && !isSearchOnTop && withAiUploadHeight,
 				showAiUpload && isSearchOnTop && withAiUploadHeightMedium,
+				// Must come after every height override so it releases their minHeight
+				fg('platform_ally_emoji_fixes_various_2') && emojiPickerReflowMinHeight,
 			]}
 			ref={setPickerRef}
 			data-emoji-picker-container
@@ -978,7 +1033,11 @@ const EmojiPickerComponent = ({
 				onKeyPress={suppressKeyPress}
 				onKeyUp={suppressKeyPress}
 				onKeyDown={suppressKeyPress}
-				css={[emojiPickerWrapper, showAiUpload && emojiPickerWrapperScrollable]}
+				css={[
+					emojiPickerWrapper,
+					showAiUpload && emojiPickerWrapperScrollable,
+					fg('platform_ally_emoji_fixes_various_2') && emojiPickerWrapperReflow,
+				]}
 			>
 				{isSearchOnTop && (
 					<EmojiActions

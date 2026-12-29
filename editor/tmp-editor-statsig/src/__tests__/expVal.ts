@@ -9,8 +9,18 @@ jest.mock('@atlaskit/react-ufo/feature-flags-accessed', () => ({
 	addFeatureFlagAccessed: jest.fn(),
 }));
 
-const mockGetExperimentValue = jest.spyOn(FeatureGates, 'getExperimentValue');
-const mockInitializeCompleted = jest.spyOn(FeatureGates, 'initializeCompleted');
+let mockGetExperimentValue: jest.SpyInstance;
+let mockInitializeCompleted: jest.SpyInstance;
+
+beforeEach(() => {
+	mockGetExperimentValue = jest.spyOn(FeatureGates, 'getExperimentValue');
+	mockInitializeCompleted = jest.spyOn(FeatureGates, 'initializeCompleted');
+});
+
+afterEach(() => {
+	mockGetExperimentValue.mockRestore();
+	mockInitializeCompleted.mockRestore();
+});
 
 jest.mock('../experiments-config', () => {
 	return {

@@ -31,15 +31,15 @@ beforeAll(() => {
 });
 
 // Share the console warning spy across the test cases.
-const consoleWarn = jest.spyOn(console, 'warn');
+let consoleWarn: jest.SpyInstance;
 const NODE_ENV = process.env.NODE_ENV;
 
 beforeEach(() => {
 	process.env.NODE_ENV = NODE_ENV;
-	consoleWarn.mockReset();
+	consoleWarn = jest.spyOn(console, 'warn');
 });
 
-afterAll(() => {
+afterEach(() => {
 	consoleWarn.mockRestore();
 });
 
@@ -260,13 +260,13 @@ describe('hidden skip links', () => {
 
 describe('page layout slots', () => {
 	let resetConsoleErrorSpyFn: ResetConsoleErrorFn;
-	beforeAll(() => {
+	beforeEach(() => {
 		// Rendering the `SideNav` causes `parseCss` errors in JSDOM
 		resetConsoleErrorSpyFn = filterFromConsoleErrorOutput(parseCssErrorRegex);
 		resetMatchMedia();
 	});
 
-	afterAll(() => {
+	afterEach(() => {
 		resetConsoleErrorSpyFn();
 	});
 
@@ -449,13 +449,13 @@ describe('skip links without the menu interaction', () => {
 
 describe('platform_dst_nav4_skip_link_a11y_1 is on with skip link a11y improvements', () => {
 	let resetConsoleErrorSpyFn: ResetConsoleErrorFn;
-	beforeAll(() => {
+	beforeEach(() => {
 		// Rendering the `SideNav` causes `parseCss` errors in JSDOM
 		resetConsoleErrorSpyFn = filterFromConsoleErrorOutput(parseCssErrorRegex);
 		resetMatchMedia();
 	});
 
-	afterAll(() => {
+	afterEach(() => {
 		resetConsoleErrorSpyFn();
 	});
 

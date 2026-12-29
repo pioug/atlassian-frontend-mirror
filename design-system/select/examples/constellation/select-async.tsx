@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 import { Label } from '@atlaskit/form/label/default';
 import AsyncSelect from '@atlaskit/select/async-select';
@@ -17,15 +17,11 @@ const promiseOptions = (inputValue: string) =>
 	});
 
 const WithPromises = () => {
+	const inputId = useId();
 	return (
 		<>
-			<Label htmlFor="async-select-example">What city do you live in?</Label>
-			<AsyncSelect
-				inputId="async-select-example"
-				cacheOptions
-				defaultOptions
-				loadOptions={promiseOptions}
-			/>
+			<Label htmlFor={inputId}>What city do you live in?</Label>
+			<AsyncSelect inputId={inputId} cacheOptions defaultOptions loadOptions={promiseOptions} />
 		</>
 	);
 };

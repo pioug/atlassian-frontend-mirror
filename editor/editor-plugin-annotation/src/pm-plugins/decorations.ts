@@ -1,7 +1,6 @@
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { ReadonlyTransaction } from '@atlaskit/editor-prosemirror/state';
 import { Decoration, DecorationSet } from '@atlaskit/editor-prosemirror/view';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { getAnnotationViewClassname, getBlockAnnotationViewClassname } from '../nodeviews';
 import type { AnnotationInfo, InlineCommentAnnotationProvider } from '../types';
@@ -61,7 +60,6 @@ const scanRange = (
 		return [];
 	}
 
-	const decorateInlineNodes = fg('editor_inline_comments_on_inline_nodes');
 	const decorations: Decoration[] = [];
 
 	doc.nodesBetween(from, to, (node: PMNode, pos: number) => {
@@ -108,7 +106,7 @@ const scanRange = (
 						{ ...spec, kind: 'blockNode', key: decorationKey.block },
 					),
 				);
-			} else if (decorateInlineNodes && !node.isText) {
+			} else if (!node.isText) {
 				decorations.push(
 					Decoration.node(
 						pos,

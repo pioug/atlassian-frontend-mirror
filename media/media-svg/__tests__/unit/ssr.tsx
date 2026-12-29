@@ -7,13 +7,17 @@ import { ssr } from '@atlaskit/ssr';
 
 import Example from '../../examples/00-basic';
 
-jest.spyOn(global.console, 'error').mockImplementation(() => {});
-
+let consoleErrorSpy: jest.SpyInstance;
 let root: ReturnType<typeof hydrateRoot> | undefined;
+
+beforeEach(() => {
+	consoleErrorSpy = jest.spyOn(global.console, 'error').mockImplementation(() => {});
+});
 
 afterEach(async () => {
 	await act(async () => root?.unmount());
 	root = undefined;
+	consoleErrorSpy.mockRestore();
 	jest.resetAllMocks();
 });
 
@@ -26,9 +30,7 @@ test('should ssr then hydrate example component correctly', async () => {
 	});
 	await waitFor(() => {
 		// Ignore Emotion style-tag warnings and React 18 server layout-effect warnings.
-		// @ts-ignore
-		// eslint-disable-next-line no-console
-		const mockCalls = console.error.mock.calls.filter(
+		const mockCalls = consoleErrorSpy.mock.calls.filter(
 			([f, s]: string[]) =>
 				!(
 					typeof f === 'string' &&

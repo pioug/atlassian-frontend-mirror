@@ -1,5 +1,3 @@
-import { fg } from '@atlaskit/platform-feature-flags/fg';
-
 import { useAnnotationRangeState } from '../contexts/AnnotationRangeContext';
 
 export type MarkDataAttributes = {
@@ -31,10 +29,6 @@ export function useInlineAnnotationProps(props: MarkDataAttributes):
 			'data-renderer-start-pos': number;
 	  } {
 	const { selectionDraftDocumentPosition: draftPosition } = useAnnotationRangeState();
-
-	if (!fg('editor_inline_comments_on_inline_nodes')) {
-		return {};
-	}
 
 	if (!props.dataAttributes) {
 		// the inlineCard component is currently used by the block card, embed card and card error boundary components

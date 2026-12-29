@@ -36,7 +36,7 @@ test.describe('validate-range: paragraphsWithMedia', () => {
 test.describe('validate-range: paragraphWithInlineNodes', () => {
 	test.use({ adf: paragraphWithInlineNodes });
 
-	test(`A selection containing text and mention validates false`, async ({ renderer }) => {
+	test(`A selection containing text and mention validates true`, async ({ renderer }) => {
 		const paragraphs = renderer.page.locator(PARAGRAPH);
 
 		const box = await paragraphs.first().boundingBox();
@@ -48,10 +48,10 @@ test.describe('validate-range: paragraphWithInlineNodes', () => {
 		await renderer.page.mouse.move(box!.x + box!.width, middleBox);
 		await renderer.page.mouse.up();
 
-		expect(await renderer.annotation.validateRange()).toBeFalsy();
+		expect(await renderer.annotation.validateRange()).toBeTruthy();
 	});
 
-	test(`A selection containing text and emoji validates false`, async ({ renderer }) => {
+	test(`A selection containing text and emoji validates true`, async ({ renderer }) => {
 		const paragraphs = renderer.page.locator(PARAGRAPH);
 
 		const box = await paragraphs.nth(1).boundingBox();
@@ -63,10 +63,10 @@ test.describe('validate-range: paragraphWithInlineNodes', () => {
 		await renderer.page.mouse.move(box!.x + box!.width, middleBox);
 		await renderer.page.mouse.up();
 
-		expect(await renderer.annotation.validateRange()).toBeFalsy();
+		expect(await renderer.annotation.validateRange()).toBeTruthy();
 	});
 
-	test(`A selection containing text and status validates false`, async ({ renderer }) => {
+	test(`A selection containing text and status validates true`, async ({ renderer }) => {
 		const paragraphs = renderer.page.locator(PARAGRAPH);
 
 		const box = await paragraphs.nth(2).boundingBox();
@@ -78,7 +78,7 @@ test.describe('validate-range: paragraphWithInlineNodes', () => {
 		await renderer.page.mouse.move(box!.x + box!.width, middleBox);
 		await renderer.page.mouse.up();
 
-		expect(await renderer.annotation.validateRange()).toBeFalsy();
+		expect(await renderer.annotation.validateRange()).toBeTruthy();
 	});
 });
 

@@ -25,11 +25,14 @@ import {
 import type { AnalyticsEventPayload } from '@atlaskit/analytics-next/AnalyticsEvent';
 import { getDocument } from '@atlaskit/browser-apis';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { EmojiUpload, Message } from '../../types';
 import * as ImageUtil from '../../util/image';
 import debug from '../../util/logger';
 import { messages } from '../i18n';
+import { addCustomEmojiNoResultsButtonId } from '../picker/EmojiPickerNoResults';
+import { addCustomEmojiButtonId } from './AddEmoji';
 import { ChooseEmojiFile } from './ChooseEmojiFile';
 import CreateEmojiWithRovo from './CreateEmojiWithRovo';
 import {
@@ -49,6 +52,45 @@ export {
 	uploadEmojiComponentTestId,
 	cancelEmojiUploadPickerTestId,
 } from './ChooseEmojiFile';
+
+/**
+ * The "Add custom emoji" buttons that can open this panel. Only one of them is rendered at a time:
+ * the picker footer hides its button while a search has no matches, which is when the no-results
+ * button is rendered instead. They are used as a fallback when the element that was focused as the
+ * panel opened can no longer be found by id.
+ */
+const addCustomEmojiTriggerIds = [addCustomEmojiButtonId, addCustomEmojiNoResultsButtonId];
+
+const maxRestoreFocusAttempts = 3;
+
+/**
+ * Returns focus to the "Add custom emoji" button that opened the upload panel.
+ *
+ * Closing the panel re-renders the picker, so the trigger is usually remounted (or un-hidden) only
+ * after this runs. Elements are therefore looked up by id rather than held as a node, and the lookup
+ * is retried on later ticks until the trigger is back in the document and has actually taken focus.
+ */
+const restoreFocusToUploadTrigger = (
+	lastFocusedElementId?: string,
+	remainingAttempts: number = maxRestoreFocusAttempts,
+): void => {
+	const documentRef = getDocument();
+	const candidateIds = [lastFocusedElementId, ...addCustomEmojiTriggerIds].filter(
+		(id): id is string => !!id,
+	);
+
+	for (const candidateId of candidateIds) {
+		const element = documentRef?.getElementById(candidateId);
+		element?.focus();
+		if (element && documentRef?.activeElement === element) {
+			return;
+		}
+	}
+
+	if (remainingAttempts > 0) {
+		setTimeout(restoreFocusToUploadTrigger, 0, lastFocusedElementId, remainingAttempts - 1);
+	}
+};
 
 export interface Props {
 	/**
@@ -253,6 +295,12 @@ const EmojiUploadPicker = (props: Props & WrappedComponentProps) => {
 			clearUploadPicker();
 			onUploadCancelled();
 			onUploadPreviewErrorChange?.(false);
+
+			if (fg('platform_ally_emoji_fixes_various_2')) {
+				// using setTimeout here to allow the UI to update before setting focus
+				setTimeout(restoreFocusToUploadTrigger, 0, lastFocusedElementId.current);
+				return;
+			}
 
 			// using setTimeout here to allow the UI to update before setting focus
 			setTimeout(

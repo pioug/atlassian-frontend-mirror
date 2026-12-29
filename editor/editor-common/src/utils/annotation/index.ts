@@ -9,7 +9,6 @@ import type {
 	Slice,
 } from '@atlaskit/editor-prosemirror/model';
 import type { AllSelection, EditorState, TextSelection } from '@atlaskit/editor-prosemirror/state';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 type Range = {
 	from: number;
 	to: number;
@@ -36,30 +35,18 @@ export const canApplyAnnotationOnRange = (
 		// For block elements or text nodes, we want to check
 		// if annotations are allowed inside this tree
 		// or if we're leaf and not text
-		if (fg('editor_inline_comments_on_inline_nodes')) {
-			const isAllowedInlineNode = ['emoji', 'status', 'date', 'mention', 'inlineCard'].includes(
-				node.type.name,
-			);
+		const isAllowedInlineNode = ['emoji', 'status', 'date', 'mention', 'inlineCard'].includes(
+			node.type.name,
+		);
 
-			if (
-				(node.isInline && !node.isText && !isAllowedInlineNode) ||
-				(node.isLeaf && !node.isText && !isAllowedInlineNode) ||
-				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
-				(node.isText && !parent?.type.allowsMarkType(schema.marks.annotation))
-			) {
-				foundInvalid = true;
-				return false;
-			}
-		} else {
-			if (
-				(node.isInline && !node.isText) ||
-				(node.isLeaf && !node.isText) ||
-				// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
-				(node.isText && !parent?.type.allowsMarkType(schema.marks.annotation))
-			) {
-				foundInvalid = true;
-				return false;
-			}
+		if (
+			(node.isInline && !node.isText && !isAllowedInlineNode) ||
+			(node.isLeaf && !node.isText && !isAllowedInlineNode) ||
+			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)
+			(node.isText && !parent?.type.allowsMarkType(schema.marks.annotation))
+		) {
+			foundInvalid = true;
+			return false;
 		}
 		return true;
 	});
@@ -138,10 +125,6 @@ export function getRangeInlineNodeNames({
 	doc: PMNode;
 	pos: { from: number; to: number };
 }): string[] | undefined {
-	if (!fg('editor_inline_comments_on_inline_nodes')) {
-		return undefined;
-	}
-
 	const nodeNames = new Set<string>();
 
 	try {
@@ -165,20 +148,11 @@ export function getRangeInlineNodeNames({
 
 /**
  * This function returns a list of node types that are wrapped by an annotation mark.
- *
- * The `undefined` will be returned if `editor_inline_comments_on_inline_nodes` is off.
- *
- * @todo: Do not forget to remove `undefined` when the
- *        `editor_inline_comments_on_inline_nodes` is removed.
  */
 export function getAnnotationInlineNodeTypes(
 	state: { doc: PMNode; schema: Schema },
 	annotationId: string,
-): string[] | undefined {
-	if (!fg('editor_inline_comments_on_inline_nodes')) {
-		return undefined;
-	}
-
+): string[] {
 	// @ts-expect-error TS18048 (FUN-1770 migration; preserve existing behavior)
 	const mark = state.schema.marks.annotation.create({
 		id: annotationId,

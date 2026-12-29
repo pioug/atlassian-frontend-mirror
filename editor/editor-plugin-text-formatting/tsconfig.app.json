@@ -90,9 +90,6 @@
 			"path": "../../platform/feature-experiments/tsconfig.app.json"
 		},
 		{
-			"path": "../../platform/feature-flags/tsconfig.app.json"
-		},
-		{
 			"path": "../input-rules/tsconfig.app.json"
 		},
 		{

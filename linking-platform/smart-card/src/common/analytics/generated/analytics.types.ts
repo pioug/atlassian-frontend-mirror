@@ -3,7 +3,7 @@
  *
  * Generates Typescript types for analytics events from analytics.spec.yaml
  *
- * @codegen <<SignedSource::07a33ee0fd29e5ea6707277462ddcac0>>
+ * @codegen <<SignedSource::72b6cee154c2512cb2f7504e8e95c2ad>>
  * @codegenCommand afm workspace @atlassian/analytics-tooling analytics:codegen smart-card
  */
 export type PackageMetaDataContextType = {
@@ -385,6 +385,7 @@ export type HoverCardDismissedAttributesType = {
 	rovoActionsCtaShown?: boolean | null;
 };
 export type ButtonClickedConnectAccountAttributesType = {
+	journeyId?: string | null;
 	display: 'inline' | 'block' | 'embed' | 'embedPreview' | 'flexible' | 'hoverCardPreview' | 'url';
 	definitionId?: string | null;
 };

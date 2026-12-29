@@ -1,5 +1,16 @@
 # @atlaskit/datetime-picker
 
+## 20.0.0
+
+### Major Changes
+
+- [`90431fa5d1a30`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/90431fa5d1a30) -
+  [ux] Cleanup `feature_gate` `platform-dst-calendar-button-default`. `DatePicker` (and
+  `DateTimePicker`) now show the calendar button by default (`shouldShowCalendarButton` defaults to
+  `true`). Pass `shouldShowCalendarButton={false}` to keep the previous hidden-button behavior; the
+  included `20.0.0-preserve-calendar-button-default` codemod adds it for statically analyzable
+  usages.
+
 ## 19.5.9
 
 ### Patch Changes

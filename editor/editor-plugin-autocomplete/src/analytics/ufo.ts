@@ -38,7 +38,7 @@ export const EXPERIENCE_NAME = {
 	LOAD_GRAMMAR: 'load-grammar',
 } as const;
 
-export type AutocompleteExperienceName = (typeof EXPERIENCE_NAME)[keyof typeof EXPERIENCE_NAME];
+type AutocompleteExperienceName = (typeof EXPERIENCE_NAME)[keyof typeof EXPERIENCE_NAME];
 
 const isUfoEnabled = (): boolean => !process?.env?.REACT_SSR;
 

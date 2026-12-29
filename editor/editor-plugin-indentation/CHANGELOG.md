@@ -1,5 +1,19 @@
 # @atlaskit/editor-plugin-indentation
 
+## 41.0.1
+
+### Patch Changes
+
+- [`62511827b3243`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/62511827b3243) -
+  Remove exports that nothing imports from internal modules, and delete the declarations that are
+  left with no use. No public entry point, package export or runtime behaviour changes.
+
+## 41.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 40.0.0
 
 ### Patch Changes

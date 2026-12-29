@@ -57,14 +57,14 @@ import {
 } from './analytics';
 import { MentionItemWithProfileCard } from './MentionItemWithProfileCard';
 import {
+	MENTION_SECTION_LIMIT,
 	getMentionDisplayGroup,
 	isAgentMention,
 	isAgentMentionLoadError,
-	isBotOrTeamMention,
-	isExplicitAgentMention,
 	isInviteItem,
 	isTeamStats,
 	isTeamType,
+	limitMentionSearchResults,
 	orderMentionsForDisplay,
 	shouldKeepInviteItem,
 } from './utils';
@@ -88,8 +88,8 @@ const resolveInlineInviteOption = (
 	}
 };
 
-const isAgentTypeAheadItem = (item: TypeAheadItem): boolean =>
-	item.mention ? isAgentMention(item.mention) : false;
+const isPeopleSectionMention = (mention: MentionDescription): boolean =>
+	!isAgentMention(mention) && !isInviteItem(mention);
 
 const isAgentMentionLoadErrorEnabled = (
 	mention:
@@ -100,15 +100,6 @@ const isAgentMentionLoadErrorEnabled = (
 ): boolean =>
 	isExperimentEnabled('platform_editor_agent_mentions_rovo_query_timeout') &&
 	isAgentMentionLoadError(mention);
-
-const isSearchOrderedAgentTypeAheadItem = (item: TypeAheadItem): boolean =>
-	!!item.mention && isExplicitAgentMention(item.mention);
-
-const isSearchOrderedPersonTypeAheadItem = (item: TypeAheadItem): boolean =>
-	!!item.mention &&
-	!isInviteItem(item.mention) &&
-	!isExplicitAgentMention(item.mention) &&
-	!isBotOrTeamMention(item.mention);
 
 const shouldApplyMentionSearchOrder = (query: string): boolean => query.trim().length > 0;
 
@@ -475,14 +466,30 @@ const makeTransformMentionsToTypeAheadItems = ({
 		sessionId: string;
 		stats?: MentionStats;
 	}) => {
-		const displayMentions = shouldApplyMentionSearchOrder(query)
-			? orderMentionsForDisplay(mentions)
+		const isSearch = shouldApplyMentionSearchOrder(query);
+		const jiraAgentMentions = isExperimentEnabled('platform_editor_jira_agent_mentions_typeahead');
+		const rankExact = isSearch && jiraAgentMentions;
+		const displayMentions = isSearch
+			? orderMentionsForDisplay(mentions, rankExact ? query : '')
 			: mentions;
-		const mentionItems = displayMentions.map((mention) => toItem(mention));
-		// Provider placeholders stay in `mentionItems` so loading/error rows render,
-		// but they are not real mention results for analytics or agent counts.
-		const realMentions = displayMentions.filter((mention) => !isMentionPlaceholder(mention));
-		const agentCount = realMentions.filter(isAgentMention).length;
+		// The original picker applies its limits in getSections. Only exact ranking
+		// bypasses those sections and needs the limits applied before rendering.
+		const results =
+			rankExact && enableAgentSectioning
+				? limitMentionSearchResults(displayMentions)
+				: displayMentions;
+		const mentionItems = results.map(toItem);
+		// For a bare @ in Jira, getSections applies the row limits after analytics runs.
+		// Placeholders take up a row but don't count as rendered results.
+		const renderedMentions = (
+			jiraAgentMentions && enableAgentSectioning && !isSearch
+				? [
+						...displayMentions.filter(isPeopleSectionMention).slice(0, MENTION_SECTION_LIMIT),
+						...displayMentions.filter(isAgentMention).slice(0, MENTION_SECTION_LIMIT),
+					]
+				: results
+		).filter((mention) => !isMentionPlaceholder(mention));
+		const agentCount = renderedMentions.filter(isAgentMention).length;
 		const agentAnalytics = {
 			agentCount,
 			agentSectioningEnabled: enableAgentSectioning,
@@ -490,7 +497,7 @@ const makeTransformMentionsToTypeAheadItems = ({
 
 		buildAndSendElementsTypeAheadAnalytics(fireEvent)({
 			query,
-			mentions: realMentions,
+			mentions: renderedMentions,
 			stats,
 			mentionTypeaheadSessionId: sessionId,
 			agentAnalytics,
@@ -500,7 +507,7 @@ const makeTransformMentionsToTypeAheadItems = ({
 		// (e.g. agents still resolving) — don't record this query as "no results",
 		// or a later emission that arrives with results would be ignored.
 		if (
-			realMentions.length === 0 &&
+			mentions.every(isMentionPlaceholder) &&
 			!mentions.some(isLoadingPlaceholder) &&
 			getFirstQueryWithoutResults() === null
 		) {
@@ -523,8 +530,9 @@ const makeTransformMentionsToTypeAheadItems = ({
 			const inviteEmail = inlineInviteOption?.email?.trim().toLowerCase();
 			if (
 				inviteEmail &&
-				realMentions.some(
+				mentions.some(
 					(mention) =>
+						!isMentionPlaceholder(mention) &&
 						mention.email?.trim().toLowerCase() === inviteEmail &&
 						getMentionDisplayGroup(mention) === 'people',
 				)
@@ -766,39 +774,34 @@ export const createTypeAheadConfig = ({
 			});
 		},
 		getSections({ intl }) {
-			if (!enableAgentSectioning) {
+			const isSearch = shouldApplyMentionSearchOrder(lastTypeAheadQuery);
+			// Regrouping exact matches would put partial People above an exact Agent or Team.
+			if (
+				!enableAgentSectioning ||
+				(isSearch && isExperimentEnabled('platform_editor_jira_agent_mentions_typeahead'))
+			) {
 				return [];
 			}
-
-			const applySearchOrder = shouldApplyMentionSearchOrder(lastTypeAheadQuery);
 
 			return [
 				{
 					id: 'people',
 					title: intl.formatMessage(mentionMessages.typeAheadSectionPeople),
-					filter: applySearchOrder
-						? isSearchOrderedPersonTypeAheadItem
-						: (item) => {
-								if (isAgentTypeAheadItem(item)) {
-									return false;
-								}
-								// Keep the invite ("Add teammate") row out of the people section so no
-								// section claims it. `buildSectionedResult` then appends it after every
-								// section, placing it below the agent results instead of above them, so the
-								// first highlighted option is an agent you can pick with Enter.
-								if (item.mention && isInviteItem(item.mention)) {
-									return false;
-								}
-								return true;
-							},
-					limit: 5,
+					// Leave the invite row below all mention results.
+					filter: isSearch
+						? ({ mention }) =>
+								!!mention && !isInviteItem(mention) && getMentionDisplayGroup(mention) === 'people'
+						: ({ mention }) => !mention || isPeopleSectionMention(mention),
+					limit: MENTION_SECTION_LIMIT,
 					sectionTitleDisplay: { showWhenQueryPresent: false, showWhenOnlySection: true },
 				},
 				{
 					id: 'agents',
 					title: intl.formatMessage(mentionMessages.typeAheadSectionAgents),
-					filter: applySearchOrder ? isSearchOrderedAgentTypeAheadItem : isAgentTypeAheadItem,
-					limit: 5,
+					filter: isSearch
+						? ({ mention }) => !!mention && getMentionDisplayGroup(mention) === 'agents'
+						: ({ mention }) => !!mention && isAgentMention(mention),
+					limit: MENTION_SECTION_LIMIT,
 					sectionTitleDisplay: { showWhenQueryPresent: false, showWhenOnlySection: true },
 					lozenge: getAgentSectionLozenge(
 						intl.formatMessage(mentionMessages.typeAheadSectionAgentsLabsLozengeLabel),

@@ -23,7 +23,7 @@ import {
 	hasAnnotationMark,
 	isEmptyTextSelection,
 } from '@atlaskit/editor-common/utils/annotation';
-import { isParagraph, isText } from '@atlaskit/editor-common/utils/nodes';
+import { isText } from '@atlaskit/editor-common/utils/nodes';
 import { subtreeContains } from '@atlaskit/editor-common/utils/subtree-contains';
 import type { Mark, Node, ResolvedPos, Schema, Slice } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState, Selection, SelectionBookmark } from '@atlaskit/editor-prosemirror/state';
@@ -330,20 +330,18 @@ const isRemixExtension = (node: Node): boolean =>
 export const shouldHideRemixAnnotation = (node: Node): boolean =>
 	isRemixExtension(node) && !fg('cc_maui_annotations_on_extensions');
 
+const allowedInlineNodes = ['emoji', 'status', 'date', 'mention', 'inlineCard'];
+
 export const findAnnotationsInSelection = (selection: Selection, doc: Node): AnnotationInfo[] => {
 	const { empty, $anchor, anchor } = selection;
-	// Only detect annotations on caret selection
-	if (!empty || !doc) {
-		if (fg('editor_inline_comments_on_inline_nodes')) {
-			if (
-				selection instanceof NodeSelection &&
-				['inlineCard', 'emoji', 'date', 'mention', 'status'].includes(selection.node.type.name)
-			) {
-				// Inline comments on these nodes are supported -- so we continue to find annotations
-			} else {
-				return [];
-			}
-		} else {
+	if (!doc) {
+		return [];
+	}
+	if (!empty) {
+		if (
+			!(selection instanceof NodeSelection) ||
+			!allowedInlineNodes.includes(selection.node.type.name)
+		) {
 			return [];
 		}
 	}
@@ -499,13 +497,11 @@ export const getDraftCommandAnalyticsPayload = (
 			} as AnnotationDraftAEPAttributes;
 		}
 
-		if (fg('editor_inline_comments_on_inline_nodes')) {
-			const { bookmark } = getPluginState(state) || {};
-			attributes.inlineNodeNames = getRangeInlineNodeNames({
-				doc: state.doc,
-				pos: resolveDraftBookmark(state, bookmark),
-			});
-		}
+		const { bookmark } = getPluginState(state) || {};
+		attributes.inlineNodeNames = getRangeInlineNodeNames({
+			doc: state.doc,
+			pos: resolveDraftBookmark(state, bookmark),
+		});
 
 		return {
 			action: drafting ? ACTION.OPENED : ACTION.CLOSED,
@@ -525,7 +521,6 @@ export const isSelectionValid = (
 ): AnnotationSelectionType => {
 	const { selection } = state;
 	const { disallowOnWhitespace } = getPluginState(state) || {};
-	const allowedInlineNodes = ['emoji', 'status', 'date', 'mention', 'inlineCard'];
 	const isSelectionEmpty = selection.empty;
 	const isTextOrAllSelection =
 		selection instanceof TextSelection || selection instanceof AllSelection;
@@ -605,74 +600,32 @@ export const isSupportedBlockNode = (
 };
 
 /**
- * Checks if any of the nodes in a given selection are completely whitespace
- * This is to conform to Confluence annotation specifications
+ * A selection needs non-blank text or a supported inline node to be commentable.
  */
 export function hasInvalidWhitespaceNode(
 	selection: TextSelection | AllSelection | NodeSelection,
 	schema: Schema,
 ): boolean {
-	let foundInvalidWhitespace = false;
-
 	const content = selection.content().content;
 
 	let hasCommentableInlineNodeDescendants = false;
 	let hasCommentableTextNodeDescendants = false;
 	content.descendants((node) => {
-		if (fg('editor_inline_comments_on_inline_nodes')) {
-			const isAllowedInlineNode = ['emoji', 'status', 'date', 'mention', 'inlineCard'].includes(
-				node.type.name,
-			);
-			if (isAllowedInlineNode) {
-				hasCommentableInlineNodeDescendants = true;
-				return false;
-			}
-		}
-		if (node.type === schema.nodes.inlineCard && fg('editor_inline_comments_on_inline_nodes')) {
+		if (allowedInlineNodes.includes(node.type.name)) {
+			hasCommentableInlineNodeDescendants = true;
 			return false;
 		}
 		if (isText(node, schema)) {
-			if (fg('editor_inline_comments_on_inline_nodes')) {
-				if (node.textContent.trim() !== '') {
-					hasCommentableTextNodeDescendants = true;
-				}
+			if (node.textContent.trim() !== '') {
+				hasCommentableTextNodeDescendants = true;
 			}
 			return false;
 		}
 
-		if (!fg('editor_inline_comments_on_inline_nodes')) {
-			if (node.textContent.trim() === '') {
-				// Trailing new lines do not result in the annotation spanning into
-				// the trailing new line so can be ignored when looking for invalid
-				// whitespace nodes.
-				const nodeIsTrailingNewLine =
-					// it is the final node
-					// Ignored via go/ees005
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-					node.eq(content.lastChild!) &&
-					// and there are multiple nodes
-					// Ignored via go/ees005
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-					!node.eq(content.firstChild!) &&
-					// and it is a paragraph node
-					isParagraph(node, schema);
-
-				if (!nodeIsTrailingNewLine) {
-					foundInvalidWhitespace = true;
-				}
-			}
-		}
-
-		return !foundInvalidWhitespace;
+		return true;
 	});
-	if (fg('editor_inline_comments_on_inline_nodes')) {
-		if (hasCommentableInlineNodeDescendants) {
-			return false;
-		}
-		return !hasCommentableTextNodeDescendants;
-	}
 
-	return foundInvalidWhitespace;
+	return !hasCommentableInlineNodeDescendants && !hasCommentableTextNodeDescendants;
 }
 
 /*

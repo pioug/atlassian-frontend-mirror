@@ -10,7 +10,6 @@ import Button from '@atlaskit/button/default/button';
 import { cssMap, jsx } from '@atlaskit/css';
 import { ComposableEditor } from '@atlaskit/editor-core/composable-editor';
 import { EditorContext } from '@atlaskit/editor-core/EditorContext';
-import { useUniversalPreset } from '@atlaskit/editor-core/preset-universal/useUniversalPreset';
 import { usePreset } from '@atlaskit/editor-core/use-preset';
 import { AbstractMentionResource } from '@atlaskit/mention/abstract-mention-resource';
 import type {
@@ -24,6 +23,7 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
+import { useUniversalPreset } from '@atlassian/editor-standalone/preset-universal/useUniversalPreset';
 
 const styles = cssMap({
 	editorContainer: {

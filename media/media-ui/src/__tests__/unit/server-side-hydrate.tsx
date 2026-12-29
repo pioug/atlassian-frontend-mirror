@@ -8,13 +8,17 @@ import { waitFor } from '@atlassian/testing-library/wait-for';
 
 import Example from '../../../examples/2-time-range';
 
-const getConsoleMockCalls = mockConsole(console);
-
+let getConsoleMockCalls: ReturnType<typeof mockConsole>;
 let root: ReturnType<typeof hydrateRoot> | undefined;
+
+beforeEach(() => {
+	getConsoleMockCalls = mockConsole(console);
+});
 
 afterEach(async () => {
 	await act(async () => root?.unmount());
 	root = undefined;
+	jest.restoreAllMocks();
 	jest.resetAllMocks();
 });
 

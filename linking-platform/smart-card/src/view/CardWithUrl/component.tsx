@@ -9,10 +9,7 @@ import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { useAnalyticsEvents } from '../../common/analytics/generated/use-analytics-events';
 import { CardDisplay } from '../../constants';
 import { type InvokeClientOpts, type InvokeServerOpts } from '../../model/invoke-opts';
-import {
-	type LaunchConnectAuth,
-	authorizeFromConnect,
-} from '../../state/actions/use-connect-handler';
+import type { OnConnect } from '../../state/actions/use-connect-handler';
 import { succeedUfoExperience } from '../../state/analytics/succeedUfoExperience';
 import { getClickUrl } from '../../state/getClickUrl';
 import { getDefinitionId } from '../../state/getDefinitionId';
@@ -388,8 +385,12 @@ function Component({
 	const handleAuthorize = useCallback(() => {
 		actions.authorize(appearance, isFlexibleUi ? { fireEvent, onlyWhenEnrolled: true } : undefined);
 	}, [actions, appearance, fireEvent, isFlexibleUi]);
-	const launchConnectAuth = useCallback<LaunchConnectAuth>(
-		(fireOriginEvent) => authorizeFromConnect(actions.authorize, appearance, fireOriginEvent),
+	const handleFlexibleConnect = useCallback(
+		() => actions.connect(appearance, { fireEvent, onlyWhenEnrolled: true }),
+		[actions, appearance, fireEvent],
+	);
+	const onConnect = useCallback<OnConnect>(
+		(fireOriginEvent) => actions.connect(appearance, { fireEvent: fireOriginEvent }),
 		[actions, appearance],
 	);
 	const handleRetry = useCallback(() => {
@@ -541,7 +542,11 @@ function Component({
 				cardState={cardState}
 				navigation={navigation}
 				placeholderData={placeholderData}
-				onAuthorize={(services.length && handleAuthorize) || undefined}
+				onAuthorize={
+					(services.length &&
+						(cardState.status === 'unauthorized' ? handleFlexibleConnect : handleAuthorize)) ||
+					undefined
+				}
 				onClick={handleClickWrapper}
 				onAuxClick={handleFrameAuxClick}
 				onContextMenu={handleFrameContextMenu}
@@ -568,7 +573,7 @@ function Component({
 	}
 
 	const authorizationProps = services.length
-		? { handleAuthorize, launchConnectAuth }
+		? { handleAuthorize, onConnect }
 		: { handleAuthorize: undefined };
 
 	switch (appearance) {

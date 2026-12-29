@@ -110,6 +110,7 @@ record({ type: 'dist-loaded', cwd: process.cwd() });`,
 }
 
 function run(fixture: Fixture) {
+	// oxlint-disable-next-line @atlaskit/platform/no-subprocess-in-tests -- MAGMA-9461
 	return spawnSync(process.execPath, [path.join(fixture.packageDirectory, 'index.js')], {
 		cwd: fixture.cwd,
 		encoding: 'utf8',

@@ -2,9 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { jsx } from '@compiled/react';
-
-import { css } from '@atlaskit/css';
+import { css, jsx } from '@atlaskit/css';
 import { Aside } from '@atlaskit/navigation-system/layout/aside';
 import { Main } from '@atlaskit/navigation-system/layout/main';
 import { Root } from '@atlaskit/navigation-system/layout/root';

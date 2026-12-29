@@ -41,7 +41,7 @@ const dateTextFieldWrapper = css({
 	paddingRight: '22px',
 });
 
-export interface InputProps {
+interface InputProps {
 	/** Automatically focus the text field */
 	autoFocus?: boolean;
 	/** Automatically select all text in the field. Requires autoFocus to be true. */
@@ -55,7 +55,7 @@ export interface InputProps {
 	onSubmitDate: (date: DateType | null) => void;
 }
 
-export interface InputState {
+interface InputState {
 	inputText: string;
 }
 

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { IntlProvider } from 'react-intl';
 
@@ -17,6 +17,7 @@ import { useUniversalPreset } from '@atlaskit/editor-core/preset-universal/useUn
 import { usePreset } from '@atlaskit/editor-core/use-preset';
 import { codeBlockAdvancedPlugin } from '@atlaskit/editor-plugin-code-block-advanced/codeBlockAdvancedPlugin';
 import { editorViewModePlugin } from '@atlaskit/editor-plugin-editor-viewmode/editorViewmodePlugin';
+import type { ViewMode } from '@atlaskit/editor-plugin-editor-viewmode/editorViewmodePluginType';
 import { selectionExtensionPlugin } from '@atlaskit/editor-plugin-selection-extension/selection-extension-plugin';
 import type {
 	ExtensionConfiguration,
@@ -39,7 +40,9 @@ import AppIcon from '@atlaskit/icon/core/app';
 import ChevronRightIcon from '@atlaskit/icon/core/chevron-right';
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import { exampleMediaFeatureFlags } from '@atlaskit/media-test-helpers/exampleMediaFeatureFlags';
+import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Pressable } from '@atlaskit/primitives/compiled/pressable';
+import Toggle from '@atlaskit/toggle/toggle';
 import { token } from '@atlaskit/tokens';
 import { simpleMockProfilecardClient } from '@atlaskit/util-data-test/get-mock-profilecard-client';
 import { mentionResourceProvider } from '@atlaskit/util-data-test/mention-story-data';
@@ -70,8 +73,18 @@ function getDefaultValue() {
 	return doc ? JSON.parse(doc) : '';
 }
 
-function ComposableEditorPage() {
+type LiveViewComposableEditorProps = {
+	/**
+	 * Without edit permission the live doc stays in view mode, as Confluence Live Docs does for a
+	 * user who can only read the page.
+	 */
+	hasEditPermission?: boolean;
+};
+
+function ComposableEditorPage({ hasEditPermission }: { hasEditPermission: boolean }) {
 	const [appearance, setAppearance] = React.useState<EditorAppearance>('full-page');
+	const [viewMode, setViewMode] = useState<ViewMode>(hasEditPermission ? 'edit' : 'view');
+	const initialViewModeRef = useRef(viewMode);
 	const providers = getExamplesProviders({});
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -201,7 +214,7 @@ function ComposableEditorPage() {
 
 		initialPluginConfiguration: {
 			tasksAndDecisionsPlugin: {
-				hasEditPermission: false,
+				hasEditPermission,
 			},
 			toolbarPlugin: {
 				enableNewToolbarExperience: true,
@@ -320,7 +333,7 @@ function ComposableEditorPage() {
 	// Memoise the preset otherwise we will re-render the editor too often
 	const { preset, editorApi } = usePreset(() => {
 		return universalPreset
-			.add([editorViewModePlugin, { mode: 'edit' }])
+			.add([editorViewModePlugin, { mode: initialViewModeRef.current }])
 			.add(selectionMarkerPlugin)
 			.add(codeBlockAdvancedPlugin)
 			.add([
@@ -372,6 +385,28 @@ function ComposableEditorPage() {
 		// be a page width change via the `appearance` prop).
 	}, [universalPreset]);
 	editorApiRef.current = editorApi;
+
+	// Confluence live pages switch to edit mode when the user gains edit permission, and to view
+	// mode when they lose it.
+	const prevHasEditPermissionRef = useRef(hasEditPermission);
+	useEffect(() => {
+		if (prevHasEditPermissionRef.current !== hasEditPermission) {
+			// A pending "Create link(s)" action must not outlive a permission change.
+			showCreateButton(null);
+			setViewMode(hasEditPermission ? 'edit' : 'view');
+		}
+		prevHasEditPermissionRef.current = hasEditPermission;
+	}, [hasEditPermission]);
+
+	useEffect(() => {
+		editorApi?.core?.actions.execute(editorApi?.editorViewMode?.commands.updateViewMode(viewMode));
+	}, [viewMode, editorApi]);
+
+	useEffect(() => {
+		editorApi?.core?.actions.execute(
+			editorApi?.taskDecision?.commands.updateEditPermission(hasEditPermission),
+		);
+	}, [hasEditPermission, editorApi]);
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	const onDocumentChanged = (adf: any) => {
@@ -512,17 +547,18 @@ function ComposableEditorPage() {
 						setAppearance('full-page');
 					}
 				}}
-				onViewMode={() => {
-					const cmd = editorApi?.editorViewMode?.commands.updateViewMode(
-						editorApi?.editorViewMode?.sharedState?.currentState()?.mode === 'edit'
-							? 'view'
-							: 'edit',
-					);
-					if (cmd) {
-						editorApi?.core?.actions.execute(cmd);
-					}
-				}}
 			/>
+			<Inline space="space.100" alignBlock="center">
+				<label htmlFor="live-view-edit-mode">
+					{hasEditPermission ? 'Edit mode' : 'View only: no edit permission'}
+				</label>
+				<Toggle
+					id="live-view-edit-mode"
+					isChecked={viewMode === 'edit'}
+					isDisabled={!hasEditPermission}
+					onChange={() => setViewMode(viewMode === 'edit' ? 'view' : 'edit')}
+				/>
+			</Inline>
 			<StateMonitor getState={editorApi?.editorViewMode?.sharedState?.currentState} />
 			<IntlProvider locale={'en'} messages={enMessages}>
 				<ComposableEditor
@@ -533,7 +569,8 @@ function ComposableEditorPage() {
 					mentionProvider={Promise.resolve(mentionResourceProvider)}
 					__livePage={true}
 				/>
-				{createButton && (
+				{/* `replaceWithAdf` is allowed in view mode, so the permission must gate this button. */}
+				{hasEditPermission && createButton && (
 					<Pressable
 						xcss={styles.buttonStyles}
 						onClick={() => {
@@ -616,11 +653,13 @@ function ComposableEditorPage() {
  *
  * @returns A React component
  */
-export default function ComposableEditorPageWrapper(): React.JSX.Element {
+export default function ComposableEditorPageWrapper({
+	hasEditPermission = true,
+}: LiveViewComposableEditorProps): React.JSX.Element {
 	return (
 		<>
 			<EditorContext>
-				<ComposableEditorPage />
+				<ComposableEditorPage hasEditPermission={hasEditPermission} />
 			</EditorContext>
 		</>
 	);

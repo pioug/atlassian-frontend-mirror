@@ -649,6 +649,7 @@ describe('<UploadingEmojiPicker />', () => {
 
 		it('focuses the Add custom emoji button after cancelling when the accessibility fix is enabled', async () => {
 			passGate('platform_ally_emoji_fixes_various');
+			passGate('platform_ally_emoji_fixes_various_2');
 			await helper.setupPicker(
 				{
 					emojiProvider,
@@ -688,6 +689,7 @@ describe('<UploadingEmojiPicker />', () => {
 
 		it('preserves existing focus behavior after cancelling when the accessibility fix is disabled', async () => {
 			failGate('platform_ally_emoji_fixes_various');
+			failGate('platform_ally_emoji_fixes_various_2');
 			await helper.setupPicker(
 				{
 					emojiProvider,
@@ -717,6 +719,79 @@ describe('<UploadingEmojiPicker />', () => {
 
 			const addCustomEmojiButtonAfterCancel = await helperTestingLibrary.getAddCustomEmojiButton();
 			expect(addCustomEmojiButtonAfterCancel).not.toHaveFocus();
+		});
+
+		it('focuses the no-results Add custom emoji button after cancelling when the accessibility fix is enabled', async () => {
+			passGate('platform_ally_emoji_fixes_various');
+			passGate('platform_ally_emoji_fixes_various_2');
+			await helper.setupPicker(
+				{
+					emojiProvider,
+					hideToneSelector: true,
+				},
+				undefined,
+				onEvent,
+			);
+
+			await waitFor(() => {
+				expect(helperTestingLibrary.getEmojiActionsSection()).toBeInTheDocument();
+			});
+
+			// A search with no matches replaces the footer trigger with the no-results trigger
+			await helperTestingLibrary.searchEmoji('nomatchingemojiname');
+			const noResultsTrigger = await screen.findByRole('button', { name: 'Add custom emoji' });
+			await userEvent.click(noResultsTrigger);
+
+			await waitFor(() => {
+				expect(screen.getByTestId(uploadEmojiNameInputTestId)).toBeInTheDocument();
+			});
+
+			await userEvent.click(screen.getByTestId(cancelEmojiUploadPickerTestId));
+
+			await waitFor(() => {
+				expect(screen.queryByTestId(uploadEmojiNameInputTestId)).not.toBeInTheDocument();
+			});
+
+			const noResultsTriggerAfterCancel = await screen.findByRole('button', {
+				name: 'Add custom emoji',
+			});
+			await waitFor(() => expect(noResultsTriggerAfterCancel).toHaveFocus());
+		});
+
+		it('preserves existing no-results focus behavior after cancelling when the accessibility fix is disabled', async () => {
+			failGate('platform_ally_emoji_fixes_various');
+			failGate('platform_ally_emoji_fixes_various_2');
+			await helper.setupPicker(
+				{
+					emojiProvider,
+					hideToneSelector: true,
+				},
+				undefined,
+				onEvent,
+			);
+
+			await waitFor(() => {
+				expect(helperTestingLibrary.getEmojiActionsSection()).toBeInTheDocument();
+			});
+
+			await helperTestingLibrary.searchEmoji('nomatchingemojiname');
+			const noResultsTrigger = await screen.findByRole('button', { name: 'Add custom emoji' });
+			await userEvent.click(noResultsTrigger);
+
+			await waitFor(() => {
+				expect(screen.getByTestId(uploadEmojiNameInputTestId)).toBeInTheDocument();
+			});
+
+			await userEvent.click(screen.getByTestId(cancelEmojiUploadPickerTestId));
+
+			await waitFor(() => {
+				expect(screen.queryByTestId(uploadEmojiNameInputTestId)).not.toBeInTheDocument();
+			});
+
+			const noResultsTriggerAfterCancel = await screen.findByRole('button', {
+				name: 'Add custom emoji',
+			});
+			expect(noResultsTriggerAfterCancel).not.toHaveFocus();
 		});
 
 		it('Upload error interaction', async () => {

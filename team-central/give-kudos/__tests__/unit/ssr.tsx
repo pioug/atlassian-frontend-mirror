@@ -1,8 +1,13 @@
 import { hydrateWithAct, ssr } from '@atlaskit/ssr/emotion';
 
-jest.spyOn(global.console, 'error').mockImplementation(() => {});
+let consoleErrorSpy: jest.SpyInstance;
+
+beforeEach(() => {
+	consoleErrorSpy = jest.spyOn(global.console, 'error').mockImplementation(() => {});
+});
 
 afterEach(() => {
+	consoleErrorSpy.mockRestore();
 	jest.resetAllMocks();
 });
 
@@ -26,9 +31,7 @@ test('should ssr then hydrate example component correctly', async () => {
 	await hydrateWithAct(examplePath, elem, styles);
 
 	// ignore warnings caused by emotion's server-side rendering approach
-	// @ts-ignore
-	// eslint-disable-next-line no-console
-	const mockCalls = console.error.mock.calls.filter((call) =>
+	const mockCalls = consoleErrorSpy.mock.calls.filter((call) =>
 		IgnoredWarnings.every((p) => !p(call)),
 	);
 	expect(mockCalls.length).toBe(0);

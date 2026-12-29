@@ -23,7 +23,6 @@ import {
 import { extractSmartLinkEmbed } from '@atlaskit/link-extractors/extract-smart-link-embed';
 import { useSmartCardContext } from '@atlaskit/link-provider/use-smart-card-context';
 import { isWithinPreviewPanelIFrame } from '@atlaskit/linking-common/utils/is-within-preview-panel-iframe';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { getObjectAri, getObjectIconUrl, getObjectName } from '@atlaskit/smart-card';
 import { Card } from '@atlaskit/smart-card/card/lazy';
 import { useSmartLinkActions } from '@atlaskit/smart-card/hook/use-smart-link-actions';
@@ -250,101 +249,57 @@ const InlineCard = (props: InlineCardProps & WithSmartCardStorageProps) => {
 	const MaybeOverlay = cardContext?.value ? OverlayWithCardContext : HoverLinkOverlayNoop;
 
 	if ((ssr || cardState) && url) {
-		if (fg('editor_inline_comments_on_inline_nodes')) {
-			return (
-				<SmartLinkDraggable
-					url={url}
-					appearance={SMART_LINK_APPEARANCE.INLINE}
-					source={SMART_LINK_DRAG_TYPES.RENDERER}
-				>
-					<span
-						data-inline-card
-						// eslint-disable-next-line @atlassian/perf-linting/no-expensive-computations-in-render -- Ignored via go/ees017 (to be fixed)
-						data-card-data={data ? JSON.stringify(data) : undefined}
-						data-card-url={url}
-						data-renderer-mark={inlineAnnotationProps['data-renderer-mark']}
-						data-annotation-draft-mark={inlineAnnotationProps['data-annotation-draft-mark']}
-						data-annotation-inline-node={inlineAnnotationProps['data-annotation-inline-node']}
-						data-renderer-start-pos={inlineAnnotationProps['data-renderer-start-pos']}
-						data-annotation-mark={inlineAnnotationProps['data-annotation-mark']}
-					>
-						<AnalyticsContext data={analyticsData}>
-							<MaybeOverlay
-								url={url || ''}
-								rendererAppearance={rendererAppearance}
-								isResolvedViewRendered={isResolvedViewRendered}
-								fireAnalyticsEvent={fireAnalyticsEvent}
-							>
-								{wrapWithSuspense(
-									<CardSSR
-										appearance="inline"
-										url={url}
-										showHoverPreview={!hideHoverPreview}
-										actionOptions={actionOptions}
-										onClick={onClick}
-										resolvingPlaceholder={resolvingPlaceholder}
-										// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
-										onResolve={(data) => {
-											if (!data.url || !data.title) {
-												return;
-											}
-
-											props.smartCardStorage.set(data.url, data.title);
-
-											if (data.title) {
-												setIsResolvedViewRendered(true);
-											}
-										}}
-										onError={onError}
-										disablePreviewPanel={true}
-									/>,
-								)}
-							</MaybeOverlay>
-						</AnalyticsContext>
-					</span>
-				</SmartLinkDraggable>
-			);
-		}
 		return (
 			<SmartLinkDraggable
 				url={url}
 				appearance={SMART_LINK_APPEARANCE.INLINE}
 				source={SMART_LINK_DRAG_TYPES.RENDERER}
 			>
-				<AnalyticsContext data={analyticsData}>
-					<MaybeOverlay
-						url={url || ''}
-						rendererAppearance={rendererAppearance}
-						isResolvedViewRendered={isResolvedViewRendered}
-						fireAnalyticsEvent={fireAnalyticsEvent}
-					>
-						{wrapWithSuspense(
-							<CardSSR
-								appearance="inline"
-								url={url}
-								showHoverPreview={!hideHoverPreview}
-								actionOptions={actionOptions}
-								onClick={onClick}
-								resolvingPlaceholder={resolvingPlaceholder}
-								// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
-								onResolve={(data) => {
-									if (!data.url || !data.title) {
-										return;
-									}
+				<span
+					data-inline-card
+					// eslint-disable-next-line @atlassian/perf-linting/no-expensive-computations-in-render -- Ignored via go/ees017 (to be fixed)
+					data-card-data={data ? JSON.stringify(data) : undefined}
+					data-card-url={url}
+					data-renderer-mark={inlineAnnotationProps['data-renderer-mark']}
+					data-annotation-draft-mark={inlineAnnotationProps['data-annotation-draft-mark']}
+					data-annotation-inline-node={inlineAnnotationProps['data-annotation-inline-node']}
+					data-renderer-start-pos={inlineAnnotationProps['data-renderer-start-pos']}
+					data-annotation-mark={inlineAnnotationProps['data-annotation-mark']}
+				>
+					<AnalyticsContext data={analyticsData}>
+						<MaybeOverlay
+							url={url || ''}
+							rendererAppearance={rendererAppearance}
+							isResolvedViewRendered={isResolvedViewRendered}
+							fireAnalyticsEvent={fireAnalyticsEvent}
+						>
+							{wrapWithSuspense(
+								<CardSSR
+									appearance="inline"
+									url={url}
+									showHoverPreview={!hideHoverPreview}
+									actionOptions={actionOptions}
+									onClick={onClick}
+									resolvingPlaceholder={resolvingPlaceholder}
+									// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
+									onResolve={(data) => {
+										if (!data.url || !data.title) {
+											return;
+										}
 
-									props.smartCardStorage.set(data.url, data.title);
+										props.smartCardStorage.set(data.url, data.title);
 
-									if (data.title) {
-										setIsResolvedViewRendered(true);
-									}
-								}}
-								onError={onError}
-								disablePreviewPanel={true}
-							/>,
-						)}
-					</MaybeOverlay>
-					{CompetitorPromptComponent}
-				</AnalyticsContext>
+										if (data.title) {
+											setIsResolvedViewRendered(true);
+										}
+									}}
+									onError={onError}
+									disablePreviewPanel={true}
+								/>,
+							)}
+						</MaybeOverlay>
+					</AnalyticsContext>
+				</span>
 			</SmartLinkDraggable>
 		);
 	}

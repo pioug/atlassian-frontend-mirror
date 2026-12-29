@@ -5,13 +5,11 @@
 
 import { Fragment, type JSX, useEffect } from 'react';
 
-import { jsx } from '@compiled/react';
-
 import { ThemeProvider } from '@atlaskit/app-provider/theme-provider';
 import { useColorMode } from '@atlaskit/app-provider/use-color-mode';
 import { useSetColorMode } from '@atlaskit/app-provider/use-set-color-mode';
 import { useSetTheme } from '@atlaskit/app-provider/use-set-theme';
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
 

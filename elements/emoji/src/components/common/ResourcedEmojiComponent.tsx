@@ -15,6 +15,7 @@ import type { EmojiProvider } from '../../api/EmojiResource';
 import type { EmojiLoadSuccessCallback, EmojiLoadFailCallback } from '../../api/EmojiUtils';
 import { getPixelRatio } from '../../api/getPixelRatio';
 import { EmojiCommonProvider } from '../../context/EmojiCommonProvider';
+import { useStableEmojiId } from '../../hooks/useStableEmojiId';
 import {
 	type EmojiId,
 	type EmojiProviderLookupOrder,
@@ -131,7 +132,7 @@ enum ResourcedEmojiComponentRenderStatesEnum {
 
 export const ResourcedEmojiComponent = ({
 	emojiProvider,
-	emojiId,
+	emojiId: emojiIdProp,
 	emojiProviderLookupOrder,
 	showTooltip = false,
 	customFallback = undefined,
@@ -144,6 +145,7 @@ export const ResourcedEmojiComponent = ({
 	onEmojiLoadSuccess,
 	onEmojiLoadFail,
 }: Props): React.JSX.Element => {
+	const emojiId = useStableEmojiId(emojiIdProp);
 	const { shortName, id, fallback } = emojiId;
 	const [emoji, setEmoji] = useState<OptionalEmojiDescription>();
 	const [loaded, setLoaded] = useState(false);

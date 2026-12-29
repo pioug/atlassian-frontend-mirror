@@ -111,6 +111,7 @@ describe('HoverCard', () => {
 
 			const mockedActions = {
 				authorize: jest.fn(),
+				connect: jest.fn(),
 				invoke: jest.fn(),
 				register: jest.fn(),
 				reload: jest.fn(),

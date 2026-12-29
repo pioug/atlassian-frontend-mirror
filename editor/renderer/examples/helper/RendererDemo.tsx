@@ -24,17 +24,17 @@ import { storyContextIdentifierProviderFactory } from '@atlaskit/editor-test-hel
 import { storyMediaProviderFactory } from '@atlaskit/editor-test-helpers/media-provider';
 import type { CardEvent, InlineCardEvent } from '@atlaskit/media-card/types';
 import type { MentionProvider } from '@atlaskit/mention/types';
+import { RendererActionsContext } from '@atlaskit/renderer/actions/renderer-actions-context';
+import { AnnotationsWrapper } from '@atlaskit/renderer/annotations';
 import { Renderer } from '@atlaskit/renderer/default';
+import { renderDocument } from '@atlaskit/renderer/render-document';
+import { TextSerializer } from '@atlaskit/renderer/serializer/text';
+import type { HeadingAnchorLinksProps, RendererAppearance } from '@atlaskit/renderer/types';
 import { token } from '@atlaskit/tokens';
 import { getEmojiResource } from '@atlaskit/util-data-test/get-emoji-resource';
 import { simpleMockProfilecardClient } from '@atlaskit/util-data-test/get-mock-profilecard-client';
 import { getMockTaskDecisionResource } from '@atlaskit/util-data-test/task-decision-story-data';
 
-import { renderDocument } from '../../src';
-import { AnnotationsWrapper } from '../../src/entry-points/annotations';
-import { RendererActionsContext } from '../../src/entry-points/renderer-actions-context';
-import TextSerializer from '../../src/text';
-import type { RendererAppearance, HeadingAnchorLinksProps } from '../../src/ui/Renderer/types';
 import Sidebar, { getDefaultShowSidebarState } from './NavigationNext';
 import { document as storyDataDocument } from './story-data';
 

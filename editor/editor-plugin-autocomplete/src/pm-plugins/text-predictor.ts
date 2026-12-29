@@ -238,7 +238,7 @@ export type CtcAbstainReason =
  * separate — the first is a gap worth filling and the second is a prefix
  * ambiguous enough that filling it would be a guess.
  */
-export interface PredictionOutcome {
+interface PredictionOutcome {
 	abstainReason: CtcAbstainReason | null;
 	/** True while a pending async signal could still change the verdict. */
 	awaitingAsyncEvidence: boolean;
@@ -268,14 +268,14 @@ interface MatchedCandidate {
 
 interface CanonicalMatchedCandidate extends MatchedCandidate, CanonicalCandidateContext {}
 
-export interface WeightedTerm {
+interface WeightedTerm {
 	authorFreq: number;
 	docFreq: number;
 	freq: number;
 	word: string;
 }
 
-export interface TenantVocabulary {
+interface TenantVocabulary {
 	terms: WeightedTerm[];
 }
 
@@ -502,7 +502,7 @@ const phraseTrie = new WeightedWordTrie();
  * Loads the General English vocabulary.
  * expects a simple array of strings: ["about", "above", "actually", ...]
  */
-export const initL3Vocabulary = (l3Words: string[]): void => {
+const initL3Vocabulary = (l3Words: string[]): void => {
 	for (const word of l3Words) {
 		// Insert with a tiny baseline frequency so it mathematically
 		// loses to any domain word in Stage 1, but still scores above 0.
@@ -1015,7 +1015,7 @@ interface SessionWordSnapshot {
 	tenantFreq: number;
 }
 
-export interface SessionSnapshot {
+interface SessionSnapshot {
 	/** How many words hold a boost, whether or not they are listed below. */
 	boosted: number;
 	/** Ceiling on `words`; beyond it the weakest boosts are left out of the listing. */
@@ -2715,10 +2715,6 @@ export const loadVectorsAsync = async (options?: {
 	}
 };
 
-export const initVectors = (store: VectorStore): void => {
-	vectorStore = store;
-};
-
 /**
  * Load the producer's `bigrams.json` + `phrases.json` completion-term artifacts
  * over the TDP-OS gateway and insert them into the phrase trie.
@@ -2735,7 +2731,7 @@ export const initVectors = (store: VectorStore): void => {
  * :returns:
  *   A promise that resolves once both fetches have settled
  */
-export const loadPhraseArtifacts = async (options?: { isLocalLLM?: boolean }): Promise<void> => {
+const loadPhraseArtifacts = async (options?: { isLocalLLM?: boolean }): Promise<void> => {
 	if (phrasesLoadStarted) {
 		return;
 	}

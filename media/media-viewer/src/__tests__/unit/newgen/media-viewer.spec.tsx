@@ -75,11 +75,6 @@ jest.mock('../../../styleWrappers', () => {
 });
 jest.mock('../../../shouldUseInsetViewer', () => ({ shouldUseInsetViewer: jest.fn() }));
 
-const fireAnalyticsMock = jest.spyOn(fireAnalyticsModule, 'fireAnalytics');
-const mocksucceedMediaFileUfoExperience = jest.spyOn(ufoWrapper, 'succeedMediaFileUfoExperience');
-const mockfailMediaFileUfoExperience = jest.spyOn(ufoWrapper, 'failMediaFileUfoExperience');
-const mockstartMediaFileUfoExperience = jest.spyOn(ufoWrapper, 'startMediaFileUfoExperience');
-
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -90,14 +85,26 @@ const fakeMediaClientConfig = {} as MediaClientConfig;
 describe('<MediaViewer />', () => {
 	const user = userEvent.setup();
 	const onEvent = jest.fn();
+	let fireAnalyticsMock: jest.SpyInstance;
+	let mocksucceedMediaFileUfoExperience: jest.SpyInstance;
+	let mockfailMediaFileUfoExperience: jest.SpyInstance;
+	let mockstartMediaFileUfoExperience: jest.SpyInstance;
 
 	beforeEach(() => {
 		getFileStreamsCache().removeAll();
 		jest.clearAllMocks();
+		fireAnalyticsMock = jest.spyOn(fireAnalyticsModule, 'fireAnalytics');
+		mocksucceedMediaFileUfoExperience = jest.spyOn(ufoWrapper, 'succeedMediaFileUfoExperience');
+		mockfailMediaFileUfoExperience = jest.spyOn(ufoWrapper, 'failMediaFileUfoExperience');
+		mockstartMediaFileUfoExperience = jest.spyOn(ufoWrapper, 'startMediaFileUfoExperience');
 		jest.mocked(shouldUseInsetViewer).mockReturnValue(false);
 	});
 
 	afterEach(() => {
+		fireAnalyticsMock.mockRestore();
+		mocksucceedMediaFileUfoExperience.mockRestore();
+		mockfailMediaFileUfoExperience.mockRestore();
+		mockstartMediaFileUfoExperience.mockRestore();
 		onEvent.mockClear();
 	});
 
@@ -1283,7 +1290,15 @@ describe('<MediaViewer />', () => {
 	});
 
 	describe('Download Button', () => {
-		const downloadUrlSpy = jest.spyOn(downloadUrlModule, 'downloadUrl');
+		let downloadUrlSpy: jest.SpyInstance;
+
+		beforeEach(() => {
+			downloadUrlSpy = jest.spyOn(downloadUrlModule, 'downloadUrl');
+		});
+
+		afterEach(() => {
+			downloadUrlSpy.mockRestore();
+		});
 
 		it('should download the binary when clicking download button', async () => {
 			const [fileItem, identifier] = generateSampleFileItem.workingVideo();

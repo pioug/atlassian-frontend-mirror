@@ -10,15 +10,16 @@ const options: OptionData[] = [
 ];
 
 export default function PopupUserPickerExample(): React.JSX.Element {
+	const ownerLabelId = React.useId();
 	const [value, setValue] = React.useState<Value>(null);
 	const [selectedName, setSelectedName] = React.useState('No owner selected');
 
 	return (
 		<div>
-			<p id="owner-label">Project owner</p>
+			<p id={ownerLabelId}>Project owner</p>
 			<PopupUserPicker
 				target={(props) => (
-					<button ref={props.ref} type="button" aria-labelledby="owner-label">
+					<button ref={props.ref} type="button" aria-labelledby={ownerLabelId}>
 						Choose owner
 					</button>
 				)}

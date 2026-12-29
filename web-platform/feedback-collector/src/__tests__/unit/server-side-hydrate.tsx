@@ -2,13 +2,18 @@ import { screen, waitFor } from '@testing-library/react';
 
 import { cleanup, hydrateWithAct, ssr } from '@atlaskit/ssr/emotion';
 
-jest.spyOn(global.console, 'error').mockImplementation(() => {});
+let consoleErrorSpy: jest.SpyInstance;
 
 const examplePath = require.resolve('../../../examples/01-feedback-form.tsx');
+
+beforeEach(() => {
+	consoleErrorSpy = jest.spyOn(global.console, 'error').mockImplementation(() => {});
+});
 
 afterEach(() => {
 	// Check cleanup
 	cleanup();
+	consoleErrorSpy.mockRestore();
 	// reset mocks
 	jest.resetAllMocks();
 });
@@ -25,7 +30,6 @@ test('should ssr then hydrate feedback-collector correctly', async () => {
 	await waitFor(() => screen.getByRole('button'));
 
 	// No other errors from e.g. hydrate
-	// eslint-disable-next-line no-console
-	const mockCalls = (console.error as jest.Mock).mock.calls;
+	const mockCalls = consoleErrorSpy.mock.calls;
 	expect(mockCalls.length).toBe(0);
 });

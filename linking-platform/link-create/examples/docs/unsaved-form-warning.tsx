@@ -41,7 +41,7 @@ function InlineCreateWithLeaveAction(): React.JSX.Element {
 			{isEditing ? (
 				<>
 					<Button onClick={attemptToLeave}>Attempt to leave</Button>
-					<InlineCreate plugins={[plugin]} entityKey="work-item" />
+					<InlineCreate plugins={[plugin]} entityKey="work-item" onCancel={leaveDraft} />
 				</>
 			) : (
 				<>

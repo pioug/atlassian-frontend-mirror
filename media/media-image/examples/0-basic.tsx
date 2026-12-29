@@ -37,7 +37,7 @@ export interface ExampleState {
 }
 
 const mediaClientConfig = createStorybookMediaClientConfig();
-const imageIds: MediaImageId[] = [
+const imageIds: [MediaImageId, ...MediaImageId[]] = [
 	{ label: 'Generic', value: genericFileId },
 	{ label: 'Gif', value: gifFileId },
 	{ label: 'Large', value: largeImageFileId },
@@ -47,7 +47,6 @@ const imageIds: MediaImageId[] = [
 ];
 class Example extends Component<ExampleProps, ExampleState> {
 	state: ExampleState = {
-		// @ts-expect-error - TS2322 - Type 'MediaImageId | undefined' is not assignable to type 'MediaImageId'.
 		imageId: imageIds[0],
 		width: 100,
 		height: 100,
@@ -73,6 +72,7 @@ class Example extends Component<ExampleProps, ExampleState> {
 				{/* eslint-disable-next-line @atlaskit/design-system/consistent-css-prop-usage, @atlaskit/ui-styling-standard/no-imported-style-values -- Ignored via go/DSP-18766 */}
 				<div css={optionsWrapperStyles}>
 					<Select
+						aria-label="Media item"
 						options={imageIds}
 						defaultValue={imageId}
 						onChange={(imageId: any) => {
@@ -80,13 +80,13 @@ class Example extends Component<ExampleProps, ExampleState> {
 						}}
 					/>
 					<Textfield
-						label="Width"
+						aria-label="Width"
 						placeholder="width"
 						value={`${width}`}
 						onChange={this.onWidthChange}
 					/>
 					<Textfield
-						label="Height"
+						aria-label="Height"
 						placeholder="height"
 						value={`${height}`}
 						onChange={this.onHeightChange}

@@ -6,8 +6,6 @@ import { render } from '@atlassian/testing-library/testing-library/react';
 import * as analyticsModule from '../../../utils/analytics/fireMediaCardEvent';
 import MediaCardAnalyticsErrorBoundary from '../../media-card-analytics-error-boundary';
 
-const fireOperationalEvent = jest.spyOn(analyticsModule, 'fireMediaCardEvent');
-
 class MockComponent extends React.Component<{ callFn?: () => void }> {
 	componentDidMount() {
 		this.props?.callFn && this.props.callFn();
@@ -21,8 +19,15 @@ const rejectWithError = () => {
 };
 
 describe('MediaCardAnalyticsErrorBoundary', () => {
+	let fireOperationalEvent: jest.SpyInstance;
+
 	beforeEach(() => {
 		jest.clearAllMocks();
+		fireOperationalEvent = jest.spyOn(analyticsModule, 'fireMediaCardEvent');
+	});
+
+	afterEach(() => {
+		fireOperationalEvent.mockRestore();
 	});
 
 	it('should capture and report a11y violations', async () => {

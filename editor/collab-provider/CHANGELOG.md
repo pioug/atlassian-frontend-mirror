@@ -1,5 +1,11 @@
 # @atlaskit/collab-provider
 
+## 50.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 49.1.0
 
 ### Minor Changes

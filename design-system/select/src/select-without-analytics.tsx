@@ -8,11 +8,7 @@ export const SelectWithoutAnalytics: <
 	Option extends unknown = import('./types').OptionType,
 	IsMulti extends boolean = false,
 >(
-	props: (
-		| import('./types').SelectProps<Option, IsMulti>
-		| import('./types').AsyncSelectProps<Option, IsMulti>
-		| import('./types').CreatableSelectProps<Option, IsMulti>
-	) & {
+	props: import('./types').AtlaskitSelectProps<Option, IsMulti> & {
 		ref?: import('react').Ref<import('./types').AtlaskitSelectRefType>;
 	},
 ) => JSX.Element = createSelect(AsyncSelect);

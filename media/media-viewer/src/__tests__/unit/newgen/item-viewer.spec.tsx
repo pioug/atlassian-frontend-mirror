@@ -44,21 +44,31 @@ jest.mock('../../../viewers/modalSpinner', () => {
 
 /* Jest Spies */
 
-jest.spyOn(fireAnalyticsModule, 'fireAnalytics').mockImplementation(() => {});
-
-const mocksucceedMediaFileUfoExperience = jest.spyOn(ufoWrapper, 'succeedMediaFileUfoExperience');
-
-const mockfailMediaFileUfoExperience = jest.spyOn(ufoWrapper, 'failMediaFileUfoExperience');
-
-const mockstartMediaFileUfoExperience = jest.spyOn(ufoWrapper, 'startMediaFileUfoExperience');
-
 describe('<ItemViewer />', () => {
+	let fireAnalyticsSpy: jest.SpyInstance;
+	let mocksucceedMediaFileUfoExperience: jest.SpyInstance;
+	let mockfailMediaFileUfoExperience: jest.SpyInstance;
+	let mockstartMediaFileUfoExperience: jest.SpyInstance;
+
 	beforeAll(async () => {
 		await Loadable.preloadAll();
 	});
 
 	beforeEach(() => {
 		jest.clearAllMocks();
+		fireAnalyticsSpy = jest
+			.spyOn(fireAnalyticsModule, 'fireAnalytics')
+			.mockImplementation(() => {});
+		mocksucceedMediaFileUfoExperience = jest.spyOn(ufoWrapper, 'succeedMediaFileUfoExperience');
+		mockfailMediaFileUfoExperience = jest.spyOn(ufoWrapper, 'failMediaFileUfoExperience');
+		mockstartMediaFileUfoExperience = jest.spyOn(ufoWrapper, 'startMediaFileUfoExperience');
+	});
+
+	afterEach(() => {
+		fireAnalyticsSpy.mockRestore();
+		mocksucceedMediaFileUfoExperience.mockRestore();
+		mockfailMediaFileUfoExperience.mockRestore();
+		mockstartMediaFileUfoExperience.mockRestore();
 	});
 
 	describe('per-image loading mode', () => {

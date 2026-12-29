@@ -24,8 +24,6 @@ import withReactEditorViewOuterListeners from '@atlaskit/editor-common/ui-react/
 import { UserIntentPopupWrapper } from '@atlaskit/editor-common/UserIntentPopupWrapper';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorFloatingDialogZIndex } from '@atlaskit/editor-shared-styles/constants';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 import { componentWithFG } from '@atlaskit/platform-feature-flags-react/component-with-fg';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Status } from '@atlaskit/status/status';
@@ -298,37 +296,6 @@ class StatusPickerWithIntl extends React.Component<Props, State> {
 		const activeElement = fg('platform-dst-top-layer')
 			? event.target
 			: getDocument()?.activeElement;
-		if (!UNSAFE_expValNoExposure('platform_editor_status_popup_suggestions', 'isEnabled', false)) {
-			/* original tab-navigation behaviour: cycle between color buttons and the input field */
-			const colorButtons = event.currentTarget.querySelectorAll('button');
-			const inputField = event.currentTarget.querySelector<HTMLInputElement>('input');
-			const isInputFocussed = activeElement === inputField;
-			const isButtonFocussed = Array.from(colorButtons).some((buttonElement) => {
-				return activeElement === buttonElement;
-			});
-			if (event?.shiftKey) {
-				/* shift + tab */
-				if (isInputFocussed) {
-					// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
-					colorButtons[0].focus();
-					event.preventDefault();
-				}
-				/* After the user presses shift + tab the color-palette component updates tab index for the first color to be 0.
-            To correctly set focus to the input field instead of the first color button we need to set focus manually
-            */
-				if (isButtonFocussed) {
-					inputField?.focus();
-					event.preventDefault();
-				}
-			} else {
-				/* tab */
-				if (isButtonFocussed) {
-					inputField?.focus();
-					event.preventDefault();
-				}
-			}
-			return;
-		}
 
 		const colorButtons = event.currentTarget.querySelectorAll<HTMLButtonElement>(
 			'button:not([data-suggested-status-button])',
@@ -414,33 +381,31 @@ class StatusPickerWithIntl extends React.Component<Props, State> {
 	) {
 		const { isNew, focusStatusInput, api, suggestedStatuses } = this.props;
 		const { color, text } = this.state;
-		const isSuggestionsEnabled = isExperimentEnabled('platform_editor_status_popup_suggestions');
-		const suggestedStatusList =
-			suggestedStatuses?.length && isSuggestionsEnabled ? (
-				<div css={suggestedStatusesContainerStyles} data-suggested-status-list>
-					{suggestedStatuses.map((suggestedStatus, index) => (
-						<div
-							css={suggestedStatusButtonWrapperStyles}
-							key={`${suggestedStatus.color}:${suggestedStatus.text}`}
+		const suggestedStatusList = suggestedStatuses?.length ? (
+			<div css={suggestedStatusesContainerStyles} data-suggested-status-list>
+				{suggestedStatuses.map((suggestedStatus, index) => (
+					<div
+						css={suggestedStatusButtonWrapperStyles}
+						key={`${suggestedStatus.color}:${suggestedStatus.text}`}
+					>
+						<button
+							type="button"
+							css={suggestedStatusButtonStyles}
+							onClick={() => this.onSuggestedStatusClick(suggestedStatus, index + 1)}
+							onKeyDown={this.handleSuggestedStatusKeyDown}
+							aria-label={suggestedStatus.displayText}
+							data-suggested-status-button
 						>
-							<button
-								type="button"
-								css={suggestedStatusButtonStyles}
-								onClick={() => this.onSuggestedStatusClick(suggestedStatus, index + 1)}
-								onKeyDown={this.handleSuggestedStatusKeyDown}
-								aria-label={suggestedStatus.displayText}
-								data-suggested-status-button
-							>
-								<Status
-									color={suggestedStatus.color}
-									isConstrainedToParent
-									text={suggestedStatus.displayText}
-								/>
-							</button>
-						</div>
-					))}
-				</div>
-			) : null;
+							<Status
+								color={suggestedStatus.color}
+								isConstrainedToParent
+								text={suggestedStatus.displayText}
+							/>
+						</button>
+					</div>
+				))}
+			</div>
+		) : null;
 		const pickerContent = (
 			<AkStatusPicker
 				autoFocus={isNew || focusStatusInput}
@@ -462,9 +427,7 @@ class StatusPickerWithIntl extends React.Component<Props, State> {
 							? pickerContainerStylesTeam26
 							: pickerContainerStyles,
 						statusPickerWidthStyles,
-						isSuggestionsEnabled && !!suggestedStatusList
-							? pickerContainerNoBottomPaddingStyles
-							: undefined,
+						suggestedStatusList ? pickerContainerNoBottomPaddingStyles : undefined,
 					]}
 					role="none"
 					ref={this.setRef(setOutsideClickTargetRef)}
@@ -496,11 +459,7 @@ class StatusPickerWithIntl extends React.Component<Props, State> {
 					handleEscapeKeydown={this.handleEscapeKeydown}
 					onClose={this.handleClose}
 					zIndex={akEditorFloatingDialogZIndex}
-					fitHeight={
-						isExperimentEnabled('platform_editor_status_popup_suggestions')
-							? STATUS_PICKER_TEN_COLOR_FIT_HEIGHT
-							: 40
-					}
+					fitHeight={STATUS_PICKER_TEN_COLOR_FIT_HEIGHT}
 					mountTo={mountTo}
 					boundariesElement={boundariesElement}
 					scrollableElement={scrollableElement}

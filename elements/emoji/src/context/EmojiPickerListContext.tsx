@@ -1,4 +1,6 @@
-import React, { createContext, useState } from 'react';
+import React, { createContext, useMemo, useState } from 'react';
+
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { EmojiPickerListContextType } from '../components/common/internal-types';
 
@@ -19,8 +21,15 @@ export const EmojiPickerListContextProvider = (
 	props: React.PropsWithChildren<EmojiPickerListContextProviderProps>,
 ): React.JSX.Element => {
 	const [currentEmojisFocus, setEmojisFocus] = useState(props.initialEmojisFocus);
+	const memoisedValue = useMemo(
+		() => ({ currentEmojisFocus, setEmojisFocus }),
+		[currentEmojisFocus],
+	);
+	const value = isExperimentEnabled('platform_emoji_reduce_rerenders')
+		? memoisedValue
+		: { currentEmojisFocus, setEmojisFocus };
 	return (
-		<EmojiPickerListContext.Provider value={{ currentEmojisFocus, setEmojisFocus }}>
+		<EmojiPickerListContext.Provider value={value}>
 			{props.children}
 		</EmojiPickerListContext.Provider>
 	);

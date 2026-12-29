@@ -3081,8 +3081,8 @@ export const RendererStyleContainer = (props: RendererStyleContainerProps): jsx.
 				headerSmartCardStyles,
 				smartCardStylesAvatarMarginFix,
 				smartCardStylesAvatarListZeroMarginTop,
-				fg('editor_inline_comments_on_inline_nodes') && rendererAnnotationStyles,
-				fg('editor_inline_comments_on_inline_nodes') && rendererAnnotationStylesCommentHeightFix,
+				rendererAnnotationStyles,
+				rendererAnnotationStylesCommentHeightFix,
 				baseOtherStyles,
 				expandSsrMarginStyles,
 				// this should be placed after baseOtherStyles

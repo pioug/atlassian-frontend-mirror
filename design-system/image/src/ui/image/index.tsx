@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react';
 
 import { css, jsx } from '@compiled/react';
 
-import { UNSAFE_useColorModeForMigration } from '@atlaskit/app-provider/use-color-mode-for-migration';
+import { UNSAFE_useColorModeForMigration as useColorModeForMigration } from '@atlaskit/app-provider/use-color-mode-for-migration';
 import { useThemeObserver } from '@atlaskit/tokens/use-theme-observer';
 
 interface ImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
@@ -46,7 +46,7 @@ export default function Image({
 	...props
 }: ImageProps): JSX.Element {
 	const imgRef = useRef<HTMLImageElement>(null);
-	const providedColorMode = UNSAFE_useColorModeForMigration();
+	const providedColorMode = useColorModeForMigration();
 	const { colorMode: observedColorMode } = useThemeObserver();
 	const colorMode = providedColorMode || observedColorMode;
 

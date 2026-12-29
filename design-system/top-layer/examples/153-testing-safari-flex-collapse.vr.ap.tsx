@@ -4,9 +4,7 @@
  */
 import { type ReactNode, useCallback, useRef, useState } from 'react';
 
-import { jsx } from '@compiled/react';
-
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 import { Dialog } from '@atlaskit/top-layer/dialog-content';
 import { Popover } from '@atlaskit/top-layer/popover/popover';

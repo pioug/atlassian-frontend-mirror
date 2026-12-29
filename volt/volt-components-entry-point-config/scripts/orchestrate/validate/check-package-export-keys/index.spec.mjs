@@ -12,6 +12,7 @@ function run(exports) {
 	const packageJson = join(directory, 'package.json');
 	writeFileSync(packageJson, JSON.stringify({ name: 'fixture', exports }));
 	try {
+		// oxlint-disable-next-line @atlaskit/platform/no-subprocess-in-tests -- MAGMA-9461
 		return execFileSync(process.execPath, [script.pathname, packageJson], {
 			encoding: 'utf8',
 			stdio: 'pipe',

@@ -10,16 +10,24 @@ import { generateSampleFileItem } from '@atlaskit/media-test-data/sample-file-it
 import * as mediaImageBaseModule from './mediaImage';
 import { MediaImageWithErrorBoundary } from './mediaImageErrorBoundary';
 
-const MediaViewerWithMediaClientSpy = jest
-	.spyOn(mediaImageBaseModule, 'MediaImageWithMediaClient')
-	.mockImplementation(() => {
-		throw new Error('unexpected error');
-	});
-
 let wasLoading = true,
 	hadError = false;
 
 describe('MediaImageWithErrorBoundary', () => {
+	let MediaViewerWithMediaClientSpy: jest.SpyInstance;
+
+	beforeEach(() => {
+		MediaViewerWithMediaClientSpy = jest
+			.spyOn(mediaImageBaseModule, 'MediaImageWithMediaClient')
+			.mockImplementation(() => {
+				throw new Error('unexpected error');
+			});
+	});
+
+	afterEach(() => {
+		MediaViewerWithMediaClientSpy.mockRestore();
+	});
+
 	it('should capture and report a11y violations', async () => {
 		const [fileItem, identifier] = generateSampleFileItem.workingVideo();
 		const { mediaApi } = createMockedMediaApi(fileItem);

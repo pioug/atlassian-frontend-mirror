@@ -7,7 +7,6 @@ import {
 	localStorageWriteProvider,
 } from '@af/editor-examples-helpers/utils/sync-block-local-storage-provider';
 import { CollapsedEditor } from '@atlaskit/editor-core/CollapsedEditor';
-import Editor from '@atlaskit/editor-core/editor';
 import { EditorContext } from '@atlaskit/editor-core/EditorContext';
 import type { SyncedBlockPluginOptions } from '@atlaskit/editor-plugin-synced-block/synced-block-plugin-type';
 import { useMemoizedSyncedBlockProvider } from '@atlaskit/editor-synced-block-provider/syncBlockProvider';
@@ -16,6 +15,7 @@ import { storyMediaProviderFactory } from '@atlaskit/editor-test-helpers/media-p
 import { token } from '@atlaskit/tokens';
 import { mentionResourceProvider } from '@atlaskit/util-data-test/mention-story-data';
 import { getMockTaskDecisionResource } from '@atlaskit/util-data-test/task-decision-story-data';
+import Editor from '@atlassian/editor-standalone/editor';
 
 import type { RenderEditorProps } from '../example-helpers/ToolsDrawer';
 import ToolsDrawer from '../example-helpers/ToolsDrawer';

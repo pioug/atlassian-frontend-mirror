@@ -207,7 +207,7 @@ const connectAction = (onAuthorize: () => void, providerName?: string): CustomAc
 const UnauthorisedViewV2 = ({
 	testId = 'smart-block-unauthorized-view-v2',
 	socialProof,
-	launchConnectAuth,
+	onConnect,
 	...props
 }: UnauthorisedViewV2Props): JSX.Element => {
 	const { cardState, onAuthorize, url, CompetitorPrompt } = props;
@@ -216,17 +216,16 @@ const UnauthorisedViewV2 = ({
 	const hasAuthFlow = Boolean(onAuthorize);
 	const illustration = illustrations[getV2IllustrationName(getExtensionKey(cardState.details))];
 
-	// Same Connect handler as the current card, so a host's `launchConnectAuth` (for example the
-	// connect-auth prompt) applies to both arms of the experiment.
-	const handleAuthorize = useConnectHandler(onAuthorize, launchConnectAuth);
+	// Both block card variants pass the originating view's analytics callback to the host.
+	const handleConnect = useConnectHandler(onAuthorize, onConnect);
 
 	const handleLearnMoreClick = useCallback(() => {
 		fireEvent('ui.button.clicked.learnMore', {});
 	}, [fireEvent]);
 
 	const actions = useMemo<ActionItem[]>(
-		() => (onAuthorize ? [connectAction(handleAuthorize, providerName)] : []),
-		[handleAuthorize, onAuthorize, providerName],
+		() => (onAuthorize ? [connectAction(handleConnect, providerName)] : []),
+		[handleConnect, onAuthorize, providerName],
 	);
 
 	const { position } = titleBlockOptions;

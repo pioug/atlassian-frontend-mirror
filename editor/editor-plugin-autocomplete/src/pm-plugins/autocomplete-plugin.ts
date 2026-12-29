@@ -127,7 +127,7 @@ const hasDestroy = (
 	client: ReturnType<typeof createSlowLaneClient> | LocalSlowLaneClient,
 ): client is LocalSlowLaneClient => 'destroy' in client && typeof client.destroy === 'function';
 
-export interface CommittedSuggestion {
+interface CommittedSuggestion {
 	/** Wall-clock latency from the triggering editor update to the committed ghost. */
 	decisionLatencyMs: number;
 	/** Evidence tier that authorized this suggestion for display. */

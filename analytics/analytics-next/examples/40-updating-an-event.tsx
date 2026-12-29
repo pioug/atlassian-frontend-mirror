@@ -1,8 +1,9 @@
 import React, { type FormEvent, type MouseEvent, useCallback, useState } from 'react';
 
-import AnalyticsListener from '../src/components/AnalyticsListener';
-import { type AnalyticsEventPayload } from '../src/events/AnalyticsEvent';
-import type UIAnalyticsEvent from '../src/events/UIAnalyticsEvent';
+import { type AnalyticsEventPayload } from '@atlaskit/analytics-next/AnalyticsEvent';
+import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
+import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
+
 import AnalyticsButton from './helpers/AnalyticsButton';
 
 const fieldStyles: React.CSSProperties = {

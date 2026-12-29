@@ -5,10 +5,10 @@ import * as InteractionMetricsModule from '../interaction-metrics';
 import { useUFOReportError } from './index';
 
 describe('useUFOReportError', () => {
-	const mockAddError = jest.spyOn(InteractionMetricsModule, 'addError');
-	const mockAddErrorToAll = jest.spyOn(InteractionMetricsModule, 'addErrorToAll');
-	const mockGetActiveInteraction = jest.spyOn(InteractionMetricsModule, 'getActiveInteraction');
-	const mockUseInteractionContext = jest.spyOn(InteractionContextModule, 'useInteractionContext');
+	let mockAddError: jest.SpyInstance;
+	let mockAddErrorToAll: jest.SpyInstance;
+	let mockGetActiveInteraction: jest.SpyInstance;
+	let mockUseInteractionContext: jest.SpyInstance;
 
 	const errorBase = {
 		name: 'ErrorName',
@@ -19,6 +19,14 @@ describe('useUFOReportError', () => {
 
 	beforeEach(() => {
 		jest.clearAllMocks();
+		mockAddError = jest.spyOn(InteractionMetricsModule, 'addError');
+		mockAddErrorToAll = jest.spyOn(InteractionMetricsModule, 'addErrorToAll');
+		mockGetActiveInteraction = jest.spyOn(InteractionMetricsModule, 'getActiveInteraction');
+		mockUseInteractionContext = jest.spyOn(InteractionContextModule, 'useInteractionContext');
+	});
+
+	afterEach(() => {
+		jest.restoreAllMocks();
 	});
 
 	it('returns a function', () => {

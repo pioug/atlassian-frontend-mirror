@@ -1,8 +1,8 @@
 import React, { useCallback } from 'react';
 
-import { type AnalyticsEventPayload } from '../../src/events/AnalyticsEvent';
-import type UIAnalyticsEvent from '../../src/events/UIAnalyticsEvent';
-import { useAnalyticsEvents } from '../../src/hooks/useAnalyticsEvents';
+import { type AnalyticsEventPayload } from '@atlaskit/analytics-next/AnalyticsEvent';
+import type UIAnalyticsEvent from '@atlaskit/analytics-next/UIAnalyticsEvent';
+import { useAnalyticsEvents } from '@atlaskit/analytics-next/useAnalyticsEvents';
 
 type AnalyticsButtonProps = {
 	analyticsEventPayload: AnalyticsEventPayload;

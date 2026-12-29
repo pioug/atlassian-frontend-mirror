@@ -12,6 +12,7 @@ import ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-f
 import { JSONTransformer } from '@atlaskit/editor-json-transformer/JSONTransformer-2';
 import { storyContextIdentifierProviderFactory } from '@atlaskit/editor-test-helpers/context-identifier-provider';
 import { storyMediaProviderFactory } from '@atlaskit/editor-test-helpers/media-provider';
+import { WikiMarkupTransformer } from '@atlaskit/editor-wikimarkup-transformer';
 import type { Context } from '@atlaskit/editor-wikimarkup-transformer/interfaces';
 import type { MentionProvider } from '@atlaskit/mention/types';
 import { Renderer as ReactRenderer } from '@atlaskit/renderer/default';
@@ -19,8 +20,6 @@ import { token } from '@atlaskit/tokens';
 import { getEmojiResource } from '@atlaskit/util-data-test/get-emoji-resource';
 import { simpleMockProfilecardClient } from '@atlaskit/util-data-test/get-mock-profilecard-client';
 import { getMockTaskDecisionResource } from '@atlaskit/util-data-test/task-decision-story-data';
-
-import { WikiMarkupTransformer } from '../src';
 
 const container = css({
 	display: 'grid',

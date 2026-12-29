@@ -1,5 +1,14 @@
 # @atlaskit/rovo-agent-selector
 
+## 3.3.5
+
+### Patch Changes
+
+- [`0e9f6dd4fba6c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0e9f6dd4fba6c) -
+  Use the native declaration paths shipped in the pinned Relay packages instead of Yarn
+  compatibility shims; runtime behavior is unchanged.
+- Updated dependencies
+
 ## 3.3.4
 
 ### Patch Changes

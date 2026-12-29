@@ -18,10 +18,9 @@ import { TitleBlock } from '@atlaskit/smart-card/title-block';
 
 const OBJECT_RESOLVER_SERVICE_ENDPOINT = 'glob:*/gateway/api/object-resolver/*';
 
+import { useSmartLinkLifecycleAnalytics } from '@atlaskit/link-analytics/use-smart-link-lifecycle-analytics';
 import { icon } from '@atlaskit/link-test-helpers/images';
 import { token } from '@atlaskit/tokens';
-
-import { useSmartLinkLifecycleAnalytics } from '../src/use-smart-link-lifecycle-analytics';
 
 const linkPickerResults: LinkSearchListItemData[] = [
 	{

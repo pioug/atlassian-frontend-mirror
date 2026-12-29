@@ -9,6 +9,7 @@ import {
 	ACTION_UPDATE_METADATA_STATUS,
 	cardAction,
 } from '@atlaskit/linking-common/actions';
+import type { CardState } from '@atlaskit/linking-common/store';
 import type { CardAppearance, MetadataStatus } from '@atlaskit/linking-common/types';
 import { getStatus } from '@atlaskit/linking-common/utils/get-status';
 import { auth } from '@atlaskit/outbound-auth-flow-client/auth';
@@ -125,6 +126,7 @@ export const useSmartCardActions = (
 	url: string,
 ): {
 	authorize: (appearance: CardInnerAppearance, startTracking?: AuthStartTracking) => void;
+	connect: (appearance: CardInnerAppearance, tracking: AuthStartTracking) => void;
 	invoke: (
 		opts: InvokeClientOpts | InvokeServerOpts,
 		appearance: CardInnerAppearance,
@@ -280,21 +282,17 @@ export const useSmartCardActions = (
 	}, [getSmartLinkState, resolveNew, setMetadataStatus, url]);
 
 	const authorize = useCallback(
-		(appearance: CardInnerAppearance, startTracking?: AuthStartTracking) => {
+		(
+			appearance: CardInnerAppearance,
+			{ details, status }: Pick<CardState, 'details' | 'status'>,
+			startTracking?: AuthStartTracking,
+		) => {
 			const pageUrl =
 				typeof window !== 'undefined' ? window.location.href.split('#')[0] : undefined;
-			const { details, status } = getSmartLinkState();
 			const definitionId = getDefinitionId(details);
 			const extensionKey = getExtensionKey(details);
 			const isSupportedPostAuthChatExtensionKey = extensionKey === POST_AUTH_CHAT_EXTENSION_KEY;
 			const [service] = getServices(details);
-			// When authentication is triggered, let GAS know!
-			if (status === 'unauthorized') {
-				fireEvent('ui.button.clicked.connectAccount', {
-					display: appearance,
-					definitionId: definitionId ?? null,
-				});
-			}
 			if (status === 'forbidden') {
 				fireEvent('ui.smartLink.clicked.tryAnotherAccount', {
 					display: appearance,
@@ -480,14 +478,20 @@ export const useSmartCardActions = (
 						})
 					: undefined;
 
+			if (startTracking?.journey) {
+				lastTrackedAttempt = createAuthAttempt(
+					startTracking.fromStage ?? 'connect_offer',
+					startTracking.journey,
+				);
+			} else if (enrolled && startTracking) {
+				lastTrackedAttempt = createAuthAttempt('connect_offer');
+			}
 			if (startTracking && (enrolled || !startTracking.onlyWhenEnrolled)) {
-				lastTrackedAttempt = enrolled ? createAuthAttempt('connect_offer') : undefined;
 				fireAuthStarted(startTracking.fireEvent, lastTrackedAttempt);
 			}
 			launchProviderAuth(promptAttempt, lastTrackedAttempt);
 		},
 		[
-			getSmartLinkState,
 			id,
 			reload,
 			fireEvent,
@@ -499,6 +503,21 @@ export const useSmartCardActions = (
 			postAuthChat,
 			reloadWithResponse,
 		],
+	);
+
+	const connect = useCallback(
+		(appearance: CardInnerAppearance, tracking?: AuthStartTracking) => {
+			const state = getSmartLinkState();
+			if (state.status === SmartLinkStatus.Unauthorized) {
+				fireEvent('ui.button.clicked.connectAccount', {
+					display: appearance,
+					definitionId: getDefinitionId(state.details) ?? null,
+					...tracking?.journey,
+				});
+			}
+			authorize(appearance, state, tracking);
+		},
+		[authorize, fireEvent, getSmartLinkState],
 	);
 
 	const invoke = useCallback(
@@ -524,10 +543,12 @@ export const useSmartCardActions = (
 		() => ({
 			register,
 			reload,
-			authorize,
+			// Direct callers also rely on the click event for unauthorized links.
+			authorize: connect,
+			connect,
 			invoke,
 			loadMetadata,
 		}),
-		[register, reload, authorize, invoke, loadMetadata],
+		[register, reload, connect, invoke, loadMetadata],
 	);
 };

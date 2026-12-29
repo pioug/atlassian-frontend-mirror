@@ -2,9 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { jsx } from '@compiled/react';
-
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 
 const styles = cssMap({

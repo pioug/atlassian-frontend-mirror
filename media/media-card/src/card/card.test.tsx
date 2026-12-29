@@ -128,9 +128,7 @@ asMockFunction(useAnalyticsEvents).mockReturnValue({
 	createAnalyticsEvent: mockCreateAnalyticsEvent,
 });
 
-const calculateSvgDimensionsMock = jest.spyOn(svgHelpersModule, 'calculateSvgDimensions');
 const calculateDimensionsOriginal = imageRendererHelpersModule.calculateDimensions;
-const calculateDimensionsMock = jest.spyOn(imageRendererHelpersModule, 'calculateDimensions');
 
 const dummyMediaClientConfig = {} as MediaClientConfig;
 
@@ -157,6 +155,8 @@ const UPLOAD_PROGRESS_LABEL = 'Loading progress';
 
 describe('Card ', () => {
 	let currentObserver: any;
+	let calculateSvgDimensionsMock: jest.SpyInstance;
+	let calculateDimensionsMock: jest.SpyInstance;
 	const intersectionObserver = new MockIntersectionObserver();
 
 	const makeVisible = () => {
@@ -176,6 +176,8 @@ describe('Card ', () => {
 
 	beforeEach(() => {
 		jest.clearAllMocks();
+		calculateSvgDimensionsMock = jest.spyOn(svgHelpersModule, 'calculateSvgDimensions');
+		calculateDimensionsMock = jest.spyOn(imageRendererHelpersModule, 'calculateDimensions');
 
 		jest.spyOn(globalMediaEventEmitter, 'emit');
 		/*
@@ -197,6 +199,8 @@ describe('Card ', () => {
 	});
 
 	afterEach(() => {
+		calculateSvgDimensionsMock.mockRestore();
+		calculateDimensionsMock.mockRestore();
 		// clear file streams cache so that the state
 		// that is not managed by media-state will be reset
 		getFileStreamsCache().removeAll();

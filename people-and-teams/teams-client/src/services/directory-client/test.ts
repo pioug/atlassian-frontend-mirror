@@ -1,10 +1,14 @@
 import { directoryClient } from './index';
 
 describe('(Common) Directory client', () => {
-	const makeGraphQLRequestStub = jest.spyOn(directoryClient, 'makeGraphQLRequest');
+	let makeGraphQLRequestStub: jest.SpyInstance;
+
+	beforeEach(() => {
+		makeGraphQLRequestStub = jest.spyOn(directoryClient, 'makeGraphQLRequest');
+	});
 
 	afterEach(() => {
-		makeGraphQLRequestStub.mockReset();
+		makeGraphQLRequestStub.mockRestore();
 	});
 
 	it('should construct the correct query TeamMembership GraphQL request', async () => {

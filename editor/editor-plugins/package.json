@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-plugins",
-	"version": "18.1.20",
+	"version": "18.1.25",
 	"description": "A convenience facade package that exposes all @atlaskit/editor-plugin-* plugins so that users can add this package without having to manually add all their plugins",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -526,11 +526,5 @@
 		"react-dom": "^19.2.0",
 		"typescript": "root:*",
 		"yargs": "root:*"
-	},
-	"platform-feature-flags": {
-		"editor_inline_comments_on_inline_nodes": {
-			"type": "boolean",
-			"referenceOnly": true
-		}
 	}
 }

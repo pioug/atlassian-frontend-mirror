@@ -135,7 +135,7 @@ const DatePicker: React.ForwardRefExoticComponent<
 		onFocus = (_event: React.FocusEvent<HTMLInputElement>) => {},
 		/* eslint-enable @repo/internal/react/use-noop */
 		selectProps = {},
-		shouldShowCalendarButton = fg('platform-dst-calendar-button-default'),
+		shouldShowCalendarButton = true,
 		spacing = 'default' as Spacing,
 		locale: propLocale = 'en-US',
 		value: propValue,

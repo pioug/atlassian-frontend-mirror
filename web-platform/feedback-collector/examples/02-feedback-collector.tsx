@@ -10,7 +10,7 @@ const name: string = 'Feedback Sender';
 const aaid: string = 'test-aaid';
 
 const DisplayFeedback = () => {
-	const ref = useRef<HTMLElement | null>(null);
+	const ref = useRef<HTMLButtonElement | null>(null);
 
 	const [isOpen, setIsOpen] = useState(false);
 	const [displayFlag, setDisplayFlag] = useState(false);
@@ -25,7 +25,7 @@ const DisplayFeedback = () => {
 
 	return (
 		<div>
-			<Button appearance="primary" onClick={open}>
+			<Button ref={ref} appearance="primary" onClick={open}>
 				Display Feedback
 			</Button>
 

@@ -415,6 +415,7 @@ const BASE_REF = 'origin/master';
 
 const readBaselineCatalogs = (packageRoot: string): BaselineCatalogs => {
 	const git = (...args: string[]): string =>
+		// oxlint-disable-next-line @atlaskit/platform/no-subprocess-in-tests -- MAGMA-9461
 		execFileSync('git', args, {
 			cwd: packageRoot,
 			encoding: 'utf8',
@@ -822,6 +823,7 @@ describe('compareForgeCatalogs', () => {
 describe('readBaselineCatalogs', () => {
 	let root: string;
 	const git = (...args: string[]): string =>
+		// oxlint-disable-next-line @atlaskit/platform/no-subprocess-in-tests -- MAGMA-9461
 		execFileSync(
 			'git',
 			[

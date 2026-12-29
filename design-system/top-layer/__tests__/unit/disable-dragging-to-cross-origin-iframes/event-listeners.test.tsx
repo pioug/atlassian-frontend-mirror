@@ -5,16 +5,24 @@ import { disableDraggingToCrossOriginIFramesForElement } from '../../../src/use-
 import { appendToBody, getElements, reset } from './_pdnd-test-utils';
 import { depressPointer, releasePointer } from './_util';
 
-const addEventListener = jest.spyOn(window, 'addEventListener');
-const removeEventListener = jest.spyOn(window, 'removeEventListener');
+let addEventListener: jest.SpyInstance;
+let removeEventListener: jest.SpyInstance;
 
 function clearMocks() {
 	addEventListener.mockClear();
 	removeEventListener.mockClear();
 }
 
+beforeEach(() => {
+	addEventListener = jest.spyOn(window, 'addEventListener');
+	removeEventListener = jest.spyOn(window, 'removeEventListener');
+});
+
 afterEach(reset);
-afterEach(clearMocks);
+afterEach(() => {
+	addEventListener.mockRestore();
+	removeEventListener.mockRestore();
+});
 afterEach(() => releasePointer(document.body));
 
 // Note: not adding tests for all adapter types for event listener management as they all follow

@@ -24,7 +24,6 @@ import { useAnalyticsEvents } from '../../../../../common/analytics/generated/us
 import { CardDisplay, SmartLinkSize } from '../../../../../constants';
 import { messages } from '../../../../../messages';
 import { useSmartCardActions } from '../../../../../state/actions';
-import { authorizeFromConnect } from '../../../../../state/actions/use-connect-handler';
 import FlexibleCard from '../../../../FlexibleCard';
 import { default as LinkIcon } from '../../../../FlexibleCard/components/elements/link-icon-element';
 import { DenseSparkle } from './DenseSparkle';
@@ -143,14 +142,13 @@ const RovoUnauthorisedView = ({
 		[flexibleCardProps.cardState.details],
 	);
 
-	const { authorize } = useSmartCardActions(id, url);
+	const { connect } = useSmartCardActions(id, url);
 	const { fireEvent } = useAnalyticsEvents();
 
-	const handleAuthorize = useCallback(() => {
-		if (authorize) {
-			authorizeFromConnect(authorize, CardDisplay.HoverCardPreview, fireEvent);
-		}
-	}, [authorize, fireEvent]);
+	const handleConnect = useCallback(
+		() => connect(CardDisplay.HoverCardPreview, { fireEvent }),
+		[connect, fireEvent],
+	);
 
 	const handleDismiss = useCallback(() => {
 		if (onDismiss) {
@@ -238,7 +236,7 @@ const RovoUnauthorisedView = ({
 							</Button>
 							<Button
 								appearance="primary"
-								onClick={handleAuthorize}
+								onClick={handleConnect}
 								testId={`${testId}-connect-account`}
 							>
 								<FormattedMessage {...messages.rovo_unauthorised_connect_account} />

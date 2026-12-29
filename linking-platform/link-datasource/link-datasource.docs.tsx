@@ -27,7 +27,7 @@ const documentation: StructuredContentSource = {
 			},
 			usageGuidelines: [
 				'Use to define a list from Confluence search results. When editing, pass the current site and query in parameters.',
-				'Save the Atlassian Document Format (ADF) configuration received by onInsert in the editor or app.',
+				'Insert the complete ADF node received by onInsert into the host document. Inline cards carry attrs.url, while datasource cards also carry the query parameters and table view under attrs.datasource.',
 				'Pass cloudId for a site the person can access and use its authenticated data integration to run searches.',
 			],
 			contentGuidelines: [
@@ -61,7 +61,7 @@ const documentation: StructuredContentSource = {
 			},
 			usageGuidelines: [
 				'Use to choose Jira issues with a saved filter or Jira Query Language (JQL). When editing, pass the site and existing query in parameters.',
-				'Save the Atlassian Document Format (ADF) value returned by onInsert in the editor or app. It contains the list configuration, not loaded issue records.',
+				'Insert the complete ADF node received by onInsert into the host document. For a datasource table, attrs.datasource retains the JQL or filter and the selected column view. The editor loads issues when rendering the node.',
 				'Pass cloudId for the Jira site selected by the person.',
 			],
 			contentGuidelines: [
@@ -94,7 +94,7 @@ const documentation: StructuredContentSource = {
 			},
 			usageGuidelines: [
 				'Use to choose Assets objects for a list. When editing, pass the workspace, schema, and Assets Query Language (AQL) query in parameters.',
-				'Save the Atlassian Document Format (ADF) value returned by onInsert in the editor or app.',
+				'Insert the complete ADF node received by onInsert into the host document. A single asset can return an inline card with attrs.url. A datasource card retains the AQL and column view under attrs.datasource.',
 				'Pass workspace and schema IDs the person can access; the modal does not grant access.',
 			],
 			contentGuidelines: [

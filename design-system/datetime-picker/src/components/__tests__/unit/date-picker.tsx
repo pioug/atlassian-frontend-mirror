@@ -15,8 +15,9 @@ import DatePicker from '../../date-picker';
 const testId = 'dateTest';
 const testIdContainer = `${testId}--container`;
 
+// Most tests cover the input-driven calendar, so hide the calendar button unless a test opts in.
 const createDatePicker = (props: DatePickerBaseProps = {}) => (
-	<DatePicker label="Date" testId={testId} {...props} />
+	<DatePicker label="Date" shouldShowCalendarButton={false} testId={testId} {...props} />
 );
 
 const getInput = () => screen.getByRole('combobox');
@@ -753,7 +754,6 @@ describe('DatePicker', () => {
 		});
 
 		it('should bring focus back to the input and close the calendar when the value of the calendar is changed', async () => {
-			const user = userEvent;
 			render(createDatePicker({ testId: testId }));
 
 			const selectInput = getInput();
@@ -766,18 +766,18 @@ describe('DatePicker', () => {
 			expect(queryCalendar()).toBeVisible();
 
 			// Move focus to inside the calendar
-			await user.tab();
+			await userEvent.tab();
 			expect(selectInput).not.toHaveFocus();
 			// An element within the calendar's container should have focus
 			const focusedElement = screen.getByTestId(`${testId}--calendar--previous-year`);
 			expect(focusedElement).toHaveFocus();
 
 			// Select one of the dates in the calendar
-			await user.tab();
-			await user.tab();
-			await user.tab();
-			await user.tab();
-			await user.keyboard(' ');
+			await userEvent.tab();
+			await userEvent.tab();
+			await userEvent.tab();
+			await userEvent.tab();
+			await userEvent.keyboard(' ');
 
 			expect(queryCalendar()).not.toBeInTheDocument();
 			expect(selectInput).toHaveFocus();
@@ -1033,8 +1033,15 @@ describe('DatePicker', () => {
 	describe('Calendar button', () => {
 		const queryCalendar = () => screen.queryByTestId(new RegExp(`${testId}.*--calendar$`));
 
-		it('should not render a button to open the calendar if prop not provided', () => {
-			render(createDatePicker({ openCalendarLabel }));
+		it('should render a button to open the calendar if prop not provided', () => {
+			render(<DatePicker label="Date" testId={testId} openCalendarLabel={openCalendarLabel} />);
+
+			const calendarButton = screen.getByRole('button', { name: new RegExp(openCalendarLabel) });
+			expect(calendarButton).toBeVisible();
+		});
+
+		it('should not render a button to open the calendar if prop is false', () => {
+			render(createDatePicker({ shouldShowCalendarButton: false, openCalendarLabel }));
 
 			const calendarButton = screen.queryByRole('button', { name: new RegExp(openCalendarLabel) });
 			expect(calendarButton).not.toBeInTheDocument();

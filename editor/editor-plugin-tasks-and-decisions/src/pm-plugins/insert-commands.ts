@@ -283,7 +283,7 @@ export const insertTaskDecisionWithAnalytics =
 		return null;
 	};
 
-export const isSupportedSourceNode = (schema: Schema, selection: Selection): boolean => {
+const isSupportedSourceNode = (schema: Schema, selection: Selection): boolean => {
 	const { paragraph, blockquote, decisionList, taskList, bulletList, numberedList } = schema.nodes;
 
 	return (
@@ -297,7 +297,7 @@ export const isSupportedSourceNode = (schema: Schema, selection: Selection): boo
 export const changeInDepth = (before: ResolvedPos, after: ResolvedPos): number =>
 	after.depth - before.depth;
 
-export const createListAtSelection = (
+const createListAtSelection = (
 	tr: Transaction,
 	list: NodeType,
 	item: NodeType,

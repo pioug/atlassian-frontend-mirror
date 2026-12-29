@@ -10,7 +10,7 @@ import type { SitePickerOptionType } from '@atlaskit/link-create/select';
 import type { LinkCreatePlugin } from '@atlaskit/link-create/types';
 import { UserPicker } from '@atlaskit/link-create/user-picker';
 
-const sites: SitePickerOptionType[] = [
+const sites: [SitePickerOptionType, ...SitePickerOptionType[]] = [
 	{
 		label: 'Example Jira site',
 		value: { cloudId: 'example-cloud-id', url: 'https://example.atlassian.net' },
@@ -26,7 +26,6 @@ function AssignmentForm(): React.JSX.Element {
 	const { onCreate, onCancel } = useLinkCreateCallback();
 	return (
 		<CreateForm<AssignmentFormValues>
-			/* @ts-expect-error - TS2322 - The documentation example can run without a first site. */
 			initialValues={{ site: sites[0], assignee: undefined }}
 			onCancel={onCancel}
 			onSubmit={async ({ site, assignee }: AssignmentFormValues) => {

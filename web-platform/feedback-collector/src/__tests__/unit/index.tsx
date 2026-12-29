@@ -14,13 +14,6 @@ jest.mock('../../i18n/fr', () => ({
 	'feedback-collector.feedback-title': 'Translated feedback title (FR)',
 }));
 
-jest
-	.spyOn(FeedbackCollector.prototype, 'getEntitlementInformation')
-	// @ts-ignore
-	.mockImplementation(() => {
-		return null;
-	});
-
 const renderFeedbackCollector = (props = {}) =>
 	render(
 		<FeedbackCollector
@@ -34,6 +27,20 @@ const renderFeedbackCollector = (props = {}) =>
 	);
 
 describe('Feedback Collector unit tests', () => {
+	let getEntitlementInformationSpy: jest.SpyInstance;
+
+	beforeEach(() => {
+		getEntitlementInformationSpy = jest
+			.spyOn(FeedbackCollector.prototype, 'getEntitlementInformation')
+			// @ts-ignore
+			.mockImplementation(() => {
+				return null;
+			});
+	});
+
+	afterEach(() => {
+		getEntitlementInformationSpy.mockRestore();
+	});
 	describe('Feedback integration', () => {
 		test('shows the required fields summary by default', () => {
 			renderFeedbackCollector({});

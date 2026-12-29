@@ -4,12 +4,10 @@
  */
 import React from 'react';
 
-import { jsx } from '@compiled/react';
-
 import Avatar from '@atlaskit/avatar/avatar';
 import Button from '@atlaskit/button/default/button';
 import IconButton from '@atlaskit/button/icon/button';
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
 import AddIcon from '@atlaskit/icon/core/add';
 import CalendarIcon from '@atlaskit/icon/core/calendar';

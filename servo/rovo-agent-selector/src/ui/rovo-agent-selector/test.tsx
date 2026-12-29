@@ -2,8 +2,10 @@ import React from 'react';
 
 import { IntlProvider } from 'react-intl';
 import { graphql, RelayEnvironmentProvider, useLazyLoadQuery } from 'react-relay';
-import { __internal } from 'relay-runtime';
-import { type MockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
+import {
+	type RelayMockEnvironment as MockEnvironment,
+	MockPayloadGenerator,
+} from 'relay-test-utils';
 
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { createAtlassianMockRelayEnvironment } from '@atlassian/relay-test-utils/mock-environment';
@@ -72,7 +74,6 @@ describe.each([false, true])('RovoAgentSelector (creation fix: %s)', (creationFi
 		} else {
 			failGate(CREATION_FIX_GATE);
 		}
-		__internal.withProvidedVariables.tests_only_resetDebugCache?.();
 		environment = createAtlassianMockRelayEnvironment();
 	});
 

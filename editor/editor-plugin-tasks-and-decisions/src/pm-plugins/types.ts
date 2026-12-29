@@ -35,7 +35,7 @@ export type TaskDecisionPluginAction =
 
 // commands
 
-export type TaskDecisionEditPermissionCommand = {
+type TaskDecisionEditPermissionCommand = {
 	hasEditPermission?: boolean;
 	hasRequestedEditPermission?: boolean;
 };

@@ -5,24 +5,6 @@ jest.mock('../../../mediaFeatureFlag-local', () => ({
 	getLocalMediaFeatureFlag: jest.fn().mockReturnValue(null),
 }));
 
-jest.spyOn(productKeys, 'getProductKeys').mockImplementation(
-	() =>
-		({
-			confluence: {
-				'my-first-flag': 'conflu-my-first-flag',
-				'my-second-flag': 'conflu-my-second-flag',
-				'my-third-flag': 'conflu-my-third-flag',
-				'my-fourth-flag': 'conflu-my-fourth-flag',
-			},
-			jira: {
-				'my-first-flag': 'jira-my-first-flag',
-				'my-second-flag': 'jira-my-second-flag',
-				'my-third-flag': 'jira-my-third-flag',
-				'my-fourth-flag': 'jira-my-fourth-flag',
-			},
-		}) as unknown as ProductKeys,
-);
-
 import {
 	defaultMediaFeatureFlags,
 	getMediaFeatureFlag,
@@ -31,11 +13,38 @@ import {
 } from '../../mediaFeatureFlags';
 import { type MediaFeatureFlags, type RequiredMediaFeatureFlags } from '../../types';
 
-const getGenericFeatureFlagMock = jest
-	.spyOn(genericFeatureFlagModule, 'getGenericFeatureFlag')
-	.mockImplementation(() => 'some-value');
-
 describe('Media Feature Flags', () => {
+	let getProductKeysSpy: jest.SpyInstance;
+	let getGenericFeatureFlagMock: jest.SpyInstance;
+
+	beforeEach(() => {
+		getProductKeysSpy = jest.spyOn(productKeys, 'getProductKeys').mockImplementation(
+			() =>
+				({
+					confluence: {
+						'my-first-flag': 'conflu-my-first-flag',
+						'my-second-flag': 'conflu-my-second-flag',
+						'my-third-flag': 'conflu-my-third-flag',
+						'my-fourth-flag': 'conflu-my-fourth-flag',
+					},
+					jira: {
+						'my-first-flag': 'jira-my-first-flag',
+						'my-second-flag': 'jira-my-second-flag',
+						'my-third-flag': 'jira-my-third-flag',
+						'my-fourth-flag': 'jira-my-fourth-flag',
+					},
+				}) as unknown as ProductKeys,
+		);
+		getGenericFeatureFlagMock = jest
+			.spyOn(genericFeatureFlagModule, 'getGenericFeatureFlag')
+			.mockImplementation(() => 'some-value');
+	});
+
+	afterEach(() => {
+		getProductKeysSpy.mockRestore();
+		getGenericFeatureFlagMock.mockRestore();
+	});
+
 	it('calls the internal getter with the right parameters', () => {
 		const consumerFlags = { someKey: 'some-consumer-value' };
 		const requestedKey = 'someRequestedKey';

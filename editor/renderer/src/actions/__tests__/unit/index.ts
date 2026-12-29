@@ -8,7 +8,6 @@ import {
 import { JSONTransformer } from '@atlaskit/editor-json-transformer/JSONTransformer-2';
 import { Node } from '@atlaskit/editor-prosemirror/model';
 import { Step } from '@atlaskit/editor-prosemirror/transform-override';
-import { passGate, failGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import {
 	simpleTextWithAnnotation,
@@ -355,8 +354,6 @@ describe.skip('RendererActions', () => {
 		});
 
 		it('should apply annotation to text with inline nodes', () => {
-			passGate('editor_inline_comments_on_inline_nodes');
-
 			const actions = initActions(docWithInlineNodes);
 			const pos = { from: 0, to: 29 };
 			const result = actions.applyAnnotation(pos, newAnnotation);
@@ -394,26 +391,13 @@ describe.skip('RendererActions', () => {
 			expect(actions.isValidAnnotationRange(null)).toBe(false);
 		});
 
-		describe('should return false when isRendererWithinRange is truthy', () => {
-			afterEach(() => {
-				jest.resetAllMocks();
-			});
+		it('should reject a range that contains a nested renderer', () => {
 			const actions = new RendererActions();
-			it('when feature gate editor_inline_comments_on_inline_nodes is ON, returns false and calls isRendererWithinRange', () => {
-				passGate('editor_inline_comments_on_inline_nodes');
-				const isRendererWithinRangeSpyFn = jest
-					.spyOn(actions, 'isRendererWithinRange')
-					.mockReturnValueOnce(true);
-				expect(actions.isValidAnnotationRange(new Range())).toBe(false);
-				expect(isRendererWithinRangeSpyFn).toHaveBeenCalledTimes(1);
-			});
-
-			it('when feature gate editor_inline_comments_on_inline_nodes is OFF, does not call isRendererWithinRange', () => {
-				failGate('editor_inline_comments_on_inline_nodes');
-				const isRendererWithinRangeSpyFn = jest.spyOn(actions, 'isRendererWithinRange');
-				actions.isValidAnnotationRange(new Range());
-				expect(isRendererWithinRangeSpyFn).toHaveBeenCalledTimes(0);
-			});
+			const isRendererWithinRangeSpyFn = jest
+				.spyOn(actions, 'isRendererWithinRange')
+				.mockReturnValueOnce(true);
+			expect(actions.isValidAnnotationRange(new Range())).toBe(false);
+			expect(isRendererWithinRangeSpyFn).toHaveBeenCalledTimes(1);
 		});
 
 		it('should return false if doc is falsy', () => {

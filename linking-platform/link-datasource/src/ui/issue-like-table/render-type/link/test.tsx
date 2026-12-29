@@ -12,15 +12,17 @@ import Link, { LINK_TYPE_TEST_ID } from './index';
 mockSimpleIntersectionObserver(); // required to mock smart link internals
 describe('Link Type', () => {
 	const smartLinkCustomClient = new SmartLinkCustomClient();
-	const spyFetchData = jest.spyOn(smartLinkCustomClient, 'fetchData');
+	let spyFetchData: jest.SpyInstance;
 	let originalWindowOpen: typeof window.open;
 	// Needed to suppress console errors in smart-card
 	let consoleErrorFn: jest.SpyInstance;
 
 	beforeEach(() => {
+		spyFetchData = jest.spyOn(smartLinkCustomClient, 'fetchData');
 		consoleErrorFn = jest.spyOn(console, 'error').mockImplementation(() => jest.fn());
 	});
 	afterEach(() => {
+		spyFetchData.mockRestore();
 		consoleErrorFn.mockRestore();
 	});
 

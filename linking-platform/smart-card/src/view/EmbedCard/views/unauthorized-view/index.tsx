@@ -16,11 +16,11 @@ const UnauthorizedView = ({
 	extensionKey,
 	isProductIntegrationSupported,
 	onAuthorize,
-	launchConnectAuth,
+	onConnect,
 	testId = 'embed-card-unauthorized-view',
 	...unresolvedViewProps
 }: UnauthorizedViewProps): React.JSX.Element => {
-	const handleOnAuthorizeClick = useConnectHandler(onAuthorize, launchConnectAuth);
+	const handleConnect = useConnectHandler(onAuthorize, onConnect);
 
 	const content = useMemo(() => {
 		if (onAuthorize) {
@@ -41,7 +41,7 @@ const UnauthorizedView = ({
 						/>
 					),
 					button: (
-						<Button testId="connect-account" appearance="primary" onClick={handleOnAuthorizeClick}>
+						<Button testId="connect-account" appearance="primary" onClick={handleConnect}>
 							<FormattedMessage {...messages.connect_unauthorised_account_action} values={values} />
 						</Button>
 					),
@@ -67,7 +67,7 @@ const UnauthorizedView = ({
 			title: <FormattedMessage {...messages.unauthorised_account_name_no_provider} />,
 			description: <FormattedMessage {...messages.unauthorised_account_description_no_provider} />,
 		};
-	}, [context?.text, handleOnAuthorizeClick, isProductIntegrationSupported, onAuthorize, testId]);
+	}, [context?.text, handleConnect, isProductIntegrationSupported, onAuthorize, testId]);
 
 	return (
 		<UnresolvedView

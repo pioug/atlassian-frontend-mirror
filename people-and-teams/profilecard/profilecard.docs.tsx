@@ -88,7 +88,7 @@ const documentation: StructuredContentSource = {
 		},
 		{
 			name: 'ProfileCardTrigger',
-			description: 'Wraps an interactive element and opens a user profile card on hover or click.',
+			description: 'Opens a user profile card on hover or click.',
 			status: 'general-availability',
 			import: {
 				name: 'ProfileCardTrigger',
@@ -98,20 +98,20 @@ const documentation: StructuredContentSource = {
 				packageJson,
 			},
 			usageGuidelines: [
-				'Use a click trigger when the trigger is an action; reserve hover for supplementary details and keep the wrapped control usable independently. Supply cloudId when membership should be checked against a site.',
+				'Use a click trigger when opening the card is the primary action. Reserve hover for supplementary details. Supply cloudId when membership should be checked against a site.',
 			],
 			contentGuidelines: [
 				'Name the trigger action for the person or profile it opens, rather than using generic text such as “here”.',
 			],
 			accessibilityGuidelines: [
-				'Wrap a focusable control for click activation and verify keyboard focus reaches and leaves the card; do not use hover as the only path to essential information.',
+				'The default trigger is keyboard focusable. Use noninteractive visible text and pass ariaLabelledBy to reference it. Verify that focus reaches and leaves the card, and keep essential information available by keyboard.',
 			],
 			keywords: ['profile', 'trigger', 'hover', 'click'],
 			categories: ['people-and-teams', 'overlays'],
 			examples: [
 				{
 					name: 'Open a profile from a button',
-					description: 'Uses a click trigger around a named button.',
+					description: 'Uses the click trigger’s visible text as its accessible name.',
 					source: `${packagePath}/examples/ai/profile-card-trigger.tsx`,
 				},
 			],

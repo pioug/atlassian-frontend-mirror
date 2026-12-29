@@ -535,10 +535,9 @@ const Editor = (): React.JSX.Element => {
 						getState: async (annotationsIds: string[]) => {
 							return annotationsIds.map((id) => ({
 								id,
-								annotationType: 'inlineComment',
+								annotationType: AnnotationTypes.INLINE_COMMENT,
 								state: { resolved: false },
-								// eslint-disable-next-line @typescript-eslint/no-explicit-any
-							})) as any;
+							}));
 						},
 						disallowOnWhitespace: true,
 					},

@@ -4,9 +4,9 @@ import { PluginKey } from '@atlaskit/editor-prosemirror/state';
 
 import type { ContentFormatPluginState, ContentFormatPlugin } from './contentFormatPluginType';
 
-export const contentFormatPluginKey: PluginKey = new PluginKey('contentFormat');
+const contentFormatPluginKey: PluginKey = new PluginKey('contentFormat');
 
-export const createPlugin = ({
+const createPlugin = ({
 	initialContentMode,
 }: {
 	initialContentMode?: EditorContentMode;

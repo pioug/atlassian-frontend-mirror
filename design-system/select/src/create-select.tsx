@@ -13,19 +13,7 @@ import React, {
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import type BaseSelect from '@atlaskit/react-select/base';
 
-import type {
-	AsyncSelectProps,
-	AtlaskitSelectRefType,
-	CreatableSelectProps,
-	MenuProps,
-	OptionType,
-	SelectProps,
-} from './types';
-
-type AtlaskitSelectProps<Option extends unknown, IsMulti extends boolean> =
-	| SelectProps<Option, IsMulti>
-	| AsyncSelectProps<Option, IsMulti>
-	| CreatableSelectProps<Option, IsMulti>;
+import type { AtlaskitSelectProps, AtlaskitSelectRefType, MenuProps, OptionType } from './types';
 
 const InlineMenuPortal = ({ children }: { children: ReactNode }) => children;
 

@@ -117,7 +117,7 @@ const createHorizontalRuleAutoformat = (
 // eslint-disable-next-line require-unicode-regexp
 const HORIZONTAL_RULE_AUTOFORMAT_REGEX = /^(---|\*\*\*)$/;
 
-export function inputRulePlugin(
+function inputRulePlugin(
 	schema: Schema,
 	editorAnalyticsAPI: EditorAnalyticsAPI | undefined,
 ): SafePlugin | undefined {

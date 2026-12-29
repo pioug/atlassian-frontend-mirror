@@ -6,8 +6,6 @@ import { render } from '@atlassian/testing-library/testing-library/react';
 import * as analyticsModule from '../../../utils/analytics/fireMediaCardEvent';
 import MediaInlineAnalyticsErrorBoundary from '../../mediaInlineAnalyticsErrorBoundary';
 
-const fireOperationalEvent = jest.spyOn(analyticsModule, 'fireMediaCardEvent');
-
 class MockComponent extends React.Component<{ callFn?: () => void }> {
 	componentDidMount() {
 		this.props?.callFn && this.props.callFn();
@@ -47,8 +45,15 @@ describe('MediaInlineAnalyticsErrorBoundary a11y', () => {
  * all 3 tests pass with no open-handle warnings.
  */
 describe('MediaInlineAnalyticsErrorBoundary', () => {
+	let fireOperationalEvent: jest.SpyInstance;
+
 	beforeEach(() => {
 		jest.clearAllMocks();
+		fireOperationalEvent = jest.spyOn(analyticsModule, 'fireMediaCardEvent');
+	});
+
+	afterEach(() => {
+		fireOperationalEvent.mockRestore();
 	});
 
 	it(`should render inline child component`, () => {

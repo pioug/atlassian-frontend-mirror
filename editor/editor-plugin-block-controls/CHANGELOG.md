@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-block-controls
 
+## 43.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 42.1.1
 
 ### Patch Changes

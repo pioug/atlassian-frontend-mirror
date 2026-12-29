@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 
 import LinkPicker from '@atlaskit/link-picker/link-picker';
 import type { LinkPickerPlugin, LinkPickerProps } from '@atlaskit/link-picker/types';
@@ -41,12 +41,13 @@ const localProjectsPlugin: LinkPickerPlugin = {
 type SubmittedLink = Pick<Parameters<LinkPickerProps['onSubmit']>[0], 'url' | 'displayText'>;
 
 export default function LocalSearchPluginExample(): React.JSX.Element {
+	const headingId = useId();
 	const [link, setLink] = useState<SubmittedLink | null>(null);
 	const [message, setMessage] = useState('');
 
 	return (
-		<section aria-labelledby="add-project-link-heading">
-			<h2 id="add-project-link-heading">Add a project link</h2>
+		<section aria-labelledby={headingId}>
+			<h2 id={headingId}>Add a project link</h2>
 			<LinkPicker
 				plugins={[localProjectsPlugin]}
 				url={link?.url}

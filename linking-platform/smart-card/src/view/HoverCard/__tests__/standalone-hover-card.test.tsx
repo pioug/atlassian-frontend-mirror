@@ -441,6 +441,7 @@ describe('standalone hover card', () => {
 
 			const mockedActions = {
 				authorize: jest.fn(),
+				connect: jest.fn(),
 				invoke: jest.fn(),
 				register: registerSpy,
 				reload: jest.fn(),

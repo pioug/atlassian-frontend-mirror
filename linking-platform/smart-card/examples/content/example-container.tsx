@@ -6,8 +6,8 @@ import { avatar1 } from '@atlaskit/link-test-helpers/smart-card/images/avatar-1'
 import { avatar2 } from '@atlaskit/link-test-helpers/smart-card/images/avatar-2';
 import { avatar3 } from '@atlaskit/link-test-helpers/smart-card/images/avatar-3';
 import { image1 as previewImage } from '@atlaskit/link-test-helpers/smart-card/images/rectangle';
+import { ActionName, IconType, MediaType, SmartLinkStatus } from '@atlaskit/smart-card/enums';
 
-import { ActionName, IconType, MediaType, SmartLinkStatus } from '../../src/constants';
 import { FlexibleCardContext } from '../../src/state/flexible-ui-context';
 import { isFlexibleUiBlock } from '../../src/utils/is-flexible-ui-block';
 import { getContext } from '../utils/flexible-ui';

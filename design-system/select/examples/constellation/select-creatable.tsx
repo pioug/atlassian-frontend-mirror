@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import React, { Component, useId } from 'react';
 
 import { Label } from '@atlaskit/form/label/default';
 import CreatableSelect from '@atlaskit/select/creatable-select';
@@ -27,7 +27,7 @@ interface State {
 }
 
 // eslint-disable-next-line @repo/internal/react/no-class-components
-class CreatableAdvanced extends Component<{}, State> {
+class CreatableAdvanced extends Component<{ inputId: string }, State> {
 	state: State = {
 		isLoading: false,
 		options: defaultOptions,
@@ -60,12 +60,13 @@ class CreatableAdvanced extends Component<{}, State> {
 	};
 
 	render() {
+		const { inputId } = this.props;
 		const { isLoading, options, value } = this.state;
 		return (
 			<>
-				<Label htmlFor="createable-select-example">What city do you live in?</Label>
+				<Label htmlFor={inputId}>What city do you live in?</Label>
 				<CreatableSelect
-					inputId="createable-select-example"
+					inputId={inputId}
 					isClearable
 					clearControlLabel="Clear city"
 					isDisabled={isLoading}
@@ -80,4 +81,8 @@ class CreatableAdvanced extends Component<{}, State> {
 	}
 }
 
-export default (): React.JSX.Element => <CreatableAdvanced />;
+export default function CreatableSelectExample(): React.JSX.Element {
+	const inputId = useId();
+
+	return <CreatableAdvanced inputId={inputId} />;
+}

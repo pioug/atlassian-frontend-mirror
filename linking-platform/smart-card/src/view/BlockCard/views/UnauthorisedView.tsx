@@ -222,15 +222,15 @@ const UnauthorisedViewFrame = ({
 	content,
 	providerName,
 	testId,
-	launchConnectAuth,
+	onConnect,
 	...props
 }: UnauthorisedViewFrameProps) => {
 	const { onAuthorize } = props;
-	const handleAuthorize = useConnectHandler(onAuthorize, launchConnectAuth);
+	const handleConnect = useConnectHandler(onAuthorize, onConnect);
 
 	const actions = useMemo<ActionItem[]>(
-		() => (onAuthorize ? [AuthorizeAction(handleAuthorize, providerName)] : []),
-		[handleAuthorize, onAuthorize, providerName],
+		() => (onAuthorize ? [AuthorizeAction(handleConnect, providerName)] : []),
+		[handleConnect, onAuthorize, providerName],
 	);
 
 	return (

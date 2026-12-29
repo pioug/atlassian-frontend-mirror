@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 
 import { IntlProvider } from 'react-intl';
 
@@ -11,12 +11,13 @@ type ImageCropperExampleProps = {
 export default function ImageCropperExample({
 	imageSource,
 }: ImageCropperExampleProps): React.JSX.Element {
+	const headingId = useId();
 	const [status, setStatus] = useState('Adjust the image, then save or remove it.');
 
 	return (
 		<IntlProvider locale="en">
-			<section aria-labelledby="cropper-heading">
-				<h2 id="cropper-heading">Crop a profile image</h2>
+			<section aria-labelledby={headingId}>
+				<h2 id={headingId}>Crop a profile image</h2>
 				<ImageCropper
 					imageSource={imageSource}
 					imageOrientation={1}

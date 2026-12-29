@@ -46,9 +46,83 @@ export type StylesConfig<
 	IsMulti extends boolean = boolean,
 	Group extends GroupBase<Option> = GroupBase<Option>,
 > = {
-	[K in keyof StylesProps<Option, IsMulti, Group>]?: (
+	clearIndicator?: (
 		base: CSSObjectWithLabel,
-		props: StylesProps<Option, IsMulti, Group>[K],
+		props: ClearIndicatorProps<Option, IsMulti, Group>,
+	) => CSSObjectWithLabel;
+	container?: (
+		base: CSSObjectWithLabel,
+		props: ContainerProps<Option, IsMulti, Group>,
+	) => CSSObjectWithLabel;
+	control?: (
+		base: CSSObjectWithLabel,
+		props: ControlProps<Option, IsMulti, Group>,
+	) => CSSObjectWithLabel;
+	dropdownIndicator?: (
+		base: CSSObjectWithLabel,
+		props: DropdownIndicatorProps<Option, IsMulti, Group>,
+	) => CSSObjectWithLabel;
+	group?: (
+		base: CSSObjectWithLabel,
+		props: GroupProps<Option, IsMulti, Group>,
+	) => CSSObjectWithLabel;
+	groupHeading?: (
+		base: CSSObjectWithLabel,
+		props: GroupHeadingProps<Option, IsMulti, Group>,
+	) => CSSObjectWithLabel;
+	indicatorsContainer?: (
+		base: CSSObjectWithLabel,
+		props: IndicatorsContainerProps<Option, IsMulti, Group>,
+	) => CSSObjectWithLabel;
+	input?: (
+		base: CSSObjectWithLabel,
+		props: InputProps<Option, IsMulti, Group>,
+	) => CSSObjectWithLabel;
+	loadingIndicator?: (
+		base: CSSObjectWithLabel,
+		props: LoadingIndicatorProps<Option, IsMulti, Group>,
+	) => CSSObjectWithLabel;
+	loadingMessage?: (
+		base: CSSObjectWithLabel,
+		props: NoticeProps<Option, IsMulti, Group>,
+	) => CSSObjectWithLabel;
+	menu?: (base: CSSObjectWithLabel, props: MenuProps<Option, IsMulti, Group>) => CSSObjectWithLabel;
+	menuList?: (
+		base: CSSObjectWithLabel,
+		props: MenuListProps<Option, IsMulti, Group>,
+	) => CSSObjectWithLabel;
+	menuPortal?: (base: CSSObjectWithLabel, props: PortalStyleArgs) => CSSObjectWithLabel;
+	multiValue?: (
+		base: CSSObjectWithLabel,
+		props: MultiValueProps<Option, IsMulti, Group>,
+	) => CSSObjectWithLabel;
+	multiValueLabel?: (
+		base: CSSObjectWithLabel,
+		props: MultiValueProps<Option, IsMulti, Group>,
+	) => CSSObjectWithLabel;
+	multiValueRemove?: (
+		base: CSSObjectWithLabel,
+		props: MultiValueProps<Option, IsMulti, Group>,
+	) => CSSObjectWithLabel;
+	noOptionsMessage?: (
+		base: CSSObjectWithLabel,
+		props: NoticeProps<Option, IsMulti, Group>,
+	) => CSSObjectWithLabel;
+	option?: (
+		base: CSSObjectWithLabel,
+		props: OptionProps<Option, IsMulti, Group>,
+	) => CSSObjectWithLabel;
+	placeholder?: (
+		base: CSSObjectWithLabel,
+		props: PlaceholderProps<Option, IsMulti, Group>,
+	) => CSSObjectWithLabel;
+	singleValue?: (
+		base: CSSObjectWithLabel,
+		props: SingleValueProps<Option, IsMulti, Group>,
+	) => CSSObjectWithLabel;
+	valueContainer?: (
+		base: CSSObjectWithLabel,
+		props: ValueContainerProps<Option, IsMulti, Group>,
 	) => CSSObjectWithLabel;
 };
 
@@ -57,9 +131,27 @@ export type ClassNamesConfig<
 	IsMulti extends boolean = boolean,
 	Group extends GroupBase<Option> = GroupBase<Option>,
 > = {
-	[K in keyof StylesProps<Option, IsMulti, Group>]?: (
-		props: StylesProps<Option, IsMulti, Group>[K],
-	) => string;
+	clearIndicator?: (props: ClearIndicatorProps<Option, IsMulti, Group>) => string;
+	container?: (props: ContainerProps<Option, IsMulti, Group>) => string;
+	control?: (props: ControlProps<Option, IsMulti, Group>) => string;
+	dropdownIndicator?: (props: DropdownIndicatorProps<Option, IsMulti, Group>) => string;
+	group?: (props: GroupProps<Option, IsMulti, Group>) => string;
+	groupHeading?: (props: GroupHeadingProps<Option, IsMulti, Group>) => string;
+	indicatorsContainer?: (props: IndicatorsContainerProps<Option, IsMulti, Group>) => string;
+	input?: (props: InputProps<Option, IsMulti, Group>) => string;
+	loadingIndicator?: (props: LoadingIndicatorProps<Option, IsMulti, Group>) => string;
+	loadingMessage?: (props: NoticeProps<Option, IsMulti, Group>) => string;
+	menu?: (props: MenuProps<Option, IsMulti, Group>) => string;
+	menuList?: (props: MenuListProps<Option, IsMulti, Group>) => string;
+	menuPortal?: (props: PortalStyleArgs) => string;
+	multiValue?: (props: MultiValueProps<Option, IsMulti, Group>) => string;
+	multiValueLabel?: (props: MultiValueProps<Option, IsMulti, Group>) => string;
+	multiValueRemove?: (props: MultiValueProps<Option, IsMulti, Group>) => string;
+	noOptionsMessage?: (props: NoticeProps<Option, IsMulti, Group>) => string;
+	option?: (props: OptionProps<Option, IsMulti, Group>) => string;
+	placeholder?: (props: PlaceholderProps<Option, IsMulti, Group>) => string;
+	singleValue?: (props: SingleValueProps<Option, IsMulti, Group>) => string;
+	valueContainer?: (props: ValueContainerProps<Option, IsMulti, Group>) => string;
 };
 
 // Merge Utility
@@ -67,12 +159,7 @@ export type ClassNamesConfig<
 export function mergeStyles<Option, IsMulti extends boolean, Group extends GroupBase<Option>>(
 	source: StylesConfig<Option, IsMulti, Group>,
 	target: StylesConfig<Option, IsMulti, Group> = {},
-): {
-	[K in keyof StylesProps<Option, IsMulti, Group>]?: (
-		base: CSSObjectWithLabel,
-		props: StylesProps<Option, IsMulti, Group>[K],
-	) => CSSObjectWithLabel;
-} {
+): StylesConfig<Option, IsMulti, Group> {
 	// initialize with source styles
 	const styles = { ...source };
 

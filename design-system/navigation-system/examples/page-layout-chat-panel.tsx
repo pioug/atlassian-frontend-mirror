@@ -4,11 +4,10 @@
  */
 import { type ReactNode, type Ref, useEffect, useMemo, useRef, useState } from 'react';
 
-import { jsx } from '@compiled/react';
 import { RelayEnvironmentProvider } from 'react-relay';
 
 import Button from '@atlaskit/button/default/button';
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import { JiraIcon } from '@atlaskit/logo/jira/icon';
 import ExitingPersistence from '@atlaskit/motion/exiting-persistence';
 import { Banner } from '@atlaskit/navigation-system/layout/banner';

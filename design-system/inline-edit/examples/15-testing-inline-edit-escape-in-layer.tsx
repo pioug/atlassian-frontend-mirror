@@ -81,7 +81,12 @@ function DateInlineEdit({ testId }: { testId: string }): React.JSX.Element {
 			label="Date"
 			editButtonLabel={value}
 			editView={({ errorMessage, ...fieldProps }) => (
-				<DatePicker {...fieldProps} autoFocus testId={`${testId}-picker`} />
+				<DatePicker
+					{...fieldProps}
+					autoFocus
+					shouldShowCalendarButton={false}
+					testId={`${testId}-picker`}
+				/>
 			)}
 			readView={() => <Box padding="space.100">{value}</Box>}
 			onConfirm={setValue}

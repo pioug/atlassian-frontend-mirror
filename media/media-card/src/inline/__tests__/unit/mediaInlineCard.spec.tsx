@@ -26,10 +26,15 @@ import MediaInlineCard from '../../loader';
 const dummyMediaClientConfig = {} as MediaClientConfig;
 
 describe('<MediaInlineCard />', () => {
-	const fireOperationalEvent = jest.spyOn(analyticsModule, 'fireMediaCardEvent');
+	let fireOperationalEvent: jest.SpyInstance;
 
 	beforeEach(() => {
 		jest.clearAllMocks();
+		fireOperationalEvent = jest.spyOn(analyticsModule, 'fireMediaCardEvent');
+	});
+
+	afterEach(() => {
+		fireOperationalEvent.mockRestore();
 	});
 
 	it('should capture and report a11y violations', async () => {

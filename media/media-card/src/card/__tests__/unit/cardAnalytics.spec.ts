@@ -13,15 +13,6 @@ import * as getRenderErrorEventPayloadModule from '../../../utils/analytics/getR
 import * as getRenderFailedFileStatusPayloadModule from '../../../utils/analytics/getRenderFailedFileStatusPayload';
 import { fireOperationalEvent } from '../../fireOperationalEvent';
 
-const getRenderErrorEventPayload = jest.spyOn(
-	getRenderErrorEventPayloadModule,
-	'getRenderErrorEventPayload',
-);
-const getRenderFailedFileStatusPayload = jest.spyOn(
-	getRenderFailedFileStatusPayloadModule,
-	'getRenderFailedFileStatusPayload',
-);
-
 const event = { fire: jest.fn() };
 const createAnalyticsEventMock = jest.fn(() => event);
 const createAnalyticsEvent = createAnalyticsEventMock as unknown as CreateUIAnalyticsEvent;
@@ -47,10 +38,26 @@ const metadataTraceContext: MediaTraceContext = {
 };
 
 describe('fireOperationalEvent', () => {
+	let getRenderErrorEventPayload: jest.SpyInstance;
+	let getRenderFailedFileStatusPayload: jest.SpyInstance;
+
 	beforeEach(() => {
 		event.fire.mockClear();
 		createAnalyticsEventMock.mockClear();
 		jest.clearAllMocks();
+		getRenderErrorEventPayload = jest.spyOn(
+			getRenderErrorEventPayloadModule,
+			'getRenderErrorEventPayload',
+		);
+		getRenderFailedFileStatusPayload = jest.spyOn(
+			getRenderFailedFileStatusPayloadModule,
+			'getRenderFailedFileStatusPayload',
+		);
+	});
+
+	afterEach(() => {
+		getRenderErrorEventPayload.mockRestore();
+		getRenderFailedFileStatusPayload.mockRestore();
 	});
 
 	it('should fire failed event if status is error with a default Error if the error was not provided', () => {

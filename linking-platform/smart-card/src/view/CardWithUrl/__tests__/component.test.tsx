@@ -17,6 +17,7 @@ import { userEvent } from '@atlassian/testing-library/user-event';
 import { getClickUrl } from '../../../state/getClickUrl';
 import { useSmartLink } from '../../../state/hooks/useSmartLink';
 import { ANALYTICS_CHANNEL } from '../../../utils/analytics/analytics';
+import { mockContext, mocks } from '../../../utils/mocks';
 import { default as TitleBlock } from '../../FlexibleCard/components/blocks/title-block';
 import * as Fire3PWorkflowsClickEventModule from '../../SmartLinkEvents/useFire3PWorkflowsClickEvent';
 import { CardWithUrl } from '../component';
@@ -86,7 +87,7 @@ jest.mock('../../../state/hooks/useSmartLink', () => ({
 				},
 			},
 		},
-		actions: { authorize: jest.fn(), reload: jest.fn(), invoke: jest.fn() },
+		actions: { authorize: jest.fn(), connect: jest.fn(), reload: jest.fn(), invoke: jest.fn() },
 		config: {},
 		renderers: undefined,
 		error: undefined,
@@ -110,6 +111,7 @@ const createUseSmartLinkResult = (
 	},
 	actions: {
 		authorize: jest.fn(),
+		connect: jest.fn(),
 		reload: jest.fn(),
 		invoke: jest.fn(),
 		loadMetadata: jest.fn(),
@@ -124,11 +126,14 @@ const createUseSmartLinkResult = (
 });
 
 describe('CardWithUrl', () => {
-	const setup = (CustomClient = UnAuthClient) => {
+	const setup = (
+		CustomClient = UnAuthClient,
+		appearance: 'inline' | 'block' | 'embed' = 'inline',
+	) => {
 		const onEvent = jest.fn();
 
 		const url = 'https://example.com';
-		const card = <CardWithUrl appearance="inline" id="uid" url={url} />;
+		const card = <CardWithUrl appearance={appearance} id="uid" url={url} />;
 		const renderResult = render(card, {
 			wrapper: ({ children }) => (
 				<IntlProvider locale="en">
@@ -149,6 +154,35 @@ describe('CardWithUrl', () => {
 		(useCrossProductUrlWrapper as jest.Mock).mockReturnValue((url: string) => url);
 		(useSmartLink as jest.Mock).mockImplementation(() => createUseSmartLinkResult());
 	});
+
+	it.each(['inline', 'block', 'embed'] as const)(
+		'passes the %s Connect click and its analytics context to the Connect action',
+		async (appearance) => {
+			const user = userEvent.setup();
+			const link = createUseSmartLinkResult({
+				meta: mocks.unauthorized.meta,
+				data: {
+					'@context': mockContext,
+					'@type': 'Object',
+					url: 'https://example.com',
+					generator: { '@type': 'Application', name: 'Example App' },
+				},
+			});
+			jest.mocked(useSmartLink).mockReturnValue({
+				...link,
+				state: { ...link.state, status: 'unauthorized' },
+			});
+			const { findByRole } = setup(UnAuthClient, appearance);
+
+			await user.click(await findByRole('button', { name: /connect/i }));
+
+			expect(link.actions.connect).toHaveBeenCalledTimes(1);
+			expect(link.actions.connect).toHaveBeenCalledWith(appearance, {
+				fireEvent: expect.any(Function),
+			});
+			expect(link.actions.authorize).not.toHaveBeenCalled();
+		},
+	);
 
 	it('should capture and report a11y violations', async () => {
 		const { container, unmount } = setup();

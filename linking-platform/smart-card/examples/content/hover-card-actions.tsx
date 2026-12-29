@@ -8,9 +8,9 @@ import {
 	ResolvedClientEmbedUrl,
 } from '@atlaskit/link-test-helpers/smart-card/mocks/clients';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
+import { CardAction } from '@atlaskit/smart-card/enums';
+import { HoverCard } from '@atlaskit/smart-card/hover';
 
-import { CardAction } from '../../src/constants';
-import { HoverCard } from '../../src/hoverCard';
 import HoverOverMe from '../utils/hover-card-box';
 
 export default (): React.JSX.Element => (

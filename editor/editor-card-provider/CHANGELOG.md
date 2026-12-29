@@ -1,5 +1,11 @@
 # @atlaskit/editor-card-provider
 
+## 8.2.76
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 8.2.75
 
 ### Patch Changes

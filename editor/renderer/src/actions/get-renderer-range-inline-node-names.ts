@@ -1,5 +1,4 @@
 import { getRangeInlineNodeNames } from '@atlaskit/editor-common/utils/annotation';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type RendererActions from './index';
 
@@ -9,21 +8,15 @@ export function getRendererRangeInlineNodeNames({
 }: {
 	actions: RendererActions;
 	/**
-	 * documentPosition is caclulated by `actions.getPositionFromRange`
+	 * documentPosition is calculated by `actions.getPositionFromRange`
 	 * where `false` means that the selection is not able to be calculated.
 	 */
 	pos?: { from: number; to: number } | false;
 }): string[] | undefined {
-	if (!fg('editor_inline_comments_on_inline_nodes')) {
-		return undefined;
-	}
-
 	const { doc } = actions;
 	if (!pos || !doc) {
 		return undefined;
 	}
 
-	const inlineNodeNames = getRangeInlineNodeNames({ doc, pos });
-
-	return inlineNodeNames;
+	return getRangeInlineNodeNames({ doc, pos });
 }

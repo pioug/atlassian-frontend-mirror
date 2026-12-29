@@ -43,7 +43,7 @@ export type AnnotationPluginDependencies = [
 export type AnnotationPluginOptions = AnnotationProviders;
 
 /** Inline comment plugin state, plus the manager so other plugins (e.g. media) can use it. */
-export type AnnotationSharedState = InlineCommentPluginState & {
+type AnnotationSharedState = InlineCommentPluginState & {
 	annotationManager?: AnnotationManager;
 };
 

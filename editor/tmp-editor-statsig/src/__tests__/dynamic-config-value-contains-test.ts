@@ -3,11 +3,18 @@ import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
 import { dynamicConfigStringListIncludes } from '../dynamic-config-value-contains';
 
 describe('dynamicConfigStringListIncludes', () => {
-	const initializeCompleted = jest.spyOn(FeatureGates, 'initializeCompleted');
-	const getExperiment = jest.spyOn(FeatureGates, 'getExperiment');
+	let initializeCompleted: jest.SpyInstance;
+	let getExperiment: jest.SpyInstance;
 
 	beforeEach(() => {
 		jest.clearAllMocks();
+		initializeCompleted = jest.spyOn(FeatureGates, 'initializeCompleted');
+		getExperiment = jest.spyOn(FeatureGates, 'getExperiment');
+	});
+
+	afterEach(() => {
+		initializeCompleted.mockRestore();
+		getExperiment.mockRestore();
 	});
 
 	it('returns false when FeatureGates is not initialized', () => {

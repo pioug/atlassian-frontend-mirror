@@ -1,5 +1,17 @@
 # @atlaskit/ads-mcp
 
+## 3.0.9
+
+### Patch Changes
+
+- [`2268ddcc8faaa`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2268ddcc8faaa) -
+  Add heading and visual hierarchy rules to the applying typography guidance: card titles are
+  headings, headings sit closer to the content they introduce, and the message carries the strongest
+  emphasis.
+- [`b8a76ba9d4fba`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b8a76ba9d4fba) -
+  Restore the typography principles, token tables, text styles and OpenType feature rules in ADS
+  foundation guidance, using authored sources for the three typography guidelines.
+
 ## 3.0.8
 
 ### Patch Changes

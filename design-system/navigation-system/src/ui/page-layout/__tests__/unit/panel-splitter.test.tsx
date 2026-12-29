@@ -31,7 +31,6 @@ import type { ResizeBounds } from '../../panel-splitter/types';
 // As per https://atlassian.design/components/pragmatic-drag-and-drop/core-package/testing/jest-and-jsdom
 // We need to wait for the next animation frame to allow the drag event to be fired, as they are throttled
 const rafStub = createStub();
-jest.spyOn(window, 'requestAnimationFrame').mockImplementation(rafStub.add);
 
 const createUser = () => userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
@@ -146,8 +145,11 @@ const TestComponent = ({
 };
 
 describe('PanelSplitter', () => {
+	let rafSpy: jest.SpyInstance;
+
 	beforeEach(() => {
 		jest.clearAllMocks();
+		rafSpy = jest.spyOn(window, 'requestAnimationFrame').mockImplementation(rafStub.add);
 	});
 
 	// As per https://atlassian.design/components/pragmatic-drag-and-drop/core-package/testing/jest-and-jsdom
@@ -160,6 +162,7 @@ describe('PanelSplitter', () => {
 		await 1;
 		// this will trigger the fix to be released
 		fireEvent.pointerMove(window);
+		rafSpy.mockRestore();
 	});
 
 	it('should be accessible', async () => {

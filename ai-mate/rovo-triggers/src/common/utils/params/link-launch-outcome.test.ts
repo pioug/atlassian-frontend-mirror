@@ -1496,6 +1496,62 @@ describe('join keys origin tracing removed before Chat read the launch', () => {
 		expect(outcomes[0].timeToOpenMs).toBeGreaterThanOrEqual(500);
 	});
 
+	it('keeps the new campaign without borrowing the page-load origin', () => {
+		enableLinkHandling();
+		loadPageWith(`http://localhost${LINK}&atlOrigin=${ATL_ORIGIN}`);
+		window.history.replaceState(null, '', LINK.replace('c1', 'c2'));
+
+		handleLink();
+
+		expect(outcomes).toEqual([expect.objectContaining({ campaignId: 'c2', appliedDraft: true })]);
+		expect(outcomes[0]).not.toHaveProperty('originId');
+	});
+
+	it('uses an explicit origin on the new campaign', () => {
+		enableLinkHandling();
+		loadPageWith(`http://localhost${LINK}&atlOrigin=${ATL_ORIGIN}`);
+		const origin = btoa(JSON.stringify({ i: 'second' }));
+		window.history.replaceState(null, '', `${LINK.replace('c1', 'c2')}&atlOrigin=${origin}`);
+
+		handleLink();
+
+		expect(outcomes).toEqual([expect.objectContaining({ campaignId: 'c2', originId: 'second' })]);
+	});
+
+	it('keeps the page-load origin when the host adds a campaign before capture', () => {
+		enableLinkHandling();
+		const untaggedLink = LINK.replace('&rovoChatCampaign=c1', '');
+		loadPageWith(`http://localhost${untaggedLink}&atlOrigin=${ATL_ORIGIN}`);
+		window.history.replaceState(null, '', LINK);
+
+		handleLink();
+
+		expect(outcomes).toEqual([expect.objectContaining({ campaignId: 'c1', originId: ORIGIN_ID })]);
+	});
+
+	it('keeps the page-load origin when the host removes the campaign', () => {
+		enableLinkHandling();
+		loadPageWith(`http://localhost${LINK}&atlOrigin=${ATL_ORIGIN}`);
+		window.history.replaceState(null, '', LINK.replace('&rovoChatCampaign=c1', ''));
+
+		handleLink();
+
+		expect(outcomes).toEqual([expect.objectContaining({ originId: ORIGIN_ID })]);
+		expect(outcomes[0]).not.toHaveProperty('campaignId');
+	});
+
+	it('also withholds the previous origin after a campaign change for legacy handling', () => {
+		passGate('rovo_chat_campaign_attribution');
+		loadPageWith(`http://localhost${LINK}&atlOrigin=${ATL_ORIGIN}`);
+		window.history.replaceState(null, '', LINK.replace('c1', 'c2'));
+		const params = getRovoParams();
+
+		reportLegacyLinkLaunch(params, readLinkLaunchAttribution(params));
+
+		expect(outcomes).toEqual([expect.objectContaining({ legacyHandling: true, campaignId: 'c2' })]);
+		expect(outcomes[0]).not.toHaveProperty('originId');
+	});
+
 	it('gives a later visit to the same link in the app neither the origin nor the page-load start', () => {
 		enableLinkHandling();
 		loadPageWith(`http://localhost${LINK}&atlOrigin=${ATL_ORIGIN}`);

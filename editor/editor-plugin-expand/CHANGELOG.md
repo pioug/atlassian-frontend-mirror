@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-expand
 
+## 42.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 41.0.1
 
 ### Patch Changes

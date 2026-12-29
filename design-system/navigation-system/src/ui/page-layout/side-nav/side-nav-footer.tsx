@@ -4,9 +4,7 @@
  */
 import type { ReactNode } from 'react';
 
-import { jsx } from '@compiled/react';
-
-import { cssMap, type StrictXCSSProp } from '@atlaskit/css';
+import { cssMap, type StrictXCSSProp, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 
 const styles = cssMap({

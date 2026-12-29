@@ -5,11 +5,9 @@
 
 import type { JSX } from 'react';
 
-import { jsx } from '@compiled/react';
-
 import Avatar from '@atlaskit/avatar/avatar';
 import IconButton from '@atlaskit/button/icon/button';
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import CalendarIcon from '@atlaskit/icon/core/calendar';
 import PriorityMediumIcon from '@atlaskit/icon/core/priority-medium';
 import ShowMoreHorizontalIcon from '@atlaskit/icon/core/show-more-horizontal';

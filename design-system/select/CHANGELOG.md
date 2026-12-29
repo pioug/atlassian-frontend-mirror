@@ -1,5 +1,17 @@
 # @atlaskit/select
 
+## 23.5.0
+
+### Minor Changes
+
+- [`89c0b993e9c67`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/89c0b993e9c67) -
+  Flatten StylesConfig, ClassNamesConfig, SelectComponentsConfig, StateManagerProps, and
+  AtlaskitSelectProps to concrete types to improve TypeScript typechecking performance.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 23.4.0
 
 ### Minor Changes

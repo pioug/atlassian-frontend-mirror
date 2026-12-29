@@ -1,5 +1,11 @@
 # @atlaskit/forge-react-types
 
+## 2.21.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 2.21.1
 
 ### Patch Changes

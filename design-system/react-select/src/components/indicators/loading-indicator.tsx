@@ -107,7 +107,12 @@ export const LoadingIndicator: <Option, IsMulti extends boolean, Group extends G
 			className={cx(className as any, xcss, '-loadingIndicator')}
 			{...innerProps}
 		>
-			<Spinner size="small" />
+			<Spinner
+				size="small"
+				interactionName={
+					fg('platform_ufo_name_spinner_holds') ? 'select-loading-indicator' : undefined
+				}
+			/>
 		</div>
 	);
 };

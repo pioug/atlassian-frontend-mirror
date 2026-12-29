@@ -533,7 +533,7 @@ const documentation: StructuredContentSource = {
 				packageJson,
 			},
 			usageGuidelines: [
-				'Use on a row configured for dragging. The handle does not make the row draggable itself.',
+				'Set `hasDragIndicator` on the menu item to show its grip. Use Pragmatic drag and drop’s `draggable()` to register the item for dragging.',
 			],
 			accessibilityGuidelines: [
 				'Provide a keyboard-accessible reorder path in addition to pointer dragging; the decorative grip is not an instruction or accessible name.',
@@ -541,8 +541,7 @@ const documentation: StructuredContentSource = {
 			examples: [
 				{
 					name: 'Sortable navigation visual pieces',
-					description:
-						'Shows the handle alongside the host-integrated drag preview and drop indicators.',
+					description: 'Shows the grip, drag preview, and drop indicators as static visuals.',
 					source: `${packagePath}/examples/ai/drag-and-drop-visuals.tsx`,
 				},
 			],

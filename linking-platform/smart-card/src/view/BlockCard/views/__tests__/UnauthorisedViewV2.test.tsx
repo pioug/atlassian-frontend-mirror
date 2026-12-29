@@ -137,15 +137,15 @@ describe('UnauthorisedViewV2', () => {
 			expect(onAuthorize).toHaveBeenCalledTimes(1);
 		});
 
-		it('routes Connect through launchConnectAuth when the host provides one', async () => {
+		it('routes Connect through onConnect when the host provides one', async () => {
 			const onAuthorize = jest.fn();
-			const launchConnectAuth = jest.fn();
-			renderComponent({ onAuthorize, launchConnectAuth });
+			const onConnect = jest.fn();
+			renderComponent({ onAuthorize, onConnect });
 
 			fireEvent.click(await screen.findByTestId(connectTestId));
 
-			expect(launchConnectAuth).toHaveBeenCalledTimes(1);
-			expect(launchConnectAuth).toHaveBeenCalledWith(expect.any(Function));
+			expect(onConnect).toHaveBeenCalledTimes(1);
+			expect(onConnect).toHaveBeenCalledWith(expect.any(Function));
 			expect(onAuthorize).not.toHaveBeenCalled();
 		});
 

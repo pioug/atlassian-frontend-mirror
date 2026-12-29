@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 
 import type { FileIdentifier } from '@atlaskit/media-client/identifier';
 import type { MediaClientConfig } from '@atlaskit/media-core/auth';
@@ -19,6 +19,7 @@ export default function FilmstripExample({
 	mediaClientConfig,
 	files,
 }: FilmstripExampleProps): React.JSX.Element {
+	const headingId = useId();
 	const [selectedFileName, setSelectedFileName] = useState('No attachment selected.');
 	const items = useMemo<FilmstripItem[]>(
 		() =>
@@ -30,8 +31,8 @@ export default function FilmstripExample({
 	);
 
 	return (
-		<section aria-labelledby="attachments-heading">
-			<h2 id="attachments-heading">Attachments</h2>
+		<section aria-labelledby={headingId}>
+			<h2 id={headingId}>Attachments</h2>
 			<p aria-live="polite">{selectedFileName}</p>
 			<Filmstrip items={items} mediaClientConfig={mediaClientConfig} shouldOpenMediaViewer />
 		</section>

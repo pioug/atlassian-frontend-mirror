@@ -1,7 +1,5 @@
 import React, { StrictMode } from 'react';
 
-import { __internal } from 'relay-runtime';
-
 import { setBooleanFeatureFlagResolver } from '@atlaskit/platform-feature-flags/setBooleanFeatureFlagResolver';
 import { cleanup } from '@atlassian/testing-library/cleanup';
 import { render } from '@atlassian/testing-library/render';
@@ -29,7 +27,6 @@ let previousResolver: unknown;
 
 beforeEach(() => {
 	previousResolver = hostFlags.booleanResolver;
-	__internal.withProvidedVariables.tests_only_resetDebugCache?.();
 });
 
 afterEach(() => {

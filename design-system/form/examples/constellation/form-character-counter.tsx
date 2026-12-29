@@ -46,7 +46,7 @@ const FormCharacterCounterExample = (): React.JSX.Element => (
 			}}
 		>
 			<FormHeader title="Profile">
-				<Text as="p" aria-hidden="true">
+				<Text as="p">
 					Required fields are marked with an asterisk <RequiredAsterisk />
 				</Text>
 			</FormHeader>

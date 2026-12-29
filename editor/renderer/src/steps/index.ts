@@ -69,14 +69,6 @@ function isHighlightTextNode(node: Node | null) {
 	return !!(node as HTMLElement)?.dataset?.highlighted;
 }
 
-function isNodeInlineMark(node: ChildNode | Node) {
-	return isElementNode(node) && Boolean(node.dataset.rendererMark);
-}
-
-function isElementInlineMark(element: HTMLElement | null): element is HTMLElement {
-	return !!element && Boolean(element.dataset.rendererMark);
-}
-
 function isNodeInlineTextMark(node: ChildNode | Node | HTMLElement | null) {
 	if (node === null) {
 		return false;
@@ -89,7 +81,7 @@ function isNodeInlineTextMark(node: ChildNode | Node | HTMLElement | null) {
 	}
 
 	/**
-	 * This checks if the element has any descendents with the data-inline-card
+	 * This checks if the element has any descendents with the data-annotation-inline-node
 	 * attribute set to 'true'. If it does, we should not consider it as an
 	 * inline text mark.
 	 **/
@@ -103,18 +95,12 @@ function isNodeInlineTextMark(node: ChildNode | Node | HTMLElement | null) {
 
 /**
  * This checks all the descendents of a node and returns true if it reaches
- * a descendant with the data-inline-card attribute set to 'true'.
+ * a descendant with the data-annotation-inline-node attribute set to 'true'.
  */
 function hasInlineNodeDescendant(node: Node): boolean {
 	if (isElementNode(node)) {
-		if (fg('editor_inline_comments_on_inline_nodes')) {
-			if (node.dataset.annotationInlineNode === 'true') {
-				return true;
-			}
-		} else {
-			if (node.dataset.inlineCard === 'true') {
-				return true;
-			}
+		if (node.dataset.annotationInlineNode === 'true') {
+			return true;
 		}
 
 		return Array.from(node.childNodes).some(hasInlineNodeDescendant);
@@ -133,22 +119,12 @@ function resolveNodePos(node: Node) {
 			prev = prev.previousSibling;
 			continue;
 		}
-		if (prev && (isTextNode(prev) || isHighlightTextNode(prev))) {
+		if (isTextNode(prev) || isHighlightTextNode(prev)) {
 			resolvedPos += (prev.textContent || '').length;
-		} else if (prev) {
-			if (fg('editor_inline_comments_on_inline_nodes')) {
-				if (isNodeInlineTextMark(prev) && prev.textContent) {
-					resolvedPos += prev.textContent.length;
-				} else {
-					resolvedPos += 1;
-				}
-			} else {
-				if (isNodeInlineMark(prev) && prev.textContent) {
-					resolvedPos += prev.textContent.length;
-				} else {
-					resolvedPos += 1;
-				}
-			}
+		} else if (isNodeInlineTextMark(prev) && prev.textContent) {
+			resolvedPos += prev.textContent.length;
+		} else {
+			resolvedPos += 1;
 		}
 
 		prev = prev.previousSibling;
@@ -167,18 +143,10 @@ export function resolvePos(node: Node | null, offset: number, findEnd = false): 
 		return false;
 	}
 
-	if (fg('editor_inline_comments_on_inline_nodes')) {
-		const startPosAncestor = node.parentElement?.closest('[data-renderer-start-pos');
-		const potentialParent = fg('editor_inline_comments_on_inline_nodes')
-			? 'data-annotation-mark'
-			: 'data-inline-card';
-		if (startPosAncestor?.hasAttribute(potentialParent)) {
-			if (findEnd) {
-				return parseInt(startPosAncestor?.getAttribute('data-renderer-start-pos') || '-1', 10) + 1;
-			} else {
-				return parseInt(startPosAncestor?.getAttribute('data-renderer-start-pos') || '-1', 10);
-			}
-		}
+	const startPosAncestor = node.parentElement?.closest('[data-renderer-start-pos]');
+	if (startPosAncestor?.hasAttribute('data-annotation-mark')) {
+		const startPos = parseInt(startPosAncestor.getAttribute('data-renderer-start-pos') || '-1', 10);
+		return startPos + (findEnd ? 1 : 0);
 	}
 
 	/**
@@ -218,16 +186,9 @@ export function resolvePos(node: Node | null, offset: number, findEnd = false): 
 		// If our range is inside an inline node
 		// We need to move our pointers to parent element
 		// since we don't want to count text inside inline nodes at all
-		if (fg('editor_inline_comments_on_inline_nodes')) {
-			if (!(isNodeInlineTextMark(preParentPointer) || isHighlightTextNode(preParentPointer))) {
-				current = current.parentElement;
-				offset = 0;
-			}
-		} else {
-			if (!(isElementInlineMark(preParentPointer) || isHighlightTextNode(preParentPointer))) {
-				current = current.parentElement;
-				offset = 0;
-			}
+		if (!(isNodeInlineTextMark(preParentPointer) || isHighlightTextNode(preParentPointer))) {
+			current = current.parentElement;
+			offset = 0;
 		}
 
 		resolvedPos += resolveNodePos(current);

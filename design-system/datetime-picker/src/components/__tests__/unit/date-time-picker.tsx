@@ -648,8 +648,19 @@ describe('DateTimePicker', () => {
 		const getDateInput = () =>
 			within(screen.getByTestId(`${testId}--datepicker--container`)).getByRole('combobox');
 
-		it('should not render a button to open the calendar if prop not provided', () => {
+		it('should render a button to open the calendar if prop not provided', () => {
 			render(createDateTimePicker({ datePickerProps: { openCalendarLabel } }));
+
+			const calendarButton = screen.getByRole('button', { name: new RegExp(openCalendarLabel) });
+			expect(calendarButton).toBeVisible();
+		});
+
+		it('should not render a button to open the calendar if prop is false', () => {
+			render(
+				createDateTimePicker({
+					datePickerProps: { shouldShowCalendarButton: false, openCalendarLabel },
+				}),
+			);
 
 			const calendarButton = screen.queryByRole('button', {
 				name: new RegExp(openCalendarLabel),

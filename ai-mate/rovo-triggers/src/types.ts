@@ -116,7 +116,8 @@ type ChatModeParam = {
 
 export type ResultAttributionContextPayload = {
 	/**
-	 * Source surface that launched the agent chat, appended to generated result analytics.
+	 * Launch surface used by existing analytics integrations. For new launch surfaces,
+	 * add a `ChatEntryPoint` value and pass it as `data.chatEntryPoint` on `chat-new`.
 	 */
 	launchSource?: string;
 };
@@ -256,8 +257,8 @@ export type ChatNewPayload = PayloadCore<
 		/** Provider owning post-auth suggestion context for the created conversation. */
 		smartLink3PPostAuthProvider?: SmartLink3PPostAuthProvider;
 		/**
-		 * Optional static analytics attribution for result events generated from this
-		 * launched conversation.
+		 * Analytics metadata supplied by the launcher and stored on the conversation.
+		 * Chat uses it to attribute message sends and selected AI result events to the launch surface.
 		 */
 		resultAttributionContext?: ResultAttributionContextPayload;
 		// Agent version info for testing a specific version of an agent in the chat.

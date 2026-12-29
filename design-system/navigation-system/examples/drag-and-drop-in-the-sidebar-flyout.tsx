@@ -5,10 +5,9 @@
 
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
-import { jsx } from '@compiled/react';
 import invariant from 'tiny-invariant';
 
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
 import StarUnstarredIcon from '@atlaskit/icon/core/star-unstarred';
 import { ConfluenceIcon } from '@atlaskit/logo/confluence-icon';

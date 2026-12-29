@@ -14,10 +14,6 @@ import ImageNavigator, { viewport } from '../../image-navigator';
 import { errorIcon } from '../../image-navigator/images';
 import * as utilModule from '../../util';
 
-jest.spyOn(isImageRemoteModule, 'isImageRemote').mockImplementation(() => false);
-const fileSizeMbSpy = jest.spyOn(utilModule, 'fileSizeMb');
-const setScaleSpy = jest.spyOn(viewport, 'setScale');
-
 declare var global: any; // we need define an interface for the Node global object when overwriting global objects, in this case FileReader
 
 class MockFileReader {
@@ -50,6 +46,24 @@ const paddedBreakSelector = 'p#padded-break';
 const imageUploaderSelector = 'div#image-uploader';
 
 describe('Image navigator', () => {
+	let isImageRemoteSpy: jest.SpyInstance;
+	let fileSizeMbSpy: jest.SpyInstance;
+	let setScaleSpy: jest.SpyInstance;
+
+	beforeEach(() => {
+		isImageRemoteSpy = jest
+			.spyOn(isImageRemoteModule, 'isImageRemote')
+			.mockImplementation(() => false);
+		fileSizeMbSpy = jest.spyOn(utilModule, 'fileSizeMb');
+		setScaleSpy = jest.spyOn(viewport, 'setScale');
+	});
+
+	afterEach(() => {
+		isImageRemoteSpy.mockRestore();
+		fileSizeMbSpy.mockRestore();
+		setScaleSpy.mockRestore();
+	});
+
 	describe('with an imageSource', () => {
 		it('should capture and report a11y violations', async () => {
 			const { container } = render(

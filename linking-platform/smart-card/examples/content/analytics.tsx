@@ -20,6 +20,8 @@ const styles = cssMap({
 	stack: { marginTop: token('space.100') },
 });
 
+const RECENT_EVENT_LIMIT = 10;
+
 type ExampleComponentProps = {
 	setRecentEvents: React.Dispatch<React.SetStateAction<UIAnalyticsEvent[]>>;
 };
@@ -36,7 +38,7 @@ const ExampleComponent = ({ setRecentEvents }: ExampleComponentProps): JSX.Eleme
 	return (
 		<AnalyticsListener
 			onEvent={(event) => {
-				setRecentEvents((prevEvents) => [...prevEvents, event]);
+				setRecentEvents((prevEvents) => [...prevEvents, event].slice(-RECENT_EVENT_LIMIT));
 			}}
 			channel="*"
 		>
@@ -67,7 +69,7 @@ const ExampleComponent = ({ setRecentEvents }: ExampleComponentProps): JSX.Eleme
 export default (): React.JSX.Element => {
 	const [recentEvents, setRecentEvents] = React.useState<UIAnalyticsEvent[]>([]);
 	const mostRecent10Events = React.useMemo(() => {
-		return Array.from({ length: 10 }, (_, i) => {
+		return Array.from({ length: RECENT_EVENT_LIMIT }, (_, i) => {
 			return recentEvents.at(recentEvents.length - i - 1);
 		});
 	}, [recentEvents]);

@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-image-upload
 
+## 41.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 40.0.0
 
 ### Patch Changes

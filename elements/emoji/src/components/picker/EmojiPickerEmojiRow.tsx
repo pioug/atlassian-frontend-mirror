@@ -2,12 +2,13 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { memo, type MemoExoticComponent } from 'react';
+import { memo, type MemoExoticComponent, useCallback, useMemo } from 'react';
 
 import { css, jsx } from '@compiled/react';
 import type { VirtualItem as VirtualItemContext } from '@tanstack/react-virtual';
 import { useIntl } from 'react-intl';
 
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { token } from '@atlaskit/tokens';
 
 import { useEmojiPickerListContext } from '../../hooks/useEmojiPickerListContext';
@@ -106,14 +107,24 @@ const EmojiPickerEmojiRow = ({
 	const rowIndex = virtualItemContext?.index || 0;
 	const { formatMessage } = useIntl();
 	const preventFocusOnMouseDown = true;
-	const handleFocus: (index: number) => OnEmojiEvent<HTMLSpanElement> =
-		(index) => (emojiId, emoji, event) => {
-			setEmojisFocus({
-				rowIndex,
-				columnIndex: index,
-			});
-			onFocus && onFocus(emojiId, emoji, event);
-		};
+	const handleFocus = useCallback(
+		(index: number): OnEmojiEvent<HTMLSpanElement> =>
+			(emojiId, emoji, event) => {
+				setEmojisFocus({
+					rowIndex,
+					columnIndex: index,
+				});
+				onFocus && onFocus(emojiId, emoji, event);
+			},
+		[rowIndex, onFocus, setEmojisFocus],
+	);
+	// One handler per column that keeps its identity between renders, so memoised emojis
+	// are not re-rendered when the row re-renders.
+	const stableFocusHandlers = useMemo(
+		() => emojis.map((_, index) => handleFocus(index)),
+		[emojis, handleFocus],
+	);
+	const isStableFocusHandlersEnabled = isExperimentEnabled('platform_emoji_reduce_rerenders');
 	return (
 		<ul css={emojiPickerRowList} role="list">
 			{emojis.map((emoji, index) => {
@@ -129,7 +140,9 @@ const EmojiPickerEmojiRow = ({
 							onSelected={onSelected}
 							onMouseMove={onMouseMove}
 							onMouseLeave={onMouseLeave}
-							onFocus={handleFocus(index)}
+							onFocus={
+								isStableFocusHandlersEnabled ? stableFocusHandlers[index] : handleFocus(index)
+							}
 							showDelete={showDelete}
 							onDelete={onDelete}
 							placeholderSize={24}

@@ -51,10 +51,14 @@ it('should set the panel min width to 400px if the default width is larger', () 
 });
 
 describe('resize bounds', () => {
-	const PanelSplitterProvider = jest.spyOn(panelSplitterProvider, 'PanelSplitterProvider');
+	let PanelSplitterProvider: jest.SpiedFunction<typeof panelSplitterProvider.PanelSplitterProvider>;
 
 	beforeEach(() => {
-		PanelSplitterProvider.mockClear();
+		PanelSplitterProvider = jest.spyOn(panelSplitterProvider, 'PanelSplitterProvider');
+	});
+
+	afterEach(() => {
+		PanelSplitterProvider.mockRestore();
 	});
 
 	test.each([

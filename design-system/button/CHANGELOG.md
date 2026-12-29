@@ -1,5 +1,14 @@
 # @atlaskit/button
 
+## 25.8.8
+
+### Patch Changes
+
+- [`4ba011241930c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4ba011241930c) -
+  Legacy `LoadingButton` and `CustomThemeButton` now name their loading spinner's UFO hold
+  `${interactionName}_spinner` when `interactionName` is set, matching the new Button, behind
+  platform_ufo_name_spinner_holds.
+
 ## 25.8.7
 
 ### Patch Changes

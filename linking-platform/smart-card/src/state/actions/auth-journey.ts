@@ -1,20 +1,30 @@
 import type { FireEventFunction } from '../../common/analytics/types';
 
+export type AuthJourney = { journeyId: string };
+
 export type AuthStartTracking = {
 	fireEvent: FireEventFunction;
+	fromStage?: string;
+	journey?: AuthJourney;
 	onlyWhenEnrolled?: boolean;
 };
 
-export type AuthJourneyAttempt = {
-	journeyId: string;
+export const createAuthJourney = (): AuthJourney | undefined => {
+	if (typeof globalThis.crypto?.randomUUID !== 'function') {
+		return;
+	}
+	return { journeyId: crypto.randomUUID() };
+};
+
+export type AuthJourneyAttempt = AuthJourney & {
 	attemptId: string;
-	retryOfAttemptId: string | null;
 	fromStage: string;
+	retryOfAttemptId: string | null;
 };
 
 export const createAuthAttempt = (
 	fromStage: string,
-	parent?: AuthJourneyAttempt,
+	parent?: AuthJourney & { attemptId?: string },
 ): AuthJourneyAttempt | undefined => {
 	if (typeof globalThis.crypto?.randomUUID !== 'function') {
 		return;

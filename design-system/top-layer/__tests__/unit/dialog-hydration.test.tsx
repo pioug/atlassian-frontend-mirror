@@ -4,10 +4,12 @@ import { cleanup, hydrateWithAct, ssr } from '@atlaskit/ssr/emotion';
 // jsdom is loaded globally for this package's unit tests. We do not need to
 // import it explicitly here - see `src/testing/polyfill.tsx`.
 
-jest.spyOn(console, 'error').mockImplementation(() => {});
+beforeEach(() => {
+	jest.spyOn(console, 'error').mockImplementation(() => {});
+});
 
 afterEach(() => {
-	jest.resetAllMocks();
+	jest.restoreAllMocks();
 });
 
 /**

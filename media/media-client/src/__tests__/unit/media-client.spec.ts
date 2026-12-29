@@ -698,9 +698,17 @@ describe('MediaClient', () => {
 	});
 
 	describe('initialAuth', () => {
-		const resolveInitialAuthSpy = jest
-			.spyOn(resolveInitialAuthModule, 'resolveInitialAuth')
-			.mockImplementation(() => auth);
+		let resolveInitialAuthSpy: jest.SpyInstance;
+
+		beforeEach(() => {
+			resolveInitialAuthSpy = jest
+				.spyOn(resolveInitialAuthModule, 'resolveInitialAuth')
+				.mockImplementation(() => auth);
+		});
+
+		afterEach(() => {
+			resolveInitialAuthSpy.mockRestore();
+		});
 
 		it('should pass down initialAuth to be resolved in media store', () => {
 			const mediaClient = new MediaClient({ authProvider, initialAuth: auth });

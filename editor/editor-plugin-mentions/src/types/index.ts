@@ -120,25 +120,6 @@ export interface MentionsPluginOptions extends MentionPluginConfig {
  */
 export type MentionPluginOptions = MentionsPluginOptions;
 
-export type AgentMentionDetails = {
-	context: DocNode;
-	id: string;
-	localId: string;
-	name: string | null;
-	nodeSize: number;
-	/**
-	 * @internal ProseMirror position used for parent-boundary checks.
-	 */
-	parentEnd: number;
-	parentNodeType: string | null;
-	/**
-	 * @internal ProseMirror position used for parent-boundary checks.
-	 */
-	parentStart: number;
-	pos: number;
-	prompt: string | null;
-};
-
 export type MentionPluginState = {
 	canInsertMention?: boolean;
 	/**

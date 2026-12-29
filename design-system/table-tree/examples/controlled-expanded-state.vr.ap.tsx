@@ -9,9 +9,11 @@ import TableTree from '@atlaskit/table-tree/table-tree';
 
 import staticData from './data-cleancode-toc.json';
 
+type State = { expansionMap: Record<string, boolean> };
+
 // eslint-disable-next-line @repo/internal/react/no-class-components
-export default class extends PureComponent<any, any> {
-	state: any = {
+export default class extends PureComponent<Record<string, never>, State> {
+	state: State = {
 		expansionMap: {
 			1: true,
 		},
@@ -30,7 +32,7 @@ export default class extends PureComponent<any, any> {
 					</Headers>
 					<Rows
 						items={staticData.children}
-						render={({ title, numbering, page, children }: any) => (
+						render={({ title, numbering, page, children }) => (
 							<Row
 								itemId={numbering}
 								items={children}

@@ -4,10 +4,8 @@
  */
 import React, { useCallback, useRef, useState } from 'react';
 
-import { jsx } from '@compiled/react';
-
 import Button from '@atlaskit/button/default/button';
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Stack } from '@atlaskit/primitives/compiled/stack';

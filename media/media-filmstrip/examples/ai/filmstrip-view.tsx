@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 
 import { FilmstripView } from '@atlaskit/media-filmstrip/filmstrip-view';
 import type { ScrollEvent } from '@atlaskit/media-filmstrip/filmstrip-view';
@@ -11,6 +11,7 @@ const attachmentNames = [
 ];
 
 export default function FilmstripViewExample(): React.JSX.Element {
+	const headingId = useId();
 	const [offset, setOffset] = useState(0);
 	const [animate, setAnimate] = useState(false);
 	const [selectedItem, setSelectedItem] = useState('No attachment selected.');
@@ -20,8 +21,8 @@ export default function FilmstripViewExample(): React.JSX.Element {
 	};
 
 	return (
-		<section aria-labelledby="custom-attachments-heading">
-			<h2 id="custom-attachments-heading">Custom attachment strip</h2>
+		<section aria-labelledby={headingId}>
+			<h2 id={headingId}>Custom attachment strip</h2>
 			<p aria-live="polite">{selectedItem}</p>
 			<FilmstripView offset={offset} animate={animate} onScroll={handleScroll}>
 				{attachmentNames.map((name) => (

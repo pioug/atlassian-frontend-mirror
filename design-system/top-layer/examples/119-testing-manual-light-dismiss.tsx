@@ -4,9 +4,7 @@
  */
 import { Fragment, type ReactNode, useRef, useState } from 'react';
 
-import { jsx } from '@compiled/react';
-
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 import { useUnclaimedEscape } from '@atlaskit/top-layer/page-surface/use-unclaimed-escape';
 import { Popover } from '@atlaskit/top-layer/popover/popover';

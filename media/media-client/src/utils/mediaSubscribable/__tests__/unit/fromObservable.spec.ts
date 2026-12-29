@@ -29,9 +29,13 @@ describe('fromObservable', () => {
 	});
 
 	describe('subscribe', () => {
-		let observableSubscribeSpy = jest.spyOn(observable, 'subscribe');
+		let observableSubscribeSpy: jest.SpyInstance;
 
-		afterAll(() => {
+		beforeEach(() => {
+			observableSubscribeSpy = jest.spyOn(observable, 'subscribe');
+		});
+
+		afterEach(() => {
 			observableSubscribeSpy.mockRestore();
 		});
 
@@ -50,9 +54,13 @@ describe('fromObservable', () => {
 	});
 
 	describe('unsubscribe', () => {
-		let rxjsSubscriptionSpy = jest.spyOn(Subscription.prototype, 'unsubscribe');
+		let rxjsSubscriptionSpy: jest.SpyInstance;
 
-		afterAll(() => {
+		beforeEach(() => {
+			rxjsSubscriptionSpy = jest.spyOn(Subscription.prototype, 'unsubscribe');
+		});
+
+		afterEach(() => {
 			rxjsSubscriptionSpy.mockRestore();
 		});
 

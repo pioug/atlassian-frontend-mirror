@@ -2,10 +2,8 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { jsx } from '@compiled/react';
-
 import AKBadge from '@atlaskit/badge/badge';
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import AtlassianIntelligenceIcon from '@atlaskit/icon/core/atlassian-intelligence';
 import SearchIcon from '@atlaskit/icon/core/search';
 import { ConfluenceIcon } from '@atlaskit/logo/confluence-icon';

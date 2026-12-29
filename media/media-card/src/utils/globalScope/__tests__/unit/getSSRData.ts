@@ -2,8 +2,6 @@ import { getKey } from '../../getKey';
 import * as globalScopeModule from '../../getMediaCardSSR';
 import { getSSRData } from '../../getSSRData';
 
-const getMediaCardSSR = jest.spyOn(globalScopeModule, 'getMediaCardSSR');
-
 const identifier = {
 	id: 'some-id',
 	collection: 'some-collection',
@@ -12,6 +10,16 @@ const identifier = {
 } as const;
 
 describe('getSSRData', () => {
+	let getMediaCardSSR: jest.SpyInstance;
+
+	beforeEach(() => {
+		getMediaCardSSR = jest.spyOn(globalScopeModule, 'getMediaCardSSR');
+	});
+
+	afterEach(() => {
+		getMediaCardSSR.mockRestore();
+	});
+
 	it('should return undefined if data is not found in global scope', () => {
 		getMediaCardSSR.mockImplementationOnce(() => ({}));
 		expect(getSSRData(identifier)).toBeUndefined();

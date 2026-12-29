@@ -1,5 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { memo, useEffect } from 'react';
 
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+
+import { isSameEmojiId, useStableEmojiId } from '../../hooks/useStableEmojiId';
 import { sampledUfoRenderedEmoji } from '../../util/analytics/sampledUfoRenderedEmoji';
 import { ufoExperiences } from '../../util/analytics/ufoExperiences';
 import { SAMPLING_RATE_EMOJI_RENDERED_EXP } from '../../util/constants';
@@ -11,8 +14,9 @@ import { UfoErrorBoundary } from './UfoErrorBoundary';
 
 export interface Props extends ResourcedEmojiProps {}
 
-const ResourcedEmoji = (props: React.PropsWithChildren<Props>): React.JSX.Element => {
-	const { emojiId, optimisticImageURL } = props;
+const ResourcedEmojiInner = (props: React.PropsWithChildren<Props>): React.JSX.Element => {
+	const { optimisticImageURL } = props;
+	const emojiId = useStableEmojiId(props.emojiId);
 
 	useEffect(() => {
 		if (!emojiId) {
@@ -47,5 +51,33 @@ const ResourcedEmoji = (props: React.PropsWithChildren<Props>): React.JSX.Elemen
 		</UfoErrorBoundary>
 	);
 };
+
+const arePropsEqual = (
+	previous: React.PropsWithChildren<Props>,
+	next: React.PropsWithChildren<Props>,
+): boolean => {
+	if (!isExperimentEnabled('platform_emoji_reduce_rerenders')) {
+		return false;
+	}
+	const nextKeys = Object.keys(next) as (keyof React.PropsWithChildren<Props>)[];
+	// Same number of keys and every next key on previous means the two key sets are equal.
+	return (
+		Object.keys(previous).length === nextKeys.length &&
+		nextKeys.every(
+			(key) =>
+				Object.prototype.hasOwnProperty.call(previous, key) &&
+				(key === 'emojiId'
+					? isSameEmojiId(previous.emojiId, next.emojiId)
+					: Object.is(previous[key], next[key])),
+		)
+	);
+};
+
+const MemoisedResourcedEmoji = memo(ResourcedEmojiInner, arePropsEqual);
+
+// Kept as a plain function component so the exported type does not change for consumers.
+const ResourcedEmoji = (props: React.PropsWithChildren<Props>): React.JSX.Element => (
+	<MemoisedResourcedEmoji {...props} />
+);
 
 export default ResourcedEmoji;

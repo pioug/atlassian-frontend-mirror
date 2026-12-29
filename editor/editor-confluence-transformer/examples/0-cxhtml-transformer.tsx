@@ -11,11 +11,10 @@ import { pd } from 'pretty-data';
 import { MockActivityResource } from '@atlaskit/activity/dist/es5/support';
 import ButtonGroup from '@atlaskit/button/button-group';
 import Button from '@atlaskit/button/default/button';
+import { ConfluenceTransformer } from '@atlaskit/editor-confluence-transformer';
 import type { EditorActions } from '@atlaskit/editor-core/actions';
 import { ComposableEditor } from '@atlaskit/editor-core/composable-editor';
-import type { EditorProps } from '@atlaskit/editor-core/editor';
 import { EditorContext } from '@atlaskit/editor-core/EditorContext';
-import { useUniversalPreset } from '@atlaskit/editor-core/preset-universal/useUniversalPreset';
 import { usePreset } from '@atlaskit/editor-core/use-preset';
 import { WithEditorActions } from '@atlaskit/editor-core/WithEditorActions';
 import { highlightPlugin } from '@atlaskit/editor-plugins/highlight';
@@ -29,6 +28,8 @@ import { token } from '@atlaskit/tokens';
 import { getEmojiResource } from '@atlaskit/util-data-test/get-emoji-resource';
 import { mentionResourceProvider } from '@atlaskit/util-data-test/mention-story-data';
 import { getMockTaskDecisionResource } from '@atlaskit/util-data-test/task-decision-story-data';
+import type { EditorProps } from '@atlassian/editor-standalone/editor';
+import { useUniversalPreset } from '@atlassian/editor-standalone/preset-universal/useUniversalPreset';
 
 import {
 	CODE_MACRO,
@@ -41,7 +42,6 @@ import {
 	BODIED_NESTED_EXTENSION,
 	DATE,
 } from '../example-helpers/cxhtml-test-data';
-import { ConfluenceTransformer } from '../src';
 const content = css({
 	paddingTop: 0,
 	paddingRight: token('space.250'),
@@ -210,16 +210,36 @@ const Example = memo(function Example({ onChange }: ExampleProps) {
 				<legend>Input</legend>
 				{/* eslint-disable-next-line @atlaskit/design-system/no-html-textarea */}
 				<textarea css={textareaStyle} ref={inputRef} />
-				<button onClick={handleImportClick}>Import</button>
-				<button onClick={handleInsertCodeClick}>Code</button>
-				<button onClick={handleInsertPanelClick}>Panel</button>
-				<button onClick={handleInsertJiraIssueClick}>JIRA Issue</button>
-				<button onClick={handleInsertJiraIssuesListClick}>JIRA Issues List</button>
-				<button onClick={handleInsertInlineExtensionClick}>Inline Extension</button>
-				<button onClick={handleInsertExtensionClick}>Extension</button>
-				<button onClick={handleInsertBodiedExtensionClick}>Bodied Extension</button>
-				<button onClick={handleInsertNestedMacroClick}>Nested Extensions</button>
-				<button onClick={handleInsertDateClick}>Date</button>
+				<button type="button" onClick={handleImportClick}>
+					Import
+				</button>
+				<button type="button" onClick={handleInsertCodeClick}>
+					Code
+				</button>
+				<button type="button" onClick={handleInsertPanelClick}>
+					Panel
+				</button>
+				<button type="button" onClick={handleInsertJiraIssueClick}>
+					JIRA Issue
+				</button>
+				<button type="button" onClick={handleInsertJiraIssuesListClick}>
+					JIRA Issues List
+				</button>
+				<button type="button" onClick={handleInsertInlineExtensionClick}>
+					Inline Extension
+				</button>
+				<button type="button" onClick={handleInsertExtensionClick}>
+					Extension
+				</button>
+				<button type="button" onClick={handleInsertBodiedExtensionClick}>
+					Bodied Extension
+				</button>
+				<button type="button" onClick={handleInsertNestedMacroClick}>
+					Nested Extensions
+				</button>
+				<button type="button" onClick={handleInsertDateClick}>
+					Date
+				</button>
 			</fieldset>
 			<div css={content}>
 				<EditorContext>

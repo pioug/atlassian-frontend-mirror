@@ -43,6 +43,7 @@
 		"@atlaskit/mention": "workspace:^",
 		"@atlaskit/tokens": "workspace:^",
 		"@atlaskit/util-data-test": "workspace:^",
+		"@atlassian/editor-standalone": "workspace:^",
 		"@atlassian/structured-docs-types": "workspace:^",
 		"@atlassian/workbench": "workspace:*",
 		"@compiled/react": "root:*",

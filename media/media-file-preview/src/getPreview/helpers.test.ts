@@ -8,10 +8,6 @@ import { getLocalPreview } from './getLocalPreview';
 import { getRemotePreview } from './getRemotePreview';
 import * as videoSnapshot from './videoSnapshot';
 
-const takeSnapshot = jest
-	.spyOn(videoSnapshot, 'takeSnapshot')
-	.mockImplementation(async () => 'video-preview');
-
 describe('getCardPreviewFromBackend()', () => {
 	const mediaClient = {
 		getImage: jest.fn(() => 'some-blob'),
@@ -52,8 +48,16 @@ describe('getCardPreviewFromBackend()', () => {
 });
 
 describe('getCardPreviewFromFilePreview()', () => {
+	let takeSnapshot: jest.SpyInstance;
+
 	beforeEach(() => {
-		(takeSnapshot as jest.Mock).mockClear();
+		takeSnapshot = jest
+			.spyOn(videoSnapshot, 'takeSnapshot')
+			.mockImplementation(async () => 'video-preview');
+	});
+
+	afterEach(() => {
+		takeSnapshot.mockRestore();
 	});
 
 	it('should throw a MediaCardError from rejected preview promises', async () => {

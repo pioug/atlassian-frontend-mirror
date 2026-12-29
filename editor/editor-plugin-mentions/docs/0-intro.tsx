@@ -30,9 +30,9 @@ The \`dependencies\`, \`configuration\`, \`state\`, \`actions\`, and \`commands\
 below:
 
 ${code`
-export type MentionActionOpenTypeAhead = (inputMethod: TypeAheadInputMethod) => boolean;
+type MentionActionOpenTypeAhead = (inputMethod: TypeAheadInputMethod) => boolean;
 
-export type MentionActionAnnounceMentionsInsertion = (
+type MentionActionAnnounceMentionsInsertion = (
   mentionIds: {
     id: string;
     localId: string;

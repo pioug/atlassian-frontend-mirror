@@ -30,9 +30,9 @@ const documentation: StructuredContentSource = {
 				packageJson,
 			},
 			usageGuidelines: [
-				'Mount this component near the root of your application to ensure all child components events are captured.',
-				'Provide an `AnalyticsWebClient` instance to the `client` prop to handle the actual event transmission.',
-				'Use `excludedChannels` to disable specific listeners if they are not needed or cause conflicts.',
+				'Wrap the application subtree that emits events on the supported channels.',
+				'Pass the host’s `AnalyticsWebClient` as `client` to forward events from the channels that are enabled.',
+				'Use `excludedChannels` to skip channels the host already handles or does not collect. Use `logLevel` to change listener diagnostics without changing which channels send events.',
 			],
 			keywords: ['analytics', 'listeners', 'fabric', 'atlassian'],
 			categories: ['analytics'],

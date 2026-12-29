@@ -5,9 +5,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
-import { jsx } from '@compiled/react';
-
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 import { isAtCurrentMenuLevel } from '@atlaskit/top-layer/is-at-current-menu-level';
 import { Popover } from '@atlaskit/top-layer/popover/popover';

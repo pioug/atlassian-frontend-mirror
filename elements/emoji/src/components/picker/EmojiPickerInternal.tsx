@@ -9,6 +9,7 @@ import type { ComponentClass } from 'react';
 import { css, jsx } from '@compiled/react';
 
 import type { WithAnalyticsEventsProps } from '@atlaskit/analytics-next/withAnalyticsEvents';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import type { EmojiProvider } from '../../api/EmojiResource';
@@ -36,6 +37,22 @@ const emojiPickerNew = css({
 	minWidth: '350px',
 	minHeight: '340px',
 	maxHeight: 'calc(80vh - 86px)', // ensure showing full picker in small device: mobile header is 40px (Jira) - 56px(Confluence and Atlas), reaction picker height is 24px with margin 6px,
+});
+
+// A11Y-54951 / WCAG 1.4.10 Reflow. The loading shell is the first thing a narrow viewport sees, so
+// it has to be clamped the same way as the loaded picker in EmojiPickerComponent: never wider than
+// the viewport (min-width beats max-width in CSS, so it is clamped too), never squeezed below the
+// height the 86px chrome allowance leaves at the 256 CSS px test height, and scrolled rather than
+// clipped. `minHeight` is released because a min-height always beats a max-height.
+const emojiPickerLoadingReflow = css({
+	// 2px is the shell's 1px border on each side, which is outside its content-box width
+	width: 'min(350px, calc(100vw - 2px))',
+	minWidth: 'min(350px, calc(100vw - 2px))',
+	maxWidth: 'calc(100vw - 2px)',
+	minHeight: 0,
+	maxHeight: 'max(calc(80vh - 86px), 170px)',
+	overflowX: 'auto',
+	overflowY: 'auto',
 });
 
 export class EmojiPickerInternal extends LoadingEmojiComponent<
@@ -80,7 +97,13 @@ export class EmojiPickerInternal extends LoadingEmojiComponent<
 		ufoExperiences['emoji-picker-opened'].markFMP();
 
 		return (
-			<div css={emojiPickerNew} ref={handlePickerRef}>
+			<div
+				css={[
+					emojiPickerNew,
+					fg('platform_ally_emoji_fixes_various_2') && emojiPickerLoadingReflow,
+				]}
+				ref={handlePickerRef}
+			>
 				{item.renderItem()}
 			</div>
 		);

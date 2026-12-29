@@ -5,7 +5,6 @@ import type { EventHandlers } from '@atlaskit/editor-common/EventHandlers';
 import type { MentionNodeDataProvider } from '@atlaskit/editor-common/mention';
 import type ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
 import Mention from '@atlaskit/editor-common/ui-mention';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { useInlineAnnotationProps } from '../../ui/annotations/element/useInlineAnnotationProps';
 import type { MarkDataAttributes } from '../../ui/annotations/element/useInlineAnnotationProps';
@@ -34,36 +33,21 @@ const _default_1: React.NamedExoticComponent<Props> = memo(function MentionItem(
 	} = props;
 	const inlineAnnotationProps = useInlineAnnotationProps(props);
 
-	if (fg('editor_inline_comments_on_inline_nodes')) {
-		return (
-			// Ignored via go/ees005
-			// eslint-disable-next-line react/jsx-props-no-spreading
-			<span {...inlineAnnotationProps}>
-				<Mention
-					id={id}
-					text={text}
-					accessLevel={accessLevel}
-					providers={providers}
-					localId={localId}
-					mentionNodeDataProvider={mentionNodeDataProvider}
-					userType={userType}
-					eventHandlers={eventHandlers && eventHandlers.mention}
-				/>
-			</span>
-		);
-	}
-
 	return (
-		<Mention
-			id={id}
-			text={text}
-			accessLevel={accessLevel}
-			providers={providers}
-			localId={localId}
-			mentionNodeDataProvider={mentionNodeDataProvider}
-			userType={userType}
-			eventHandlers={eventHandlers && eventHandlers.mention}
-		/>
+		// Ignored via go/ees005
+		// eslint-disable-next-line react/jsx-props-no-spreading
+		<span {...inlineAnnotationProps}>
+			<Mention
+				id={id}
+				text={text}
+				accessLevel={accessLevel}
+				providers={providers}
+				localId={localId}
+				mentionNodeDataProvider={mentionNodeDataProvider}
+				userType={userType}
+				eventHandlers={eventHandlers && eventHandlers.mention}
+			/>
+		</span>
 	);
 });
 export default _default_1;

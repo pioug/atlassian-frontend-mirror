@@ -206,9 +206,26 @@ describe('<UploadingEmojiPicker />', () => {
 		const getDeletableEmoji = () =>
 			screen.getByTestId('emoji-delete-button').closest('[data-focus-index]');
 
-		it('restores focus to the emoji after cancel when the gate is enabled', async () => {
+		// The 'Delete emoji' button of the deletable emoji in 'Your uploads'
+		const getEmojiDeleteButton = () => screen.getByTestId('emoji-delete-button');
+
+		// The 'Delete emoji' button belonging to one specific emoji, when several are deletable.
+		// Each emoji is rendered twice ('Your uploads' and 'All uploads'), only the first has a
+		// delete button.
+		const getDeleteButtonForEmoji = (shortName: string) => {
+			const deletableEmoji = screen
+				.getAllByTestId(`image-emoji-${shortName}`)
+				.find((emoji) => emoji.querySelector('[data-testid="emoji-delete-button"]'));
+			if (!deletableEmoji) {
+				throw new Error(`No deletable emoji found for ${shortName}`);
+			}
+			return within(deletableEmoji).getByTestId('emoji-delete-button');
+		};
+
+		it('restores focus to the delete button after cancel when the gate is enabled', async () => {
 			const user = userEvent.setup();
 			passGate('platform_ally_emoji_fixes_various');
+			passGate('platform_ally_emoji_fixes_various_2');
 			await helper.setupPicker({ emojiProvider }, undefined, onEvent);
 			await openDeletePrompt(user);
 			await clickCancelDelete();
@@ -216,13 +233,60 @@ describe('<UploadingEmojiPicker />', () => {
 				expect(queryEmojiDeletePreview()).not.toBeInTheDocument();
 			});
 			await waitFor(() => {
-				expect(getDeletableEmoji()).toHaveFocus();
+				expect(getEmojiDeleteButton()).toHaveFocus();
 			});
+		});
+
+		it('restores focus to the delete button of the emoji that was being deleted', async () => {
+			const user = userEvent.setup();
+			passGate('platform_ally_emoji_fixes_various');
+			passGate('platform_ally_emoji_fixes_various_2');
+			// a second emoji uploaded by the current user, so 'Your uploads' has two delete buttons
+			const siteEmojiBar = {
+				...siteEmojiFoo,
+				id: 'bar',
+				name: 'bar',
+				shortName: ':bar:',
+				fallback: ':bar:',
+				order: -999,
+			};
+			const repository = new EmojiRepository(
+				JSON.parse(JSON.stringify([mediaEmoji, siteEmojiFoo, siteEmojiBar])),
+			);
+			await helper.setupPicker(
+				{
+					emojiProvider: getEmojiResourcePromiseFromRepository(repository, {
+						currentUser: { id: 'hulk' },
+					}),
+				},
+				undefined,
+				onEvent,
+			);
+			await waitFor(() => {
+				expect(helperTestingLibrary.getVirtualList()).toBeInTheDocument();
+			});
+
+			// delete the second emoji, so the first delete button is not the expected focus target
+			const deleteButton = await waitFor(() => getDeleteButtonForEmoji(':bar:'));
+			await user.click(within(deleteButton).getByLabelText(constants.deleteEmojiLabel));
+			await waitFor(() => {
+				expect(getEmojiDeletePreview()).toBeInTheDocument();
+			});
+
+			await clickCancelDelete();
+			await waitFor(() => {
+				expect(queryEmojiDeletePreview()).not.toBeInTheDocument();
+			});
+			await waitFor(() => {
+				expect(getDeleteButtonForEmoji(':bar:')).toHaveFocus();
+			});
+			expect(getDeleteButtonForEmoji(':foo:')).not.toHaveFocus();
 		});
 
 		it('restores focus when a failed deletion is cancelled', async () => {
 			const user = userEvent.setup();
 			passGate('platform_ally_emoji_fixes_various');
+			passGate('platform_ally_emoji_fixes_various_2');
 			const provider = await emojiProvider;
 			const deleteSiteEmoji = jest.spyOn(provider, 'deleteSiteEmoji').mockResolvedValueOnce(false);
 
@@ -235,7 +299,7 @@ describe('<UploadingEmojiPicker />', () => {
 			await clickCancelDelete();
 
 			await waitFor(() => expect(queryEmojiDeletePreview()).not.toBeInTheDocument());
-			await waitFor(() => expect(getDeletableEmoji()).toHaveFocus());
+			await waitFor(() => expect(getEmojiDeleteButton()).toHaveFocus());
 			deleteSiteEmoji.mockRestore();
 		});
 
@@ -253,6 +317,7 @@ describe('<UploadingEmojiPicker />', () => {
 				// allow the virtual list scroll timeout to elapse
 				await act(() => jest.advanceTimersByTimeAsync(150));
 				expect(getDeletableEmoji()).not.toHaveFocus();
+				expect(getEmojiDeleteButton()).not.toHaveFocus();
 			} finally {
 				jest.useRealTimers();
 			}

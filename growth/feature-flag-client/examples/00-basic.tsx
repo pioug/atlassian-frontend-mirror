@@ -1,11 +1,10 @@
 import React from 'react';
 
+import FeatureFlagClient from '@atlaskit/feature-flag-client/client';
+import { type ExposureEvent } from '@atlaskit/feature-flag-client/types';
 import Heading from '@atlaskit/heading/heading';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';
-
-import FeatureFlagClient from '../src/index';
-import { type ExposureEvent } from '../src/types';
 
 const myAnalyticsHandler = {
 	sendOperationalEvent: async (event: ExposureEvent): Promise<void> => {

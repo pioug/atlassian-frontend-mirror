@@ -17,7 +17,7 @@ export const isTeamStats = (stat: any): boolean => stat && !isNaN(stat.teamMenti
 export const isInviteItem = (mention: MentionDescription): boolean =>
 	mention && mention.id === INVITE_ITEM_DESCRIPTION.id;
 
-export const isAgentUserType = (userType: string | undefined): boolean =>
+const isAgentUserType = (userType: string | undefined): boolean =>
 	userType === 'APP' || userType === 'AGENT';
 
 export const isAgentMention = (
@@ -58,7 +58,7 @@ export const isBotOrTeamMention = (
 	return mention.userType === 'TEAM' || mention.userType === 'APP';
 };
 
-export type MentionDisplayGroup = 'people' | 'agents' | 'bots-teams';
+type MentionDisplayGroup = 'people' | 'agents' | 'bots-teams';
 
 export const getMentionDisplayGroup = (
 	mention: Pick<MentionDescription, 'appType' | 'userType'>,
@@ -72,29 +72,49 @@ export const getMentionDisplayGroup = (
 	return 'people';
 };
 
-/**
- * Hardcoded mention display order: people, then agents, then bots/teams.
- * Stable within each group so provider ranking is preserved.
- */
-export const orderMentionsForDisplay = <T extends Pick<MentionDescription, 'appType' | 'userType'>>(
+// Preserve provider order within each group, including when several names match exactly.
+export const orderMentionsForDisplay = <
+	T extends Pick<MentionDescription, 'appType' | 'userType' | 'name'>,
+>(
 	mentions: readonly T[],
+	query: string = '',
 ): T[] => {
-	const people: T[] = [];
-	const agents: T[] = [];
-	const botsAndTeams: T[] = [];
-
+	const groups: Record<MentionDisplayGroup, T[]> = { people: [], agents: [], 'bots-teams': [] };
 	for (const mention of mentions) {
-		const group = getMentionDisplayGroup(mention);
-		if (group === 'agents') {
-			agents.push(mention);
-		} else if (group === 'bots-teams') {
-			botsAndTeams.push(mention);
-		} else {
-			people.push(mention);
-		}
+		groups[getMentionDisplayGroup(mention)].push(mention);
 	}
 
-	return [...people, ...agents, ...botsAndTeams];
+	const grouped = [...groups.people, ...groups.agents, ...groups['bots-teams']];
+	const normalizedQuery = query.trim().toLowerCase();
+	if (!normalizedQuery) {
+		return grouped;
+	}
+
+	const exact: T[] = [];
+	const other: T[] = [];
+	for (const mention of grouped) {
+		if (mention.name?.trim().toLowerCase() === normalizedQuery) {
+			exact.push(mention);
+		} else {
+			other.push(mention);
+		}
+	}
+	return [...exact, ...other];
+};
+
+export const MENTION_SECTION_LIMIT = 5;
+
+// Typed searches hide the section headings but keep the People and Agents limits.
+export const limitMentionSearchResults = (mentions: MentionDescription[]): MentionDescription[] => {
+	const counts = { people: 0, agents: 0 };
+	return mentions.filter((mention) => {
+		const group = getMentionDisplayGroup(mention);
+		if (group === 'bots-teams' || isInviteItem(mention)) {
+			return true;
+		}
+		counts[group] += 1;
+		return counts[group] <= MENTION_SECTION_LIMIT;
+	});
 };
 
 /**

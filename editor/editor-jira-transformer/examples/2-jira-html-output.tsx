@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 
 import { CollapsedEditor } from '@atlaskit/editor-core/CollapsedEditor';
-import Editor from '@atlaskit/editor-core/editor';
 import { EditorContext } from '@atlaskit/editor-core/EditorContext';
 import { token } from '@atlaskit/tokens';
 import { mentionResourceProvider } from '@atlaskit/util-data-test/mention-story-data';
+import Editor from '@atlassian/editor-standalone/editor';
 
 import type { RenderEditorProps } from '../example-helpers/ToolsDrawer';
 import ToolsDrawer from '../example-helpers/ToolsDrawer';

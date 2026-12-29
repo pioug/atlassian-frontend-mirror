@@ -9,11 +9,11 @@ import {
 	SkeletonMenuSectionHeading,
 } from '@atlaskit/side-nav-items/skeleton';
 
-/** Keep the loading announcement on the region; placeholders themselves are visual only. */
+/** Keep the loading announcement in the `role="status"` message; placeholders themselves are visual only. */
 export function NavigationLoading(): React.JSX.Element {
 	return (
 		<SideNavBody>
-			<div aria-busy="true" aria-label="Loading projects">
+			<div>
 				<p role="status">Loading projects</p>
 				<MenuList>
 					<MenuListItem>

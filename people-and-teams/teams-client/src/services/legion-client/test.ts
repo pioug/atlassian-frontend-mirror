@@ -44,24 +44,12 @@ const legionClient = defaultLegionClient;
 const v3UrlPath = `/v3/teams`;
 const v4UrlPath = `/v4/teams`;
 
-const mockPostResource = jest
-	.spyOn(RestClient.prototype, 'postResource')
-	.mockReturnValue(Promise.resolve());
-const mockGetResource = jest
-	.spyOn(RestClient.prototype, 'getResource')
-	.mockReturnValue(Promise.resolve());
-const mockGetResourceCached = jest
-	.spyOn(RestClient.prototype, 'getResourceCached')
-	.mockReturnValue(Promise.resolve());
-const mockPatchResource = jest
-	.spyOn(RestClient.prototype, 'patchResource')
-	.mockReturnValue(Promise.resolve());
-const mockPutResource = jest
-	.spyOn(RestClient.prototype, 'putResource')
-	.mockReturnValue(Promise.resolve());
-const mockDeleteResource = jest
-	.spyOn(RestClient.prototype, 'deleteResource')
-	.mockReturnValue(Promise.resolve());
+let mockPostResource: jest.SpyInstance;
+let mockGetResource: jest.SpyInstance;
+let mockGetResourceCached: jest.SpyInstance;
+let mockPatchResource: jest.SpyInstance;
+let mockPutResource: jest.SpyInstance;
+let mockDeleteResource: jest.SpyInstance;
 
 const cloudId = faker.random.uuid();
 const orgId = faker.random.uuid();
@@ -231,11 +219,29 @@ const sampleLinkOrder: LinkOrder = {
 
 describe('legion-client', () => {
 	beforeEach(() => {
+		mockPostResource = jest
+			.spyOn(RestClient.prototype, 'postResource')
+			.mockReturnValue(Promise.resolve());
+		mockGetResource = jest
+			.spyOn(RestClient.prototype, 'getResource')
+			.mockReturnValue(Promise.resolve());
+		mockGetResourceCached = jest
+			.spyOn(RestClient.prototype, 'getResourceCached')
+			.mockReturnValue(Promise.resolve());
+		mockPatchResource = jest
+			.spyOn(RestClient.prototype, 'patchResource')
+			.mockReturnValue(Promise.resolve());
+		mockPutResource = jest
+			.spyOn(RestClient.prototype, 'putResource')
+			.mockReturnValue(Promise.resolve());
+		mockDeleteResource = jest
+			.spyOn(RestClient.prototype, 'deleteResource')
+			.mockReturnValue(Promise.resolve());
 		legionClient.setContext({ cloudId, orgId });
 	});
 
 	afterEach(() => {
-		jest.resetAllMocks();
+		jest.restoreAllMocks();
 	});
 
 	describe('invite team member', () => {

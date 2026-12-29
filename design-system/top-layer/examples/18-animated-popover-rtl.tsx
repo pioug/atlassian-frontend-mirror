@@ -4,11 +4,9 @@
  */
 import React, { Fragment, useCallback, useLayoutEffect, useRef, useState } from 'react';
 
-import { jsx } from '@compiled/react';
-
 import Button from '@atlaskit/button/default/button';
 import { Checkbox } from '@atlaskit/checkbox/checkbox';
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { Text } from '@atlaskit/primitives/compiled/text';

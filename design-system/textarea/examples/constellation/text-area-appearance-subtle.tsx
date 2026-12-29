@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 import { Label } from '@atlaskit/form/label/default';
 import TextArea from '@atlaskit/textarea/text-area';
 
 export default function TextAreaAppearanceSubtle(): React.JSX.Element {
+	const id = useId();
+
 	return (
 		<>
-			<Label htmlFor="appearance-subtle">Subtle appearance</Label>
-			<TextArea appearance="subtle" id="appearance-subtle" name="appearance-subtle" />
+			<Label htmlFor={id}>Subtle appearance</Label>
+			<TextArea appearance="subtle" id={id} name="appearance-subtle" />
 		</>
 	);
 }

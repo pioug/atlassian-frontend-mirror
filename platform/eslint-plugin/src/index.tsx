@@ -52,6 +52,7 @@ import noRestrictedFedrampImports from './rules/no-restricted-fedramp-imports';
 import noSetImmediate from './rules/no-set-immediate';
 import noSparseCheckout from './rules/no-sparse-checkout';
 import noStatsigVersionBump from './rules/no-statsig-version-bump';
+import noSubprocessInTests from './rules/no-subprocess-in-tests';
 import noUnsafeReactApis from './rules/no-unsafe-react-apis';
 import noXcssInCx from './rules/no-xcss-in-cx';
 import preferCryptoRandomUuid from './rules/prefer-crypto-random-uuid';
@@ -121,6 +122,7 @@ const rules: {
 	'no-native-embed-bridge-query-param-literals': Rule.RuleModule;
 	'no-set-immediate': Rule.RuleModule;
 	'no-external-network-in-tests': Rule.RuleModule;
+	'no-subprocess-in-tests': Rule.RuleModule;
 	'prefer-crypto-random-uuid': Rule.RuleModule;
 	'no-restricted-fedramp-imports': Rule.RuleModule;
 	'no-double-type-assertions': Rule.RuleModule;
@@ -176,6 +178,7 @@ const rules: {
 	'no-native-embed-bridge-query-param-literals': noNativeEmbedBridgeQueryParamLiterals,
 	'no-set-immediate': noSetImmediate,
 	'no-external-network-in-tests': noExternalNetworkInTests,
+	'no-subprocess-in-tests': noSubprocessInTests,
 	'prefer-crypto-random-uuid': preferCryptoRandomUuid,
 	'no-restricted-fedramp-imports': noRestrictedFedrampImports,
 	'no-double-type-assertions': noDoubleTypeAssertions,
@@ -291,6 +294,7 @@ const plugin: {
 		'no-native-embed-bridge-query-param-literals': Rule.RuleModule;
 		'no-set-immediate': Rule.RuleModule;
 		'no-external-network-in-tests': Rule.RuleModule;
+		'no-subprocess-in-tests': Rule.RuleModule;
 		'prefer-crypto-random-uuid': Rule.RuleModule;
 		'no-restricted-fedramp-imports': Rule.RuleModule;
 		'no-barrel-entry-imports': Rule.RuleModule;

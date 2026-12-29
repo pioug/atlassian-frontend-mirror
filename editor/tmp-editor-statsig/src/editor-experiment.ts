@@ -92,6 +92,7 @@ export function editorExperiment<ExperimentName extends keyof EditorExperimentsC
 		return editorExperimentsConfig[experimentName]?.defaultValue === expectedExperimentValue;
 	}
 
+	// eslint-disable-next-line @atlaskit/platform/use-recommended-utils
 	const experimentValue = FeatureGates.getExperimentValue(
 		experimentKey,
 		experimentConfig.param,

@@ -4,9 +4,7 @@
  */
 import { type ReactNode, useCallback, useRef, useState } from 'react';
 
-import { jsx } from '@compiled/react';
-
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import Textfield from '@atlaskit/textfield/text-field';
 import { token } from '@atlaskit/tokens';
 import { isAtCurrentMenuLevel } from '@atlaskit/top-layer/is-at-current-menu-level';

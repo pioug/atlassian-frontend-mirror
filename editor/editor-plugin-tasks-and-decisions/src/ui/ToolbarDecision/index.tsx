@@ -13,15 +13,11 @@ import DecisionIcon from '@atlaskit/icon/core/decision';
 import { insertTaskDecisionCommand } from '../../pm-plugins/insert-commands';
 import type { TasksAndDecisionsPlugin } from '../../tasksAndDecisionsPluginType';
 
-export interface Props {
+interface Props {
 	editorAPI: ExtractInjectionAPI<TasksAndDecisionsPlugin> | undefined;
 	editorView?: EditorView;
 	isDisabled?: boolean;
 	isReducedSpacing?: boolean;
-}
-
-export interface State {
-	disabled: boolean;
 }
 
 const ToolbarDecision = ({

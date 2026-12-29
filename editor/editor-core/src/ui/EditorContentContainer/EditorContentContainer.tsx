@@ -8357,6 +8357,17 @@ export type EditorContentContainerProps = {
 	viewMode?: 'view' | 'edit';
 };
 
+// Browser support is fixed for the lifetime of the page, so there are no updates to subscribe to.
+const subscribeToBrowserSupport = (): (() => void) => () => {};
+
+const useSelectionHighlightInheritance = (supported: boolean, hydrate: boolean): boolean =>
+	React.useSyncExternalStore(
+		subscribeToBrowserSupport,
+		() => supported,
+		// Match the server's legacy classes during hydration. Control keeps the existing browser check.
+		() => !hydrate && supported,
+	);
+
 /**
  * EditorContentStyles is a wrapper component that applies styles to its children
  * based on the provided feature flags, view mode, and other props.
@@ -8407,7 +8418,10 @@ const EditorContentContainer: React.ForwardRefExoticComponent<
 	const browser = getBrowserInfo();
 	// Highlight inheritance shipped in Chromium 134. Keep explicit descendant rules for
 	// other engines and older versions; supporting ::selection alone is not sufficient.
-	const isSelectionHighlightInheritanceActive = browser.chrome_version >= 134;
+	const isSelectionHighlightInheritanceActive = useSelectionHighlightInheritance(
+		browser.chrome_version >= 134,
+		isExperimentEnabled('platform_editor_table_inp'),
+	);
 
 	const isFloatingTocEnabled = isExperimentEnabled('platform_editor_floating_toc');
 	const isBodiedRuleSupported = isExperimentEnabled(

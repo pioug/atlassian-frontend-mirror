@@ -20,6 +20,8 @@ import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-edi
 import type { HelpDialogPlugin } from '@atlaskit/editor-plugins/help-dialog';
 import { storyMediaProviderFactory } from '@atlaskit/editor-test-helpers/media-provider';
 import type { EmojiProvider } from '@atlaskit/emoji/types';
+import { Stack } from '@atlaskit/primitives/compiled/stack';
+import { Text } from '@atlaskit/primitives/compiled/text';
 import TextArea from '@atlaskit/textarea/text-area';
 import { currentUser, getEmojiProvider } from '@atlaskit/util-data-test/get-emoji-provider';
 import { mentionResourceProvider } from '@atlaskit/util-data-test/mention-story-data';
@@ -32,10 +34,15 @@ import EditorContext from '../src/ui/EditorContext';
 import ToolbarHelp from '../src/ui/ToolbarHelp';
 import WithEditorActions from '../src/ui/WithEditorActions';
 import { usePreset } from '../src/use-preset';
+import { describeJsonSyntaxError } from './utils/adf-validation/json-lines';
+import { pathToLabel, validateAdf } from './utils/adf-validation/validate-adf';
 
 interface AdfState {
-	isValidAdf: boolean;
+	/** Problems with the current input. The editor keeps the last valid document while any exist. */
+	problems: string[];
 }
+
+const ADF_PROBLEMS_ID = 'adf-viewer-problems';
 
 const wrapper = css({
 	display: 'flex',
@@ -60,8 +67,8 @@ export const providers: any = {
 export default class Example extends React.Component<{}, AdfState> {
 	private editorActions?: EditorActions;
 	private adfTextArea?: HTMLTextAreaElement;
-	state = {
-		isValidAdf: true,
+	state: AdfState = {
+		problems: [],
 	};
 
 	render(): JSX.Element {
@@ -101,12 +108,24 @@ export default class Example extends React.Component<{}, AdfState> {
 						<h2>ADF</h2>
 						<TextArea
 							onChange={this.handleAdfChange}
-							isInvalid={!this.state.isValidAdf}
+							isInvalid={this.state.problems.length > 0}
+							aria-describedby={ADF_PROBLEMS_ID}
 							ref={(ref: any) => (this.adfTextArea = ref)}
 							placeholder='{"version": 1...'
 							isMonospaced={true}
 							minimumRows={20}
 						/>
+						<div id={ADF_PROBLEMS_ID} aria-live="polite">
+							{this.state.problems.length > 0 && (
+								<Stack as="ul" space="space.050">
+									{this.state.problems.map((problem) => (
+										<li key={problem}>
+											<Text color="color.text.danger">{problem}</Text>
+										</li>
+									))}
+								</Stack>
+							)}
+						</div>
 					</div>
 				</div>
 			</EditorContext>
@@ -114,18 +133,36 @@ export default class Example extends React.Component<{}, AdfState> {
 	}
 
 	private handleAdfChange = (e: { target: { value: string } }) => {
+		const source = e.target.value;
+		let parsed: unknown;
 		try {
-			if (this.editorActions) {
-				this.editorActions.replaceDocument(e.target.value);
-			}
+			parsed = JSON.parse(source);
 		} catch (error) {
-			this.setState({ isValidAdf: false });
-			if (error instanceof Error) {
-				throw error;
-			}
-			throw new Error(String(error));
+			const { message, line, column } = describeJsonSyntaxError(source, error);
+			this.setState({ problems: [`Invalid JSON: ${message} (line ${line}, column ${column})`] });
+			return;
 		}
-		this.setState({ isValidAdf: true });
+
+		// stage0 keeps documents with stage-0 nodes and marks, which the editor renders, valid.
+		const { valid, errors } = validateAdf(parsed, { stage0: true });
+		if (!valid) {
+			this.setState({
+				problems: Array.from(
+					new Set(errors.map((error) => `${pathToLabel(error.path)}: ${error.message}`)),
+				),
+			});
+			return;
+		}
+
+		try {
+			this.editorActions?.replaceDocument(source);
+		} catch (error) {
+			this.setState({
+				problems: [`The editor could not load this document: ${String(error)}`],
+			});
+			return;
+		}
+		this.setState({ problems: [] });
 	};
 
 	private handleEditorChange = () => {
@@ -140,6 +177,7 @@ export default class Example extends React.Component<{}, AdfState> {
 		this.editorActions.getValue().then((value) => {
 			if (this.adfTextArea) {
 				this.adfTextArea.value = JSON.stringify(value, null, 2);
+				this.setState({ problems: [] });
 			}
 		});
 	};

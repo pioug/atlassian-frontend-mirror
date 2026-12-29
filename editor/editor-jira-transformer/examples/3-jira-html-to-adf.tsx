@@ -8,10 +8,9 @@ import React, { useState } from 'react';
 import { css, jsx } from '@compiled/react';
 
 import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
+import { JIRATransformer } from '@atlaskit/editor-jira-transformer';
 import { JSONTransformer } from '@atlaskit/editor-json-transformer/JSONTransformer-2';
 import { token } from '@atlaskit/tokens';
-
-import { JIRATransformer } from '../src';
 
 const container = css({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Ignored via go/DSP-18766

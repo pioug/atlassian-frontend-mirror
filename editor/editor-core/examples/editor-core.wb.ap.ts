@@ -14,7 +14,6 @@ import { default as CommentConfluenceExample } from './2-comment-confluence';
 import { default as CommentJiraBentoExample } from './2-comment-jira-bento';
 import { default as CommentMaxContentSizeExample } from './2-comment-max-content-size';
 import { default as CommentWithJiraCardsExample } from './2-comment-with-jira-cards';
-import { default as CommentWithResizingExample } from './2-comment-with-resizing';
 import { default as CollabExample } from './3-collab';
 import { default as FullPageExample } from './5-full-page';
 import { default as FullPageConfluenceExample } from './5-full-page-confluence';
@@ -31,7 +30,6 @@ import { default as AnnotationExperimentExample } from './26-annotation-experime
 import { default as JiraCloneExample } from './30-jira-clone';
 import { default as AdfViewerDACExample } from './31-adf-viewer-DAC';
 import { default as FullPageClickToEditExample } from './32-full-page-click-to-edit';
-import { default as JiraCloneRightPanelExample } from './33-jira-clone-right-panel';
 import { default as MentionsProfileCardOptionsExample } from './41-mentions-profile-card-options';
 import { default as LibraExample } from './99-libra';
 import { default as LibraComposableEditorExample } from './99-libra-composable-editor';
@@ -59,7 +57,17 @@ export const LegacyEditorMigrator: WorkbenchExample<typeof LegacyEditorMigratorE
 	LegacyEditorMigratorExample,
 );
 export const LiveViewComposableEditor: WorkbenchExample<typeof LiveViewComposableEditorExample> =
-	wb(LiveViewComposableEditorExample);
+	wb(LiveViewComposableEditorExample, {
+		propControls: [
+			{
+				prop: 'hasEditPermission',
+				values: [
+					{ label: 'Editable (edit permission)', value: true },
+					{ label: 'Read-only (no edit permission)', value: false },
+				],
+			},
+		],
+	});
 export const Chromeless: WorkbenchExample<typeof ChromelessExample> = wb(ChromelessExample);
 export const CommentBitbucket: WorkbenchExample<typeof CommentBitbucketExample> =
 	wb(CommentBitbucketExample);
@@ -73,9 +81,6 @@ export const CommentMaxContentSize: WorkbenchExample<typeof CommentMaxContentSiz
 export const CommentWithJiraCards: WorkbenchExample<typeof CommentWithJiraCardsExample> = wb(
 	CommentWithJiraCardsExample,
 );
-export const CommentWithResizing: WorkbenchExample<typeof CommentWithResizingExample> = wb(
-	CommentWithResizingExample,
-);
 export const Comment: WorkbenchExample<typeof CommentExample> = wb(CommentExample);
 export const CollaborativeEditing: WorkbenchExample<typeof CollaborativeEditingExample> = wb(
 	CollaborativeEditingExample,
@@ -88,9 +93,6 @@ export const JiraClone: WorkbenchExample<typeof JiraCloneExample> = wb(JiraClone
 export const AdfViewerDAC: WorkbenchExample<typeof AdfViewerDACExample> = wb(AdfViewerDACExample);
 export const FullPageClickToEdit: WorkbenchExample<typeof FullPageClickToEditExample> = wb(
 	FullPageClickToEditExample,
-);
-export const JiraCloneRightPanel: WorkbenchExample<typeof JiraCloneRightPanelExample> = wb(
-	JiraCloneRightPanelExample,
 );
 export const MentionsProfileCardOptions: WorkbenchExample<
 	typeof MentionsProfileCardOptionsExample

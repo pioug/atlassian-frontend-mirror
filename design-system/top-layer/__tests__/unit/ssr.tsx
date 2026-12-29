@@ -1,9 +1,11 @@
 import { cleanup, hydrateWithAct, ssr } from '@atlaskit/ssr/emotion';
 
-jest.spyOn(console, 'error').mockImplementation(() => {});
+beforeEach(() => {
+	jest.spyOn(console, 'error').mockImplementation(() => {});
+});
 
 afterEach(() => {
-	jest.resetAllMocks();
+	jest.restoreAllMocks();
 });
 
 test('should ssr then hydrate popover example correctly', async () => {

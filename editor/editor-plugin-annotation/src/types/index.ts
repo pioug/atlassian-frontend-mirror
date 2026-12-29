@@ -76,17 +76,11 @@ export type InlineCommentViewComponentProps = AnnotationComponentProps & {
 	 */
 	annotationsList?: string[];
 
-	// Ignored via go/ees007
 	/**
 	 * Return a list of inline node types, which are wrapped by the annotation,
 	 * for annotation with given ID.
-	 *
-	 * The `undefined` will be returned if `editor_inline_comments_on_inline_nodes` is off.
-	 *
-	 * @todo: Do not forget to remove `undefined` when the
-	 *        `editor_inline_comments_on_inline_nodes` is removed.
 	 */
-	getInlineNodeTypes: (annotationId: string) => string[] | undefined;
+	getInlineNodeTypes: (annotationId: string) => string[];
 	/**
 	 * Indicates whether we're opening the media comment box from the media toolbar so we can scroll the media into view
 	 */
@@ -201,13 +195,6 @@ export const AnnotationTestIds: {
 	floatingToolbarCreateButton: `${prefix}-toolbar-create-button`,
 	componentSave: `${prefix}-dummy-save-button`,
 	componentClose: `${prefix}-dummy-close-button`,
-};
-
-export type CoordsAtPos = {
-	bottom: number;
-	left: number;
-	right: number;
-	top: number;
 };
 
 export type DraftBookmark = {

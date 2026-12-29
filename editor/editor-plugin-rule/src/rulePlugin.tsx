@@ -17,11 +17,7 @@ import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-e
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { insertHorizontalRule } from './pm-plugins/commands';
-// Ignored via go/ees005
-// eslint-disable-next-line import/no-named-as-default
 import inputRulePlugin from './pm-plugins/input-rule';
-// Ignored via go/ees005
-// eslint-disable-next-line import/no-named-as-default
 import keymapPlugin from './pm-plugins/keymap';
 import ruleNodeViewPlugin from './pm-plugins/main';
 import type { RulePlugin } from './rulePluginType';

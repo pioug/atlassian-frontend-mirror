@@ -5,7 +5,6 @@ import type { Mark, MarkType, Node as PMNode } from '@atlaskit/editor-prosemirro
 import { TextSelection } from '@atlaskit/editor-prosemirror/state';
 import type { Transaction } from '@atlaskit/editor-prosemirror/state';
 import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { TextFormattingPlugin } from '../../textFormattingPluginType';
 
@@ -128,17 +127,11 @@ export const nextApplyMarkOnRange = (
 	 * We should refactor this so text formatting doesn't reference plugins it doesn't know about.
 	 */
 	tr.doc.nodesBetween(tr.mapping.map(from), tr.mapping.map(to), (node, pos) => {
-		if (fg('editor_inline_comments_on_inline_nodes')) {
-			if (!node.isText) {
-				const isAllowedInlineNode = ['emoji', 'status', 'date', 'mention', 'inlineCard'].includes(
-					node.type.name,
-				);
-				if (!isAllowedInlineNode) {
-					return true;
-				}
-			}
-		} else {
-			if (!node.isText) {
+		if (!node.isText) {
+			const isAllowedInlineNode = ['emoji', 'status', 'date', 'mention', 'inlineCard'].includes(
+				node.type.name,
+			);
+			if (!isAllowedInlineNode) {
 				return true;
 			}
 		}

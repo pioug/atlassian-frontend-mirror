@@ -3,15 +3,8 @@ import deprecationWarnings from '../../../utils/deprecation-warnings';
 describe('utils -> deprecationWarnings', () => {
 	let spy: jest.SpyInstance<any>;
 
-	beforeAll(() => {
-		spy = jest.spyOn(global.console, 'warn').mockImplementation(() => {});
-	});
-
-	afterAll(() => {
-		spy.mockRestore();
-	});
-
 	beforeEach(() => {
+		spy = jest.spyOn(global.console, 'warn').mockImplementation(() => {});
 		deprecationWarnings(
 			'TestComponent',
 			{
@@ -45,5 +38,9 @@ describe('utils -> deprecationWarnings', () => {
 		expect(global.console.warn).toHaveBeenCalledWith(
 			`prop3 property for TestComponent is deprecated.  [Will be removed in the next major editor-core version]`,
 		);
+	});
+
+	afterEach(() => {
+		spy.mockRestore();
 	});
 });

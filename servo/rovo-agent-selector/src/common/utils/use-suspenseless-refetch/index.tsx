@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 
 import { fetchQuery, useRelayEnvironment } from 'react-relay';
-import type { KeyType } from 'react-relay/relay-hooks/helpers';
-import type { RefetchFnDynamic } from 'react-relay/relay-hooks/useRefetchableFragmentNode';
-import type { Subscription } from 'relay-runtime/lib/network/RelayObservable';
-import type { GraphQLTaggedNode } from 'relay-runtime/lib/query/RelayModernGraphQLTag';
+import type { KeyType, RefetchFnDynamic } from 'react-relay/ReactRelayTypes';
+import type { Subscription } from 'relay-runtime/network/RelayObservable';
+import type { GraphQLTaggedNode } from 'relay-runtime/query/GraphQLTag';
 import type {
 	CacheConfig,
 	FetchQueryFetchPolicy,
 	OperationType,
 	Variables,
-} from 'relay-runtime/lib/util/RelayRuntimeTypes';
+} from 'relay-runtime/util/RelayRuntimeTypes';
 
 // Reused from jira/src/packages/issue/use-suspenseless-refetch/src/index.tsx
 

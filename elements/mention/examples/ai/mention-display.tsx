@@ -8,7 +8,7 @@ import ResourcedMentionList from '@atlaskit/mention/resourced-mention-list';
 import type { MentionDescription } from '@atlaskit/mention/types';
 import type { MentionProvider } from '@atlaskit/mention/types';
 
-const mentions: MentionDescription[] = [
+const mentions: [MentionDescription, ...MentionDescription[]] = [
 	{ id: 'account-123', name: 'Avery Chen', mentionName: 'Avery Chen' },
 	{ id: 'account-456', name: 'Jordan Lee', mentionName: 'Jordan Lee' },
 ];
@@ -40,7 +40,6 @@ export default function MentionDisplay({
 				resourceProvider={resourceProvider}
 				onSelection={handleSelection}
 			/>
-			{/* @ts-expect-error - TS2769 - No overload matches this call. */}
 			<MentionItem mention={mentions[0]} onSelection={handleSelection} />
 			{selectedName && <p role="status">Selected {selectedName}</p>}
 		</div>

@@ -85,7 +85,7 @@ const getEditingDecorations = (state: EditorState): DecorationSet => {
 	return DecorationSet.empty;
 };
 
-export const createPlugin = ({ getIntl }: PMPluginFactoryParams): SafePlugin<DecorationSet> => {
+const createPlugin = ({ getIntl }: PMPluginFactoryParams): SafePlugin<DecorationSet> => {
 	const isBodiedRuleSupported = isExperimentEnabled(
 		'platform_editor_lovability_bodied_rule_support',
 	);

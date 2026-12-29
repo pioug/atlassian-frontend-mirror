@@ -8,13 +8,12 @@ import useCrossProductUrl, {
 	INTERACTION_SESSION_ID_UPDATED_EVENT,
 } from '../src/useCrossProductUrlWrapper';
 
-const getInstanceMock = jest.spyOn(GlobalInteractionSessionTracking, 'getInstance');
-
 const expectedUrl = 'http://some.url/';
 jest.mock('../src/generateUrlWithParams');
 (generateUrlWithParams as jest.Mock).mockImplementation(() => expectedUrl);
 
 describe('useCrossProductUrlWrapper', () => {
+	let getInstanceMock: jest.SpyInstance;
 	const mockGetCurrentInteractionSessionId = jest.fn();
 	const mockInteractionSessionTracking: InteractionSessionTracking = {
 		getCurrentInteractionSessionId() {
@@ -25,6 +24,11 @@ describe('useCrossProductUrlWrapper', () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
 		mockGetCurrentInteractionSessionId.mockReset();
+		getInstanceMock = jest.spyOn(GlobalInteractionSessionTracking, 'getInstance');
+	});
+
+	afterEach(() => {
+		getInstanceMock.mockRestore();
 	});
 
 	describe('Global interaction session tracking already exists on window', () => {

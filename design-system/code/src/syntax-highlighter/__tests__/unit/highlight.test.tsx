@@ -44,12 +44,16 @@ const style = {
 	},
 };
 
-// spy
-const refractorSpy = jest.spyOn(refractor, 'highlight');
-
 describe('Highlight', () => {
+	let refractorSpy: jest.SpyInstance;
+
 	beforeEach(() => {
 		jest.clearAllMocks();
+		refractorSpy = jest.spyOn(refractor, 'highlight');
+	});
+
+	afterEach(() => {
+		refractorSpy.mockRestore();
 	});
 
 	it('should render unhighlighted code and not call refractor if language is not set', () => {

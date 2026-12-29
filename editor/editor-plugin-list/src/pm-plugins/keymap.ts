@@ -22,7 +22,7 @@ import { backspaceKeyCommand, deleteKeyCommand, enterKeyCommand, toggleList } fr
 import { indentList as indentListCommand } from './commands/indent-list';
 import { outdentList as outdentListCommand } from './commands/outdent-list';
 
-export function keymapPlugin(
+function keymapPlugin(
 	featureFlags: FeatureFlags,
 	editorAnalyticsAPI: EditorAnalyticsAPI | undefined,
 ): SafePlugin | undefined {

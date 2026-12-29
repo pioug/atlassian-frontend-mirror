@@ -36,12 +36,12 @@ jest.mock('@atlaskit/link-provider/use-smart-link-context', () => ({
 	}),
 }));
 
-const mockAuthorize = jest.fn();
+const mockConnect = jest.fn();
 
 jest.mock('../../../../../../state/actions', () => ({
 	...jest.requireActual('../../../../../../state/actions'),
 	useSmartCardActions: () => ({
-		authorize: mockAuthorize,
+		connect: mockConnect,
 	}),
 }));
 
@@ -80,7 +80,7 @@ describe('RovoUnauthorisedView', () => {
 	);
 
 	beforeEach(() => {
-		mockAuthorize.mockClear();
+		mockConnect.mockClear();
 		mockFireEvent.mockClear();
 	});
 
@@ -139,14 +139,15 @@ describe('RovoUnauthorisedView', () => {
 		).toBeInTheDocument();
 	});
 
-	it('invokes authorize and fires authStarted analytics when Connect is clicked', async () => {
+	it('passes the hover analytics context to the Connect action', async () => {
 		const user = userEvent.setup();
 		render(<TestComponent />);
 
 		await user.click(screen.getByTestId('hover-card-rovo-unauthorised-view-connect-account'));
 
-		expect(mockFireEvent).toHaveBeenCalledWith('track.applicationAccount.authStarted', {});
-		expect(mockAuthorize).toHaveBeenCalledWith(CardDisplay.HoverCardPreview);
+		expect(mockConnect).toHaveBeenCalledWith(CardDisplay.HoverCardPreview, {
+			fireEvent: mockFireEvent,
+		});
 	});
 
 	it('calls onDismiss and fires dismiss analytics when Maybe later is clicked', async () => {

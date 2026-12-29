@@ -3,10 +3,10 @@ import React, { Component } from 'react';
 import ButtonGroup from '@atlaskit/button/button-group';
 import Button from '@atlaskit/button/default/button';
 import Lozenge from '@atlaskit/lozenge/new/lozenge';
+import Client, { type PubSubClientConfig, SpecialEventType } from '@atlaskit/pubsub';
+import { type APSTransportType } from '@atlaskit/pubsub/apiTypes';
 import Textfield from '@atlaskit/textfield/text-field';
 
-import Client, { type PubSubClientConfig, SpecialEventType } from '../src';
-import { type APSTransportType } from '../src/apiTypes';
 import APSProtocol from '../src/protocols/aps';
 
 let clientConfig: { serviceConfig: PubSubClientConfig };

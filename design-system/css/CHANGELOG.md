@@ -1,5 +1,15 @@
 # @atlaskit/css
 
+## 1.1.14
+
+### Patch Changes
+
+- [`efe55c01ce952`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/efe55c01ce952) -
+  Replace `ReturnType<typeof createStrictAPI<...>>` and `LocalXCSSProp` /
+  `ReturnType<typeof XCSSProp<...>>` indirections with direct `@compiled/react@2.1.0`
+  `SchemaStyles`, `Internal$XCSSProp`, and `CXStyle` type annotations, and remove the dead
+  `strictApi.cssMap;` statement.
+
 ## 1.1.13
 
 ### Patch Changes

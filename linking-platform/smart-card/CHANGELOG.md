@@ -1,5 +1,28 @@
 # @atlaskit/smart-card
 
+## 46.34.6
+
+### Patch Changes
+
+- [`24eab3dbadbd3`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/24eab3dbadbd3) -
+  Record Smart Link Connect clicks before authorization starts and keep retry analytics tied to the
+  original click.
+- [`f0a6c7aca8439`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f0a6c7aca8439) -
+  [ux] Add a shared pre-connection dialog for the `platform_sl_3p_pre_connect_modal` experiment. The
+  dialog shows the provider’s icon in a bordered tile and falls back to a generic app icon if
+  needed. Products can use the standalone dialog or register a host adapter that supplies their
+  modal manager’s close callbacks. Smart Links provides the content and handles the user's choice.
+- Updated dependencies
+
+## 46.34.5
+
+### Patch Changes
+
+- [`d2e639c144c51`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d2e639c144c51) -
+  Allow Smart Link callers to link a Connect click to its authentication attempts and outcomes by
+  supplying a journey ID.
+- Updated dependencies
+
 ## 46.34.4
 
 ### Patch Changes

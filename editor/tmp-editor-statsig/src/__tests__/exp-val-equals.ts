@@ -4,10 +4,18 @@ import { expValEquals } from '../exp-val-equals';
 import { expValEqualsNoExposure } from '../exp-val-equals-no-exposure';
 import { setupEditorExperiments } from '../setup';
 
-const mockGetExperimentValue = jest.spyOn(FeatureGates, 'getExperimentValue').mockReturnValue(true);
-const mockInitializeCompleted = jest
-	.spyOn(FeatureGates, 'initializeCompleted')
-	.mockReturnValue(true);
+let mockGetExperimentValue: jest.SpyInstance;
+let mockInitializeCompleted: jest.SpyInstance;
+
+beforeEach(() => {
+	mockGetExperimentValue = jest.spyOn(FeatureGates, 'getExperimentValue').mockReturnValue(true);
+	mockInitializeCompleted = jest.spyOn(FeatureGates, 'initializeCompleted').mockReturnValue(true);
+});
+
+afterEach(() => {
+	mockGetExperimentValue.mockRestore();
+	mockInitializeCompleted.mockRestore();
+});
 
 jest.mock('../experiments-config', () => {
 	return {

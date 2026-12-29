@@ -78,8 +78,6 @@ import { createMockedMediaProvider } from './testHelpers/_MockedMediaProvider';
 import { type MediaPlayerProps } from './types';
 // import { createServerUnauthorizedError } from '@atlaskit/media-client/test-helpers';
 
-const useMediaSettingsSpy = jest.spyOn(useMediaSettingsModule, 'useMediaSettings');
-
 const mockInsetFullscreenProvider = jest.fn();
 
 const createAnalyticsEventHandler = jest.fn().mockReturnValue({
@@ -87,9 +85,6 @@ const createAnalyticsEventHandler = jest.fn().mockReturnValue({
 	clone: jest.fn().mockReturnThis(),
 	update: jest.fn().mockReturnThis(),
 	context: [],
-});
-jest.spyOn(analyticsNextModule, 'useAnalyticsEvents').mockReturnValue({
-	createAnalyticsEvent: createAnalyticsEventHandler,
 });
 
 const getUIAnalyticsEventDetails = (callIndex?: number) => {
@@ -120,11 +115,6 @@ const getUIAnalyticsEventDetails = (callIndex?: number) => {
 		attributes,
 	};
 };
-
-const getControlsWrapperClassName = jest.spyOn(
-	getControlsWrapperClassNameModule,
-	'getControlsWrapperClassName',
-);
 
 // Removes errors from JSDOM virtual console on CustomMediaPlayer tests
 // Trick taken from https://github.com/jsdom/jsdom/issues/2155
@@ -201,6 +191,10 @@ const triggerPlay = async () => {
 skipAutoA11yFile();
 
 describe('<MediaPlayer />', () => {
+	let useMediaSettingsSpy: jest.SpyInstance;
+	let useAnalyticsEventsSpy: jest.SpyInstance;
+	let getControlsWrapperClassName: jest.SpyInstance;
+
 	const setup = (
 		{
 			isInsetViewer = false,
@@ -312,6 +306,14 @@ describe('<MediaPlayer />', () => {
 	});
 
 	beforeEach(() => {
+		useMediaSettingsSpy = jest.spyOn(useMediaSettingsModule, 'useMediaSettings');
+		useAnalyticsEventsSpy = jest.spyOn(analyticsNextModule, 'useAnalyticsEvents').mockReturnValue({
+			createAnalyticsEvent: createAnalyticsEventHandler,
+		});
+		getControlsWrapperClassName = jest.spyOn(
+			getControlsWrapperClassNameModule,
+			'getControlsWrapperClassName',
+		);
 		createAnalyticsEventHandler.mockClear();
 		widthCbs.clear();
 		asMock(toggleFullscreen).mockReset();
@@ -329,6 +331,9 @@ describe('<MediaPlayer />', () => {
 	});
 
 	afterEach(() => {
+		useMediaSettingsSpy.mockRestore();
+		useAnalyticsEventsSpy.mockRestore();
+		getControlsWrapperClassName.mockRestore();
 		HTMLMediaElement.prototype.play = HTMLMediaElement_play;
 		HTMLMediaElement.prototype.pause = HTMLMediaElement_pause;
 	});

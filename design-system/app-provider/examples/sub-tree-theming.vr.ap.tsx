@@ -1,7 +1,6 @@
 /**
  * @jsxRuntime classic
  * @jsx jsx
- * @jsxFrag Fragment
  */
 import { useEffect } from 'react';
 

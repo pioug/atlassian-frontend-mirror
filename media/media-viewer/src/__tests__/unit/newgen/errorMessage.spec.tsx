@@ -30,8 +30,6 @@ import * as ufoWrapper from '../../../analytics/ufoExperiences';
 import { ErrorMessage } from '../../../errorMessage';
 import { MediaViewerError } from '../../../MediaViewerError';
 
-const mockfailMediaFileUfoExperience = jest.spyOn(ufoWrapper, 'failMediaFileUfoExperience');
-
 describe('Error Message', () => {
 	describe('Mapping error reason to message text', () => {
 		it('should map error reason to translated message', () => {
@@ -213,11 +211,18 @@ describe('Error Message', () => {
 			traceId: getRandomTelemetryId(),
 		};
 
+		let mockfailMediaFileUfoExperience: jest.SpyInstance;
+
 		beforeEach(() => {
 			asMock(createPreviewUnsupportedEvent).mockReset();
 			asMock(createPreviewTooLargeEvent).mockReset();
 			asMock(createLoadFailedEvent).mockReset();
 			jest.clearAllMocks();
+			mockfailMediaFileUfoExperience = jest.spyOn(ufoWrapper, 'failMediaFileUfoExperience');
+		});
+
+		afterEach(() => {
+			mockfailMediaFileUfoExperience.mockRestore();
 		});
 
 		it('should not trigger load fail event when displayed if error reason is "unsupported"', () => {

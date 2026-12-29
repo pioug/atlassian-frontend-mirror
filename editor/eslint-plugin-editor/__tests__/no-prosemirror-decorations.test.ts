@@ -69,14 +69,13 @@ describe('no-prosemirror-decorations', () => {
 				`,
 				errors: [{ messageId: 'noDecorations', data: { factory: 'widget' } }],
 			},
-			{
-				// Direct prosemirror-view import
+			...['@atlaskit/editor-prosemirror/view', 'prosemirror-view'].map((source) => ({
 				code: `
-					import { Decoration } from 'prosemirror-view';
+					import { Decoration } from '${source}';
 					Decoration['node'](0, 5, {});
 				`,
-				errors: [{ messageId: 'noDecorations', data: { factory: 'node' } }],
-			},
+				errors: [{ messageId: 'noDecorations' as const, data: { factory: 'node' } }],
+			})),
 		],
 	});
 });

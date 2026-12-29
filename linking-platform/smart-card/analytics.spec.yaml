@@ -138,11 +138,13 @@ attributes:
       required: false
       type: string
       description: The definitionId of the Smart Link resolver invoked.
-  AuthJourneyAttributes: &AuthJourneyAttributes
+  AuthJourneyId: &AuthJourneyId
     journeyId:
       required: false
       type: string
-      description: Opaque UUID shared by all attempts in the authentication journey.
+      description: Opaque UUID shared by the Connect click and its authentication attempts.
+  AuthJourneyAttributes: &AuthJourneyAttributes
+    <<: *AuthJourneyId
     attemptId:
       required: false
       type: string
@@ -809,7 +811,7 @@ events:
         fires an event that represents when a user clicks on the authentication call to action with
         no current authenticated account. (i.e. Connect to Preview).
       attributes:
-        <<: [*PackageMetaDataContext, *CommonContext]
+        <<: [*PackageMetaDataContext, *CommonContext, *AuthJourneyId]
         display:
           required: true
           type: ['inline', 'block', 'embed', 'embedPreview', 'flexible', 'hoverCardPreview', 'url']

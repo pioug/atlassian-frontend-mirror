@@ -1,4 +1,4 @@
-import { fg } from '@atlaskit/platform-feature-flags/fg';
+import * as fgModule from '@atlaskit/platform-feature-flags/fg';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { SCROLLBAR_HARMONISATION_ATTRIBUTE } from '../../src/scrollbar-harmonisation/constants';
@@ -7,7 +7,7 @@ import getDefaultHtmlAttrs, {
 } from '../../src/scrollbar-harmonisation/get-scrollbar-harmonisation-html-attrs';
 
 afterEach(() => {
-	jest.resetAllMocks();
+	jest.restoreAllMocks();
 });
 
 describe('getScrollbarHarmonisationHtmlAttrs', () => {
@@ -15,8 +15,8 @@ describe('getScrollbarHarmonisationHtmlAttrs', () => {
 		failGate('platform_dst_scrollbar_harmonisation');
 
 		expect(getScrollbarHarmonisationHtmlAttrs()).toEqual({});
-		expect(fg).toHaveBeenCalledTimes(1);
-		expect(fg).toHaveBeenCalledWith('platform_dst_scrollbar_harmonisation');
+		expect(fgModule.fg).toHaveBeenCalledTimes(1);
+		expect(fgModule.fg).toHaveBeenCalledWith('platform_dst_scrollbar_harmonisation');
 	});
 
 	it('returns only the main attribute when the base gate is on', () => {
@@ -33,7 +33,9 @@ describe('getScrollbarHarmonisationHtmlAttrs', () => {
 		expect(getScrollbarHarmonisationHtmlAttrs()).toEqual({
 			[SCROLLBAR_HARMONISATION_ATTRIBUTE]: '',
 		});
-		expect(fg).not.toHaveBeenCalledWith('platform_dst_scrollbar_harmonisation_transparent');
+		expect(fgModule.fg).not.toHaveBeenCalledWith(
+			'platform_dst_scrollbar_harmonisation_transparent',
+		);
 	});
 
 	it('the isEnabled override forces the appearance on regardless of the base gate', () => {
@@ -48,15 +50,15 @@ describe('getScrollbarHarmonisationHtmlAttrs', () => {
 		passGate('platform_dst_scrollbar_harmonisation');
 
 		expect(getScrollbarHarmonisationHtmlAttrs(false)).toEqual({});
-		expect(fg).toHaveBeenCalledTimes(1);
-		expect(fg).toHaveBeenCalledWith('platform_dst_scrollbar_harmonisation');
+		expect(fgModule.fg).toHaveBeenCalledTimes(1);
+		expect(fgModule.fg).toHaveBeenCalledWith('platform_dst_scrollbar_harmonisation');
 	});
 
 	it('evaluates only the base gate when resolving default appearance', () => {
 		failGate('platform_dst_scrollbar_harmonisation');
 
 		expect(getScrollbarHarmonisationHtmlAttrs()).toEqual({});
-		expect(fg).toHaveBeenCalledTimes(1);
+		expect(fgModule.fg).toHaveBeenCalledTimes(1);
 	});
 
 	it('does not evaluate the obsolete transparent gate for an enabled override', () => {
@@ -65,8 +67,10 @@ describe('getScrollbarHarmonisationHtmlAttrs', () => {
 		expect(getScrollbarHarmonisationHtmlAttrs(true)).toEqual({
 			[SCROLLBAR_HARMONISATION_ATTRIBUTE]: '',
 		});
-		expect(fg).toHaveBeenCalledTimes(1);
-		expect(fg).not.toHaveBeenCalledWith('platform_dst_scrollbar_harmonisation_transparent');
+		expect(fgModule.fg).toHaveBeenCalledTimes(1);
+		expect(fgModule.fg).not.toHaveBeenCalledWith(
+			'platform_dst_scrollbar_harmonisation_transparent',
+		);
 	});
 
 	it('preserves the legacy null fallback for JavaScript callers', () => {
@@ -74,14 +78,16 @@ describe('getScrollbarHarmonisationHtmlAttrs', () => {
 
 		// @ts-expect-error Null is outside the public type but retains its legacy runtime fallback.
 		expect(getScrollbarHarmonisationHtmlAttrs(null)).toEqual({});
-		expect(fg).toHaveBeenCalledTimes(1);
+		expect(fgModule.fg).toHaveBeenCalledTimes(1);
 	});
 
 	it('accepts a product-resolved base value without a transparent option', () => {
+		const fgSpy = jest.spyOn(fgModule, 'fg');
+
 		expect(getScrollbarHarmonisationHtmlAttrs({ isEnabled: true })).toEqual({
 			[SCROLLBAR_HARMONISATION_ATTRIBUTE]: '',
 		});
-		expect(fg).not.toHaveBeenCalled();
+		expect(fgSpy).not.toHaveBeenCalled();
 	});
 
 	it('keeps the default and named exports identical', () => {
@@ -106,10 +112,12 @@ describe('getScrollbarHarmonisationHtmlAttrs', () => {
 	])(
 		'uses explicit base=$isEnabled and transparent=$isTransparentEnabled without shared evaluation',
 		({ isEnabled, isTransparentEnabled, attributes }) => {
+			const fgSpy = jest.spyOn(fgModule, 'fg');
+
 			expect(getScrollbarHarmonisationHtmlAttrs({ isEnabled, isTransparentEnabled })).toEqual(
 				attributes,
 			);
-			expect(fg).not.toHaveBeenCalled();
+			expect(fgSpy).not.toHaveBeenCalled();
 		},
 	);
 });

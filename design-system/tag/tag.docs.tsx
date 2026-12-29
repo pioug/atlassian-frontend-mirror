@@ -73,8 +73,14 @@ const documentation: StructuredContentSource = {
 			],
 			examples: [
 				{
-					name: 'Removable Tag',
-					description: 'RemovableTag example',
+					name: 'Remove a tag',
+					description:
+						'Activate the remove button to dismiss the tag. Its accessible name includes the tag text.',
+					source: `${__dirname}/examples/constellation/tag-removable.tsx`,
+				},
+				{
+					name: 'Disable tag removal',
+					description: 'Set isRemovable to false for a tag that stays visible.',
 					source: `${__dirname}/examples/constellation/tag-new-removable.tsx`,
 				},
 			],

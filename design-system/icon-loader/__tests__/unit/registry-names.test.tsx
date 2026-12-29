@@ -41,6 +41,7 @@ const getChunkNames = (file: string, packageName: string) =>
 describe('generated icon registry', () => {
 	it('is up to date with the source registries', () => {
 		expect(() =>
+			// oxlint-disable-next-line @atlaskit/platform/no-subprocess-in-tests -- MAGMA-9461
 			execFileSync(
 				process.execPath,
 				[path.resolve(__dirname, '../../build/generate-rll-registry.cjs'), '--check'],

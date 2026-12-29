@@ -15,7 +15,6 @@ import { useAnalyticsEvents } from '../../../../../common/analytics/generated/us
 import { ActionName, CardDisplay } from '../../../../../constants';
 import { messages } from '../../../../../messages';
 import { useSmartCardActions } from '../../../../../state/actions';
-import { authorizeFromConnect } from '../../../../../state/actions/use-connect-handler';
 import { hasAuthScopeOverrides } from '../../../../../state/hasAuthScopeOverrides';
 import UnauthorisedViewContent from '../../../../common/UnauthorisedViewContent';
 import FlexibleCard from '../../../../FlexibleCard';
@@ -55,14 +54,13 @@ const HoverCardUnauthorisedView = ({
 	const { cardState } = flexibleCardProps;
 	const providerName = extractSmartLinkProvider(cardState.details)?.text;
 	const isProductIntegrationSupported = hasAuthScopeOverrides(cardState.details);
-	const { authorize } = useSmartCardActions(id, url);
+	const { connect } = useSmartCardActions(id, url);
 	const { fireEvent } = useAnalyticsEvents();
 
-	const handleAuthorize = useCallback(() => {
-		if (authorize) {
-			authorizeFromConnect(authorize, CardDisplay.HoverCardPreview, fireEvent);
-		}
-	}, [authorize, fireEvent]);
+	const handleConnect = useCallback(
+		() => connect(CardDisplay.HoverCardPreview, { fireEvent }),
+		[connect, fireEvent],
+	);
 
 	const actions = useMemo<ActionItem[]>(
 		() => [
@@ -74,10 +72,10 @@ const HoverCardUnauthorisedView = ({
 						values={{ context: providerName }}
 					/>
 				),
-				onClick: handleAuthorize,
+				onClick: handleConnect,
 			} as CustomActionItem,
 		],
-		[handleAuthorize, providerName],
+		[handleConnect, providerName],
 	);
 
 	return (

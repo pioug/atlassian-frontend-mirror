@@ -35,7 +35,7 @@ describe('useAgentUrlActions', () => {
 	const source = 'source';
 
 	const publishWithPostMessageMock = jest.fn();
-	const windowOpenSpy = jest.spyOn(window, 'open').mockReturnValue(null);
+	let windowOpenSpy: jest.SpyInstance;
 	const writeTextSpy = jest.fn();
 	const onNavigateMock = jest.fn();
 
@@ -68,6 +68,7 @@ describe('useAgentUrlActions', () => {
 
 	beforeEach(() => {
 		jest.clearAllMocks();
+		windowOpenSpy = jest.spyOn(window, 'open').mockReturnValue(null);
 		useRovoPostMessageToPubsubMock.mockReturnValue({
 			publishWithPostMessage: publishWithPostMessageMock,
 			isWaitingForAck: false,
@@ -86,6 +87,10 @@ describe('useAgentUrlActions', () => {
 			},
 			writable: true,
 		});
+	});
+
+	afterEach(() => {
+		windowOpenSpy.mockRestore();
 	});
 
 	describe('onConversationStarter', () => {

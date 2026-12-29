@@ -31,7 +31,7 @@ import TextIndentRightIcon from '@atlaskit/icon/core/text-indent-right';
 
 import { type ButtonName, type ToolbarProps, ToolbarType } from '../types';
 
-export type DropdownProps = ToolbarProps & {
+type DropdownProps = ToolbarProps & {
 	popupsBoundariesElement?: HTMLElement;
 	popupsMountPoint?: HTMLElement;
 	popupsScrollableElement?: HTMLElement;

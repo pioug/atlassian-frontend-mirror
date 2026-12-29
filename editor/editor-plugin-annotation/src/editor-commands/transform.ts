@@ -20,7 +20,6 @@ import { NodeSelection, TextSelection } from '@atlaskit/editor-prosemirror/state
 import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
 import { AddMarkStep } from '@atlaskit/editor-prosemirror/transform';
 import type { Step } from '@atlaskit/editor-prosemirror/transform-override';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { AnnotationPlugin } from '../annotationPluginType';
 import {
@@ -135,27 +134,19 @@ const handleDraftState =
 const addInsertAnalytics =
 	(editorAnalyticsAPI: EditorAnalyticsAPI | undefined) =>
 	(transaction: Transaction, state: EditorState): Transaction => {
-		const analyticsEvent: AnnotationAEP = {
+		const { bookmark } = getPluginState(state) || {};
+		editorAnalyticsAPI?.attachAnalyticsEvent({
 			action: ACTION.INSERTED,
 			actionSubject: ACTION_SUBJECT.ANNOTATION,
 			eventType: EVENT_TYPE.TRACK,
 			actionSubjectId: ACTION_SUBJECT_ID.INLINE_COMMENT,
-			attributes: {},
-		};
-
-		if (fg('editor_inline_comments_on_inline_nodes')) {
-			const { bookmark } = getPluginState(state) || {};
-
-			// When this FF is removed we can move the analytics event creation inside of the
-			// attachAnalyticsEvent and get type inference for the attributes.
-			// @ts-ignore
-			analyticsEvent.attributes.inlineNodeNames = getRangeInlineNodeNames({
-				doc: state.doc,
-				pos: resolveDraftBookmark(state, bookmark),
-			});
-		}
-
-		editorAnalyticsAPI?.attachAnalyticsEvent(analyticsEvent)(transaction);
+			attributes: {
+				inlineNodeNames: getRangeInlineNodeNames({
+					doc: state.doc,
+					pos: resolveDraftBookmark(state, bookmark),
+				}),
+			},
+		})(transaction);
 		return transaction;
 	};
 

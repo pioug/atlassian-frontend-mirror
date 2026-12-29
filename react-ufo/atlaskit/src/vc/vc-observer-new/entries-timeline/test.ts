@@ -1,19 +1,18 @@
 import type { VCObserverEntry } from '../types'; // Adjust the path as necessary
 import EntriesTimeline from './index'; // Adjust the path as necessary
 
-// Mock performance.now() to ensure consistent timing behavior
-const mockPerformanceNow = jest.spyOn(performance, 'now');
-
 describe('EntryTimeline', () => {
 	let timeline: EntriesTimeline;
+	let mockPerformanceNow: jest.SpyInstance;
 
 	beforeEach(() => {
-		// Set a fixed time for consistent test behavior
-		mockPerformanceNow.mockReturnValue(1000);
+		// Mock performance.now() to ensure consistent timing behavior
+		mockPerformanceNow = jest.spyOn(performance, 'now').mockReturnValue(1000);
 		timeline = new EntriesTimeline();
 	});
 
 	afterEach(() => {
+		mockPerformanceNow.mockRestore();
 		jest.clearAllMocks();
 	});
 

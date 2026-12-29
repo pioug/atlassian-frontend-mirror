@@ -18,11 +18,17 @@ import { UploaderError } from '../../uploader/UploaderError';
 jest.mock('@atlaskit/media-common');
 
 describe('Uploader', () => {
-	const calculateChunkSizeSpy = jest.spyOn(calculateChunkSize, 'calculateChunkSize');
+	let calculateChunkSizeSpy: jest.SpyInstance;
+	let getMediaFeatureFlagSpy: jest.SpyInstance;
 
-	const getMediaFeatureFlagSpy = jest.spyOn(getMediaFeatureFlag, 'getMediaFeatureFlag');
+	beforeEach(() => {
+		calculateChunkSizeSpy = jest.spyOn(calculateChunkSize, 'calculateChunkSize');
+		getMediaFeatureFlagSpy = jest.spyOn(getMediaFeatureFlag, 'getMediaFeatureFlag');
+	});
 
 	afterEach(() => {
+		calculateChunkSizeSpy.mockRestore();
+		getMediaFeatureFlagSpy.mockRestore();
 		jest.resetAllMocks();
 	});
 

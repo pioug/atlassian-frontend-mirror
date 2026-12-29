@@ -1,5 +1,21 @@
 # @atlaskit/rovo-triggers
 
+## 14.12.2
+
+### Patch Changes
+
+- [`a3c3086ef93d6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a3c3086ef93d6) -
+  Document `chatEntryPoint` as the field for new Rovo Chat launch surfaces and clarify how
+  `resultAttributionContext` supplies attribution for message sends and selected AI result events.
+
+## 14.12.1
+
+### Patch Changes
+
+- [`ae392f30e1744`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ae392f30e1744) -
+  Prevent Chat link outcomes from inheriting the page-load origin when the campaign changes before
+  capture under `rovo_chat_campaign_attribution`.
+
 ## 14.12.0
 
 ### Minor Changes

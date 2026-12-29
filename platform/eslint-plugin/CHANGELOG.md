@@ -1,5 +1,13 @@
 # @atlaskit/eslint-plugin-platform
 
+## 6.5.0
+
+### Minor Changes
+
+- [`4f8d0892366f2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4f8d0892366f2) -
+  Add the opt-in no-subprocess-in-tests rule to detect tests that launch commands through
+  child_process or execa.
+
 ## 6.4.0
 
 ### Minor Changes

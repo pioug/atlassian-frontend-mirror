@@ -114,19 +114,20 @@ describe('<EmojiPicker />', () => {
 	const pickerUFO = ufoExperiences['emoji-picker-opened'];
 	const searchUFO = ufoExperiences['emoji-searched'];
 	const emojiRecordUFO = ufoExperiences['emoji-selection-recorded'];
-	const ufoPickerStartSpy = jest.spyOn(pickerUFO, 'start');
-	const ufoPickerMarkFMPSpy = jest.spyOn(pickerUFO, 'markFMP');
-	const ufoPickerSuccessSpy = jest.spyOn(pickerUFO, 'success');
-	const ufoPickerFailureSpy = jest.spyOn(pickerUFO, 'failure');
-	const ufoPickerAbortSpy = jest.spyOn(pickerUFO, 'abort');
-	const ufoSearchedStartSpy = jest.spyOn(searchUFO, 'start');
-	const ufoSearchedSuccessSpy = jest.spyOn(searchUFO, 'success');
-	const ufoSearchedAbortSpy = jest.spyOn(searchUFO, 'abort');
-	const ufoSearchedFailureSpy = jest.spyOn(searchUFO, 'failure');
+	let ufoPickerStartSpy: jest.SpyInstance;
+	let ufoPickerMarkFMPSpy: jest.SpyInstance;
+	let ufoPickerSuccessSpy: jest.SpyInstance;
+	let ufoPickerFailureSpy: jest.SpyInstance;
+	let ufoPickerAbortSpy: jest.SpyInstance;
+	let ufoSearchedStartSpy: jest.SpyInstance;
+	let ufoSearchedSuccessSpy: jest.SpyInstance;
+	let ufoSearchedAbortSpy: jest.SpyInstance;
+	let ufoSearchedFailureSpy: jest.SpyInstance;
 
-	const ufoEmojiRecordedStartSpy = jest.spyOn(emojiRecordUFO, 'start');
-	const ufoEmojiRecordedSuccessSpy = jest.spyOn(emojiRecordUFO, 'success');
-	const ufoEmojiRecordedFailureSpy = jest.spyOn(emojiRecordUFO, 'failure');
+	let ufoEmojiRecordedStartSpy: jest.SpyInstance;
+	let ufoEmojiRecordedSuccessSpy: jest.SpyInstance;
+	let ufoEmojiRecordedFailureSpy: jest.SpyInstance;
+	let scrollToRowSpy: jest.SpyInstance;
 
 	mockReactDomWarningGlobal();
 
@@ -137,10 +138,22 @@ describe('<EmojiPicker />', () => {
 
 	beforeEach(() => {
 		onEvent = jest.fn();
+		ufoPickerStartSpy = jest.spyOn(pickerUFO, 'start');
+		ufoPickerMarkFMPSpy = jest.spyOn(pickerUFO, 'markFMP');
+		ufoPickerSuccessSpy = jest.spyOn(pickerUFO, 'success');
+		ufoPickerFailureSpy = jest.spyOn(pickerUFO, 'failure');
+		ufoPickerAbortSpy = jest.spyOn(pickerUFO, 'abort');
+		ufoSearchedStartSpy = jest.spyOn(searchUFO, 'start');
+		ufoSearchedSuccessSpy = jest.spyOn(searchUFO, 'success');
+		ufoSearchedAbortSpy = jest.spyOn(searchUFO, 'abort');
+		ufoSearchedFailureSpy = jest.spyOn(searchUFO, 'failure');
+		ufoEmojiRecordedStartSpy = jest.spyOn(emojiRecordUFO, 'start');
+		ufoEmojiRecordedSuccessSpy = jest.spyOn(emojiRecordUFO, 'success');
+		ufoEmojiRecordedFailureSpy = jest.spyOn(emojiRecordUFO, 'failure');
 
 		// scrolling of the virtual list doesn't work out of the box for the tests
 		// mocking `scrollToRow` for all tests
-		jest
+		scrollToRowSpy = jest
 			.spyOn(scrollToRowModule, 'scrollToRow')
 			.mockImplementation((listRef?: any, index?: number) =>
 				helperTestingLibrary.scrollToIndex(index || 0),
@@ -148,6 +161,19 @@ describe('<EmojiPicker />', () => {
 	});
 
 	afterEach(() => {
+		ufoPickerStartSpy.mockRestore();
+		ufoPickerMarkFMPSpy.mockRestore();
+		ufoPickerSuccessSpy.mockRestore();
+		ufoPickerFailureSpy.mockRestore();
+		ufoPickerAbortSpy.mockRestore();
+		ufoSearchedStartSpy.mockRestore();
+		ufoSearchedSuccessSpy.mockRestore();
+		ufoSearchedAbortSpy.mockRestore();
+		ufoSearchedFailureSpy.mockRestore();
+		ufoEmojiRecordedStartSpy.mockRestore();
+		ufoEmojiRecordedSuccessSpy.mockRestore();
+		ufoEmojiRecordedFailureSpy.mockRestore();
+		scrollToRowSpy.mockRestore();
 		jest.clearAllMocks();
 		localStorage.clear();
 		fetchMock.restore();

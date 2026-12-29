@@ -63,13 +63,13 @@ const CANDIDATRE_FIXTURES = new Map([
 	['/workspace/packages/commerce/dot-cap/examples', ['foo.A.B.C.D.tsx']],
 ]);
 
-beforeAll(() => {
+beforeEach(() => {
 	jest
 		.spyOn(fs, 'readdirSync')
 		.mockImplementation((dir: any) => (CANDIDATRE_FIXTURES.get(String(dir)) ?? []) as any);
 });
 
-afterAll(() => {
+afterEach(() => {
 	jest.restoreAllMocks();
 });
 

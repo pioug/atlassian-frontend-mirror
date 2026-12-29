@@ -146,23 +146,3 @@ export const ListsIndentationHeroButtonNew = ({
 		</ToolbarTooltip>
 	);
 };
-
-export const ListsIndentationHeroButton = ({
-	api,
-	parents,
-}: ListsIndentationHeroButtonProps): React.JSX.Element => {
-	const { shortcut, message, onClick, iconBefore, isSelected, isDisabled } =
-		useListsIndentationHeroButtonInfo({ api, parents, defaultListType: 'bulletList' });
-
-	return (
-		<ToolbarTooltip content={message}>
-			<ToolbarButton
-				iconBefore={iconBefore}
-				isSelected={isSelected}
-				isDisabled={isDisabled}
-				ariaKeyshortcuts={shortcut}
-				onClick={onClick}
-			/>
-		</ToolbarTooltip>
-	);
-};

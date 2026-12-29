@@ -21,7 +21,6 @@ import { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import createAnalyticsEventMock from '@atlaskit/editor-test-helpers/create-analytics-event-mock';
 import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
-import { passGate, failGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 
@@ -53,7 +52,6 @@ describe('Annotations: SelectionInlineCommentMounter', () => {
 		isAnnotationAllowed = true,
 		actionsDoc,
 		annotationManager,
-		hasValidAnnotationRange = true,
 		hasRangeAnnotatable = true,
 		wrapper,
 	}: {
@@ -61,7 +59,6 @@ describe('Annotations: SelectionInlineCommentMounter', () => {
 		annotationManager?: AnnotationManager;
 		fakeDocumentPosition?: Position | false;
 		hasRangeAnnotatable?: boolean;
-		hasValidAnnotationRange?: boolean;
 		isAnnotationAllowed?: boolean;
 		wrapper?: React.ComponentType<React.PropsWithChildren>;
 	} = {}) => {
@@ -74,7 +71,6 @@ describe('Annotations: SelectionInlineCommentMounter', () => {
 		const actions = {
 			doc: actionsDoc,
 			isValidAnnotationPosition: jest.fn(() => true),
-			isValidAnnotationRange: jest.fn(() => hasValidAnnotationRange),
 			isRangeAnnotatable: jest.fn(() => hasRangeAnnotatable),
 			getAnnotationsByPosition: jest.fn(() => []),
 		} as RendererActions;
@@ -532,28 +528,18 @@ describe('Annotations: SelectionInlineCommentMounter', () => {
 	});
 
 	describe('inlineNodeTypes', () => {
-		describe('should provide inlineNodeTypes props to the component', () => {
+		it('provides inlineNodeTypes that include status and text', () => {
 			const actionsDoc = PMNode.fromJSON(defaultSchema, doc(p('start', status(), 'end')));
 
-			it('when feature gate editor_inline_comments_on_inline_nodes is ON, provides inlineNodeTypes including status and text', () => {
-				passGate('editor_inline_comments_on_inline_nodes');
-				renderMounter({ actionsDoc });
+			renderMounter({ actionsDoc });
 
-				expect(screen.getByTestId(inlineNodeTypesTestId)).toHaveTextContent('["status","text"]');
-			});
-
-			it('when feature gate editor_inline_comments_on_inline_nodes is OFF, does not provide text in inlineNodeTypes', () => {
-				failGate('editor_inline_comments_on_inline_nodes');
-				renderMounter({ actionsDoc });
-
-				expect(screen.getByTestId(inlineNodeTypesTestId)).not.toHaveTextContent('text');
-			});
+			expect(screen.getByTestId(inlineNodeTypesTestId)).toHaveTextContent('["status","text"]');
 		});
 
-		it('should provide empty inlineNodeTypes if the isValidAnnotationRange returns false', () => {
+		it('omits inlineNodeTypes when the range does not support annotations', () => {
 			const actionsDoc = PMNode.fromJSON(defaultSchema, doc(p('start', status(), 'end')));
 
-			renderMounter({ actionsDoc, hasValidAnnotationRange: false });
+			renderMounter({ actionsDoc, hasRangeAnnotatable: false });
 
 			expect(screen.getByTestId(inlineNodeTypesTestId)).toHaveTextContent('');
 		});

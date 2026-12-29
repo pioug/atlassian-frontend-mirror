@@ -6,7 +6,7 @@ import { NodeSelection } from '@atlaskit/editor-prosemirror/state';
 import { closeDatePicker, focusDateInput, openDatePicker } from './actions';
 import { getPluginState } from './main';
 
-export function keymapPlugin(): SafePlugin {
+function keymapPlugin(): SafePlugin {
 	const list = {};
 
 	bindKeymapWithCommand(

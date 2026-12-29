@@ -37,7 +37,7 @@ export const InlineCard = ({
 	url,
 	cardState,
 	handleAuthorize,
-	launchConnectAuth,
+	onConnect,
 	handleFrameClick,
 	handleFrameAuxClick,
 	handleFrameContextMenu,
@@ -135,7 +135,7 @@ export const InlineCard = ({
 					isSelected={isSelected}
 					onClick={handleFrameClick}
 					onAuthorise={handleAuthorize}
-					launchConnectAuth={launchConnectAuth}
+					onConnect={onConnect}
 					testId={testIdWithStatus}
 					showHoverPreview={showHoverPreview}
 					id={id}

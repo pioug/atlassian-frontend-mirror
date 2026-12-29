@@ -231,7 +231,7 @@ export const EmojiPickerVirtualListInternal: React.ForwardRefExoticComponent<
 			emojiToDelete?.id &&
 			!isDeletingEmojiRef.current
 		) {
-			// delete was cancelled, restore focus to that emoji once the delete preview is closed
+			// delete was cancelled, restore focus to that emoji's delete button once the preview closes
 			emojiToRestoreFocusRef.current = emojiToDelete.id;
 		}
 		isDeletingEmojiRef.current = false;
@@ -339,7 +339,14 @@ export const EmojiPickerVirtualListInternal: React.ForwardRefExoticComponent<
 		// delete is only triggered from deletable emojis (i.e. "Your uploads"), so prefer those rows
 		const { rowIndex, columnIndex } = findEmojiRowAndColumnById(emojiId, true);
 		if (rowIndex !== -1) {
-			listRef.current?.focusEmojiPreservingScroll(rowIndex, columnIndex);
+			// restore focus to the delete button that opened the delete preview, not just its emoji.
+			// The outer gate above already controls whether focus is restored at all; this one only
+			// controls the target, so turning it off falls back to focusing the emoji cell.
+			listRef.current?.focusEmojiPreservingScroll(
+				rowIndex,
+				columnIndex,
+				fg('platform_ally_emoji_fixes_various_2') ? 'deleteButton' : 'emoji',
+			);
 		}
 	}, [emojiToDelete]);
 

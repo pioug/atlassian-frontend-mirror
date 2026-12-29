@@ -1,42 +1,13 @@
-import { createIntl } from 'react-intl';
 import type { IntlShape } from 'react-intl';
 
 import { getBrowserInfo } from '@atlaskit/editor-common/browser';
-import { convertToInlineCss } from '@atlaskit/editor-common/css-helper';
 import type { getPosHandlerNode } from '@atlaskit/editor-common/types/editor-plugin';
-import { timestampToString } from '@atlaskit/editor-common/utils/date';
 import { ZERO_WIDTH_SPACE } from '@atlaskit/editor-common/whitespace/whitespace';
 import type { DOMOutputSpec, Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { token } from '@atlaskit/tokens';
 
 import { getDateInformation } from './utils';
-
-let intlRef: ReturnType<typeof createIntl> | undefined;
-
-export const dateNodeSpec = (node: PMNode): DOMOutputSpec => {
-	intlRef = intlRef || createIntl({ locale: document.documentElement.lang || 'en-US' });
-	const timestamp = node.attrs.timestamp;
-	const displayString = timestampToString(timestamp, intlRef);
-	const wrapperAttrs = {
-		class: 'date-lozenger-container',
-		'data-node-type': 'date',
-		'data-timestamp': timestamp,
-		'aria-busy': 'true',
-	};
-	const attrs = {
-		style: convertToInlineCss({
-			// Taken from @atlaskit/date Component
-			backgroundColor: token('color.background.neutral'),
-			color: token('color.text'),
-			borderRadius: token('radius.small'),
-			padding: `${token('space.025')} ${token('space.050')}`,
-			margin: '0 1px',
-		}),
-	};
-	return ['span', wrapperAttrs, ['span', attrs, displayString]];
-};
 
 export const dateToDOM = (
 	node: PMNode,

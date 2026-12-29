@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-plugin-annotation",
-	"version": "40.0.0",
+	"version": "41.0.1",
 	"description": "Annotation plugin for @atlaskit/editor-core",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -65,9 +65,6 @@
 		"platform_editor_comments_api_manager": {
 			"type": "boolean",
 			"referenceOnly": true
-		},
-		"editor_inline_comments_on_inline_nodes": {
-			"type": "boolean"
 		},
 		"platform_editor_agentic_inp_batch_2": {
 			"type": "experiment"

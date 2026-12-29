@@ -3,7 +3,6 @@ import { type AST } from 'refractor';
 import createChildren from '../../lib/react-renderer/create-children';
 
 const actual = jest.requireActual('../../lib/react-renderer/create-element');
-const createElementSpy = jest.spyOn(actual, 'default');
 
 // nodes
 const textTestNode: AST.Text = { type: 'text', value: 'text' };
@@ -16,8 +15,15 @@ const codeBidiWarningConfig = {
 };
 
 describe('createChildren', () => {
+	let createElementSpy: jest.SpyInstance<unknown, unknown[]>;
+
 	beforeEach(() => {
 		jest.clearAllMocks();
+		createElementSpy = jest.spyOn(actual, 'default');
+	});
+
+	afterEach(() => {
+		createElementSpy.mockRestore();
 	});
 
 	it('should call createElement for 1 child node using passed arguments', () => {

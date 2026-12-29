@@ -1,5 +1,25 @@
 # @atlaskit/react-select
 
+## 4.14.1
+
+### Patch Changes
+
+- [`3e852d2ceb37a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3e852d2ceb37a) -
+  Name the UFO hold registered by the loading indicator's spinner `select-loading-indicator`, so it
+  is no longer reported as `unknown`. Behind platform_ufo_name_spinner_holds.
+
+## 4.14.0
+
+### Minor Changes
+
+- [`89c0b993e9c67`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/89c0b993e9c67) -
+  Flatten StylesConfig, ClassNamesConfig, SelectComponentsConfig, StateManagerProps, and
+  AtlaskitSelectProps to concrete types to improve TypeScript typechecking performance.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 4.13.10
 
 ### Patch Changes

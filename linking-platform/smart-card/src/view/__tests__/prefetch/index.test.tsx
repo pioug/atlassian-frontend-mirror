@@ -46,10 +46,12 @@ describe('smart-card: prefetching of content', () => {
 	let mockIntersectionObserverOpts: MockIntersectionObserverOpts;
 
 	const mockUuid = uuid as JestFunction<typeof uuid>;
-	const mockStartUfoExperience = jest.spyOn(startUfoExperienceModule, 'startUfoExperience');
-	const mockSucceedUfoExperience = jest.spyOn(succeedUfoExperienceModule, 'succeedUfoExperience');
+	let mockStartUfoExperience: jest.SpyInstance;
+	let mockSucceedUfoExperience: jest.SpyInstance;
 
 	beforeEach(() => {
+		mockStartUfoExperience = jest.spyOn(startUfoExperienceModule, 'startUfoExperience');
+		mockSucceedUfoExperience = jest.spyOn(succeedUfoExperienceModule, 'succeedUfoExperience');
 		mockFetch = jest.fn(() => Promise.resolve(mocks.success));
 		mockPrefetch = jest.fn(() => Promise.resolve(mocks.success));
 		mockClient = new (fakeFactory(mockFetch, undefined, mockPrefetch))();
@@ -70,6 +72,8 @@ describe('smart-card: prefetching of content', () => {
 	});
 
 	afterEach(() => {
+		mockStartUfoExperience.mockRestore();
+		mockSucceedUfoExperience.mockRestore();
 		jest.clearAllMocks();
 		mockUuid.mockReset();
 	});

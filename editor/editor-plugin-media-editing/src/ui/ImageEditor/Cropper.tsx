@@ -30,7 +30,7 @@ const isSSRRender = (): boolean =>
 /**
  * Props for the Cropper component
  */
-export interface CropperProps {
+interface CropperProps {
 	/** Alt text for the image */
 	alt?: string;
 	/** Aspect ratio for the crop selection (e.g., 16/9, 1, 4/3) */
@@ -167,7 +167,7 @@ const CropperHandle = 'cropper-handle' as unknown as (
 /**
  * Options for getting the cropped canvas
  */
-export interface GetCroppedCanvasOptions {
+interface GetCroppedCanvasOptions {
 	/** Callback before drawing the image onto the canvas */
 	beforeDraw?: (context: CanvasRenderingContext2D, canvas: HTMLCanvasElement) => void;
 	/** Height of the output canvas */

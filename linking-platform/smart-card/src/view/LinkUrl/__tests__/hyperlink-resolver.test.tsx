@@ -40,15 +40,15 @@ jest.mock('../../../state/getExtensionKey', () => ({
 }));
 
 const spyOnAtlaskitLink = jest.mocked(AKLink);
-const getExperimentValueMock = jest.spyOn(FeatureGates, 'getExperimentValue');
-const checkGateMock = jest.spyOn(FeatureGates, 'checkGate');
-const useSmartCardActionsMock = jest.spyOn(UseSmartCardActionsExports, 'useSmartCardActions');
-const useAnalyticsEventsMock = jest.spyOn(UseAnalyticsEventsExports, 'useAnalyticsEvents');
-const getMeasureMock = jest.spyOn(getMeasureModule, 'getMeasure');
-const getExtensionKeyMock = jest.spyOn(getExtensionKeyModule, 'getExtensionKey');
+let getExperimentValueMock: jest.SpyInstance;
+let checkGateMock: jest.SpyInstance;
+let useSmartCardActionsMock: jest.SpyInstance;
+let useAnalyticsEventsMock: jest.SpyInstance;
+let getMeasureMock: jest.SpyInstance;
+let getExtensionKeyMock: jest.SpyInstance;
 const batchedRegisterMock = jest.fn().mockResolvedValue(undefined);
-const useScheduledRegisterMock = jest.spyOn(useScheduledRegisterExports, 'useScheduledRegister');
-const useSmartCardStateMock = jest.spyOn(require('../../../state/store'), 'useSmartCardState');
+let useScheduledRegisterMock: jest.SpyInstance;
+let useSmartCardStateMock: jest.SpyInstance;
 const mockRegister = jest.fn();
 
 describe('LinkUrl', () => {
@@ -61,11 +61,29 @@ describe('LinkUrl', () => {
 	beforeEach(() => {
 		spyOnAtlaskitLink.mockClear();
 		jest.clearAllMocks();
-		checkGateMock.mockReturnValue(true);
-		getExperimentValueMock.mockReturnValue(false);
+		getExperimentValueMock = jest.spyOn(FeatureGates, 'getExperimentValue').mockReturnValue(false);
+		checkGateMock = jest.spyOn(FeatureGates, 'checkGate').mockReturnValue(true);
+		useSmartCardActionsMock = jest.spyOn(UseSmartCardActionsExports, 'useSmartCardActions');
+		useAnalyticsEventsMock = jest.spyOn(UseAnalyticsEventsExports, 'useAnalyticsEvents');
+		getMeasureMock = jest.spyOn(getMeasureModule, 'getMeasure');
+		getExtensionKeyMock = jest.spyOn(getExtensionKeyModule, 'getExtensionKey');
+		useScheduledRegisterMock = jest.spyOn(useScheduledRegisterExports, 'useScheduledRegister');
+		useSmartCardStateMock = jest.spyOn(require('../../../state/store'), 'useSmartCardState');
+	});
+
+	afterEach(() => {
+		getExperimentValueMock.mockRestore();
+		checkGateMock.mockRestore();
+		useSmartCardActionsMock.mockRestore();
+		useAnalyticsEventsMock.mockRestore();
+		getMeasureMock.mockRestore();
+		getExtensionKeyMock.mockRestore();
+		useScheduledRegisterMock.mockRestore();
+		useSmartCardStateMock.mockRestore();
 	});
 
 	it('should capture and report a11y violations', async () => {
+		useScheduledRegisterMock.mockReturnValue(batchedRegisterMock);
 		const { container } = render(
 			<SmartCardProvider client={new CardClient()}>
 				<TestComponent

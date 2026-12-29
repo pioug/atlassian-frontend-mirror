@@ -7,13 +7,13 @@ import React, { useEffect, useRef, useState } from 'react';
 
 import { css, jsx } from '@compiled/react';
 
-import Editor from '@atlaskit/editor-core/editor';
 import { EditorContext } from '@atlaskit/editor-core/EditorContext';
 import { WithEditorActions } from '@atlaskit/editor-core/WithEditorActions';
 import { token } from '@atlaskit/tokens';
 import { getEmojiResource } from '@atlaskit/util-data-test/get-emoji-resource';
 import { mentionResourceProvider } from '@atlaskit/util-data-test/mention-story-data';
 import { getMockTaskDecisionResource } from '@atlaskit/util-data-test/task-decision-story-data';
+import Editor from '@atlassian/editor-standalone/editor';
 
 import { JIRATransformer } from '../src';
 

@@ -5,10 +5,8 @@
 
 import React from 'react';
 
-import { jsx } from '@compiled/react';
-
 import IconButton from '@atlaskit/button/icon/button';
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
 import AddIcon from '@atlaskit/icon/core/add';
 import AlignTextLeftIcon from '@atlaskit/icon/core/align-text-left';

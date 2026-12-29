@@ -436,7 +436,7 @@ type ApplyAgentMentionStateParams = {
 	tr: ReadonlyTransaction;
 };
 
-export const applyAgentMentionState = ({
+const applyAgentMentionState = ({
 	tr,
 	pluginState,
 	oldState,
@@ -904,7 +904,7 @@ type AgentMentionPluginView = {
 	update: (view: EditorView, prevState: EditorState) => void;
 };
 
-export const createAgentMentionPluginView = ({
+const createAgentMentionPluginView = ({
 	editorView,
 	getIsRovoPanelOpen,
 	stateKey,

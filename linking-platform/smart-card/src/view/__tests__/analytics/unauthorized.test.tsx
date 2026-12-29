@@ -51,8 +51,8 @@ describe('smart-card: unauthorized analytics', () => {
 	let mockWindowOpen: jest.Mock;
 
 	const mockUuid = uuid as JestFunction<typeof uuid>;
-	const mockStartUfoExperience = jest.spyOn(startUfoExperienceModule, 'startUfoExperience');
-	const mockSucceedUfoExperience = jest.spyOn(succeedUfoExperienceModule, 'succeedUfoExperience');
+	let mockStartUfoExperience: jest.SpyInstance;
+	let mockSucceedUfoExperience: jest.SpyInstance;
 	const mockAnalyticsClient = {
 		sendUIEvent: jest.fn().mockResolvedValue(undefined),
 		sendOperationalEvent: jest.fn().mockResolvedValue(undefined),
@@ -61,6 +61,8 @@ describe('smart-card: unauthorized analytics', () => {
 	} satisfies AnalyticsWebClient;
 
 	beforeEach(() => {
+		mockStartUfoExperience = jest.spyOn(startUfoExperienceModule, 'startUfoExperience');
+		mockSucceedUfoExperience = jest.spyOn(succeedUfoExperienceModule, 'succeedUfoExperience');
 		mockFetch = jest.fn(async () => mocks.success);
 		mockClient = new (fakeFactory(mockFetch))();
 		mockWindowOpen = jest.fn();
@@ -70,6 +72,8 @@ describe('smart-card: unauthorized analytics', () => {
 
 	afterEach(() => {
 		asMockFunction(auth).mockReset();
+		mockStartUfoExperience.mockRestore();
+		mockSucceedUfoExperience.mockRestore();
 		jest.clearAllMocks();
 	});
 
@@ -154,6 +158,11 @@ describe('smart-card: unauthorized analytics', () => {
 			}
 		};
 
+		const connectClicks = () =>
+			mockAnalyticsClient.sendUIEvent.mock.calls.filter(
+				([event]) => event.actionSubjectId === 'connectAccount' && event.action === 'clicked',
+			);
+
 		const expectAuthStarts = (oauthStarts: number, trackedStarts = oauthStarts) => {
 			expect(auth).toHaveBeenCalledTimes(oauthStarts);
 			expect(accountEventAttributes('authStarted')).toHaveLength(trackedStarts);
@@ -169,8 +178,13 @@ describe('smart-card: unauthorized analytics', () => {
 			const { connect, rerender } = await renderConnectOffer();
 
 			expectAuthStarts(0);
+			const { sendUIEvent, sendTrackEvent } = mockAnalyticsClient;
+			sendUIEvent.mockClear();
+			sendTrackEvent.mockClear();
 			fireEvent.click(connect);
 			expectAuthStarts(1);
+			expect(connectClicks()).toHaveLength(1);
+			expect(sendUIEvent).toHaveBeenCalledBefore(sendTrackEvent);
 			expectNoAttemptFields(accountEventAttributes('authStarted')[0]);
 			expectNoPrompt();
 
@@ -236,6 +250,7 @@ describe('smart-card: unauthorized analytics', () => {
 			await userEvent.click(recovery);
 
 			expectAuthStarts(3);
+			expect(connectClicks()).toHaveLength(1);
 			const [offer, continued, retried] = accountEventAttributes('authStarted').map(attemptFields);
 			expect(offer).toEqual(initialAttempt);
 			expect(continued).toEqual({

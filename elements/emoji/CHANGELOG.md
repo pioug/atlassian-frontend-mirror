@@ -1,5 +1,46 @@
 # @atlaskit/emoji
 
+## 73.18.2
+
+### Patch Changes
+
+- [`f39ef8cdd4a45`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f39ef8cdd4a45) -
+  A11Y-55141: return keyboard focus to the Delete emoji button that opened the Remove emoji
+  confirmation when that confirmation is cancelled, rather than only to the emoji that owns the
+  button. The focus target is behind the platform_ally_emoji_fixes_various_2 feature gate, nested
+  inside the existing platform_ally_emoji_fixes_various gate that already controls whether focus is
+  restored at all; with the new gate off, focus falls back to the emoji cell as before.
+- [`ad63c090e4038`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ad63c090e4038) -
+  A11Y-55043: return keyboard focus to the Add custom emoji button that opened the custom emoji
+  upload panel when the panel is cancelled, including the no-results trigger which previously had no
+  id to restore focus to. Behind the platform_ally_emoji_fixes_various_2 feature gate.
+- [`5ff62fcc8fe92`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/5ff62fcc8fe92) -
+  Make the custom emoji delete button in the emoji picker operable with a keyboard, behind the
+  platform_ally_emoji_fixes_various_2 feature gate. The button no longer has tabindex="-1", so it
+  becomes a tab stop while its emoji cell has focus, and Enter or Space on it deletes the emoji
+  instead of selecting it.
+- [`3979e8432bc59`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3979e8432bc59) -
+  A11Y-54951: the emoji picker now clamps itself to the viewport width and keeps a usable height at
+  a 320 x 256 CSS px viewport, so the page no longer scrolls horizontally and no picker content is
+  cut off (behind platform_ally_emoji_fixes_various_2)
+- Updated dependencies
+
+## 73.18.1
+
+### Patch Changes
+
+- [`0805641d6f965`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/0805641d6f965) -
+  Behind `platform_emoji_reduce_rerenders`: an emoji shown from its optimistic image URL keeps the
+  same image element when the emoji provider resolves, instead of being unmounted and mounted again.
+- [`ccb67191c40e0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/ccb67191c40e0) -
+  Behind `platform_emoji_reduce_rerenders`: hovering or focusing an emoji in the picker no longer
+  re-renders every emoji in the list.
+- [`9ef2e99f0c6e6`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9ef2e99f0c6e6) -
+  Behind `platform_emoji_reduce_rerenders`: `ResourcedEmoji` no longer re-renders when its parent
+  re-renders with unchanged props, and no longer looks the emoji up again when it is given a new
+  `emojiId` object with the same values.
+- Updated dependencies
+
 ## 73.18.0
 
 ### Minor Changes

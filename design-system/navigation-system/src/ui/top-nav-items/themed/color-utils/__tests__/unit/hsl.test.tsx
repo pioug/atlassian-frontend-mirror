@@ -1,10 +1,14 @@
 import { parseHsl } from '../../formats/hsl';
 
 describe('parseHsl', () => {
-	const consoleError = jest.spyOn(console, 'error');
+	let consoleError: jest.SpyInstance;
 	beforeEach(() => {
 		// Intention of this is to avoid suppressing an unexpected console error
-		consoleError.mockReset();
+		consoleError = jest.spyOn(console, 'error');
+	});
+
+	afterEach(() => {
+		consoleError.mockRestore();
 	});
 
 	describe('invalid input', () => {

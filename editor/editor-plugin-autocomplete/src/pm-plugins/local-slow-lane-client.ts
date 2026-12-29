@@ -95,7 +95,7 @@ interface CausalInferenceMeasurement {
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-export interface LocalSlowLaneClientConfig {
+interface LocalSlowLaneClientConfig {
 	/**
 	 * Optional custom model registration for models not in web-llm's
 	 * built-in list. When provided, the model is appended to the app
@@ -175,7 +175,7 @@ export interface LocalSlowLaneClient {
  * `insufficient_memory` is hit when weights don't fit in VRAM. The rest cover
  * delivery/runtime failures unrelated to hardware.
  */
-export type LocalSlowLaneLoadErrorReason =
+type LocalSlowLaneLoadErrorReason =
 	| 'webgpu_unavailable'
 	| 'webgpu_no_adapter'
 	| 'missing_shader_f16'
@@ -185,7 +185,7 @@ export type LocalSlowLaneLoadErrorReason =
 	| 'init_failed';
 
 /** Snapshot of the machine's WebGPU support, used to explain hardware limits. */
-export interface WebGpuCapabilities {
+interface WebGpuCapabilities {
 	/** Whether `navigator.gpu.requestAdapter()` returned a usable adapter. */
 	adapterAvailable?: boolean;
 	/** GPU architecture reported by the adapter (e.g. "metal-3", "rdna2"). */
@@ -247,7 +247,7 @@ const DEFAULT_DEBOUNCE_MS = 300;
 // eslint-disable-next-line require-unicode-regexp
 const OOM_REGEX = /\boom\b/;
 
-export const LOCAL_MLC_CAUSAL_MODEL_ID = 'SmolLM2-135M-Instruct-q0f16-MLC';
+const LOCAL_MLC_CAUSAL_MODEL_ID = 'SmolLM2-135M-Instruct-q0f16-MLC';
 
 /**
  * MLC ID for the semantic embedder (Snowflake Arctic Embed S, batch=4 variant).
@@ -257,7 +257,7 @@ export const LOCAL_MLC_CAUSAL_MODEL_ID = 'SmolLM2-135M-Instruct-q0f16-MLC';
  * context at a time, so `-b4` is the right fit. This model IS in
  * `prebuiltAppConfig.model_list` of web-llm 0.2.82 — no `customModelConfig` needed.
  */
-export const LOCAL_MLC_EMBEDDING_MODEL_ID = 'snowflake-arctic-embed-s-q0f32-MLC-b4';
+const LOCAL_MLC_EMBEDDING_MODEL_ID = 'snowflake-arctic-embed-s-q0f32-MLC-b4';
 
 /**
  * Wrap raw context text with BERT special tokens before embedding.
@@ -275,7 +275,7 @@ export const LOCAL_MLC_EMBEDDING_MODEL_ID = 'snowflake-arctic-embed-s-q0f32-MLC-
  */
 export const wrapForArctic = (text: string): string => `[CLS] ${text} [SEP]`;
 
-export const LOCAL_INFERENCE = {
+const LOCAL_INFERENCE = {
 	/**
 	 * Word-level approximation of the BE causal LM token limit.
 	 *
@@ -297,7 +297,7 @@ export const LOCAL_INFERENCE = {
 	MAX_CONTEXT_WORDS: 100,
 } as const;
 
-export const CANONICAL_SCORING = {
+const CANONICAL_SCORING = {
 	/**
 	 * How many contexts keep their prefilled state before the oldest is dropped.
 	 *

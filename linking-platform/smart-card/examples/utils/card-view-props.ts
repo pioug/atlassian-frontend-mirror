@@ -1,6 +1,5 @@
 import type { CardProviderProps as ProviderProps } from '@atlaskit/link-provider/types';
-
-import type { CardProps } from '../../src/view/Card';
+import type { CardProps } from '@atlaskit/smart-card/card/lazy';
 
 type XOR<T1, T2> =
 	| (T1 & {

@@ -1,5 +1,15 @@
 # @atlaskit/flag
 
+## 19.0.18
+
+### Patch Changes
+
+- [`e03d6e3b64665`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e03d6e3b64665) -
+  Behind the platform-dst-focus-ring-inverse-on-bold feature gate, actions on bold warning flags use
+  the `color.border.focused.bold` focus ring in light mode and `color.border.focused.inverse` in
+  dark mode. Both are dark on the `color.background.warning.bold` yellow, so the ring meets 3:1
+  non-text contrast in both themes.
+
 ## 19.0.17
 
 ### Patch Changes

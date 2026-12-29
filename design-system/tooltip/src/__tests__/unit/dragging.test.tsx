@@ -118,8 +118,8 @@ describe('behavior during drags', () => {
 	});
 
 	describe('event binding', () => {
-		const addEventListener = jest.spyOn(window, 'addEventListener');
-		const removeEventListener = jest.spyOn(window, 'removeEventListener');
+		let addEventListener: jest.SpyInstance;
+		let removeEventListener: jest.SpyInstance;
 
 		function hasBoundListenerForEvent(eventName: string) {
 			return addEventListener.mock.calls.some((args) => args[0] === eventName);
@@ -130,8 +130,13 @@ describe('behavior during drags', () => {
 		}
 
 		beforeEach(() => {
-			addEventListener.mockClear();
-			removeEventListener.mockClear();
+			addEventListener = jest.spyOn(window, 'addEventListener');
+			removeEventListener = jest.spyOn(window, 'removeEventListener');
+		});
+
+		afterEach(() => {
+			addEventListener.mockRestore();
+			removeEventListener.mockRestore();
 		});
 
 		it('should bind start listeners after a tooltip is rendered', async () => {

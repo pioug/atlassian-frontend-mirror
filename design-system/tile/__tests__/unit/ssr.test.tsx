@@ -3,10 +3,12 @@ import { screen } from '@testing-library/react';
 import __noop from '@atlaskit/ds-lib/noop';
 import { cleanup, hydrateWithAct, ssr } from '@atlaskit/ssr/emotion';
 
-jest.spyOn(console, 'error').mockImplementation(__noop);
+beforeEach(() => {
+	jest.spyOn(console, 'error').mockImplementation(__noop);
+});
 
 afterEach(() => {
-	jest.resetAllMocks();
+	jest.restoreAllMocks();
 });
 
 test('should ssr then hydrate example component correctly', async () => {

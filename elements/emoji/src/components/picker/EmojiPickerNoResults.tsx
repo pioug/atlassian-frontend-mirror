@@ -8,6 +8,7 @@ import { css, jsx } from '@compiled/react';
 import { FormattedMessage } from 'react-intl';
 
 import AkButton from '@atlaskit/button/standard-button';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 import { useThemeObserver } from '@atlaskit/tokens/use-theme-observer';
 
@@ -32,6 +33,12 @@ const noResultsContainer = css({
 
 export const RENDER_EMOJI_PICKER_NO_RESULTS_TESTID = 'render-emoji-picker-no-results';
 
+/**
+ * Stable id of the no-results "Add custom emoji" button. The upload panel uses it to return focus to
+ * the trigger after the panel closes, so the trigger can be re-found after it remounts.
+ */
+export const addCustomEmojiNoResultsButtonId = 'add-custom-emoji-no-results';
+
 export interface Props {
 	onOpenUpload: () => void;
 	uploadEnabled: boolean;
@@ -54,7 +61,16 @@ const EmojiPickerNoResults = ({ onOpenUpload, uploadEnabled }: Props): JSX.Eleme
 			{uploadEnabled && (
 				<FormattedMessage {...messages.emojiPickerAddCustomEmoji}>
 					{(label) => (
-						<AkButton onClick={handleOpenUpload} appearance="default" tabIndex={0}>
+						<AkButton
+							onClick={handleOpenUpload}
+							appearance="default"
+							tabIndex={0}
+							id={
+								fg('platform_ally_emoji_fixes_various_2')
+									? addCustomEmojiNoResultsButtonId
+									: undefined
+							}
+						>
 							{label}
 						</AkButton>
 					)}

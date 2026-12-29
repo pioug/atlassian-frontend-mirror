@@ -265,14 +265,8 @@ export default class RendererActions
 	}
 
 	isValidAnnotationRange(range: Range | null): boolean {
-		if (!range) {
+		if (!range || this.isRendererWithinRange(range)) {
 			return false;
-		}
-
-		if (fg('editor_inline_comments_on_inline_nodes')) {
-			if (this.isRendererWithinRange(range)) {
-				return false;
-			}
 		}
 
 		const pos = getPosFromRange(range);
@@ -596,10 +590,7 @@ export default class RendererActions
 		};
 	}
 
-	// Ignored via go/ees007
-	// eslint-disable-next-line @atlaskit/editor/enforce-todo-comment-format
-	// TODO: Do not forget to remove `undefined` when the `editor_inline_comments_on_inline_nodes` is removed.
-	getInlineNodeTypes(annotationId: string): string[] | undefined {
+	getInlineNodeTypes(annotationId: string): string[] {
 		if (!this.doc || !this.schema) {
 			return [];
 		}

@@ -10,7 +10,7 @@ import { isTeamType } from './utils';
 
 const componentName = 'mention';
 
-export const MENTION_SOURCE = 'mentionInEditor';
+const MENTION_SOURCE = 'mentionInEditor';
 
 type QueryAttributes = Partial<{
 	queryLength: number;

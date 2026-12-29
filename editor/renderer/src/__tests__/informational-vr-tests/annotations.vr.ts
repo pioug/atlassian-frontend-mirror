@@ -11,9 +11,6 @@ import {
 
 snapshotInformational(RendererWithAnnotationsOverMarksWrapper, {
 	description: 'displays the correct annotation highlight',
-	featureFlags: {
-		editor_inline_comments_on_inline_nodes: true,
-	},
 	prepare: async (page) => {
 		await page.waitForSelector(selectors.annotation);
 		// .click({ force: true }) is not working

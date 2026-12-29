@@ -4,10 +4,9 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { jsx } from '@compiled/react';
 import { bindAll } from 'bind-event-listener';
 
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 import { Popover } from '@atlaskit/top-layer/popover/popover';
 import { useAnchoredPopover } from '@atlaskit/top-layer/use-anchored-popover';

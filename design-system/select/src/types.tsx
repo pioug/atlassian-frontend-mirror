@@ -25,10 +25,12 @@ import type {
 	NoticeProps,
 	ActionMeta as RSActionMeta,
 	Options as RSOptionsType,
+	OptionsOrGroups,
 	OnChangeValue as RSValueType,
 	SelectInstance,
 } from '@atlaskit/react-select/types';
-import type { AsyncProps } from '@atlaskit/react-select/use-async';
+import type { AsyncAdditionalProps, AsyncProps } from '@atlaskit/react-select/use-async';
+import type { CreatableAdditionalProps } from '@atlaskit/react-select/use-creatable';
 import type { StateManagerProps as ReactSelectProps } from '@atlaskit/react-select/use-state-manager';
 import type { ValueContainerProps as RSValueContainerProps } from '@atlaskit/react-select/value-container';
 
@@ -122,6 +124,28 @@ export interface CreatableSelectProps<Option, IsMulti extends boolean = false>
 	extends CreatableProps<Option, IsMulti, GroupType<Option>>, CustomSelectProps {
 	// temp fix to support unofficial props. https://product-fabric.atlassian.net/browse/DSP-21074
 	[key: string]: any;
+}
+
+export interface AtlaskitSelectProps<Option = OptionType, IsMulti extends boolean = false>
+	extends SelectProps<Option, IsMulti>, CreatableAdditionalProps<Option, GroupType<Option>> {
+	/**
+	 * The default set of options to show before the user starts searching. When
+	 * set to `true`, the results for loadOptions('') will be autoloaded.
+	 */
+	defaultOptions?: OptionsOrGroups<Option, GroupType<Option>> | boolean;
+	/**
+	 * If cacheOptions is truthy, then the loaded data will be cached. The cache
+	 * will remain until `cacheOptions` changes value.
+	 */
+	cacheOptions?: AsyncAdditionalProps<Option, GroupType<Option>>['cacheOptions'];
+	/**
+	 * Function that returns a promise of options (or `undefined`/`void`), or invokes `callback` with
+	 * the loaded options.
+	 */
+	loadOptions?: (
+		inputValue: string,
+		callback: (options?: OptionsOrGroups<Option, GroupType<Option>>) => void,
+	) => Promise<OptionsOrGroups<Option, GroupType<Option>> | void> | void;
 }
 
 export type ActionMeta<Option = OptionType> = RSActionMeta<Option>;

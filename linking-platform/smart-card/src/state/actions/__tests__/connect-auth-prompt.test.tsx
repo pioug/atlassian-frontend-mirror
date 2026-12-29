@@ -17,6 +17,7 @@ import { mocks } from '../../../utils/mocks';
 import { ConnectAuthPromptContext } from '../../connect-auth-prompt/context';
 import { ConnectAuthPromptProvider } from '../../connect-auth-prompt/provider';
 import useActionFlags from '../../hooks/use-action-flags';
+import { createAuthJourney } from '../auth-journey';
 import { useSmartCardActions } from '../index';
 
 jest.mock('@atlaskit/outbound-auth-flow-client/auth');
@@ -83,7 +84,7 @@ const setup = (
 
 	const eventCount = (event: string) =>
 		fireEvent.mock.calls.filter(([name]) => name === event).length;
-	return { ...view, eventCount, fetchData, showConnectFlag };
+	return { ...view, eventCount, fetchData, fireEvent, showConnectFlag };
 };
 
 describe('Connect prompt authorization callbacks', () => {
@@ -158,6 +159,121 @@ describe('Connect prompt authorization callbacks', () => {
 		expect(showConnectFlag).not.toHaveBeenCalled();
 	});
 
+	it('links the click, OAuth start and success without win-back', async () => {
+		failGate('platform_sl_connect_auth_winback_enabled_fg');
+		const authorization = deferredAuth();
+		jest.mocked(auth).mockReturnValueOnce(authorization.promise);
+		const { result, fireEvent } = setup();
+		const fireOriginEvent = jest.fn();
+		const journey = createAuthJourney();
+		expect(journey?.journeyId).toMatch(/\S/);
+
+		act(() =>
+			result.current.authorize('inline', {
+				fireEvent: fireOriginEvent,
+				journey,
+				fromStage: 'offer',
+			}),
+		);
+
+		expect(fireEvent).toHaveBeenCalledWith('ui.button.clicked.connectAccount', {
+			display: 'inline',
+			definitionId: 'd1',
+			...journey,
+		});
+		expect(fireOriginEvent).toHaveBeenCalledTimes(1);
+		const attempt = fireOriginEvent.mock.calls[0]?.[1];
+		expect(fireOriginEvent).toHaveBeenCalledWith('track.applicationAccount.authStarted', {
+			...journey,
+			attemptId: expect.stringMatching(/\S/),
+			retryOfAttemptId: null,
+			fromStage: 'offer',
+		});
+		expect(attempt.attemptId).not.toBe(journey?.journeyId);
+
+		await act(async () => authorization.resolve());
+		expect(fireEvent).toHaveBeenCalledWith('operational.smartLink.connectSucceeded', {
+			definitionId: 'd1',
+			...attempt,
+		});
+		expect(wasExperimentExposed(experiment)).toBe(false);
+	});
+
+	it('links a failure even when the caller only tracks auth starts on enrollment', async () => {
+		failGate('platform_sl_connect_auth_winback_enabled_fg');
+		const authorization = deferredAuth();
+		jest.mocked(auth).mockReturnValueOnce(authorization.promise);
+		const { result, fireEvent, eventCount } = setup();
+		const journey = { journeyId: 'supplied-journey' };
+
+		act(() => result.current.authorize('flexible', { fireEvent, journey, onlyWhenEnrolled: true }));
+		await act(async () => authorization.reject(new AuthError('Denied', 'access_denied')));
+
+		expect(eventCount('track.applicationAccount.authStarted')).toBe(0);
+		expect(fireEvent).toHaveBeenCalledWith('operational.smartLink.connectFailed', {
+			definitionId: 'd1',
+			reason: 'access_denied',
+			...journey,
+			attemptId: expect.stringMatching(/\S/),
+			retryOfAttemptId: null,
+			fromStage: 'connect_offer',
+		});
+	});
+
+	it('preserves the original events when no journey is supplied', async () => {
+		failGate('platform_sl_connect_auth_winback_enabled_fg');
+		jest.mocked(auth).mockResolvedValueOnce(undefined);
+		const { result, fireEvent } = setup();
+
+		await act(async () => result.current.authorize('inline', { fireEvent }));
+
+		expect(fireEvent).toHaveBeenCalledWith('ui.button.clicked.connectAccount', {
+			display: 'inline',
+			definitionId: 'd1',
+		});
+		expect(fireEvent).toHaveBeenCalledWith('track.applicationAccount.authStarted', {});
+		expect(fireEvent).toHaveBeenCalledWith('operational.smartLink.connectSucceeded', {
+			definitionId: 'd1',
+		});
+	});
+
+	it('records the click without creating an attempt when no auth service is available', () => {
+		const { result, fireEvent } = setup({ status: 'unauthorized' });
+		const journey = { journeyId: 'supplied-journey' };
+
+		act(() => result.current.authorize('inline', { fireEvent, journey }));
+
+		expect(fireEvent).toHaveBeenCalledWith('ui.button.clicked.connectAccount', {
+			display: 'inline',
+			definitionId: null,
+			...journey,
+		});
+		expect(fireEvent).toHaveBeenCalledWith('track.applicationAccount.authStarted', {});
+		expect(auth).not.toHaveBeenCalled();
+	});
+
+	it('keeps win-back retries on the supplied journey', () => {
+		enableAssignment('flag');
+		jest
+			.mocked(auth)
+			.mockReturnValueOnce(deferredAuth().promise)
+			.mockReturnValueOnce(deferredAuth().promise);
+		const { result, fireEvent } = setup();
+		const fireOriginEvent = jest.fn();
+		const journey = { journeyId: 'supplied-journey' };
+
+		act(() => result.current.authorize('inline', { fireEvent: fireOriginEvent, journey }));
+		act(() => result.current.prompt?.onRetry?.());
+
+		expect(auth).toHaveBeenCalledTimes(2);
+		expect(fireEvent).toHaveBeenCalledWith('track.applicationAccount.authStarted', {
+			...journey,
+			attemptId: expect.stringMatching(/\S/),
+			retryOfAttemptId: fireOriginEvent.mock.calls[0]?.[1].attemptId,
+			fromStage: 'auth_pending',
+		});
+	});
+
 	it('launches before presentation and publishes just the success result when OAuth finishes first', async () => {
 		enableAssignment('flag');
 		const authorization = deferredAuth();
@@ -214,10 +330,12 @@ describe('Connect prompt authorization callbacks', () => {
 	});
 
 	it('skips OAuth and enrollment when an unauthorized card has no auth service', () => {
-		const { result } = setup({ status: 'unauthorized' });
+		const { result, eventCount } = setup({ status: 'unauthorized' });
 
 		act(() => result.current.authorize('inline'));
 
+		expect(eventCount('ui.button.clicked.connectAccount')).toBe(1);
+		expect(eventCount('track.applicationAccount.authStarted')).toBe(0);
 		expect(auth).not.toHaveBeenCalled();
 		expect(wasExperimentExposed(experiment)).toBe(false);
 		expect(result.current.prompt).toBeNull();
@@ -225,10 +343,12 @@ describe('Connect prompt authorization callbacks', () => {
 
 	it('opens OAuth for a forbidden card without enrolling the user', () => {
 		jest.mocked(auth).mockReturnValueOnce(deferredAuth().promise);
-		const { result } = setup({ status: 'forbidden', details: mocks.forbidden });
+		const { result, eventCount } = setup({ status: 'forbidden', details: mocks.forbidden });
 
 		act(() => result.current.authorize('inline'));
 
+		expect(eventCount('ui.smartLink.clicked.tryAnotherAccount')).toBe(1);
+		expect(eventCount('ui.button.clicked.connectAccount')).toBe(0);
 		expect(auth).toHaveBeenCalledTimes(1);
 		expect(wasExperimentExposed(experiment)).toBe(false);
 		expect(result.current.prompt).toBeNull();

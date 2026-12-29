@@ -5,7 +5,6 @@ import { defaultSchema } from '@atlaskit/adf-schema/schema-default';
 import type { CellAttributes } from '@atlaskit/adf-schema/tableNodes';
 import { generateUuid as uuid } from '@atlaskit/adf-schema/uuid';
 import type { Mark as PMMark, Schema } from '@atlaskit/editor-prosemirror/model';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { ADFStages } from './ADFStages';
 import { isSubSupType } from './isSubSupType';
@@ -284,7 +283,7 @@ export const getValidNode = (
 					return {
 						type,
 						attrs,
-						...(fg('editor_inline_comments_on_inline_nodes') ? { marks } : {}),
+						marks,
 					};
 				}
 				break;
@@ -294,7 +293,7 @@ export const getValidNode = (
 					return {
 						type,
 						attrs,
-						...(fg('editor_inline_comments_on_inline_nodes') ? { marks } : {}),
+						marks,
 					};
 				}
 				break;
@@ -304,7 +303,7 @@ export const getValidNode = (
 					return {
 						type,
 						attrs,
-						...(fg('editor_inline_comments_on_inline_nodes') ? { marks } : {}),
+						marks,
 					};
 				}
 				break;
@@ -329,7 +328,7 @@ export const getValidNode = (
 					return {
 						type,
 						attrs,
-						...(fg('editor_inline_comments_on_inline_nodes') ? { marks } : {}),
+						marks,
 					};
 				}
 				break;
@@ -556,7 +555,7 @@ export const getValidNode = (
 							accessLevel: '',
 							...(localId ? { localId } : {}),
 						},
-						...(fg('editor_inline_comments_on_inline_nodes') ? { marks } : {}),
+						marks,
 					};
 					if (mentionAccess) {
 						mentionNode.attrs.accessLevel = mentionAccess;

@@ -33,19 +33,9 @@ describe('Browser analytics instrumentation', () => {
 	};
 	const uploadId = 'upload id';
 	let oldDateNow: () => number;
-
-	const mockstartMediaUploadUfoExperience = jest.spyOn(
-		startUfoWrapper,
-		'startMediaUploadUfoExperience',
-	);
-	const mocksucceedMediaUploadUfoExperience = jest.spyOn(
-		succeedUfoWrapper,
-		'succeedMediaUploadUfoExperience',
-	);
-	const mockfailMediaUploadUfoExperience = jest.spyOn(
-		failUfoWrapper,
-		'failMediaUploadUfoExperience',
-	);
+	let mockstartMediaUploadUfoExperience: jest.SpyInstance;
+	let mocksucceedMediaUploadUfoExperience: jest.SpyInstance;
+	let mockfailMediaUploadUfoExperience: jest.SpyInstance;
 
 	const mediaClient = fakeMediaClient();
 	let fileStateObservable = createMediaSubject();
@@ -57,11 +47,23 @@ describe('Browser analytics instrumentation', () => {
 		oldDateNow = Date.now;
 		Date.now = () => 111;
 		jest.clearAllMocks();
+		mockstartMediaUploadUfoExperience = jest.spyOn(
+			startUfoWrapper,
+			'startMediaUploadUfoExperience',
+		);
+		mocksucceedMediaUploadUfoExperience = jest.spyOn(
+			succeedUfoWrapper,
+			'succeedMediaUploadUfoExperience',
+		);
+		mockfailMediaUploadUfoExperience = jest.spyOn(failUfoWrapper, 'failMediaUploadUfoExperience');
 		fileStateObservable = createMediaSubject();
 	});
 
 	afterEach(() => {
 		Date.now = oldDateNow;
+		mockstartMediaUploadUfoExperience.mockRestore();
+		mocksucceedMediaUploadUfoExperience.mockRestore();
+		mockfailMediaUploadUfoExperience.mockRestore();
 	});
 
 	it('should fire a commenced event on uploadsStart', async () => {

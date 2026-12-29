@@ -1,6 +1,11 @@
 import {
+	type CompiledStyles,
 	createStrictAPI,
+	type CSSProps,
 	type CSSPseudos,
+	type CXStyle,
+	type Internal$XCSSProp,
+	type SchemaStyles,
 	type StrictCSSProperties,
 	type XCSSAllProperties,
 	type XCSSAllPseudos,
@@ -34,27 +39,19 @@ type MediaQuery =
 	| '(prefers-reduced-motion: reduce)'
 	| 'screen and (forced-colors: active), screen and (-ms-high-contrast: active)';
 
-const strictApi: ReturnType<typeof createStrictAPI<DesignTokenStyles, { media: MediaQuery }>> =
-	createStrictAPI<DesignTokenStyles, { media: MediaQuery }>();
+type StrictStyles = SchemaStyles<DesignTokenStyles, MediaQuery>;
 
-export const css: typeof strictApi.css = strictApi.css;
-export const cssMap: typeof strictApi.cssMap = strictApi.cssMap;
-strictApi.cssMap;
-export const cx: typeof strictApi.cx = strictApi.cx;
-const XCSSProp: typeof strictApi.XCSSProp = strictApi.XCSSProp;
+const strictApi = createStrictAPI<DesignTokenStyles, { media: MediaQuery }>();
+
+export const css: (styles: StrictStyles) => CSSProps<unknown> = strictApi.css;
+export const cssMap: <TStylesMap extends Record<string, StrictStyles>>(
+	styles: Record<string, StrictStyles> & TStylesMap,
+) => {
+	readonly [P in keyof TStylesMap]: CompiledStyles<TStylesMap[P]>;
+} = strictApi.cssMap;
+export const cx: <TStyles extends CXStyle[]>(...styles: TStyles) => TStyles[number] = strictApi.cx;
 
 export type { XCSSAllProperties, XCSSAllPseudos };
-
-// This is to mitigate local TS error TS2315: Type 'StrictXCSSProp' is not generic.
-// Currently for some reason tsc is generating malformed .d.ts in local dev environment, below change fixes it
-type LocalXCSSProp<
-	TAllowedProperties extends keyof StrictCSSProperties,
-	TAllowedPseudos extends CSSPseudos,
-	TRequiredProperties extends {
-		requiredProperties: TAllowedProperties;
-		requiredPseudos: TAllowedPseudos;
-	} = never,
-> = ReturnType<typeof XCSSProp<TAllowedProperties, TAllowedPseudos, TRequiredProperties>>;
 
 /**
  * ## StrictXCSSProp
@@ -122,4 +119,15 @@ export type StrictXCSSProp<
 		requiredProperties: TAllowedProperties;
 		requiredPseudos: TAllowedPseudos;
 	} = never,
-> = LocalXCSSProp<TAllowedProperties, TAllowedPseudos, TRequiredProperties>;
+> =
+	// Use Compiled's `Internal$XCSSProp` directly because public `XCSSProp` hardcodes `'loose'` mode
+	// and `ReturnType<typeof strictApi.XCSSProp>` adds significant type-checking overhead across consumers.
+	// Generic parameter order and strict semantics are guarded by type tests in `__tests__/unit/strict-xcss-prop.test.tsx`.
+	Internal$XCSSProp<
+		TAllowedProperties,
+		TAllowedPseudos,
+		MediaQuery,
+		DesignTokenStyles,
+		TRequiredProperties,
+		'strict'
+	>;

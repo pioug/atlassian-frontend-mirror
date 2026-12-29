@@ -17,7 +17,7 @@ import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { insertHorizontalRule, updateBodiedRuleAlignment } from './commands';
 
-export function keymapPlugin(editorAnalyticsAPI: EditorAnalyticsAPI | undefined): SafePlugin {
+function keymapPlugin(editorAnalyticsAPI: EditorAnalyticsAPI | undefined): SafePlugin {
 	const list = {};
 
 	bindKeymapWithCommand(

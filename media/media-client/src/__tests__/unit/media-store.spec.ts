@@ -30,8 +30,6 @@ import { resolveInitialAuth } from '../../client/media-store/resolveInitialAuth'
 import { FILE_CACHE_MAX_AGE } from '../../constants';
 import * as requestModule from '../../utils/request';
 
-const requestModuleMock = jest.spyOn(requestModule, 'request');
-
 export const ZipkinHeaderKeys = {
 	traceId: 'x-b3-traceid',
 	spanId: 'x-b3-spanid',
@@ -55,6 +53,7 @@ let mediaStore: MediaStore;
 
 describe('MediaStore', () => {
 	const checkWebpSupportMock = checkWebpSupport as jest.Mock;
+	let requestModuleMock: jest.SpyInstance;
 
 	beforeAll(() => {
 		jest.useFakeTimers();
@@ -64,7 +63,12 @@ describe('MediaStore', () => {
 		jest.useRealTimers();
 	});
 
+	beforeEach(() => {
+		requestModuleMock = jest.spyOn(requestModule, 'request');
+	});
+
 	afterEach(() => {
+		requestModuleMock.mockRestore();
 		fetchMock.resetMocks();
 	});
 

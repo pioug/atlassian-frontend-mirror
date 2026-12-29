@@ -6,7 +6,15 @@ import { getCurrentSiteCloudIdLocalStorageKey } from '../getCurrentSiteCloudIdLo
 import { getCurrentSiteCloudIdSync } from '../getCurrentSiteCloudIdSync';
 import { CURRENT_SITE_CLOUD_ID_LOCAL_STORAGE_KEY, currentSiteCloudIdService } from '../index';
 
-const requestSpy = jest.spyOn(linkingCommon, 'request');
+let requestSpy: jest.SpyInstance;
+
+beforeEach(() => {
+	requestSpy = jest.spyOn(linkingCommon, 'request');
+});
+
+afterEach(() => {
+	requestSpy.mockRestore();
+});
 
 describe('getCurrentSiteCloudId', () => {
 	beforeEach(() => {
@@ -279,8 +287,4 @@ describe('persistStoredCloudId', () => {
 
 		expect(getCurrentSiteCloudIdSync()).toBe('via-service');
 	});
-});
-
-afterAll(() => {
-	requestSpy.mockRestore();
 });

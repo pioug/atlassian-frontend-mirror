@@ -1,5 +1,15 @@
 # @atlaskit/link-provider
 
+## 6.14.0
+
+### Minor Changes
+
+- [`f0a6c7aca8439`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f0a6c7aca8439) -
+  [ux] Add a shared pre-connection dialog for the `platform_sl_3p_pre_connect_modal` experiment. The
+  dialog shows the provider’s icon in a bordered tile and falls back to a generic app icon if
+  needed. Products can use the standalone dialog or register a host adapter that supplies their
+  modal manager’s close callbacks. Smart Links provides the content and handles the user's choice.
+
 ## 6.13.2
 
 ### Patch Changes

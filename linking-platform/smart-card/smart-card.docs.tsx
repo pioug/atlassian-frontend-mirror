@@ -59,6 +59,17 @@ const documentation: StructuredContentSource = {
 						'Embed appearance — linked content rendered in place. Requires a resolvable embed URL; not all links support embed.',
 					source: `${packagePath}/examples/ai/card-embed.tsx`,
 				},
+				{
+					name: 'Present the pre-connection dialog in a product modal stack',
+					description:
+						'Use the host’s close callbacks to manage the shared dialog and its transition.',
+					source: `${packagePath}/examples/ai/pre-connect-dialog.tsx`,
+				},
+				{
+					name: 'Use the standalone pre-connection dialog',
+					description: 'Let Smart Links handle dismissal when a modal stack is unavailable.',
+					source: `${packagePath}/examples/ai/standalone-pre-connect-dialog.tsx`,
+				},
 			],
 		},
 		{

@@ -31,8 +31,6 @@ import { componentWithFG } from '@atlaskit/platform-feature-flags-react/componen
 import type { TaskDecisionProvider } from '@atlaskit/task-decision/types';
 
 import { closeRequestEditPopupAt, getCurrentIndentLevel, isInsideTask } from './pm-plugins/helpers';
-// Ignored via go/ees005
-// eslint-disable-next-line import/no-named-as-default
 import inputRulePlugin from './pm-plugins/input-rules';
 import {
 	getListTypes,

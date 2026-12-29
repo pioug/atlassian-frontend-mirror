@@ -1,14 +1,16 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 import ProfileCardTrigger from '@atlaskit/profilecard/profile-card-trigger';
 
 import { docsProfileClient } from '../mocks/docs-profile-client';
 
 export default function ProfileCardTriggerExample({
-	isVisible = false,
+	isVisible,
 }: {
 	isVisible?: boolean;
 }): React.JSX.Element {
+	const triggerLabelId = useId();
+
 	return (
 		<ProfileCardTrigger
 			userId="example-account"
@@ -16,8 +18,9 @@ export default function ProfileCardTriggerExample({
 			resourceClient={docsProfileClient}
 			trigger="click"
 			isVisible={isVisible}
+			ariaLabelledBy={triggerLabelId}
 		>
-			<button type="button">View Alex Example’s profile</button>
+			<span id={triggerLabelId}>View Alex Example’s profile</span>
 		</ProfileCardTrigger>
 	);
 }

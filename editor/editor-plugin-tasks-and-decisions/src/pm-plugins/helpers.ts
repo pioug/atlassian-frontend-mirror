@@ -289,7 +289,7 @@ export function getTaskItemDataAtPos(view: EditorView):
 	}
 }
 
-export function getAllTaskItemsDataInRootTaskList(view: EditorView):
+function getAllTaskItemsDataInRootTaskList(view: EditorView):
 	| {
 			index: number;
 			node: Node;
@@ -324,7 +324,7 @@ export function getAllTaskItemsDataInRootTaskList(view: EditorView):
 	}
 }
 
-export function getCurrentTaskItemIndex(
+function getCurrentTaskItemIndex(
 	view: EditorView,
 	allTaskItems: Array<{ index: number; node: Node; pos: number }>,
 ): number {

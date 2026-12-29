@@ -2,9 +2,8 @@ import React from 'react';
 
 import { IntlProvider } from 'react-intl';
 
+import { Emoji } from '@atlaskit/emoji/emoji';
 import { getEmojiRepository } from '@atlaskit/util-data-test/get-emoji-repository';
-
-import { Emoji } from '../src/element';
 
 const emojiService = getEmojiRepository();
 

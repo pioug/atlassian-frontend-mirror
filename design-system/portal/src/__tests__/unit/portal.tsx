@@ -23,8 +23,8 @@ const zIndex = (elem: HTMLElement | void) =>
 
 const onMountListener = jest.fn();
 const onUnmountListener = jest.fn();
-const createContainerSpy = jest.spyOn(createContainerModule, 'createContainer');
-const effectSpy = jest.spyOn(React, 'useEffect');
+let createContainerSpy: jest.SpyInstance;
+let effectSpy: jest.SpyInstance;
 
 const getElementByText = (text: string, elements: HTMLCollectionOf<Element>) =>
 	[...(elements as unknown as Array<HTMLElement>)].find((e) => e.innerHTML.indexOf(text) > -1);
@@ -45,6 +45,8 @@ let unbind: UnbindFn | null = null;
 
 beforeEach(() => {
 	jest.clearAllMocks();
+	createContainerSpy = jest.spyOn(createContainerModule, 'createContainer');
+	effectSpy = jest.spyOn(React, 'useEffect');
 	unbind = bindAll(window, [
 		{
 			type: PORTAL_MOUNT_EVENT,
@@ -60,6 +62,8 @@ beforeEach(() => {
 afterEach(() => {
 	unbind?.();
 	unbind = null;
+	createContainerSpy.mockRestore();
+	effectSpy.mockRestore();
 });
 
 describe('Portal container', () => {

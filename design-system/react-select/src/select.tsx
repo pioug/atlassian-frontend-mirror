@@ -666,6 +666,484 @@ export interface SelectProps<Option, IsMulti extends boolean, Group extends Grou
 	UNSAFE_is_experimental_listbox?: boolean;
 }
 
+export interface OptionalSelectProps<
+	Option,
+	IsMulti extends boolean,
+	Group extends GroupBase<Option>,
+> {
+	/**
+	 * HTML ID of an element containing an error message related to the input
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}
+	 * aria-errormessage is not supported widely by assistive technologies. Do not use!
+	 */
+	'aria-errormessage'?: AriaAttributes['aria-errormessage'];
+	/**
+	 * Indicate if the value entered in the field is invalid
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}
+	 * Use `isInvalid` instead.
+	 */
+	'aria-invalid'?: AriaAttributes['aria-invalid'];
+	/**
+	 * Aria label (for assistive tech)
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}
+	 * Use `label` instead.
+	 */
+	'aria-label'?: AriaAttributes['aria-label'];
+	/**
+	 * HTML ID of an element that should be used as the label (for assistive tech)
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}
+	 * Use `labelId` instead.
+	 */
+	// eslint-disable-next-line @repo/internal/react/consistent-props-definitions
+	'aria-labelledby'?: AriaAttributes['aria-labelledby'];
+	/**
+	 * HTML ID of an element that should be used as a description (for assistive tech)
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}
+	 * Use `descriptionId` instead.
+	 */
+	'aria-describedby'?: AriaAttributes['aria-describedby'];
+	/**
+	 * Used to set the priority with which screen reader should treat updates to live regions. The possible settings are: off, polite (default) or assertive
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}
+	 * Will be removed in future versions.
+	 */
+	'aria-live'?: AriaAttributes['aria-live'];
+	/**
+	 * Customise the messages used by the aria-live component
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}
+	 */
+	// eslint-disable-next-line @repo/internal/react/consistent-props-definitions
+	ariaLiveMessages?: AriaLiveMessages<Option, IsMulti, Group>;
+	/**
+	 * Focus the control when it is mounted. There are very few cases that this should be used, and using incorrectly may violate accessibility guidelines.
+	 */
+	autoFocus?: boolean;
+	/**
+	 * Remove the currently focused option when the user presses backspace when Select isClearable or isMulti
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}. Will soon be handled automatically to support expected keyboard accessibility.
+	 */
+	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
+	backspaceRemovesValue?: boolean;
+	/**
+	 * Remove focus from the input when the user selects an option (handy for dismissing the keyboard on touch devices)
+	 */
+	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
+	blurInputOnSelect?: boolean;
+	/**
+	 * When the user reaches the top/bottom of the menu, prevent scroll on the scroll-parent
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}
+	 */
+	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
+	captureMenuScroll?: boolean;
+	/**
+	 * Sets a className attribute on the outer component
+	 *
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}
+	 * If used for testing purposes, use the `testId` prop as a locator instead.
+	 * If used for styling purposes, use the `components` API with the xcss prop
+	 */
+	className?: string;
+	/**
+	 * If provided, all inner components will be given a prefixed className attribute.
+	 *
+	 * This is useful when styling via CSS classes instead of the Styles API approach.
+	 */
+	classNamePrefix?: string | null;
+	/**
+	 * Provide classNames based on state for each inner component
+	 */
+	classNames?: ClassNamesConfig<Option, IsMulti, Group>;
+	/**
+	 * Set the `aria-label` for the clear icon button.
+	 */
+	clearControlLabel?: string;
+	/**
+	 * Close the select menu when the user selects an option
+	 */
+	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
+	closeMenuOnSelect?: boolean;
+	/**
+	 * If `true`, close the select menu when the user scrolls the document/body.
+	 *
+	 * If a function, takes a standard javascript `ScrollEvent` you return a boolean:
+	 *
+	 * `true` => The menu closes
+	 *
+	 * `false` => The menu stays open
+	 *
+	 * This is useful when you have a scrollable modal and want to portal the menu out,
+	 * but want to avoid graphical issues.
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}
+	 */
+	closeMenuOnScroll?: boolean | ((event: Event) => boolean);
+	/**
+	 * This complex object includes all the compositional components that are used
+	 * in `react-select`. If you wish to overwrite a component, pass in an object
+	 * with the appropriate namespace. If you wish to restyle a component, we recommend
+	 * using this prop with the `xcss` prop.
+	 *
+	 */
+	components?: SelectComponentsConfig<Option, IsMulti, Group>;
+	/**
+	 * Whether the value of the select, e.g. SingleValue, should be displayed in the control.
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}
+	 */
+	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
+	controlShouldRenderValue?: boolean;
+	/**
+	 * Delimiter used to join multiple values into a single HTML Input value
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}
+	 */
+	delimiter?: string;
+	/**
+	 * This sets the aria-describedby attribute. It sets an accessible description for the select, for people who use assistive technology. Using a form HelperMessage is preferred.
+	 */
+	descriptionId?: string;
+	/**
+	 * Clear the value on Escape when the menu is closed. Ignored when `platform-dst-top-layer` is enabled.
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}. Will soon be handled automatically to support expected keyboard accessibility.
+	 */
+	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
+	escapeClearsValue?: boolean;
+	/**
+	 * Custom method to filter whether an option should be displayed in the menu
+	 */
+	filterOption?: ((option: FilterOptionOption<Option>, inputValue: string) => boolean) | null;
+	/**
+	 * Formats group labels in the menu as React components
+	 *
+	 * An example can be found in the [Replacing builtins](https://react-select.com/advanced#replacing-builtins) documentation.
+	 */
+	formatGroupLabel?: (group: Group) => ReactNode;
+	/**
+	 * Formats option labels in the menu and control as React components
+	 */
+	formatOptionLabel?: (
+		data: Option,
+		formatOptionLabelMeta: FormatOptionLabelMeta<Option>,
+	) => ReactNode;
+	/**
+	 * Resolves option data to a string to be displayed as the label by components
+	 *
+	 * Note: Failure to resolve to a string type can interfere with filtering and
+	 * screen reader support.
+	 */
+	getOptionLabel?: GetOptionLabel<Option>;
+	/**
+	 * Resolves option data to a string to compare options and specify value attributes
+	 */
+	getOptionValue?: GetOptionValue<Option>;
+	/**
+	 * Hide the selected option from the menu
+	 */
+	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
+	hideSelectedOptions?: boolean;
+	/**
+	 * The id to set on the SelectContainer component.
+	 */
+	id?: string;
+	/**
+	 * The value of the search input
+	 */
+	inputValue?: string;
+	/**
+	 * The id of the search input
+	 */
+	inputId?: string;
+	/**
+	 * Define an id prefix for the select components e.g. {your-id}-value
+	 */
+	instanceId?: number | string;
+	/**
+	 * Is the select value clearable
+	 */
+	isClearable?: boolean;
+	/**
+	 * Is the select disabled
+	 */
+	isDisabled?: boolean;
+	/**
+	 * Is the select invalid
+	 */
+	isInvalid?: boolean;
+	/**
+	 * Is the select in a state of loading (async)
+	 */
+	isLoading?: boolean;
+	/**
+	 * Override the built-in logic to detect whether an option is disabled
+	 *
+	 * An example can be found in the [Replacing builtins](https://react-select.com/advanced#replacing-builtins) documentation.
+	 */
+	isOptionDisabled?: (option: Option, selectValue: Options<Option>) => boolean;
+	/**
+	 * Override the built-in logic to detect whether an option is selected
+	 */
+	isOptionSelected?: (option: Option, selectValue: Options<Option>) => boolean;
+	/**
+	 * Support multiple selected options
+	 */
+	isMulti?: IsMulti;
+	/**
+	 * This prop indicates if the component is required.
+	 */
+	isRequired?: boolean;
+	/**
+	 * Is the select direction right-to-left
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}
+	 */
+	isRtl?: boolean;
+	/**
+	 * Whether to enable search functionality
+	 */
+	isSearchable?: boolean;
+	/**
+	 * This sets the aria-label attribute. It sets an accessible name for the select, for people who use assistive technology. Use of a visible label is highly recommended for greater accessibility support.
+	 */
+	label?: string;
+	/**
+	 * This sets the aria-labelledby attribute. It sets an accessible name for the select, for people who use assistive technology. Use of a visible label is highly recommended for greater accessibility support.
+	 */
+	// This prop is not used for translation, it accepts a space separated list of id's.
+	// eslint-disable-next-line @repo/internal/react/consistent-props-definitions
+	labelId?: string;
+	/**
+	 * Async: Text to display when loading options
+	 */
+	loadingMessage?: (obj: { inputValue: string }) => ReactNode;
+	/**
+	 * Minimum height of the menu before flipping
+	 */
+	minMenuHeight?: number;
+	/**
+	 * Maximum height of the menu before scrolling
+	 */
+	maxMenuHeight?: number;
+	/**
+	 * Whether the menu is open
+	 */
+	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
+	menuIsOpen?: boolean;
+	/**
+	 * Default placement of the menu in relation to the control. 'auto' will flip
+	 * when there isn't enough space below the control.
+	 */
+	menuPlacement?: MenuPlacement;
+	/**
+	 * The CSS position value of the menu, when "fixed" extra layout management is required
+	 */
+	menuPosition?: MenuPosition;
+	/**
+	 * Whether the menu should use a portal, and where it should attach
+	 *
+	 * An example can be found in the [Portaling](https://react-select.com/advanced#portaling) documentation
+	 */
+	menuPortalTarget?: HTMLElement | null;
+	/**
+	 * Element refs outside the menu that should be treated as inside its light-dismiss boundary.
+	 * Only used by the top-layer menu implementation.
+	 */
+	additionalInsideElementRefs?: readonly RefObject<HTMLElement | null>[];
+	/**
+	 * Whether to block scroll events when the menu is open
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}
+	 */
+	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
+	menuShouldBlockScroll?: boolean;
+	/**
+	 * Whether the menu should be scrolled into view when it opens
+	 */
+	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
+	menuShouldScrollIntoView?: boolean;
+	/**
+	 * Name of the HTML Input (optional - without this, no input will be rendered)
+	 */
+	name?: string;
+	/**
+	 * Text to display when there are no options
+	 */
+	noOptionsMessage?: (obj: { inputValue: string }) => ReactNode;
+	/**
+	 * Handle blur events on the control
+	 *
+	 * On the top layer, focus moving into the menu is not a blur. When focus leaves from the menu,
+	 * the event is from the menu element.
+	 */
+	onBlur?: FocusEventHandler<HTMLInputElement>;
+	/**
+	 * Handle change events on the select
+	 */
+	onChange?: (newValue: OnChangeValue<Option, IsMulti>, actionMeta: ActionMeta<Option>) => void;
+	/**
+	 * Handle focus events on the control
+	 *
+	 * On the top layer, focus coming back from the menu does not call this again.
+	 */
+	onFocus?: FocusEventHandler<HTMLInputElement>;
+	/**
+	 * Handle change events on the input
+	 */
+	onInputChange?: (newValue: string, actionMeta: InputActionMeta) => void;
+	/**
+	 * Handle key down events on the select
+	 */
+	onKeyDown?: KeyboardEventHandler<HTMLDivElement>;
+	/**
+	 * Handle the menu opening
+	 */
+	onMenuOpen?: () => void;
+	/**
+	 * Handle the menu closing
+	 */
+	onMenuClose?: () => void;
+	/**
+	 * Fired when the user scrolls to the top of the menu
+	 */
+	onMenuScrollToTop?: (event: WheelEvent | TouchEvent) => void;
+	/**
+	 * Fired when the user scrolls to the bottom of the menu
+	 */
+	onMenuScrollToBottom?: (event: WheelEvent | TouchEvent) => void;
+	/**
+	 * Allows control of whether the menu is opened when the Select is focused
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}. Will soon be removed to support expected accessibility interactions.
+	 */
+	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
+	openMenuOnFocus?: boolean;
+	/**
+	 * Allows control of whether the menu is opened when the Select is clicked
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}. Will soon be removed to support expected accessibility interactions.
+	 */
+	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
+	openMenuOnClick?: boolean;
+	/**
+	 * Whether opening the menu makes an option active. Defaults to true.
+	 * Set to false to keep focus on the search input with the list visible and no active
+	 * option until typing, keyboard navigation, or pointer interaction. Option updates alone
+	 * do not activate an option. This does not control DOM focus or menu visibility.
+	 */
+	shouldFocusOptionOnOpen?: boolean;
+	/**
+	 * Prevents "Escape" keydown event propagation
+	 *
+	 * This prop does nothing when `platform-dst-top-layer` is on. There, an open menu is its own
+	 * top-layer layer, and the top layer gives one Escape press to one layer: the menu closes and
+	 * the layer under it stays open. To copy the legacy behaviour, Select would have to call
+	 * `stopPropagation()`, which hides Escape from document listeners. Remove this prop when the
+	 * gate is cleaned up.
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}. Does nothing on the top-layer path, where Escape already closes only the menu.
+	 */
+	shouldPreventEscapePropagation?: boolean;
+	/**
+	 * Array of options that populate the select menu
+	 */
+	options?: OptionsOrGroups<Option, Group>;
+	/**
+	 * Number of options to jump in menu when page{up|down} keys are used
+	 */
+	pageSize?: number;
+	/**
+	 * Placeholder for the select value
+	 */
+	placeholder?: ReactNode;
+	/**
+	 * Status to relay to screen readers
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}
+	 */
+	screenReaderStatus?: (obj: { count: number }) => string;
+	/**
+	 * Style modifier methods
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}
+	 * Use the `components` API with the xcss prop for custom styling.
+	 */
+	styles?: StylesConfig<Option, IsMulti, Group>;
+	/**
+	 * Sets the tabIndex attribute on the input for focus. Since focus is already managed, the only acceptable value to be used is '-1' in rare cases when removing this field from the document tab order is required.
+	 *
+	 */
+	tabIndex?: number;
+	/**
+	 * Select the currently focused option when the user presses tab
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}. Will soon be handled automatically to support expected keyboard accessibility.
+	 */
+	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
+	tabSelectsValue?: boolean;
+	/**
+	 * A unique string that appears as data attribute data-testid in the rendered code, serving as a hook for automated tests.
+	 * Use this instead of using ARIA properties as locators.
+	 *
+	 * - Container: `${testId}-select--container`
+	 * - Control : `${testId}-select--control`
+	 * - Value container: `${testId}-select--value-container`
+	 * - Placeholder: `${testId}-select--placeholder`
+	 * - Input container: `${testId}-select--input-container`
+	 * - Input: `${testId}-select--input`
+	 * - Indicators container: `${testId}-select--indicators-container`
+	 * - Dropdown indicator: `${testId}-select--dropdown-indicator`
+	 * - Clear indicator: `${testId}-select--clear-indicator`
+	 * - Loading indicator: `${testId}-select--loading-indicator`
+	 * - Listbox container: `${testId}-select--listbox-container`
+	 * - Listbox: `${testId}-select--listbox`
+	 * - Option group heading: `${testId}-select--group-${groupIndex}-heading`
+	 * - Option: `${testId}-select--option-${id}`
+	 */
+	testId?: string;
+	/**
+	 * The value of the select; reflected by the selected option
+	 */
+	value?: PropsValue<Option>;
+	/**
+	 * Sets the form attribute on the input
+	 */
+	form?: string;
+	/**
+	 * Marks the value-holding input as required for form validation
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}
+	 * Use `isRequired` instead.
+	 */
+	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
+	required?: boolean;
+	/**
+	 * This prop affects the height of the select control. Compact is gridSize() * 4, default is gridSize * 5
+	 */
+	spacing?: 'compact' | 'default';
+	appearance?: 'default' | 'subtle' | 'none';
+	// temp fix to support unofficial props.
+	[key: string]: any;
+	UNSAFE_is_experimental_generic?: boolean;
+	/**
+	 * A11Y-44075: opt-in variant of the experimental generic menu that keeps the generic layout
+	 * (so option rows can host interactive content) but exposes proper listbox semantics -
+	 * `role="listbox"` on the menu with `aria-activedescendant`, `role="option"` with `aria-selected`
+	 * on each row, and `aria-haspopup="listbox"` on the combobox - instead of the dialog/list/listitem
+	 * roles. Behaves like `UNSAFE_is_experimental_generic` in every other respect.
+	 */
+	UNSAFE_is_experimental_listbox?: boolean;
+}
+
 const elemBeforeCSS = css({
 	display: 'flex',
 	alignItems: 'center',

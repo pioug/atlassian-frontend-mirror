@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 
-import type { PublicBaseSelectProps } from './select';
+import type { OptionalSelectProps, PublicBaseSelectProps } from './select';
 import type { ActionMeta, GroupBase, InputActionMeta, OnChangeValue, PropsValue } from './types';
 
 type StateManagedPropKeys =
@@ -12,13 +12,6 @@ type StateManagedPropKeys =
 	| 'onMenuOpen'
 	| 'value';
 
-type SelectPropsWithOptionalStateManagedProps<
-	Option,
-	IsMulti extends boolean,
-	Group extends GroupBase<Option>,
-> = Omit<PublicBaseSelectProps<Option, IsMulti, Group>, StateManagedPropKeys> &
-	Partial<PublicBaseSelectProps<Option, IsMulti, Group>>;
-
 // Export required for downstream consumers
 interface StateManagerAdditionalProps<Option> {
 	defaultInputValue?: string;
@@ -27,12 +20,12 @@ interface StateManagerAdditionalProps<Option> {
 	defaultValue?: PropsValue<Option>;
 }
 
-export type StateManagerProps<
+export interface StateManagerProps<
 	Option = unknown,
 	IsMulti extends boolean = boolean,
 	Group extends GroupBase<Option> = GroupBase<Option>,
-> = SelectPropsWithOptionalStateManagedProps<Option, IsMulti, Group> &
-	StateManagerAdditionalProps<Option>;
+>
+	extends OptionalSelectProps<Option, IsMulti, Group>, StateManagerAdditionalProps<Option> {}
 
 export default function useStateManager<
 	Option,

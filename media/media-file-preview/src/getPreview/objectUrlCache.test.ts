@@ -1,14 +1,15 @@
 import { createObjectURLCache } from './createObjectURLCache';
 import { PREVIEW_CACHE_LRU_SIZE } from './objectURLCache';
 
-const revokeObjectURLSpy: jest.SpyInstance<
-	void,
-	Parameters<typeof URL.revokeObjectURL>
-> = jest.spyOn(URL, 'revokeObjectURL');
-
 describe('#getObjectUrlCache result', () => {
+	let revokeObjectURLSpy: jest.SpyInstance<void, Parameters<typeof URL.revokeObjectURL>>;
+
 	beforeEach(() => {
-		revokeObjectURLSpy.mockClear();
+		revokeObjectURLSpy = jest.spyOn(URL, 'revokeObjectURL');
+	});
+
+	afterEach(() => {
+		revokeObjectURLSpy.mockRestore();
 	});
 
 	it('should keep PREVIEW_CACHE_LRU_SIZE amount of records', () => {

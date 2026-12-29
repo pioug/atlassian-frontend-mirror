@@ -19,7 +19,7 @@ import type { GetAttrsChange } from '../indentationPluginType';
 // Analytics GAS v3 Utils
 export type PrevAttributes = IndentationMarkAttributes | undefined;
 export type NewAttributes = IndentationMarkAttributes | undefined | false;
-export type IndentationChangesOptions = {
+type IndentationChangesOptions = {
 	direction: INDENT_DIRECTION;
 };
 export type IndentationInputMethod =

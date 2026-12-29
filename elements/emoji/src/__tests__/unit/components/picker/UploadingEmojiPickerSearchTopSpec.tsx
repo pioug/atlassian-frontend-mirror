@@ -119,9 +119,10 @@ describe('<UploadingEmojiPicker />', () => {
 				expect(getTabPanel()).toHaveCompiledCss('visibility', 'hidden');
 			});
 
-			it('restores tabs, search and focus to the emoji after cancelling delete', async () => {
+			it('restores tabs, search and focus to the delete button after cancelling delete', async () => {
 				const user = userEvent.setup();
 				passGate('platform_ally_emoji_fixes_various');
+				passGate('platform_ally_emoji_fixes_various_2');
 				await helper.setupPicker({ emojiProvider: deleteProvider });
 				await openDeletePrompt(user);
 				await clickCancelDelete();
@@ -132,9 +133,7 @@ describe('<UploadingEmojiPicker />', () => {
 				expect(screen.getByRole('tablist')).toBeInTheDocument();
 				expect(screen.getByRole('searchbox')).toBeInTheDocument();
 				await waitFor(() => {
-					expect(
-						screen.getByTestId('emoji-delete-button').closest('[data-focus-index]'),
-					).toHaveFocus();
+					expect(screen.getByTestId('emoji-delete-button')).toHaveFocus();
 				});
 			});
 

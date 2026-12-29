@@ -12,7 +12,7 @@ import { type Client, ReactionStatus, ReactionUpdateType } from '../types';
 import { MemoryReactionsStore, ufoExperiences } from './MemoryReactionsStore';
 
 const fakeCreateAndFireSafe = jest.fn();
-const spyCreateAndFireSafe = jest.spyOn(AnalyticsModule, 'createAndFireSafe');
+let spyCreateAndFireSafe: jest.SpyInstance;
 
 // when creating a rejected promise like `const a = Promise.reject('')` in a test, it causes the test failed
 // because the rejected value is not caught and handled correctly. That make very hard to test and debug the root cause.
@@ -104,15 +104,19 @@ describe('MemoryReactionsStore', () => {
 	};
 
 	let store: MemoryReactionsStore;
-	mockReactDomWarningGlobal(
-		() => {
-			spyCreateAndFireSafe.mockImplementation(fakeCreateAndFireSafe);
-			loadFakeUFOInstances();
-		},
-		() => {
-			spyCreateAndFireSafe.mockRestore();
-		},
-	);
+	mockReactDomWarningGlobal(() => {
+		loadFakeUFOInstances();
+	});
+
+	beforeEach(() => {
+		spyCreateAndFireSafe = jest
+			.spyOn(AnalyticsModule, 'createAndFireSafe')
+			.mockImplementation(fakeCreateAndFireSafe);
+	});
+
+	afterEach(() => {
+		spyCreateAndFireSafe.mockRestore();
+	});
 	useFakeTimers(() => {
 		jest.mocked(fakeClient.getReactions).mockReset();
 		jest.mocked(fakeClient.getDetailedReaction).mockReset();

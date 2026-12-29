@@ -5,11 +5,9 @@
 
 import { type CSSProperties, Fragment, type JSX, useState } from 'react';
 
-import { jsx } from '@compiled/react';
-
 import { useColorMode } from '@atlaskit/app-provider/use-color-mode';
 import { useSetColorMode } from '@atlaskit/app-provider/use-set-color-mode';
-import { cssMap, cx } from '@atlaskit/css';
+import { cssMap, cx, jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
 import Image from '@atlaskit/image/image';
 import { JiraIcon } from '@atlaskit/logo/jira/icon';

@@ -68,7 +68,8 @@ export interface State {}
 
 export type PickerListRef = {
 	/**
-	 * Closes the delete preview, restoring focus to the emoji when delete was cancelled.
+	 * Closes the delete preview, restoring focus to the delete button that opened it when delete was
+	 * cancelled.
 	 */
 	closeDelete: () => void;
 	/**

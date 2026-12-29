@@ -5,13 +5,21 @@ import { render, screen } from '@testing-library/react';
 import * as avatarPickerDialogModule from './';
 import AvatarPickerDialogErrorBoundary from './avatar-picker-dialog-error-boundary';
 
-const AvatarPickerDialogSpy = jest
-	.spyOn(avatarPickerDialogModule, 'default')
-	.mockImplementation(() => {
-		throw new Error('unexpected error');
+describe('AvatarPickerDialogErrorBoundary', () => {
+	let AvatarPickerDialogSpy: jest.SpyInstance;
+
+	beforeEach(() => {
+		AvatarPickerDialogSpy = jest
+			.spyOn(avatarPickerDialogModule, 'default')
+			.mockImplementation(() => {
+				throw new Error('unexpected error');
+			});
 	});
 
-describe('AvatarPickerDialogErrorBoundary', () => {
+	afterEach(() => {
+		AvatarPickerDialogSpy.mockRestore();
+	});
+
 	it('should capture and report a11y violations', async () => {
 		const { container } = render(
 			<AvatarPickerDialogErrorBoundary

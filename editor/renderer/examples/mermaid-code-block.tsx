@@ -3,8 +3,8 @@ import React from 'react';
 import { IntlProvider } from 'react-intl';
 
 import type { DocNode } from '@atlaskit/adf-schema/doc';
+import { MermaidCodeBlock } from '@atlaskit/renderer/mermaid';
 
-import { MermaidCodeBlock } from '../src/react/nodes/codeBlock/mermaid/mermaidCodeBlock';
 import ReactRenderer from '../src/ui/Renderer';
 
 const mermaidExampleDocument: DocNode = {

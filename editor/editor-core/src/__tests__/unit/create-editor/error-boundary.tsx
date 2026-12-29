@@ -64,20 +64,16 @@ describe('create-editor/error-boundary', () => {
 		componentDidCatch: jest.SpyInstance,
 		userAgent: jest.SpyInstance;
 
-	beforeAll(() => {
+	beforeEach(() => {
 		componentDidCatch = jest.spyOn(EditorErrorBoundary.prototype, 'componentDidCatch');
 		userAgent = jest.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Supported');
-	});
-
-	beforeEach(() => {
 		createAnalyticsEvent = createAnalyticsEventMock();
 	});
 
-	afterEach(jest.clearAllMocks);
-
-	afterAll(() => {
+	afterEach(() => {
 		componentDidCatch.mockRestore();
 		userAgent.mockRestore();
+		jest.clearAllMocks();
 	});
 
 	it('should render children when no errors are thrown', async () => {

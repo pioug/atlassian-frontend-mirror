@@ -6,7 +6,7 @@ export default function TaskDueDate(): React.JSX.Element {
 	return (
 		<p>
 			Past due since:{' '}
-			<Date value={globalThis.Date.UTC(2025, 9, 14)} format="d MMM yyyy" color="red" />
+			<Date value={new globalThis.Date(2025, 9, 14).getTime()} format="d MMM yyyy" color="red" />
 		</p>
 	);
 }

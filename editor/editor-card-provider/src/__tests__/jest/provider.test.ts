@@ -15,8 +15,6 @@ import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gat
 import { EditorCardProvider, isInternalUrl } from '../../provider';
 import type { SmartCardLocalCacheClient } from '../../smart-card-local-cache-client';
 
-jest.spyOn(CardClient.prototype, 'fetchData').mockRejectedValue({});
-
 // Test subclass exposing protected methods for getHardCodedAppearance assertions
 class TestableEditorCardProvider extends EditorCardProvider {
 	public testGetHardCodedAppearance(url: string) {
@@ -35,8 +33,10 @@ class OptInEmbedEditorCardProvider extends EditorCardProvider {
 describe('EditorCardProvider', () => {
 	let provider: EditorCardProvider;
 	let mockCardClient: jest.Mocked<CardClient>;
+	let fetchDataSpy: jest.SpyInstance;
 
 	beforeEach(() => {
+		fetchDataSpy = jest.spyOn(CardClient.prototype, 'fetchData').mockRejectedValue({});
 		setBooleanFeatureFlagResolver(() => false);
 		provider = new EditorCardProvider();
 		// Access the mocked instance created in the provider's constructor
@@ -45,6 +45,7 @@ describe('EditorCardProvider', () => {
 	});
 
 	afterEach(() => {
+		fetchDataSpy.mockRestore();
 		jest.clearAllMocks();
 	});
 

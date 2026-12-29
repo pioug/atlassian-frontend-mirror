@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/renderer",
-	"version": "164.1.0",
+	"version": "165.0.0",
 	"description": "Renderer component",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -147,9 +147,6 @@
 		"sinon": "root:*"
 	},
 	"platform-feature-flags": {
-		"editor_inline_comments_on_inline_nodes": {
-			"type": "boolean"
-		},
 		"cc_maui_annotations_on_extensions": {
 			"type": "boolean",
 			"referenceOnly": true

@@ -9,7 +9,6 @@ import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import { MediaClientProvider } from '@atlaskit/media-client-react/media-client-provider';
 import { getDefaultMediaClientConfig } from '@atlaskit/media-test-helpers/fakeMediaClient';
-import * as ffPackage from '@atlaskit/platform-feature-flags/fg';
 import { render } from '@atlassian/testing-library/testing-library/react';
 
 import RendererActions from '../../../actions';
@@ -159,10 +158,6 @@ describe('steps', () => {
 			});
 
 			describe.each([[true], [false]])(`ssr enabled: %o`, (ssrEnabled) => {
-				const fg = jest.spyOn(ffPackage, 'fg');
-				const ffDeps = ['editor_inline_comments_on_inline_nodes'];
-				(fg as jest.Mock).mockImplementation((ff: string) => ffDeps.includes(ff));
-
 				// helper util to get the text node from a nested element -- this could break if the
 				// structure of inlineCards change
 				function getFirstTextNode(element: ChildNode): HTMLElement | undefined {

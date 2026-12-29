@@ -257,6 +257,7 @@ const SideButton = ({
 	if (forceLayoutShift) {
 		return (
 			<button
+				type="button"
 				data-testid={`side-button-${index}`}
 				ref={buttonRef}
 				css={[buttonStyle, triangularButtonStyle]}
@@ -267,7 +268,7 @@ const SideButton = ({
 	}
 
 	return (
-		<button data-testid={`side-button-${index}`} css={buttonStyle}>
+		<button type="button" data-testid={`side-button-${index}`} css={buttonStyle}>
 			{name}
 		</button>
 	);

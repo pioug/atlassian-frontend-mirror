@@ -316,8 +316,7 @@ const documentation: StructuredContentSource = {
 		},
 		{
 			name: 'MessageWrapper',
-			description:
-				'A wrapper for form field messages (HelperMessage, ErrorMessage, ValidMessage). Manages layout and visibility.',
+			description: 'A polite live region for messages associated with a form field.',
 			status: 'general-availability',
 			import: {
 				name: 'MessageWrapper',
@@ -327,8 +326,8 @@ const documentation: StructuredContentSource = {
 				packageJson: require('./package.json'),
 			},
 			usageGuidelines: [
-				'Wrap HelperMessage, ErrorMessage, and ValidMessage in MessageWrapper',
-				'Place below the form control within Field',
+				'With custom Field children, keep MessageWrapper mounted below the control and add or remove messages inside it as validation changes.',
+				'Field already supplies MessageWrapper when you use its component prop.',
 			],
 			examples: [
 				{

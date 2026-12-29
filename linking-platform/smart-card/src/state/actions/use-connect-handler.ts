@@ -6,7 +6,7 @@ import type { CardInnerAppearance } from '../../view/Card/types';
 import { isConnectAuthFlagEnabled } from '../connect-auth-prompt/eligibility';
 import type { useSmartCardActions } from './index';
 
-export type LaunchConnectAuth = (fireOriginEvent: FireEventFunction) => void;
+export type OnConnect = (fireOriginEvent: FireEventFunction) => void;
 
 export function authorizeFromConnect(
 	authorize: ReturnType<typeof useSmartCardActions>['authorize'],
@@ -24,18 +24,18 @@ export function authorizeFromConnect(
 /** Standalone views can supply their own zero-argument authorization callback. */
 export const useConnectHandler = (
 	onAuthorize?: () => void,
-	launchConnectAuth?: LaunchConnectAuth,
+	onConnect?: OnConnect,
 ): (() => void) => {
 	const { fireEvent } = useAnalyticsEvents();
 	return useCallback(() => {
 		if (!onAuthorize) {
 			return;
 		}
-		if (launchConnectAuth) {
-			launchConnectAuth(fireEvent);
+		if (onConnect) {
+			onConnect(fireEvent);
 		} else {
 			fireEvent('track.applicationAccount.authStarted', {});
 			onAuthorize();
 		}
-	}, [fireEvent, launchConnectAuth, onAuthorize]);
+	}, [fireEvent, onAuthorize, onConnect]);
 };

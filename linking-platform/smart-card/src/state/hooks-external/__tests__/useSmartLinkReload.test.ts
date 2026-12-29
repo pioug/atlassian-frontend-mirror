@@ -13,6 +13,7 @@ describe(useSmartLinkReload.name, () => {
 	it('returns reload action', () => {
 		const mockedActions = {
 			authorize: jest.fn(),
+			connect: jest.fn(),
 			invoke: jest.fn(),
 			register: jest.fn(),
 			reload: jest.fn(),

@@ -136,10 +136,22 @@ const appearanceBoldButtonStyles = css({
 });
 
 // Bold flags sit on bold backgrounds, where the default focus ring is too low contrast.
-// Warning flags are left out: neither new focus ring token meets 3:1 on warning.bold in both themes.
 const appearanceBoldFocusRingStyles = css({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Doubled class beats the custom theme button's focus ring styles.
 	'&&:focus-visible': {
+		outlineColor: token('color.border.focused.inverse'),
+	},
+});
+
+// warning.bold is the same yellow in both themes, so it needs a dark ring in both. Following the
+// design guidance, use the bold ring in light mode and the inverse ring in dark mode.
+const appearanceWarningFocusRingStyles = css({
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- Doubled class beats the custom theme button's focus ring styles.
+	'&&:focus-visible': {
+		outlineColor: token('color.border.focused.bold'),
+	},
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors, @atlaskit/ui-styling-standard/no-unsafe-selectors -- No single focus ring token is dark in both themes, so swap the token by color mode.
+	'html[data-color-mode="dark"] &&:focus-visible': {
 		outlineColor: token('color.border.focused.inverse'),
 	},
 });
@@ -155,8 +167,8 @@ const FlagActions: FC<FlagActionsProps> = (props) => {
 	}
 
 	const isBold = appearance !== DEFAULT_APPEARANCE;
-	const hasInverseFocusRing =
-		isBold && appearance !== 'warning' && fg('platform-dst-focus-ring-inverse-on-bold');
+	const hasBoldFocusRing = isBold && fg('platform-dst-focus-ring-inverse-on-bold');
+	const isWarning = appearance === 'warning';
 
 	return (
 		<span
@@ -199,7 +211,8 @@ const FlagActions: FC<FlagActionsProps> = (props) => {
 								actionColorStyles[appearance],
 								buttonStyles,
 								isBold ? appearanceBoldButtonStyles : appearanceNormalButtonStyles,
-								hasInverseFocusRing && appearanceBoldFocusRingStyles,
+								hasBoldFocusRing && !isWarning && appearanceBoldFocusRingStyles,
+								hasBoldFocusRing && isWarning && appearanceWarningFocusRingStyles,
 							]}
 						>
 							{action.content}
@@ -218,7 +231,8 @@ const FlagActions: FC<FlagActionsProps> = (props) => {
 								actionColorStyles[appearance],
 								buttonStylesOld,
 								!isBold && appearanceNormalButtonStyles,
-								hasInverseFocusRing && appearanceBoldFocusRingStyles,
+								hasBoldFocusRing && !isWarning && appearanceBoldFocusRingStyles,
+								hasBoldFocusRing && isWarning && appearanceWarningFocusRingStyles,
 							]}
 						>
 							{action.content}

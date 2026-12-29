@@ -83,5 +83,3 @@ export function keymapPlugin(
 
 	return keymap(list) as SafePlugin;
 }
-
-export default keymapPlugin;

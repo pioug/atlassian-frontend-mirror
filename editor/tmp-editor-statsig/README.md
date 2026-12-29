@@ -21,7 +21,7 @@ Once they are registered, they can be accessed using the \`editorExperiment\` fu
 ```tsx
 import { editorExperiment } from '@atlaskit/editor-statsig-tmp/experiments';
 
-if (editorExperiment('editor_inline_comments_on_inline_nodes', true)) {
+if (editorExperiment('example_boolean_experiment', true)) {
 	// do something
 } else {
  	// do something else

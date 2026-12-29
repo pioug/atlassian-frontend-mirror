@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/select",
-	"version": "23.4.0",
+	"version": "23.5.0",
 	"description": "Select allows users to make a single selection or multiple selections from a list of options.",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"

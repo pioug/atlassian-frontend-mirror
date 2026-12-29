@@ -3,9 +3,7 @@
  * @jsx jsx
  */
 
-import { jsx } from '@compiled/react';
-
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
 import AssetsGraph from '@atlaskit/icon-lab/core/assets-graph';
 import AlignTextLeftIcon from '@atlaskit/icon/core/align-text-left';

@@ -10,7 +10,6 @@ import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSha
 import { CommentIcon as NewCommentIcon } from '@atlaskit/editor-toolbar/comment-icon';
 import { ToolbarButton } from '@atlaskit/editor-toolbar/toolbar-button';
 import { ToolbarTooltip } from '@atlaskit/editor-toolbar/toolbar-tooltip';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { AnnotationPlugin } from '../../annotationPluginType';
 import { isSelectionValid } from '../../pm-plugins/utils';
@@ -80,11 +79,7 @@ export const CommentButton = ({
 
 	const commentMessage = intl.formatMessage(annotationMessages.createComment);
 
-	const commentDisabledMessage = intl.formatMessage(
-		fg('editor_inline_comments_on_inline_nodes')
-			? annotationMessages.createCommentDisabled
-			: annotationMessages.createCommentInvalid,
-	);
+	const commentDisabledMessage = intl.formatMessage(annotationMessages.createCommentDisabled);
 
 	const noPermissionToAddCommentMessage = intl.formatMessage(
 		annotationMessages.noPermissionToAddComment,

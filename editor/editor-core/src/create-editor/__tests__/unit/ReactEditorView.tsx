@@ -1942,8 +1942,24 @@ describe('@atlaskit/editor-core', () => {
 	});
 
 	describe('EditorSSRRenderer', () => {
-		jest.spyOn(editorSSRRendererModule, 'EditorSSRRenderer');
-		jest.spyOn(ProcessRawValueModule, 'processRawValue');
+		let editorSSRRendererSpy: jest.SpyInstance;
+		let processRawValueSpy: jest.SpyInstance;
+		let processRawValueWithoutValidationSpy: jest.SpyInstance;
+
+		beforeEach(() => {
+			editorSSRRendererSpy = jest.spyOn(editorSSRRendererModule, 'EditorSSRRenderer');
+			processRawValueSpy = jest.spyOn(ProcessRawValueModule, 'processRawValue');
+			processRawValueWithoutValidationSpy = jest.spyOn(
+				ProcessRawValueModule,
+				'processRawValueWithoutValidation',
+			);
+		});
+
+		afterEach(() => {
+			editorSSRRendererSpy.mockRestore();
+			processRawValueSpy.mockRestore();
+			processRawValueWithoutValidationSpy.mockRestore();
+		});
 
 		const docNode = doc(p('hello'))(defaultSchema);
 		const props = {

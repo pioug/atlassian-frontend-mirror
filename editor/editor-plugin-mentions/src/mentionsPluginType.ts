@@ -20,15 +20,13 @@ import type {
 	MentionSharedState,
 } from './types';
 
-export type MentionActionOpenTypeAhead = (inputMethod: TypeAheadInputMethod) => boolean;
+type MentionActionOpenTypeAhead = (inputMethod: TypeAheadInputMethod) => boolean;
 
-export type MentionActionAnnounceMentionsInsertion = (mentionIds: MentionChange[]) => void;
+type MentionActionAnnounceMentionsInsertion = (mentionIds: MentionChange[]) => void;
 
-export type MentionActionUpdateSectionTitle = (props: TypeAheadSectionTitleUpdate) => boolean;
+type MentionActionUpdateSectionTitle = (props: TypeAheadSectionTitleUpdate) => boolean;
 
-export type MentionActionSetAgentMentionRunStates = (
-	runStateByLocalId: AgentRunStateByLocalId,
-) => boolean;
+type MentionActionSetAgentMentionRunStates = (runStateByLocalId: AgentRunStateByLocalId) => boolean;
 
 export type MentionActions = {
 	announceMentionsInsertion: MentionActionAnnounceMentionsInsertion;

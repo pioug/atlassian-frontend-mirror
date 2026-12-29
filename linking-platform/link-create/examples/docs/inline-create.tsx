@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 
 import { useLinkCreateCallback } from '@atlaskit/link-create/callback-context';
 import { CreateForm } from '@atlaskit/link-create/create-form';
@@ -35,10 +35,11 @@ const plugin: LinkCreatePlugin = {
 };
 
 export default function InlineCreateExample(): React.JSX.Element {
+	const headingId = useId();
 	const [createdUrl, setCreatedUrl] = useState<string>();
 	return (
-		<section aria-labelledby="quick-create-heading">
-			<h2 id="quick-create-heading">Create a project page</h2>
+		<section aria-labelledby={headingId}>
+			<h2 id={headingId}>Create a project page</h2>
 			<InlineCreate
 				plugins={[plugin]}
 				entityKey="project-page"

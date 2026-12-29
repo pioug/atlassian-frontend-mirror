@@ -81,12 +81,15 @@ const documentation: StructuredContentSource = {
 				packagePath: __dirname,
 				packageJson: require('./package.json'),
 			},
+			usageGuidelines: [
+				'Set `href` to the destination and let the link navigate. Use `ButtonItem` for actions that stay on the current page.',
+			],
 			contentGuidelines: ['Use clear, descriptive labels for destinations', 'Keep labels concise'],
 			examples: [
 				{
 					name: 'Link Item',
 					description:
-						'Legacy menu example using deprecated @atlaskit/menu/types APIs. For new side navigation, use @atlaskit/navigation-system instead.',
+						'This legacy preview intercepts navigation so you can try selection. It uses deprecated @atlaskit/menu/types APIs. For new side navigation, use @atlaskit/navigation-system.',
 					source: `${__dirname}/examples/constellation/link-item.tsx`,
 				},
 			],

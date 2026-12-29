@@ -11,20 +11,21 @@ export default function MentionPickerExample({
 }): React.JSX.Element {
 	const [selectedName, setSelectedName] = React.useState('');
 	const [query, setQuery] = React.useState('');
+	const searchId = React.useId();
+	const helpId = `${searchId}-help`;
 
 	return (
 		<div>
-			<label htmlFor="comment-mention-search">Add a person to the comment</label>
+			<label htmlFor={searchId}>Add a person to the comment</label>
 			<input
-				id="comment-mention-search"
+				id={searchId}
 				type="text"
-				aria-describedby="mention-help"
+				aria-describedby={helpId}
 				value={query}
 				onChange={(event) => setQuery(event.currentTarget.value)}
 			/>
-			<p id="mention-help">Type a name, then choose a result.</p>
+			<p id={helpId}>Type a name, then choose a result.</p>
 			<MentionPicker
-				target="#comment-mention-search"
 				query={query}
 				resourceProvider={resourceProvider}
 				onSelection={(mention) => setSelectedName(mention.name ?? mention.id)}

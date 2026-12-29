@@ -50,7 +50,7 @@ export default function FieldLevelValidationExample(): React.JSX.Element {
 		<Flex direction="column">
 			<Form noValidate onSubmit={handleSubmit}>
 				<FormHeader title="Create team">
-					<Text as="p" aria-hidden={true}>
+					<Text as="p">
 						Required fields are marked with an asterisk <RequiredAsterisk />
 					</Text>
 				</FormHeader>

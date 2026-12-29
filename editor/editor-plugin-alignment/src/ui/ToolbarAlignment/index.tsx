@@ -33,7 +33,7 @@ interface State {
 	isOpen: boolean;
 }
 
-export interface Props {
+interface Props {
 	align: AlignmentState | undefined;
 	api: ExtractInjectionAPI<AlignmentPlugin> | undefined;
 	changeAlignment: (align: AlignmentState) => void;

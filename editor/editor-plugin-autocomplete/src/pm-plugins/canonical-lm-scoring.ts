@@ -1,8 +1,8 @@
 import type { LogitProcessor } from '@mlc-ai/web-llm';
 
-export type SeparatorKind = 'whitespace' | 'document-start' | 'non-space';
+type SeparatorKind = 'whitespace' | 'document-start' | 'non-space';
 
-export type CanonicalLmEvidenceSource =
+type CanonicalLmEvidenceSource =
 	| 'canonical-first-token'
 	| 'canonical-full-surface'
 	| 'network-logit';
@@ -29,7 +29,7 @@ export interface CanonicalCandidateContext {
 	surfaceStart: number;
 }
 
-export interface CanonicalBoundaryContext {
+interface CanonicalBoundaryContext {
 	contextKey: string;
 	prompt: string;
 }
@@ -81,7 +81,7 @@ export interface TokenPrefixExpansion {
 	totalLogProbability: number;
 }
 
-export interface TokenPrefixGroup {
+interface TokenPrefixGroup {
 	surfaces: string[];
 	tokenPrefix: number[];
 }
@@ -184,7 +184,7 @@ interface SurfacePositionContext {
  * `trimEnd` and context key are rebuilt for each of the couple of hundred
  * candidates. Valid only for a single `textBeforeCursor`.
  */
-export type CanonicalContextPositionCache = Map<number, SurfacePositionContext>;
+type CanonicalContextPositionCache = Map<number, SurfacePositionContext>;
 
 export const createCanonicalContextPositionCache = (): CanonicalContextPositionCache => new Map();
 

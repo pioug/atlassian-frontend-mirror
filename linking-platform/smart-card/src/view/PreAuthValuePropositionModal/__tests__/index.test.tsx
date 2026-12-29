@@ -29,11 +29,8 @@ const mockAuthorize = jest.fn();
 const mockFireEvent = jest.fn();
 const mockOnFinished = jest.fn();
 const mockOnOpenChange = jest.fn();
-const mockHasReachedShowLimit = jest.spyOn(
-	preAuthValuePropositionModalService,
-	'hasReachedShowLimit',
-);
-const mockRecordShow = jest.spyOn(preAuthValuePropositionModalService, 'recordShow');
+let mockHasReachedShowLimit: jest.SpyInstance;
+let mockRecordShow: jest.SpyInstance;
 const testUrl = 'https://drive.google.com/file/test';
 const experiment = 'platform_sl_3p_preauth_value_modal';
 let mockChoreographer: SmartLinkChoreographer | undefined;
@@ -129,7 +126,10 @@ describe('PreAuthValuePropositionModal', () => {
 		});
 		mockDeferOpenComplete = false;
 		mockOpenComplete = undefined;
-		mockHasReachedShowLimit.mockReturnValue(false);
+		mockHasReachedShowLimit = jest
+			.spyOn(preAuthValuePropositionModalService, 'hasReachedShowLimit')
+			.mockReturnValue(false);
+		mockRecordShow = jest.spyOn(preAuthValuePropositionModalService, 'recordShow');
 		mockUseSocialProof.mockReturnValue({
 			connectedPct: 45,
 			isEnabled: true,
@@ -138,6 +138,7 @@ describe('PreAuthValuePropositionModal', () => {
 		mockUseSmartLink.mockReturnValue({
 			actions: {
 				authorize: mockAuthorize,
+				connect: jest.fn(),
 				invoke: jest.fn(),
 				loadMetadata: jest.fn(),
 				register: jest.fn(),
@@ -166,6 +167,8 @@ describe('PreAuthValuePropositionModal', () => {
 		await act(async () => {});
 		host.plugin.destroy();
 		other.plugin.destroy();
+		mockHasReachedShowLimit.mockRestore();
+		mockRecordShow.mockRestore();
 	});
 
 	describe('modal content and interactions', () => {

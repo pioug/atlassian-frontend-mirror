@@ -80,25 +80,26 @@ function ControlledSelect({ options }: { options: OptionType[] }) {
 const openLayerLocations = ['inside', 'outside'] as const;
 
 describe('Resizing layout slots', () => {
-	const getPixelWidthMock = jest.spyOn(panelSplitterWidthUtils, 'getPixelWidth');
+	let getPixelWidthMock: jest.SpyInstance;
 
 	beforeEach(() => {
 		resetMatchMedia();
-		getPixelWidthMock.mockReturnValue(360);
+		getPixelWidthMock = jest.spyOn(panelSplitterWidthUtils, 'getPixelWidth').mockReturnValue(360);
 		skipA11yAudit();
 	});
 
 	afterEach(() => {
+		getPixelWidthMock.mockRestore();
 		jest.clearAllMocks();
 	});
 
 	describe('side nav resizing', () => {
 		let resetConsoleErrorSpyFn: ResetConsoleErrorFn;
-		beforeAll(() => {
+		beforeEach(() => {
 			resetConsoleErrorSpyFn = filterFromConsoleErrorOutput(parseCssErrorRegex);
 		});
 
-		afterAll(() => {
+		afterEach(() => {
 			resetConsoleErrorSpyFn();
 		});
 

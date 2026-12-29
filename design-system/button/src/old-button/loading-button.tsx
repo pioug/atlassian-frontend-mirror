@@ -25,7 +25,15 @@ export type LoadingButtonProps = Omit<BaseProps, 'overlay'> & LoadingButtonOwnPr
 const LoadingButton: React.ForwardRefExoticComponent<
 	React.PropsWithoutRef<LoadingButtonProps> & React.RefAttributes<HTMLElement>
 > = React.forwardRef(function LoadingButton(
-	{ appearance, isDisabled, isSelected, isLoading = false, spacing, ...rest }: LoadingButtonProps,
+	{
+		appearance,
+		isDisabled,
+		isSelected,
+		isLoading = false,
+		spacing,
+		interactionName,
+		...rest
+	}: LoadingButtonProps,
 	ref: React.Ref<HTMLElement>,
 ) {
 	// Button already has React.memo, so just leaning on that
@@ -38,6 +46,7 @@ const LoadingButton: React.ForwardRefExoticComponent<
 			aria-disabled={isLoading || undefined}
 			isDisabled={isDisabled}
 			isSelected={isSelected}
+			interactionName={interactionName}
 			overlay={
 				isLoading ? (
 					<LoadingSpinner
@@ -45,6 +54,7 @@ const LoadingButton: React.ForwardRefExoticComponent<
 						appearance={appearance}
 						isDisabled={isDisabled}
 						isSelected={isSelected}
+						interactionName={interactionName}
 					/>
 				) : null
 			}

@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-type-ahead
 
+## 42.0.1
+
+### Patch Changes
+
+- [`d3ac79e47e23f`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d3ac79e47e23f) -
+  When `platform_editor_jira_agent_mentions_typeahead` is enabled, show exact names first in Jira
+  mention searches. Apply section limits after ranking and count only visible results in analytics.
+  Restore the People and Agents headings when users backspace to a bare `@`.
+
+## 42.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 41.0.4
 
 ### Patch Changes

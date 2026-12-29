@@ -47,6 +47,7 @@ export function expValEqualsInternal<ExperimentName extends keyof EditorExperime
 			(editorExperimentsConfig[experimentName]?.productKeys?.[_product!] ?? experimentName)
 		: experimentName;
 
+	// eslint-disable-next-line @atlaskit/platform/use-recommended-utils
 	const experimentValue = FeatureGates.getExperimentValue(
 		experimentKeyName,
 		experimentParam,

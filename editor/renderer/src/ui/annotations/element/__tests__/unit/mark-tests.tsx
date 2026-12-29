@@ -4,12 +4,9 @@ import { fireEvent, render } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 
 import { AnnotationMarkStates, AnnotationTypes } from '@atlaskit/adf-schema/annotation';
-import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
 
 import { MarkComponent } from '../../mark';
-
-jest.mock('@atlaskit/feature-gate-js-client/feature-gates');
 
 // This file exposes one or more accessibility violations. Testing is currently skipped but violations need to
 // be fixed in a timely manner or result in escalation. Once all violations have been fixed, you can remove
@@ -32,6 +29,7 @@ describe('Annotations/Mark', () => {
 
 	beforeEach(() => {
 		container = document.createElement('div');
+		container.className = 'ak-renderer-document';
 		document.body.appendChild(container);
 
 		onClick = jest.fn();
@@ -93,16 +91,13 @@ describe('Annotations/Mark', () => {
 		});
 
 		it('should prevent default when clicked', async () => {
-			jest.spyOn(FeatureGates, 'checkGate').mockReturnValue(false);
-
 			const markWrapper = container.querySelector('mark');
 			const clickEvent = new MouseEvent('click', {
 				bubbles: true,
 				cancelable: true,
 			});
-			Object.assign(clickEvent, { preventDefault: jest.fn() });
 			fireEvent(markWrapper!, clickEvent);
-			expect(clickEvent.preventDefault).toHaveBeenCalledTimes(1);
+			expect(clickEvent.defaultPrevented).toBe(true);
 		});
 
 		it('should call onClick prop when clicked', async () => {
@@ -157,14 +152,11 @@ describe('Annotations/Mark', () => {
 		});
 
 		it('should call onClick only once', async () => {
-			jest.spyOn(FeatureGates, 'checkGate').mockReturnValue(false);
-
 			const markWrapper = container.querySelector('#childFakeId');
 			const clickEvent = new MouseEvent('click', {
 				bubbles: true,
 				cancelable: true,
 			});
-			Object.assign(clickEvent, { preventDefault: jest.fn() });
 			fireEvent(markWrapper!, clickEvent);
 			expect(onClick).toHaveBeenCalledTimes(1);
 		});
@@ -172,7 +164,6 @@ describe('Annotations/Mark', () => {
 
 	describe('when state is not active', () => {
 		const state = AnnotationMarkStates.RESOLVED;
-		(FeatureGates.checkGate as jest.Mock).mockReturnValue(true);
 
 		beforeEach(() => {
 			({ unmount } = render(

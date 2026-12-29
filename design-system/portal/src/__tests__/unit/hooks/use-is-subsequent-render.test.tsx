@@ -7,12 +7,17 @@ import * as hooks from '../../../internal/hooks/use-isomorphic-layout-effect';
 import type { MountStrategy } from '../../../internal/types';
 
 describe('useIsSubsequentRender', () => {
-	const effectSpy = jest.spyOn(React, 'useEffect');
-	const layoutEffectSpy = jest.spyOn(hooks, 'useIsomorphicLayoutEffect');
+	let effectSpy: jest.SpyInstance;
+	let layoutEffectSpy: jest.SpyInstance;
+
+	beforeEach(() => {
+		effectSpy = jest.spyOn(React, 'useEffect');
+		layoutEffectSpy = jest.spyOn(hooks, 'useIsomorphicLayoutEffect');
+	});
 
 	afterEach(() => {
-		effectSpy.mockClear();
-		layoutEffectSpy.mockClear();
+		effectSpy.mockRestore();
+		layoutEffectSpy.mockRestore();
 	});
 
 	it('should not mount with useLayoutEffect when mountStrategy change to layoutEffect', () => {

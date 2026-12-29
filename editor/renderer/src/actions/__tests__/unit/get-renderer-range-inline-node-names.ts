@@ -2,13 +2,12 @@ import { AnnotationTypes } from '@atlaskit/adf-schema/annotation';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import { doc, p } from '@atlaskit/editor-test-helpers/doc-builder';
 import { defaultSchema } from '@atlaskit/editor-test-helpers/schema';
-import { passGate, failGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { getRendererRangeInlineNodeNames } from '../../get-renderer-range-inline-node-names';
 import RendererActions from '../../index';
 
 describe('getRendererRangeInlineNodeNames', () => {
-	describe.each([
+	it.each([
 		[
 			'should return undefined if document position is false',
 			{ doc: doc(p(''))(defaultSchema) as unknown as PMNode } as unknown as RendererActions,
@@ -20,15 +19,7 @@ describe('getRendererRangeInlineNodeNames', () => {
 			{ from: 1, to: 10 },
 		],
 	])(`%s`, (_, actions, pos) => {
-		it('when feature gate editor_inline_comments_on_inline_nodes is ON, returns undefined', () => {
-			passGate('editor_inline_comments_on_inline_nodes');
-			expect(getRendererRangeInlineNodeNames({ actions, pos })).toEqual(undefined);
-		});
-
-		it('when feature gate editor_inline_comments_on_inline_nodes is OFF, returns undefined', () => {
-			failGate('editor_inline_comments_on_inline_nodes');
-			expect(getRendererRangeInlineNodeNames({ actions, pos })).toEqual(undefined);
-		});
+		expect(getRendererRangeInlineNodeNames({ actions, pos })).toBeUndefined();
 	});
 });
 

@@ -50,8 +50,7 @@ snapshotInformational(BoldSuccessFlag, {
 	prepare: focusAction,
 });
 
-// Warning flags keep the default ring: neither new focus ring token meets 3:1 on warning.bold in
-// both themes.
+// Warning flags use the bold ring in light mode, and the inverse ring in dark mode.
 snapshotInformational(BoldWarningFlag, {
 	description: 'bold warning flag action focused',
 	drawsOutsideBounds: true,

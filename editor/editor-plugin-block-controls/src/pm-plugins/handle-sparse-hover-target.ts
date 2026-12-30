@@ -26,6 +26,7 @@ const isExcludedBlock = (node: PMNode, parent: PMNode, allowAdvancedLayouts = tr
 	EXCLUDED_BLOCKS.has(node.type.name) ||
 	// Without advanced layouts, layout columns have no drag handle.
 	(!allowAdvancedLayouts && node.type.name === 'layoutColumn') ||
+	// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 	(fg('platform_editor_native_tabs_block_controls') &&
 		node.type.name === 'extensionFrame' &&
 		parent.type.name === 'multiBodiedExtension' &&
@@ -185,6 +186,7 @@ export const handleSparseHoverTarget = (
 	// continue to target Tabs rather than an adjacent embed.
 	// The registry fixes already recovered every block atom before resolving `$pos`.
 	if (
+		// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 		!isExperimentEnabled('platform_editor_block_controls_registry_fixes') &&
 		fg('platform_editor_native_tabs_block_controls') &&
 		$pos.depth > 0 &&

@@ -1980,6 +1980,61 @@ const labIconRegistry: Readonly<Record<LabIconName, LazyComponent<IconComponent>
 			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software" */ '@atlaskit/icon-lab/core/software'
 		).then((module) => module.default),
 	),
+	'software-access-extension': lazyForPaint<IconComponent>(() =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-access-extension" */ '@atlaskit/icon-lab/core/software-access-extension'
+		).then((module) => module.default),
+	),
+	'software-audit': lazyForPaint<IconComponent>(() =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-audit" */ '@atlaskit/icon-lab/core/software-audit'
+		).then((module) => module.default),
+	),
+	'software-procurement': lazyForPaint<IconComponent>(() =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-procurement" */ '@atlaskit/icon-lab/core/software-procurement'
+		).then((module) => module.default),
+	),
+	'software-reclaim': lazyForPaint<IconComponent>(() =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-reclaim" */ '@atlaskit/icon-lab/core/software-reclaim'
+		).then((module) => module.default),
+	),
+	'software-remove-access': lazyForPaint<IconComponent>(() =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-remove-access" */ '@atlaskit/icon-lab/core/software-remove-access'
+		).then((module) => module.default),
+	),
+	'software-renewal': lazyForPaint<IconComponent>(() =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-renewal" */ '@atlaskit/icon-lab/core/software-renewal'
+		).then((module) => module.default),
+	),
+	'software-report': lazyForPaint<IconComponent>(() =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-report" */ '@atlaskit/icon-lab/core/software-report'
+		).then((module) => module.default),
+	),
+	'software-request-access': lazyForPaint<IconComponent>(() =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-request-access" */ '@atlaskit/icon-lab/core/software-request-access'
+		).then((module) => module.default),
+	),
+	'software-request-app': lazyForPaint<IconComponent>(() =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-request-app" */ '@atlaskit/icon-lab/core/software-request-app'
+		).then((module) => module.default),
+	),
+	'software-retirement': lazyForPaint<IconComponent>(() =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-retirement" */ '@atlaskit/icon-lab/core/software-retirement'
+		).then((module) => module.default),
+	),
+	'software-upgrade': lazyForPaint<IconComponent>(() =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-upgrade" */ '@atlaskit/icon-lab/core/software-upgrade'
+		).then((module) => module.default),
+	),
 	'sort-options': lazyForPaint<IconComponent>(() =>
 		import(
 			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--sort-options" */ '@atlaskit/icon-lab/core/sort-options'

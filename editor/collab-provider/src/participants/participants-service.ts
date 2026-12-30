@@ -249,6 +249,7 @@ export class ParticipantsService {
 			existing.agentId !== agentId ||
 			existing.agentName !== (name || undefined) ||
 			existing.agentNamedId !== agentNamedId ||
+			// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 			(isExperimentEnabled('agentic_presence_facepile_master_exp') &&
 				fg('platform_move_presence_agents') &&
 				wasInactive)
@@ -310,6 +311,7 @@ export class ParticipantsService {
 	): boolean => {
 		const now = Date.now();
 		return (
+			// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 			isAIProviderID(current.userId) &&
 			isExperimentEnabled('agentic_presence_facepile_master_exp') &&
 			fg('platform_move_presence_agents') &&

@@ -115,6 +115,8 @@ export class ToolbarTextColor extends React.Component<Props & WrappedComponentPr
 		const colorPickerColumns = isNewColorPaletteEnabled ? 10 : undefined;
 
 		let fitWidth: number | undefined;
+		// TODO: EDITOR-10785 - Fix forced layout read
+		// oxlint-disable-next-line @atlaskit/editor/no-forced-layout-in-hot-path
 		if (document.body.clientWidth <= 740) {
 			// This was originally hard-coded, but moved here to a const
 			// My guess is it's based off (width of button * columns) + left/right padding

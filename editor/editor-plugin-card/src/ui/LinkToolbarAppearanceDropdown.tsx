@@ -38,7 +38,7 @@ import { isEmbedDisplayAsBlockEnabled } from '../pm-plugins/util/embed-display-a
 import type { CardPluginState } from '../types';
 import { DatasourceDropdownOption, datasourceDisplayInformation } from './DatasourceDropdownOption';
 
-export interface LinkToolbarAppearanceProps {
+interface LinkToolbarAppearanceProps {
 	allowBlockCards?: boolean;
 	allowEmbedDisplayAsBlock?: boolean;
 	allowEmbeds?: boolean;
@@ -52,7 +52,7 @@ export interface LinkToolbarAppearanceProps {
 	url?: string;
 }
 
-export const getUnavailableMessage = (state: EditorState, intl: IntlShape): string => {
+const getUnavailableMessage = (state: EditorState, intl: IntlShape): string => {
 	try {
 		const parentNode = state.selection.$from.node(1);
 		const parentName = intl.formatMessage(

@@ -394,6 +394,7 @@ describe('unsupported content levels severity', () => {
 
 	beforeEach(() => {
 		jest.useFakeTimers();
+		// eslint-disable-next-line @atlaskit/editor/no-before-each-reset-modules -- Preserve existing module initialization between tests.
 		jest.resetModules();
 		jest.isolateModules(() => {
 			const { RendererFunctionalComponent } = require('../..');
@@ -711,6 +712,7 @@ describe('unsupported content levels severity', () => {
 			let renderDoc: any;
 
 			beforeEach(() => {
+				// eslint-disable-next-line @atlaskit/editor/no-before-each-reset-modules -- Preserve existing module initialization between tests.
 				jest.resetModules();
 				jest.doMock('@atlaskit/editor-common/utils/get-unsupported-content-level-data', () => ({
 					...jest.requireActual<object>(

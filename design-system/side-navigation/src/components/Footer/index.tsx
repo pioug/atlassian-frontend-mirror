@@ -68,6 +68,8 @@ type NewFooterProps = Omit<HeaderProps, 'component' | 'onClick'>;
 type FooterFacadeProps =
 	| (HeaderProps & {
 			/**
+			 * Enable the deprecated custom footer renderer.
+			 *
 			 * @private
 			 * @deprecated
 			 */
@@ -75,6 +77,8 @@ type FooterFacadeProps =
 	  })
 	| (NewFooterProps & {
 			/**
+			 * Disable the deprecated custom footer renderer.
+			 *
 			 * @private
 			 * @deprecated
 			 */

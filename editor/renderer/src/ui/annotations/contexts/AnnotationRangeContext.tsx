@@ -207,7 +207,7 @@ export const AnnotationRangeStateContext: React.Context<AnnotationRangeStateCont
 		hoverDraftTarget: null,
 	});
 
-export const AnnotationRangeDispatchContext: React.Context<AnnotationRangeDispatchContext> =
+const AnnotationRangeDispatchContext: React.Context<AnnotationRangeDispatchContext> =
 	createContext<AnnotationRangeDispatchContext>({
 		clearSelectionRange: () => {},
 		clearHoverRange: () => {},
@@ -221,7 +221,7 @@ export const AnnotationRangeDispatchContext: React.Context<AnnotationRangeDispat
 		setHoverDraftTarget: () => {},
 	});
 
-export const AnnotationRangeProviderInner = ({
+const AnnotationRangeProviderInner = ({
 	children,
 	allowCommentsOnMedia,
 	hasBlockNodeSupport,

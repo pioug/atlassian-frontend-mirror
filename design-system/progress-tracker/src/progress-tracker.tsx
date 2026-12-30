@@ -47,11 +47,9 @@ export interface ProgressTrackerProps {
 	 */
 	spacing?: Spacing;
 	/**
-	 * @deprecated
-	 *
 	 * Render prop to specify custom implementations of components.
 	 *
-	 * Note this is deprecated and will be removed in a future version.
+	 * @deprecated Note this is deprecated and will be removed in a future version.
 	 * Links inside progress tracker can be configured using [App Provider](https://atlassian.design/components/app-provider) instead.
 	 */
 	render?: ProgressTrackerStageRenderProp;

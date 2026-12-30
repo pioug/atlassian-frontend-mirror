@@ -1,7 +1,7 @@
 import type { ACTION, ACTION_SUBJECT, ACTION_SUBJECT_ID } from './enums';
 import type { TrackAEP, OperationalAEP } from './utils';
 
-export type UserPreferencesInitialisedAEP = OperationalAEP<
+type UserPreferencesInitialisedAEP = OperationalAEP<
 	ACTION.INITIALISED,
 	ACTION_SUBJECT.USER_PREFERENCES,
 	ACTION_SUBJECT_ID.SELECTION_TOOLBAR_PREFERENCES,
@@ -10,7 +10,7 @@ export type UserPreferencesInitialisedAEP = OperationalAEP<
 	}
 >;
 
-export type UserPreferencesUpdatedAEP = TrackAEP<
+type UserPreferencesUpdatedAEP = TrackAEP<
 	ACTION.UPDATED,
 	ACTION_SUBJECT.USER_PREFERENCES,
 	ACTION_SUBJECT_ID.SELECTION_TOOLBAR_PREFERENCES,

@@ -1,12 +1,15 @@
 import React from 'react';
 import { Component, type SyntheticEvent } from 'react';
 
+import type {
+	MediaSubscribable,
+	MediaSubscription,
+} from '@atlaskit/media-client/media-subscribable/types';
 import type { MediaClientConfig } from '@atlaskit/media-core/auth';
 
 import { FileWrapper } from '../example-helpers/FileWrapper';
 import { type FileState, MediaClient, UploadController } from '../src';
 import { defaultCollectionName, defaultMediaPickerAuthProvider } from '../src/test-helpers';
-import type { MediaSubscribable, MediaSubscription } from '../src/utils/mediaSubscribable/types';
 
 export interface ComponentProps {}
 export interface ComponentState {

@@ -7,6 +7,7 @@ import {
 import { CollapsedEditor } from '@atlaskit/editor-core/CollapsedEditor';
 import { EditorContext } from '@atlaskit/editor-core/EditorContext';
 import type { SyncedBlockPluginOptions } from '@atlaskit/editor-plugin-synced-block/synced-block-plugin-type';
+import { SlackTransformer } from '@atlaskit/editor-slack-transformer';
 import { useMemoizedSyncedBlockProvider } from '@atlaskit/editor-synced-block-provider/syncBlockProvider';
 import { getSyncedBlockRenderer } from '@atlaskit/editor-synced-block-renderer/get-synced-block-renderer';
 import { storyMediaProviderFactory } from '@atlaskit/editor-test-helpers/media-provider';
@@ -15,7 +16,6 @@ import { getMockTaskDecisionResource } from '@atlaskit/util-data-test/task-decis
 import Editor from '@atlassian/editor-standalone/editor';
 
 import ToolsDrawer from '../example-helpers/ToolsDrawer';
-import { SlackTransformer } from '../src';
 
 const SAVE_ACTION = () => console.log('Save');
 const CANCEL_ACTION = () => console.log('Cancel');

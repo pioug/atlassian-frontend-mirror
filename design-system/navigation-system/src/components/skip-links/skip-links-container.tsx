@@ -154,6 +154,7 @@ export function SkipLinksContainer({
 	const isEmptyLabel = isOnlyWhitespaceRegex.test(label);
 
 	if (
+		// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 		fg('platform_dst_nav4_skip_link_menu_placeholder') &&
 		fg('platform_dst_nav4_skip_link_a11y_1')
 	) {

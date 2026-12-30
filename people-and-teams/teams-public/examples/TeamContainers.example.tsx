@@ -2,11 +2,11 @@ import React, { useMemo } from 'react';
 
 import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
+import { TeamContainers } from '@atlaskit/teams-public/main';
 import { selectField, toggleField } from '@atlassian/teams-app-internal-playground/fields';
 import { Playground } from '@atlassian/teams-app-internal-playground/playground';
 import type { Config as PlaygroundConfig } from '@atlassian/teams-app-internal-playground/types';
 
-import { TeamContainers } from '../src/ui/team-containers/main';
 import { type ProductAccess, productPermissionHandlers } from './mocks/productPermissions';
 
 const jiraProject = {

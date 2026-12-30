@@ -116,6 +116,7 @@ export const createClipboardSerializer = (
 		// Remove annotations from extension nodes (e.g. MAUI charts) when copying to clipboard, matching media below.
 		// The annotation mark lives on the extension node itself, so strip it from the fragment's children.
 		if (
+			// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 			lastEventType === ClipboardEventType.COPY &&
 			fg('cc_maui_annotations_on_extensions') &&
 			hasAnnotatedExtension(content)

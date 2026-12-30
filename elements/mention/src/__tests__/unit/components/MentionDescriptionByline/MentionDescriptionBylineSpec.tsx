@@ -2,7 +2,6 @@ import React from 'react';
 
 import { IntlProvider } from 'react-intl';
 
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 
@@ -19,7 +18,6 @@ const renderByline = (mention: MentionDescription) =>
 
 describe('Mention Description Byline', () => {
 	it('preserves the cross-product byline when email is available', async () => {
-		mockExpEnabled('platform_editor_mentions_email_search');
 		renderByline({
 			...userMention,
 			name: 'Test User',
@@ -33,7 +31,6 @@ describe('Mention Description Byline', () => {
 	});
 
 	it('preserves the team byline when email is available', async () => {
-		mockExpEnabled('platform_editor_mentions_email_search');
 		renderByline({ ...teamMention, email: 'test@example.com' });
 
 		expect(screen.queryByText('test@example.com')).not.toBeInTheDocument();

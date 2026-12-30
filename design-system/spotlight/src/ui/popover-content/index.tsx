@@ -68,6 +68,8 @@ interface BasePopoverContentProps {
 	offset?: Offset;
 
 	/**
+	 * Positioning strategy requested for the spotlight popover.
+	 *
 	 * @deprecated Has no effect. Popovers use top-layer positioning.
 	 */
 	strategy?: Strategy;

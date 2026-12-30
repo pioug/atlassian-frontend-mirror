@@ -9,7 +9,7 @@
 import React, { forwardRef, useMemo } from 'react';
 
 // eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled -- Ignored via go/DSP-18766
-import { css, jsx, type SerializedStyles } from '@emotion/react';
+import { css, jsx } from '@emotion/react';
 
 import { CodeBlockSharedCssClassName } from '@atlaskit/editor-common/styles/code-block';
 import {
@@ -19,7 +19,6 @@ import {
 import { overflowShadow } from '@atlaskit/editor-shared-styles/overflow-shadow';
 import { token } from '@atlaskit/tokens';
 
-import { RendererCssClassName } from '../../../../consts';
 import type { Props as CodeBlockProps } from '../codeBlock';
 import { getCodeBlockStartPosAttributes } from './codeBlockStartPos';
 
@@ -177,27 +176,6 @@ const lightWeightCodeBlockStyles = css({
 
 export const LightWeightCodeBlockCssClassName = {
 	CONTAINER: 'light-weight-code-block',
-};
-
-/**
- * @private
- * @deprecated styles are moved to RendererStyleContainer
- */
-export const getLightWeightCodeBlockStylesForRootRendererStyleSheet = (): SerializedStyles => {
-	// We overwrite the rule that clears margin-top for first nested codeblocks, as
-	// our lightweight codeblock dom structure will always nest the codeblock inside
-	// an extra container div which would constantly be targeted. Now, top-level
-	// lightweight codeblock containers will not be targeted.
-	// NOTE: This must be added after other .code-block styles in the root
-	// Renderer stylesheet.
-	// eslint-disable-next-line @atlaskit/design-system/no-css-tagged-template-expression -- needs manual remediation
-	return css`
-		.${RendererCssClassName.DOCUMENT}
-		> .${LightWeightCodeBlockCssClassName.CONTAINER}
-		.${CodeBlockSharedCssClassName.CODEBLOCK_CONTAINER} {
-			margin-top: ${blockNodesVerticalMargin};
-		}
-	`;
 };
 
 const LightWeightCodeBlock: React.ForwardRefExoticComponent<

@@ -1,5 +1,19 @@
 # @atlaskit/editor-plugin-type-ahead
 
+## 42.0.3
+
+### Patch Changes
+
+- [`20e9fee412c0a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/20e9fee412c0a) -
+  Keep editor mention email search and its picker layout enabled permanently after rollout.
+- Updated dependencies
+
+## 42.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 42.0.1
 
 ### Patch Changes

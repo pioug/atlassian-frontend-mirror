@@ -4,8 +4,7 @@
  */
 import React from 'react';
 
-import { css, jsx } from '@compiled/react';
-
+import { css, jsx } from '@atlaskit/css';
 import DynamicTableStateless from '@atlaskit/dynamic-table/stateless';
 
 const longHeader = 'A sortable header label that should visibly truncate';

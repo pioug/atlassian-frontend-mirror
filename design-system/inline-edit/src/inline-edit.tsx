@@ -177,6 +177,7 @@ const InnerInlineEdit = <FieldValue extends unknown>(props: InlineEditProps<Fiel
 			const legacyInstruction = editLabel ?? editInstructionLabel ?? 'edit';
 			// An empty `editLabel` opts out of the suffix, so it must not leave a dangling separator.
 			const legacyInstructionSuffix =
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-dst-inline-edit-empty-edit-label') && !legacyInstruction
 					? ''
 					: `, ${legacyInstruction}`;

@@ -217,6 +217,7 @@ export const factoryDecorations = ({
 		// The type-ahead close already restarts the timer. Restarting it here dispatches a second
 		// transaction while this plugin's state is still being applied.
 		if (
+			// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 			fg('platform_editor_ease_of_use_metrics') &&
 			!fg('platform_editor_fix_slash_menu_ease_of_use_metrics')
 		) {

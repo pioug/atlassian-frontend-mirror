@@ -1,5 +1,29 @@
 # @atlaskit/eslint-plugin-editor
 
+## 2.6.0
+
+### Minor Changes
+
+- [`8f894e6010959`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/8f894e6010959) -
+  Adds the `no-before-each-reset-modules` lint rule.
+- [`42bea25f5b13e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/42bea25f5b13e) -
+  Adds the `require-widget-key` lint rule.
+
+### Patch Changes
+
+- [`49a57d81d7a53`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/49a57d81d7a53) -
+  Report synchronous React mounts (`ReactDOM.render`, `createRoot`, `hydrateRoot`, `flushSync`)
+  inside `Decoration.widget` factories in `no-forced-layout-in-hot-path`, and document the widget
+  factory as a hot path.
+
+## 2.5.0
+
+### Minor Changes
+
+- [`826c99d3c1034`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/826c99d3c1034) -
+  Add `no-forced-layout-in-hot-path` rule that reports APIs that can force synchronous style or
+  layout in Editor hot paths.
+
 ## 2.4.0
 
 ### Minor Changes

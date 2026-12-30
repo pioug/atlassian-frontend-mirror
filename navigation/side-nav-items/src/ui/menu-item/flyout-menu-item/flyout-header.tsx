@@ -4,8 +4,7 @@
  */
 import React, { useCallback, useContext, useEffect, useRef } from 'react';
 
-import { cssMap, jsx } from '@compiled/react';
-
+import { cssMap, jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Flex } from '@atlaskit/primitives/compiled/flex';

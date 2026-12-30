@@ -27,7 +27,7 @@ import type { InlineCardWithAwarenessProps } from './inlineCardWithAwareness';
 
 const WrappedInlineCardWithAwareness = Card(InlineCardWithAwareness, UnsupportedInline);
 
-export type InlineCardNodeViewProps = Pick<
+type InlineCardNodeViewProps = Pick<
 	SmartCardProps,
 	| 'useAlternativePreloader'
 	| 'actionOptions'

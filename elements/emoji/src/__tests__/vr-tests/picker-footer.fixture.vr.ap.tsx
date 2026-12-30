@@ -11,8 +11,7 @@ const emojiImage = `data:image/svg+xml,${encodeURIComponent(
 	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#F5CD47"/></svg>',
 )}`;
 
-const FooterPreviews = ({ emailSearch }: { emailSearch: boolean }): React.JSX.Element => {
-	UNSAFE_overrideExperiment('platform_editor_mentions_email_search', { isEnabled: emailSearch });
+export const SpacedEmojiPickerFooters = (): React.JSX.Element => {
 	UNSAFE_overrideExperiment('platform_teamoji_26_refresh_emoji_picker', { isEnabled: false });
 
 	return (
@@ -45,8 +44,3 @@ const FooterPreviews = ({ emailSearch }: { emailSearch: boolean }): React.JSX.El
 		</IntlProvider>
 	);
 };
-
-export const SpacedEmojiPickerFooters = (): React.JSX.Element => <FooterPreviews emailSearch />;
-export const OriginalEmojiPickerFooters = (): React.JSX.Element => (
-	<FooterPreviews emailSearch={false} />
-);

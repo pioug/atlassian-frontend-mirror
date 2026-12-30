@@ -5,7 +5,8 @@ import userEvent from '@testing-library/user-event';
 import { mockAllIsIntersecting } from 'react-intersection-observer/test-utils';
 import { IntlProvider } from 'react-intl';
 
-import { setupEditorExperiments } from '@atlaskit/tmp-editor-statsig/setup';
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
+import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { RENDER_EMOJI_DELETE_BUTTON_TESTID } from '../../../../components/common/DeleteButton';
@@ -77,6 +78,7 @@ describe('<Emoji />', () => {
 		});
 
 		it('should be wrapped in a tooltip if showTooltip is set to true', async () => {
+			mockExpDisabled('platform_editor_emoji_hover_show_tooltip');
 			const result = await renderWithIntl(<Emoji emoji={spriteEmoji} showTooltip={true} />);
 			expect(result.getByTitle(':grimacing:')).toBeDefined();
 		});
@@ -138,9 +140,7 @@ describe('<Emoji />', () => {
 
 		describe('with platform_editor_emoji_hover_show_tooltip enabled', () => {
 			beforeEach(() => {
-				setupEditorExperiments('test', {
-					platform_editor_emoji_hover_show_tooltip: true,
-				});
+				mockExpEnabled('platform_editor_emoji_hover_show_tooltip');
 			});
 
 			it('should render an ADS tooltip (no native title) when showTooltip is set', async () => {

@@ -4,11 +4,10 @@
  */
 import React, { useState } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
 import Button from '@atlaskit/button/loading-button';
 import type { Appearance } from '@atlaskit/button/old-button/types';
 import { Checkbox } from '@atlaskit/checkbox/checkbox';
+import { css, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 
 const tableStyles = css({

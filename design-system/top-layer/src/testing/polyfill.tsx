@@ -1188,6 +1188,33 @@ function getsPointerEventsFromSurfaceReset({
 }
 
 /**
+ * Makes `declaration` report `pointerEvents` for `pointer-events`.
+ *
+ * jsdom 28.1+ returns a read-only computed declaration (as CSSOM requires): `setProperty()` throws a
+ * `NoModificationAllowedError`. Own properties can still be defined on it, and each
+ * `getComputedStyle()` call returns a new declaration, so they do not leak into other calls. They are
+ * configurable, so a second copy of the polyfill wrapping this one can define them again.
+ */
+function overridePointerEvents({
+	declaration,
+	pointerEvents,
+}: {
+	declaration: CSSStyleDeclaration;
+	pointerEvents: string;
+}): void {
+	const getPropertyValue = declaration.getPropertyValue;
+	Object.defineProperties(declaration, {
+		pointerEvents: { value: pointerEvents, configurable: true },
+		'pointer-events': { value: pointerEvents, configurable: true },
+		getPropertyValue: {
+			value: (name: string): string =>
+				name === 'pointer-events' ? pointerEvents : getPropertyValue.call(declaration, name),
+			configurable: true,
+		},
+	});
+}
+
+/**
  * Hit testing skips inert nodes, as if they had `pointer-events: none`. jsdom has no hit testing,
  * and `user-event` reads the computed `pointer-events` before each pointer action. So the computed
  * style reports `none` for an inert element, and a `user-event` click on it throws, as a user cannot
@@ -1225,7 +1252,7 @@ if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'functio
 					originalGetComputedStyle.call(window, ancestor).getPropertyValue('pointer-events'),
 			});
 			if (pointerEvents !== null) {
-				declaration.setProperty('pointer-events', pointerEvents);
+				overridePointerEvents({ declaration, pointerEvents });
 			}
 			// Model the layer surface reset that jsdom cannot match. Inert content stays `none`.
 			if (
@@ -1235,7 +1262,7 @@ if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'functio
 					computedValue: declaration.getPropertyValue('pointer-events'),
 				})
 			) {
-				declaration.setProperty('pointer-events', 'auto');
+				overridePointerEvents({ declaration, pointerEvents: 'auto' });
 			}
 			return declaration;
 		};

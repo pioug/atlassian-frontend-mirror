@@ -15,8 +15,10 @@ import type { UNSAFE_NewGlyphProps } from '../types';
  */
 export type InternalIconPropsNew = UNSAFE_NewGlyphProps & {
 	/**
-	 * @internal NOT FOR PUBLIC USE.
+	 * NOT FOR PUBLIC USE.
 	 * Sets whether the icon should inherit size from a parent. Used by Icon Tile.
+	 *
+	 * @internal
 	 */
 	shouldScale?: boolean;
 };

@@ -14,9 +14,7 @@ import {
 	type RefAttributes,
 } from 'react';
 
-import { jsx } from '@compiled/react';
-
-import { cssMap, cx } from '@atlaskit/css';
+import { cssMap, cx, jsx } from '@atlaskit/css';
 
 import { Flex, type FlexProps } from './flex';
 import type { AlignBlock, AlignInline, BasePrimitiveProps, Grow, Spread } from './types';

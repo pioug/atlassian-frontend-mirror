@@ -437,6 +437,7 @@ export function ChatPanel({
 				hasBorder && styles.border,
 				managedSizing?.mode === 'inline' && styles.managedInline,
 				managedSizing?.mode === 'overlay' && styles.managedOverlay,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-dst-chat-panel-layout') && layout !== 'inline' && styles.refinedOverlay,
 				hasBorder && managedSizing?.mode === 'inline' && styles.managedInlineBorder,
 				hasBorder &&
@@ -470,6 +471,7 @@ export function ChatPanel({
 					compactDefaultWidth={compactDefaultWidth}
 					defaultWidth={defaultWidth}
 					compactPreferredWidth={
+						// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 						fg('platform-dst-chat-panel-layout') && !hasInlinePreference
 							? `clamp(${minWidth}, ${compactDefaultWidth}px, ${configuredMaxWidth})`
 							: chatPanelVariableWidth

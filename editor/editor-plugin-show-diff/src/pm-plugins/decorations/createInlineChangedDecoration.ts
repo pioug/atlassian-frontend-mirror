@@ -353,6 +353,7 @@ export const createInlineChangedDecoration = ({
 	}
 
 	if (
+		// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 		fg('ai_a11y_remediation_pipeline_2') &&
 		intl &&
 		portalProviderAPI &&

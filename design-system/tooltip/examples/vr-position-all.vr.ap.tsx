@@ -4,9 +4,8 @@
  */
 import React from 'react';
 
-import { css, jsx } from '@compiled/react';
-
 import Button from '@atlaskit/button/default/button';
+import { css, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 import type { PositionType } from '@atlaskit/tooltip/types';

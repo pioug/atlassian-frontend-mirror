@@ -1,5 +1,14 @@
 # @atlaskit/editor-markdown-transformer
 
+## 6.4.4
+
+### Patch Changes
+
+- [`12f853bde8e1d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/12f853bde8e1d) -
+  Type the Markdown parser mapping by its known token keys. This internal type cleanup leaves
+  runtime behavior unchanged.
+- Updated dependencies
+
 ## 6.4.3
 
 ### Patch Changes

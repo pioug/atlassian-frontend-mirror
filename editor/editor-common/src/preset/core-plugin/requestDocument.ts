@@ -13,7 +13,7 @@ import type {
 } from '../../types';
 
 const transformer = new JSONTransformer();
-export function toJSON(node: PMNode): JSONDocNode {
+function toJSON(node: PMNode): JSONDocNode {
 	return transformer.encode(node);
 }
 

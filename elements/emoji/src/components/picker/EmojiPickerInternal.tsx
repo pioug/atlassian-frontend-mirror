@@ -9,6 +9,7 @@ import type { ComponentClass } from 'react';
 import { css, jsx } from '@compiled/react';
 
 import type { WithAnalyticsEventsProps } from '@atlaskit/analytics-next/withAnalyticsEvents';
+import { getDocument } from '@atlaskit/browser-apis';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
@@ -75,9 +76,18 @@ export class EmojiPickerInternal extends LoadingEmojiComponent<
 		asyncLoadedComponent: EmojiPickerInternal.AsyncLoadedComponent,
 	};
 
+	private initialActiveElement: Element | null | undefined = undefined;
+
 	constructor(props: Props) {
 		super(props, {});
 		ufoExperiences['emoji-picker-opened'].start();
+	}
+
+	componentDidMount(): void {
+		super.componentDidMount();
+		if (this.props.hasOwningPopup) {
+			this.initialActiveElement = getDocument()?.activeElement ?? null;
+		}
 	}
 
 	asyncLoadComponent(): void {
@@ -120,7 +130,7 @@ export class EmojiPickerInternal extends LoadingEmojiComponent<
 					emojiProvider={loadedEmojiProvider}
 					getAICreditStatus={getAICreditStatus}
 				>
-					<EmojiPickerComponent {...otherProps} />
+					<EmojiPickerComponent {...otherProps} initialActiveElement={this.initialActiveElement} />
 				</EmojiCommonProvider>
 			</UfoErrorBoundary>
 		);

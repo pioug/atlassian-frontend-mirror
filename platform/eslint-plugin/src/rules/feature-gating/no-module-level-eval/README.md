@@ -1,9 +1,23 @@
 # Avoid using feature flags at module level (feature-flags/no-module-level-eval)
 
-Disallow usage of feature flags in global/module scope. Due to JFE using SSR, feature flags should
-not be called/initialised before components have mounted as it could cause errors.
+Disallow evaluation of feature gates and experiments in global/module scope. Module evaluation can
+run before flags are initialized or overridden, caching an incorrect value. Evaluate flags inside
+the function or component that uses them instead.
 
 ## Examples
+
+👎 Examples of **incorrect** code for this rule: Platform gates and experiments evaluated at module
+scope
+
+```tsx
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+import { expVal } from '@atlaskit/platform-feature-experiments/exp-val';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+
+const isEnabled = fg('my_gate');
+const variant = expVal('my_exp', 'variant', 'control');
+const isExperimentOn = isExperimentEnabled('my_exp');
+```
 
 👎 Examples of **incorrect** code for this rule: ff is called in module scope
 

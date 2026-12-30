@@ -171,6 +171,8 @@ export interface SpotlightCardProps {
 	 */
 	width?: number | '100%';
 	/**
+	 * Ref to the spotlight card DOM element.
+	 *
 	 * @deprecated
 	 * Use `ref` instead.
 	 */

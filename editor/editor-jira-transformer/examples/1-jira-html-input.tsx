@@ -2,13 +2,13 @@ import React, { useEffect, useState } from 'react';
 
 import { CollapsedEditor } from '@atlaskit/editor-core/CollapsedEditor';
 import { EditorContext } from '@atlaskit/editor-core/EditorContext';
+import { JIRATransformer } from '@atlaskit/editor-jira-transformer';
 import { token } from '@atlaskit/tokens';
 import { mentionResourceProvider } from '@atlaskit/util-data-test/mention-story-data';
 import Editor from '@atlassian/editor-standalone/editor';
 
 import type { RenderEditorProps } from '../example-helpers/ToolsDrawer';
 import ToolsDrawer from '../example-helpers/ToolsDrawer';
-import { JIRATransformer } from '../src';
 
 const SAVE_ACTION = () => console.log('Save');
 const CANCEL_ACTION = () => console.log('Cancel');

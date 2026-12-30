@@ -13,11 +13,11 @@ import type { EditorActions } from '@atlaskit/editor-core/actions';
 import Editor from '@atlaskit/editor-core/editor';
 import { EditorContext } from '@atlaskit/editor-core/EditorContext';
 import { WithEditorActions } from '@atlaskit/editor-core/WithEditorActions';
+import { MarkdownTransformer } from '@atlaskit/editor-markdown-transformer';
 import { token } from '@atlaskit/tokens';
 import { getMockTaskDecisionResource } from '@atlaskit/util-data-test/task-decision-story-data';
 
 import exampleMarkdown from '../example-helpers/exampleMarkdown';
-import { MarkdownTransformer } from '../src';
 
 const container = css({
 	display: 'grid',

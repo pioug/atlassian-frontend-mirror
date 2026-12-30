@@ -2,8 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { css, jsx } from '@compiled/react';
-
+import { css, jsx } from '@atlaskit/css';
 import { testingEmojis } from '@atlaskit/editor-test-helpers/mock-emojis';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 

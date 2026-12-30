@@ -1,8 +1,8 @@
 import React from 'react';
 
+import { Rating } from '@atlaskit/rating/rating';
+import { RatingGroup } from '@atlaskit/rating/rating-group';
 import { token } from '@atlaskit/tokens';
-
-import { Rating, RatingGroup } from '../src';
 
 const Emoji = ({ children, isChecked }: { children: React.ReactNode; isChecked: boolean }) => (
 	<div

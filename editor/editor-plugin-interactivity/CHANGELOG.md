@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-interactivity
 
+## 26.0.1
+
+### Patch Changes
+
+- [`9eec07959fe7e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9eec07959fe7e) -
+  Clean up the platform_editor_interactivity_inp_collector experiment: the plugin always collects
+  with @atlaskit/inp-collector, and the collector it had before is removed.
+- Updated dependencies
+
 ## 26.0.0
 
 ### Patch Changes

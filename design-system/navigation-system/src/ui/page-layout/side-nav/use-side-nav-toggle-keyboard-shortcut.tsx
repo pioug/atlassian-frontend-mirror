@@ -45,6 +45,7 @@ export function useSideNavToggleKeyboardShortcut({
 						return;
 					}
 
+					// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 					if (fg('platform-dst-top-layer') && hasOpenDialogOrPopover({ type: 'modal' })) {
 						// Return early if there are any open modal dialogs
 						return;

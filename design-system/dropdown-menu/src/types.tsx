@@ -315,10 +315,10 @@ export interface DropdownItemProps {
 	children: React.ReactNode;
 
 	/**
-	 * @deprecated DropdownItem no longer supports this prop with the platform-dst-new-menu gate enabled. Do not attempt to override styles.
-	 *
 	 * Custom component to render as an item.
 	 * Should be wrapped in `forwardRef` to avoid accessibility issues when controlling keyboard focus.
+	 *
+	 * @deprecated DropdownItem no longer supports this prop with the platform-dst-new-menu gate enabled. Do not attempt to override styles.
 	 */
 	// eslint-disable-next-line @repo/internal/react/consistent-props-definitions
 	component?: CustomItemProps['component'];
@@ -382,9 +382,9 @@ export interface DropdownItemProps {
 	target?: string;
 
 	/**
-	 * @deprecated DropdownItem no longer supports this prop with the platform-dst-new-menu gate enabled.
-	 *
 	 * Adds a title attribute to the root item element.
+	 *
+	 * @deprecated DropdownItem no longer supports this prop with the platform-dst-new-menu gate enabled.
 	 */
 	title?: string;
 
@@ -431,10 +431,11 @@ export interface DropdownItemProps {
 	testId?: string;
 
 	/**
-	 * @deprecated DropdownItem no longer supports this prop with the platform-dst-new-menu gate enabled.
 	 * Use this to opt out of using a router link and instead use a regular anchor element when
 	 * using the `href` prop.
 	 * Marked as "unsafe" because ideally, router links should be used for all internal links.
+	 *
+	 * @deprecated DropdownItem no longer supports this prop with the platform-dst-new-menu gate enabled.
 	 */
 	UNSAFE_shouldDisableRouterLink?: boolean;
 

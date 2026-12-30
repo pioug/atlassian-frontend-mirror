@@ -23,7 +23,7 @@ import { Flex } from '@atlaskit/primitives/compiled/flex';
 import type { CardPlugin } from '../cardPluginType';
 import { LinkAppearanceMenu } from './LinkToolbarAppearanceDropdown';
 
-export interface HyperlinkToolbarAppearanceProps {
+interface HyperlinkToolbarAppearanceProps {
 	cardOptions?: CardOptions;
 	editorAnalyticsApi: EditorAnalyticsAPI | undefined;
 	editorPluginApi: ExtractInjectionAPI<CardPlugin> | undefined;

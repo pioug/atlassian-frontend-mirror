@@ -75,16 +75,30 @@ const rule: Rule.RuleModule = {
 			},
 			'Program:exit': (node: Program) => {
 				if (changeMap?.size) {
+					const [moduleScope] = getScope(context, node).childScopes;
+					if (!moduleScope) {
+						return;
+					}
+
+					const hasFgImport = moduleScope.set
+						.get('fg')
+						?.defs.some(
+							({ parent }) =>
+								parent?.type === 'ImportDeclaration' &&
+								(parent.source.value === '@atlaskit/platform-feature-flags/fg' ||
+									parent.source.value === '@atlaskit/platform-feature-flags'),
+						);
+
 					changeMap.forEach((changeCounts, importDeclaration) => {
-						const [moduleScope] = getScope(context, node).childScopes;
 						const importSpecifiers = new Set(
 							importDeclaration.specifiers.map(({ imported }: any) => imported.name),
 						);
 
-						importSpecifiers.add('fg');
+						if (!hasFgImport) {
+							importSpecifiers.add('fg');
+						}
 
 						Object.keys(changeCounts).forEach((utilName) => {
-							// @ts-expect-error - TS18048 - Value is possibly undefined.
 							if (changeCounts[utilName] === moduleScope.set.get(utilName)?.references.length) {
 								importSpecifiers.delete(utilName);
 							}
@@ -93,13 +107,36 @@ const rule: Rule.RuleModule = {
 						context.report({
 							messageId: 'autoFixImports',
 							node: importDeclaration,
-							fix: (fixer) =>
-								fixer.replaceText(
+							fix: (fixer) => {
+								if (importSpecifiers.size === 0) {
+									return fixer.remove(importDeclaration);
+								}
+
+								if (
+									importDeclaration.source.value === '@atlaskit/platform-feature-flags/getBooleanFF'
+								) {
+									if (hasFgImport) {
+										return importSpecifiers.has('getBooleanFF')
+											? null
+											: fixer.remove(importDeclaration);
+									}
+
+									const fgImport = "import { fg } from '@atlaskit/platform-feature-flags/fg';";
+									return fixer.replaceText(
+										importDeclaration,
+										importSpecifiers.has('getBooleanFF')
+											? `${context.sourceCode.getText(importDeclaration)}\n${fgImport}`
+											: fgImport,
+									);
+								}
+
+								return fixer.replaceText(
 									importDeclaration,
 									`import { ${Array.from(importSpecifiers).join(', ')} } from '${
 										importDeclaration.source.value
 									}';`,
-								),
+								);
+							},
 						});
 					});
 

@@ -101,6 +101,7 @@ export abstract class EmojiResourceBase extends AbstractResource<
 						}
 					: optimisticImageApi,
 			asciiApi:
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				stargateEmojiPathEnabled &&
 				fg('use-elements-emoji-path-rewrite-for-ascii') &&
 				config.asciiApi

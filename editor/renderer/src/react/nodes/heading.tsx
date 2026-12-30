@@ -347,6 +347,7 @@ function HeadingWithWrapper(
 			data-level={props.level}
 			css={[
 				wrapperStyles,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform_editor_collapsible_headings_vc_fix') &&
 					props.hasCollapsibleHeadingWrapper &&
 					collapsibleHeadingWrapperStyles,

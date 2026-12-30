@@ -119,8 +119,10 @@ const Menu: <Option, IsMulti extends boolean, Group extends GroupBase<Option>>(
 				menuStyles.root,
 				// Only the legacy path needs placement insets; the top-layer host is already anchored.
 				fg('platform-dst-top-layer') ? menuStyles.topLayer : menuStyles[placement],
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-dst-top-layer') && isSizedToControl && menuStyles.inTopLayerPortal,
 				fg('platform-semantic-spacing') && semanticMenuStyles.root,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-semantic-spacing') &&
 					fg('platform-dst-top-layer') &&
 					semanticMenuStyles.topLayer,

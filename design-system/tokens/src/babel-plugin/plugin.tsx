@@ -131,10 +131,14 @@ export default function plugin():
 						state: {
 							opts: {
 								/**
+								 * Generate token fallbacks from the default theme when needed.
+								 *
 								 * @default true
 								 */
 								shouldUseAutoFallback?: boolean;
 								/**
+								 * Replace provided token fallbacks with generated theme fallbacks.
+								 *
 								 * @default true
 								 */
 								shouldForceAutoFallback?: boolean;
@@ -162,10 +166,14 @@ export default function plugin():
 					state: {
 						opts: {
 							/**
+							 * Generate token fallbacks from the default theme when needed.
+							 *
 							 * @default true
 							 */
 							shouldUseAutoFallback?: boolean;
 							/**
+							 * Replace provided token fallbacks with generated theme fallbacks.
+							 *
 							 * @default true
 							 */
 							shouldForceAutoFallback?: boolean;

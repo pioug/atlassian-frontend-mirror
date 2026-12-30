@@ -1,5 +1,17 @@
 # @atlaskit/editor-cq-transformer
 
+## 48.0.1
+
+### Patch Changes
+
+- [`a2a65f8767445`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a2a65f8767445) -
+  Remove redundant mention text assertions. This internal type cleanup leaves runtime behavior
+  unchanged.
+- [`1ac0a5dfa1e2a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1ac0a5dfa1e2a) -
+  Type the local extension macro parameter map. This internal type cleanup leaves runtime behavior
+  unchanged.
+- Updated dependencies
+
 ## 48.0.0
 
 ### Patch Changes

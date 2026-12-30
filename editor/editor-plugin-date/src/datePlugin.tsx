@@ -198,6 +198,7 @@ function ContentComponent({
 				}
 				// Light dismiss runs after the click, which may have already opened another date.
 				if (
+					// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 					fg('platform-dst-top-layer') &&
 					datePluginKey.getState(editorView.state)?.showDatePickerAt !== showDatePickerAt
 				) {

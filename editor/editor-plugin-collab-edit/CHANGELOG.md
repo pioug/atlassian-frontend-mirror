@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-collab-edit
 
+## 43.0.1
+
+### Patch Changes
+
+- [`b40e24afd25ce`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b40e24afd25ce) -
+  Type agent attribution in the shimmer calculation. This internal type cleanup leaves runtime
+  behavior unchanged.
+- [`52d0081e8f0ce`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/52d0081e8f0ce) -
+  Type document children in the collaboration validator. This internal type cleanup leaves runtime
+  behavior unchanged.
+- [`a138ea61c0b22`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a138ea61c0b22) -
+  Use the plugin state initializer context. This internal type cleanup leaves runtime behavior
+  unchanged.
+- Updated dependencies
+
 ## 43.0.0
 
 ### Patch Changes

@@ -30,9 +30,17 @@ export interface Props {
 	 */
 	fireAnalytics?: (event: AnalyticsEventPayload) => void;
 	/**
-	 * Focus the search field when it mounts, unless focus is already inside the picker
+	 * Focus the search field when it mounts, unless focus is already inside the picker or its owning popup.
 	 */
 	focusSearch?: boolean;
+	/**
+	 * Check the owning `[popover]` ancestor for existing focus before focusing search.
+	 */
+	hasOwningPopup?: boolean;
+	/**
+	 * Element that held focus when an owning-popup picker mounted, before async load completed.
+	 */
+	initialActiveElement?: Element | null;
 	initialUploadName?: string;
 	onChange: (value: string) => void;
 	onCloseDelete: () => void;

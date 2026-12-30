@@ -355,7 +355,6 @@ export const BlockControlsSurfaceDragHandle = ({
 				})(tr);
 
 				expandAndUpdateSelection({
-					api,
 					isShiftPressed: event.shiftKey,
 					nodeType,
 					selection,

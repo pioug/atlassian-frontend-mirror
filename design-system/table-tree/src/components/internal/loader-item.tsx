@@ -9,6 +9,8 @@ import { TreeRowContainer } from './tree-row-container';
 
 interface LoaderItemProps {
 	/**
+	 * Nesting depth of the loading placeholder.
+	 *
 	 * @default 1
 	 */
 	depth?: number;

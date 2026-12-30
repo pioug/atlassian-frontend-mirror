@@ -72,9 +72,17 @@ const hidden = css({
 
 export interface Props {
 	/**
-	 * Focus the search field when it mounts, unless focus is already inside the picker
+	 * Focus the search field when it mounts, unless focus is already inside the picker or its owning popup.
 	 */
 	autoFocus?: boolean;
+	/**
+	 * Check the owning `[popover]` ancestor for existing focus before focusing search.
+	 */
+	hasOwningPopup?: boolean;
+	/**
+	 * Element that held focus when an owning-popup picker mounted, before async load completed.
+	 */
+	initialActiveElement?: Element | null;
 	isVisible?: boolean;
 	onChange: (value: string) => void;
 	query?: string;
@@ -85,20 +93,53 @@ export interface Props {
 export const emojiPickerSearchTestId = 'emoji-picker-search';
 
 export const EmojiPickerListSearch = (props: Props): JSX.Element => {
-	const { style, query, isVisible = true, resultsCount, onChange, autoFocus } = props;
+	const {
+		style,
+		query,
+		isVisible = true,
+		resultsCount,
+		onChange,
+		autoFocus,
+		hasOwningPopup,
+		initialActiveElement,
+	} = props;
 	const textRef = useRef<HTMLInputElement>(null);
-	const shouldAutoFocus = useRef(autoFocus);
+	const mountFocusOptions = useRef({
+		autoFocus,
+		hasOwningPopup,
+		initialActiveElement,
+	});
 
 	useEffect(() => {
-		if (!shouldAutoFocus.current) {
+		if (!mountFocusOptions.current.autoFocus) {
 			return;
 		}
 		const frame = requestAnimationFrame(() => {
 			const input = textRef.current;
-			const activeElement = input?.ownerDocument.activeElement;
-			const picker = input?.closest('[data-emoji-picker-container]');
-			if (!input || (activeElement && picker?.contains(activeElement))) {
+			if (!input) {
 				return;
+			}
+			const activeElement = input.ownerDocument.activeElement;
+			if (mountFocusOptions.current.hasOwningPopup) {
+				const owner = input.closest('[popover]') ?? input.closest('[data-emoji-picker-container]');
+				if (activeElement && activeElement !== owner && owner?.contains(activeElement)) {
+					return;
+				}
+				const initialActive = mountFocusOptions.current.initialActiveElement;
+				if (
+					initialActive !== undefined &&
+					activeElement &&
+					activeElement !== owner &&
+					activeElement !== input.ownerDocument.body &&
+					activeElement !== initialActive
+				) {
+					return;
+				}
+			} else {
+				const picker = input.closest('[data-emoji-picker-container]');
+				if (activeElement && picker?.contains(activeElement)) {
+					return;
+				}
 			}
 			input.focus();
 		});

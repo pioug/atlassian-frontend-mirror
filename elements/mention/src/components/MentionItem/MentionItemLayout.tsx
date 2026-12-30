@@ -16,11 +16,7 @@ type Props = React.PropsWithChildren<{
 	selected?: boolean;
 }>;
 
-export const MentionItemLayoutNext = ({
-	mention,
-	selected,
-	children,
-}: Props): React.JSX.Element => {
+export const MentionItemLayout = ({ mention, selected, children }: Props): React.JSX.Element => {
 	const intl = useIntl();
 	return (
 		<PickerItemContent

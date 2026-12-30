@@ -161,7 +161,7 @@ export const getBlockSearchText = (node: PMNode): string | undefined => {
  * One piece of what a collapsed table shows: either the text of the rows being stood in for, or the
  * index of a row that has to keep rendering.
  */
-export type TableStandInPart = string | number;
+type TableStandInPart = string | number;
 
 const tableStandInCache = new WeakMap<PMNode, TableStandInPart[]>();
 

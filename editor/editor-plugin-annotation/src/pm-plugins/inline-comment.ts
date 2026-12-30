@@ -514,6 +514,7 @@ export const inlineCommentPlugin = (
 
 					// With the inset Media Viewer, clicking media doesn't open its inline comment
 					if (
+						// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 						annotationElement &&
 						UNSAFE_expValNoExposure('cc_comments_media_viewer_sidebar', 'isEnabled', false) &&
 						fg('cc_comments_inset_media_viewer') &&

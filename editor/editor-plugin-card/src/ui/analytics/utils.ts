@@ -6,14 +6,14 @@ import { appearanceForNodeType } from '../../pm-plugins/utils';
 import { EVENT_SUBJECT } from './types';
 import type { Entity } from './types';
 
-export function isDatasourceNode(node: Node): boolean {
+function isDatasourceNode(node: Node): boolean {
 	return 'datasource' in node.attrs && !!node.attrs.datasource;
 }
 
 /**
  * Determine if a node is considered to be a link
  */
-export const isLinkNode = (node: Node): boolean => {
+const isLinkNode = (node: Node): boolean => {
 	if (isDatasourceNode(node)) {
 		return false;
 	}

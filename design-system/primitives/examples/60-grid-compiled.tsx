@@ -4,9 +4,7 @@
  */
 import type { JSX } from 'react';
 
-import { jsx } from '@compiled/react';
-
-import { cssMap, cx } from '@atlaskit/css';
+import { cssMap, cx, jsx } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Grid } from '@atlaskit/primitives/compiled/grid';
 import { token } from '@atlaskit/tokens';

@@ -22,8 +22,7 @@
  */
 import React, { useEffect, useRef } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
+import { css, jsx } from '@atlaskit/css';
 import { screen } from '@atlassian/testing-library/screen';
 import { render } from '@atlassian/testing-library/testing-library/react';
 

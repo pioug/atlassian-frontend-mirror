@@ -194,6 +194,7 @@ function DropdownMenuTopLayer({
 		return fromLegacyPlacement({
 			legacy: placement as TLegacyPlacement,
 			// If the menu is nested, give it an offset so it doesn't overlap the edges of the previous menu
+			// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 			offset: fg('platform-dst-new-menu') && isNestedTrigger ? [0, NESTED_MENU_OFFSET] : undefined,
 		});
 	}, [placement, isNestedTrigger]);

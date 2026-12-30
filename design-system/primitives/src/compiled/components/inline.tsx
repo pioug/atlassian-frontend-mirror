@@ -17,9 +17,7 @@ import {
 	type RefAttributes,
 } from 'react';
 
-import { jsx } from '@compiled/react';
-
-import { cssMap, cx } from '@atlaskit/css';
+import { cssMap, cx, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 
 import { Flex, type FlexProps } from './flex';

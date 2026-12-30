@@ -12,11 +12,15 @@ type BaseLogoProps = {
 	 */
 	appearance?: Appearance;
 	/**
-	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-171 Internal documentation for deprecation (no external access)} CSS color to be applied to the wordmark portion of the logo SVG. The use of this prop is not recommended as it is not compatible with design tokens; use the `appearance` prop instead.
+	 * CSS color to be applied to the wordmark portion of the logo SVG.
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-171 Internal documentation for deprecation (no external access)} The use of this prop is not recommended as it is not compatible with design tokens; use the `appearance` prop instead.
 	 */
 	textColor?: string;
 	/**
-	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-172 Internal documentation for deprecation (no external access)} CSS color to be applied to the non-gradient icon portion of the logo SVG. The use of this prop is not recommended as it is not compatible with design tokens; use the `appearance` prop instead.
+	 * CSS color to be applied to the non-gradient icon portion of the logo SVG.
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-172 Internal documentation for deprecation (no external access)} The use of this prop is not recommended as it is not compatible with design tokens; use the `appearance` prop instead.
 	 */
 	iconColor?: string;
 	/**

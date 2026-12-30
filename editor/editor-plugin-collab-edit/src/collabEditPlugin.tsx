@@ -173,12 +173,8 @@ export const collabEditPlugin: CollabEditPlugin = ({ config: options, api }) => 
 					sendableSteps: sendableSteps(editorViewRef.current!.state),
 				};
 			},
-			// Ignored via go/ees005
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			validatePMJSONDocument: (doc: any) => {
-				// Ignored via go/ees005
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
-				const content: Array<PMNode> = (doc.content || []).map((child: any) =>
+			validatePMJSONDocument: (doc: { content?: unknown[] }) => {
+				const content: Array<PMNode> = (doc.content || []).map((child) =>
 					// Ignored via go/ees005
 					// Ignored via go/ees005
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion

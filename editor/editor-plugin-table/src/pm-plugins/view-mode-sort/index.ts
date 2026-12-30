@@ -116,6 +116,7 @@ export const createPlugin = (
 							// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 							const decorationRenderKey = uuid();
 							decs.push(
+								// oxlint-disable-next-line @atlaskit/editor/require-widget-key -- Existing widget without a stable key.
 								Decoration.widget(
 									cell + pos + 2,
 									() => {

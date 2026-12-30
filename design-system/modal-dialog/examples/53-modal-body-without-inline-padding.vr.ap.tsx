@@ -4,10 +4,9 @@
  */
 import { Fragment, useCallback, useState } from 'react';
 
-import { cssMap, jsx } from '@compiled/react';
-
 import Button from '@atlaskit/button/default/button';
 import Code from '@atlaskit/code/code';
+import { cssMap, jsx } from '@atlaskit/css';
 import ModalBody from '@atlaskit/modal-dialog/modal-body';
 import Modal from '@atlaskit/modal-dialog/modal-dialog';
 import ModalFooter from '@atlaskit/modal-dialog/modal-footer';

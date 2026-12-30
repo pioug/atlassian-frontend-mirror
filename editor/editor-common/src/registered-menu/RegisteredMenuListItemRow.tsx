@@ -10,7 +10,7 @@ export type RegisteredMenuListItemIdParams = {
 	rowIndex: number;
 };
 
-export type RegisteredMenuListItemRowProps = {
+type RegisteredMenuListItemRowProps = {
 	getItemId: (params: RegisteredMenuListItemIdParams) => string;
 	isVisible: boolean;
 	Item: React.ComponentType<RegisteredMenuItemProps>;

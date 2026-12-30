@@ -7,7 +7,7 @@ import { Manager } from '@atlaskit/popper/manager';
 
 import { positionPropToPopperPosition } from './internal/helpers';
 
-export type Props = {
+type Props = {
 	children?: React.ReactNode;
 	content: ReactNode | null;
 	offset: string;

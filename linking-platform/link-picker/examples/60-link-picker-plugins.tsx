@@ -1,6 +1,8 @@
 import React, { type SyntheticEvent, useState } from 'react';
 
 import { useSmartLinkLifecycleAnalytics } from '@atlaskit/link-analytics/use-smart-link-lifecycle-analytics';
+import { LazyLinkPicker as LinkPicker } from '@atlaskit/link-picker/lazy';
+import type { LinkPickerProps } from '@atlaskit/link-picker/types';
 import CardClient from '@atlaskit/link-provider/client';
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import Link from '@atlaskit/link/link';
@@ -14,7 +16,6 @@ import { mockEndpoints } from '@atlassian/recent-work-client/mocks';
 import { PageHeader, PageWrapper } from '../example-helpers/common';
 import { mockAccessibleProducts } from '../example-helpers/mock-available-sites';
 import { MOCK_DATA_V3 as mockRecentData } from '../example-helpers/mock-recents-data';
-import { LinkPicker, type LinkPickerProps } from '../src';
 
 type OnSubmitPayload = Parameters<LinkPickerProps['onSubmit']>[0];
 

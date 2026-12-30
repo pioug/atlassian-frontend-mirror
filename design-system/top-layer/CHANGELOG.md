@@ -1,5 +1,14 @@
 # @atlaskit/top-layer
 
+## 9.1.2
+
+### Patch Changes
+
+- [`737c957497b7e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/737c957497b7e) -
+  The `testing/polyfill` `getComputedStyle()` patch no longer writes `pointer-events` with
+  `setProperty()`, which throws on the read-only computed declaration that jsdom 28.1+ returns. It
+  defines the overridden `pointer-events` on that declaration instead.
+
 ## 9.1.1
 
 ### Patch Changes

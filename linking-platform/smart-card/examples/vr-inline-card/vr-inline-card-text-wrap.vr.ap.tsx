@@ -2,8 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { css, jsx } from '@compiled/react';
-
+import { css, jsx } from '@atlaskit/css';
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 
 import { InlineCardResolvedView as ResolvedView } from '../../src/view/InlineCard/ResolvedView';

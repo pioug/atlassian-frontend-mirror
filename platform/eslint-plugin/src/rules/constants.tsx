@@ -3,6 +3,9 @@
 // only the no-module-level-eval rule applies — not rules like valid-gate-name,
 // prefer-fg, no-alias, etc. which are designed for boolean fg() gates only.
 export const EXPERIMENT_API_IMPORT_SOURCES: Set<string> = new Set([
+	'@atlaskit/platform-feature-experiments/exp-val',
+	'@atlaskit/platform-feature-experiments/is-experiment-enabled',
+	'@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure',
 	// Editor experiment APIs — subpath imports must be listed individually
 	'@atlaskit/tmp-editor-statsig/exp-val-equals',
 	'@atlaskit/tmp-editor-statsig/exp-val-equals-no-exposure',
@@ -17,6 +20,7 @@ export const EXPERIMENT_API_IMPORT_SOURCES: Set<string> = new Set([
 // so that only structural rules like no-module-level-eval apply to them.
 export const STATSIG_LIB_IMPORT_SOURCES: Set<string> = new Set([
 	'@atlaskit/feature-gate-js-client',
+	'@atlaskit/feature-gate-js-client/feature-gates',
 ]);
 
 // List of libraries that we maintain or have worked on
@@ -29,6 +33,8 @@ export const FEATURE_API_IMPORT_SOURCES: Set<string> = new Set([
 	'@atlassian/jira-feature-experiments',
 	'@jira/platform__feature-experiments',
 	'@atlaskit/platform-feature-flags',
+	'@atlaskit/platform-feature-flags/fg',
+	'@atlaskit/platform-feature-flags/getBooleanFF',
 	'@atlassian/repo-feature-flags-statsig',
 	'@adminhub/feature-gating',
 	'@adminhub/feature-experimenting',

@@ -122,6 +122,6 @@ Run from `platform/`:
 ```bash
 afm test unit packages/measurement/flag-client --run-in-band
 afm ts check --project ./packages/measurement/flag-client/tsconfig.app.json
-afm lint eslint packages/measurement/flag-client
+afm lint packages/measurement/flag-client
 afm lint oxlint packages/measurement/flag-client
 ```

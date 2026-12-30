@@ -198,7 +198,7 @@ const CardInner = ({
 	);
 };
 
-export type EmbedCardState = {
+type EmbedCardState = {
 	hasPreview: boolean;
 	initialAspectRatio?: number;
 	liveHeight?: number;
@@ -572,7 +572,7 @@ export class EmbedCardComponent extends React.PureComponent<
 	}
 }
 
-export const EmbedOrBlockCardComponent = (
+const EmbedOrBlockCardComponent = (
 	props: ComponentProps<typeof EmbedCardComponent>,
 ): React.JSX.Element => {
 	const width = useSharedPluginStateSelector(props.pluginInjectionApi, 'width.width');

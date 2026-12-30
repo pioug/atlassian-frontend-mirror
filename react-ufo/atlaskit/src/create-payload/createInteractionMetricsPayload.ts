@@ -128,6 +128,7 @@ export async function createInteractionMetricsPayload(
 			: {};
 	const isDetailedPayload = pageVisibilityAtTTAI === 'visible';
 	const { spinnerInfo, ...totalSpinnerTime } =
+		// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 		fg('platform_ufo_loading_state_tst') && !options?.omitTotalSpinnerTime
 			? getTotalSpinnerTimePayload(
 					interaction,

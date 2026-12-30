@@ -4,10 +4,9 @@
  */
 import { useState } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
 import Button from '@atlaskit/button/default/button';
 import Code from '@atlaskit/code/code';
+import { css, jsx } from '@atlaskit/css';
 import { Drawer } from '@atlaskit/drawer/drawer';
 import { DrawerCloseButton } from '@atlaskit/drawer/drawer-close-button';
 import { DrawerContent } from '@atlaskit/drawer/drawer-content';

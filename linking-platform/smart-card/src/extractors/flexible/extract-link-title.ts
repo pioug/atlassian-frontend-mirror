@@ -22,6 +22,7 @@ const extractLinkTitle = (
 
 	const text = status === SmartLinkStatus.Resolved ? (name ?? responseUrl ?? propUrl) : propUrl;
 
+	// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 	if (fg('assets_smart_link_fe_display_name') && status === SmartLinkStatus.Resolved) {
 		const assetsName = getAssetsName(response);
 		if (assetsName) {

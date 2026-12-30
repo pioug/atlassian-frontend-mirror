@@ -161,6 +161,7 @@ export const quickInsertPlugin: QuickInsertPlugin = ({ config: options, api }) =
 		(options?: OpenElementBrowserOptions): EditorCommand =>
 		({ tr }) => {
 			if (
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform_editor_ease_of_use_metrics') &&
 				!fg('platform_editor_fix_slash_menu_ease_of_use_metrics')
 			) {
@@ -313,6 +314,7 @@ export const quickInsertPlugin: QuickInsertPlugin = ({ config: options, api }) =
 			openElementBrowser,
 			openElementBrowserModal: ({ tr }) => {
 				if (
+					// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 					fg('platform_editor_ease_of_use_metrics') &&
 					!fg('platform_editor_fix_slash_menu_ease_of_use_metrics')
 				) {

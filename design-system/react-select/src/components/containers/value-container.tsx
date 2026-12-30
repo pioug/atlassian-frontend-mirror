@@ -135,22 +135,27 @@ export const ValueContainer: <Option, IsMulti extends boolean, Group extends Gro
 				isMulti && hasValue && controlShouldRenderValue && valueContainerStyles.flex,
 				tagUpliftChipRow && valueContainerStyles.flexWithGap,
 				fg('platform-semantic-spacing') && semanticValueContainerStyles.default,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-semantic-spacing') &&
 					tagUpliftMultiVertical &&
 					isCompact &&
 					semanticValueContainerStyles.verticalPaddingTagUpliftCompactMulti,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-semantic-spacing') &&
 					tagUpliftMultiVertical &&
 					!isCompact &&
 					semanticValueContainerStyles.verticalPaddingTagUpliftMulti,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-semantic-spacing') &&
 					!tagUpliftMultiVertical &&
 					!isCompact &&
 					semanticValueContainerStyles.verticalPaddingStandard,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-semantic-spacing') &&
 					!tagUpliftMultiVertical &&
 					isCompact &&
 					semanticValueContainerStyles.verticalPaddingCompactNonUplift,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-semantic-spacing') &&
 					tagUpliftChipRow &&
 					semanticValueContainerStyles.flexWithGap,

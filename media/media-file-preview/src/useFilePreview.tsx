@@ -169,6 +169,7 @@ export const useFilePreview = ({
 		if (ssr) {
 			const ssrData = getSSRData(identifier, resizeMode);
 			if (
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform_media_bounded_read_tokens') &&
 				ssrData?.dataURI &&
 				ssrData.dataURI.length > MAX_SSR_PREVIEW_URL_LENGTH
@@ -219,6 +220,7 @@ export const useFilePreview = ({
 							mediaBlobUrlAttrs,
 							ssrSeededCdnUrl,
 						);
+						// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 						return fg('platform_media_bounded_read_tokens') &&
 							ssrPreview.dataURI.length > MAX_SSR_PREVIEW_URL_LENGTH
 							? undefined

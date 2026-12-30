@@ -539,6 +539,7 @@ const PortaledPanelSplitter = ({
 	const keyboardBoundsReady = useRef(false);
 	const pendingKeyboardWidth = useRef<number | null>(null);
 	useEffect(() => {
+		// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 		if (fg('platform-dst-chat-panel-layout') && onResizeInternal) {
 			// Reconcile queued keyboard intent when allocation changes the effective
 			// width, including viewport and sibling changes while focus is retained.
@@ -709,6 +710,7 @@ const PortaledPanelSplitter = ({
 			css={[
 				containerStyles.root,
 				// Coordinated local and Chat panels keep their start-edge handles at every breakpoint.
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-dst-chat-panel-layout') &&
 					onResizeInternal &&
 					position === 'start' &&

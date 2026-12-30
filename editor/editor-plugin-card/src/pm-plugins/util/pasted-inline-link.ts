@@ -46,7 +46,7 @@ export const mapPastedInlineLinks = (
 };
 
 /** Append new candidates, skipping duplicates and counting any dropped by the cap. */
-export const addPastedInlineLinksWithOverflow = (
+const addPastedInlineLinksWithOverflow = (
 	links: PastedInlineLink[],
 	additions: PastedInlineLink[],
 ): { dropped: number; links: PastedInlineLink[] } => {

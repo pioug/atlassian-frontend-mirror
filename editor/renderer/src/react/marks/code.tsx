@@ -13,7 +13,7 @@ export const isCodeMark = (mark: Mark): boolean => {
 	return mark && mark.type && mark.type.name === 'code';
 };
 
-export function CodeWithIntl(
+function CodeWithIntl(
 	props: MarkProps<{ codeBidiWarningTooltipEnabled: boolean }> & WrappedComponentProps,
 ): React.JSX.Element {
 	const codeBidiWarningLabel = props.intl.formatMessage(codeBidiWarningMessages.label);

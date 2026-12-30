@@ -1,5 +1,18 @@
 # @atlaskit/mention
 
+## 30.22.2
+
+### Patch Changes
+
+- [`20e9fee412c0a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/20e9fee412c0a) -
+  Keep editor mention email search and its picker layout enabled permanently after rollout.
+
+## 30.22.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 30.22.0
 
 ### Minor Changes

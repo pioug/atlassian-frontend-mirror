@@ -1,5 +1,21 @@
 # @atlaskit/editor-plugin-analytics
 
+## 41.1.1
+
+### Patch Changes
+
+- Updated dependencies
+
+## 41.1.0
+
+### Minor Changes
+
+- [`a17c0cf0b68af`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a17c0cf0b68af) -
+  Fire an event sent after the editor state is gone, such as one a plugin hook sends as it unmounts,
+  with the last createAnalyticsEvent, behind the experiment
+  platform_editor_interactivity_unmount_snapshot. Adds the @atlaskit/platform-feature-experiments
+  dependency.
+
 ## 41.0.0
 
 ### Patch Changes

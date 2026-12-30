@@ -15,8 +15,8 @@ import React, {
 import { css, jsx } from '@compiled/react';
 import { IntlContext } from 'react-intl';
 
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 
@@ -306,7 +306,11 @@ export const EmojiNodeWrapper: React.ForwardRefExoticComponent<
 	let ariaLabel: string | undefined;
 	if (isAriaLabelEmpty) {
 		ariaLabel = undefined;
-	} else if (fg('platform_emoji_descriptive_image_labels') && !shouldBeInteractive) {
+	} else if (
+		// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
+		fg('platform_emoji_descriptive_image_labels') &&
+		!shouldBeInteractive
+	) {
 		const name = emoji.name || emoji.shortName;
 		ariaLabel = intl ? intl.formatMessage(messages.emojiImageLabel, { name }) : name;
 	} else if (intl) {
@@ -318,7 +322,7 @@ export const EmojiNodeWrapper: React.ForwardRefExoticComponent<
 	}
 
 	const tooltipContent =
-		showTooltip && expValEquals('platform_editor_emoji_hover_show_tooltip', 'isEnabled', true)
+		showTooltip && isExperimentEnabled('platform_editor_emoji_hover_show_tooltip')
 			? emoji.shortName || emoji.name || undefined
 			: undefined;
 
@@ -352,7 +356,7 @@ export const EmojiNodeWrapper: React.ForwardRefExoticComponent<
 				handleFocus(props, event);
 			}}
 			title={
-				showTooltip && !expValEquals('platform_editor_emoji_hover_show_tooltip', 'isEnabled', true)
+				showTooltip && !isExperimentEnabled('platform_editor_emoji_hover_show_tooltip')
 					? emoji.shortName
 					: undefined
 			}

@@ -142,6 +142,8 @@ interface ThemeConfig {
 	) & {
 		/* eslint-disable @repo/internal/deprecations/deprecation-ticket-required */
 		/**
+		 * Theme from which token values are inherited.
+		 *
 		 * @deprecated Use top-level `extends` property instead
 		 */
 		extends?: ExtensionThemeId;

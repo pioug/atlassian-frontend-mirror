@@ -1562,6 +1562,7 @@ export default class Select<
 			return;
 		}
 		if (
+			// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 			fg('platform-dst-top-layer') &&
 			(this.props.menuIsOpen || this.state.isMenuClosing) &&
 			this.state.controlElement !== ref
@@ -1801,6 +1802,7 @@ export default class Select<
 		}
 
 		if (
+			// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 			fg('platform-dst-top-layer') &&
 			isFocused &&
 			// The menu closed, or finished closing.
@@ -2667,6 +2669,7 @@ export default class Select<
 	onInputFocus: FocusEventHandler<HTMLInputElement> = (event) => {
 		// Top layer: focus back from the menu is not a new focus.
 		if (
+			// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 			fg('platform-dst-top-layer') &&
 			(this.isReturningFocusToInput ||
 				(this.state.isFocused && this.isInMenuPortal(event.relatedTarget)))
@@ -2694,6 +2697,7 @@ export default class Select<
 			return;
 		}
 		// Top layer: the input and its menu are one field.
+		// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 		if (fg('platform-dst-top-layer') && this.isInMenuPortal(event.relatedTarget)) {
 			return;
 		}
@@ -2787,6 +2791,7 @@ export default class Select<
 
 		const menuPortal = this.menuPortalRef;
 		if (
+			// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 			fg('platform-dst-top-layer') &&
 			menuPortal !== null &&
 			menuPortal.contains(event.target as Node) &&

@@ -81,8 +81,7 @@ const topLevelBlockContentEnd = (doc: PMNode, pos: number): number => {
  * shimmer, so this never throws into the shared remote-step handler.
  */
 const deriveAgentShimmerRanges = (
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	json: any[],
+	json: Array<{ agentType?: string }>,
 	steps: Step[],
 	tr: Transaction,
 	view: EditorView,
@@ -106,10 +105,7 @@ const deriveAgentShimmerRanges = (
 	// Telepointer label = the agent's type upper-cased (e.g. `mcp` → "MCP"), falling back to a generic
 	// "Agent"; `undefined` when the telepointer is disabled, so the plugin skips it. `agentType` is the
 	// same on every step of an agent batch, so read it from the first agent-authored step.
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	const agentType = json.find((step: any) => typeof step?.agentType === 'string')?.agentType as
-		| string
-		| undefined;
+	const agentType = json.find((step) => typeof step?.agentType === 'string')?.agentType;
 	// No agent-authored steps in this batch — nothing to shimmer, and not a "not shown" case.
 	if (agentType === undefined) {
 		return [];

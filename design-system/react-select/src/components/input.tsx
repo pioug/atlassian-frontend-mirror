@@ -222,6 +222,7 @@ const Input: <Option, IsMulti extends boolean, Group extends GroupBase<Option>>(
 					isMulti && inputStyles.labellingFFStyles,
 					isDisabled && inputStyles.disabled,
 					fg('platform-semantic-spacing') && semanticInputStyles.root,
+					// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 					fg('platform-semantic-spacing') && isMulti && semanticInputStyles.labellingFFStyles,
 				]}
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
@@ -255,6 +256,7 @@ const Input: <Option, IsMulti extends boolean, Group extends GroupBase<Option>>(
 				isMulti && inputStylesOld.labellingFFStyles,
 				isDisabled && inputStylesOld.disabled,
 				fg('platform-semantic-spacing') && semanticInputStylesOld.root,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-semantic-spacing') && isMulti && semanticInputStylesOld.labellingFFStyles,
 			]}
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop

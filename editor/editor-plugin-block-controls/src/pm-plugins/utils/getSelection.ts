@@ -1,15 +1,9 @@
-import { getNodeSelectionForPos, selectNodeAtPos } from '@atlaskit/editor-common/node-selection';
 import { Side } from '@atlaskit/editor-common/selection';
 import { GapCursorSelection } from '@atlaskit/editor-common/selection/gap-cursor/selection';
-import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { Node as PMNode, ResolvedPos } from '@atlaskit/editor-prosemirror/model';
 import { NodeSelection, TextSelection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorState, Selection, Transaction } from '@atlaskit/editor-prosemirror/state';
 import { findParentNodeOfType } from '@atlaskit/editor-prosemirror/utils';
-import { selectTableClosestToPos } from '@atlaskit/editor-tables/select-table-closest-to-pos';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
-
-import type { BlockControlsPlugin } from '../../blockControlsPluginType';
 
 export const getInlineNodePos = (
 	doc: PMNode,
@@ -37,65 +31,6 @@ export const getInlineNodePos = (
 	});
 
 	return { inlineNodePos, inlineNodeEndPos };
-};
-
-/**
- * Gets the appropriate selection for the node at the given start position.
- *
- * @param doc The ProseMirror document.
- * @param selectionEmpty Indicates if the current selection is empty.
- * @param start The start position of the node.
- * @returns The appropriate selection for the node.
- */
-export const newGetSelection = (
-	doc: PMNode,
-	selectionEmpty: boolean,
-	start: number,
-): false | TextSelection | NodeSelection => {
-	if (fg('platform_editor_maui_jira_updates')) {
-		return getNodeSelectionForPos(doc, start) || false;
-	}
-
-	const node = doc.nodeAt(start);
-	const nodeName = node?.type.name;
-
-	// if mediaGroup only has a single child, we want to select the child
-	if (nodeName === 'mediaGroup' && node?.childCount === 1) {
-		const $mediaStartPos = doc.resolve(start + 1);
-		return new NodeSelection($mediaStartPos);
-	}
-	return new NodeSelection(doc.resolve(start));
-};
-
-export const getSelection = (
-	tr: Transaction,
-	start: number,
-): false | TextSelection | NodeSelection => {
-	return newGetSelection(tr.doc, tr.selection.empty, start);
-};
-
-export const selectNode = (
-	tr: Transaction,
-	start: number,
-	nodeType: string,
-	api?: ExtractInjectionAPI<BlockControlsPlugin>,
-): Transaction => {
-	if (fg('platform_editor_maui_jira_updates')) {
-		return selectNodeAtPos(tr, start, nodeType);
-	}
-
-	if (nodeType === 'table') {
-		tr = selectTableClosestToPos(tr, tr.doc.resolve(start + 1));
-		return tr;
-	}
-
-	const selection = getSelection(tr, start);
-
-	if (selection) {
-		tr.setSelection(selection);
-	}
-
-	return tr;
 };
 
 export const setCursorPositionAtMovedNode = (tr: Transaction, start: number): Transaction => {

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 import { MockActivityResource } from '@atlaskit/activity/dist/es5/support';
+import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { MentionResource } from '@atlaskit/mention/mention-resource';
 import { token } from '@atlaskit/tokens';
 import { mentionResourceProvider } from '@atlaskit/util-data-test/mention-story-data';
@@ -8,17 +9,14 @@ import { mentionResourceProvider } from '@atlaskit/util-data-test/mention-story-
 import { WikiMarkupTransformer } from '../src';
 
 const rejectedPromise = Promise.reject(new Error('Simulated provider rejection'));
-// Ignored via go/ees005
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const pendingPromise = new Promise<any>(() => {});
+const pendingPromise = new Promise<never>(() => {});
 
 interface Providers {
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	activityProvider: any;
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	mentionProvider: any;
+	activityProvider: Record<string, MockActivityResource | Promise<never> | undefined>;
+	mentionProvider: Record<
+		string,
+		Promise<Awaited<typeof mentionResourceProvider> | MentionResource> | undefined
+	>;
 }
 
 const providers: Providers = {
@@ -75,9 +73,7 @@ export default function ToolsDrawer(props: any): React.JSX.Element {
 		document: '',
 	});
 
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	const onChange = (editorView: any) => {
+	const onChange = (editorView: EditorView) => {
 		const { schema, doc } = editorView.state;
 		const document = new WikiMarkupTransformer(schema).encode(doc);
 		setState((prevState) => ({ ...prevState, document }));

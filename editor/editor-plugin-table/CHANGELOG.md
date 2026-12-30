@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-table
 
+## 53.0.2
+
+### Patch Changes
+
+- [`4c20a4cb0ddab`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4c20a4cb0ddab) -
+  Selection changes that don't change anything no longer create a new table plugin state, so
+  repeated clicks in a table cell stop re-notifying table plugin state subscribers. Behind the
+  `platform_editor_table_inp` experiment.
+
+## 53.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 53.0.0
 
 ### Patch Changes

@@ -1,4 +1,3 @@
-import { execSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -47,22 +46,8 @@ const ignoredPaths = [
 	'to-json-2',
 ];
 
-// oxlint-disable-next-line @atlaskit/platform/no-subprocess-in-tests -- MAGMA-9461
-const REPO_ROOT = execSync('git rev-parse --show-toplevel', {
-	encoding: 'utf-8',
-}).trim();
-
-const adfSchemaNodesPath = path.join(
-	REPO_ROOT,
-	'platform',
-	'packages',
-	'editor',
-	'adf-schema',
-	'src',
-	'schema',
-	'nodes',
-);
-
+const schemaPath = path.resolve(__dirname, '../../../../../adf-schema/src/schema');
+const adfSchemaNodesPath = path.join(schemaPath, 'nodes');
 const nodeBuildersPath = path.join(__dirname, '..', '..', '..', 'builders', 'nodes');
 
 const ignoredMarks = [
@@ -78,16 +63,7 @@ const ignoredMarks = [
 	'to-json',
 ];
 
-const adfSchemaMarksPath = path.join(
-	REPO_ROOT,
-	'platform',
-	'packages',
-	'editor',
-	'adf-schema',
-	'src',
-	'schema',
-	'marks',
-);
+const adfSchemaMarksPath = path.join(schemaPath, 'marks');
 const marksBuildersPath = path.join(__dirname, '..', '..', '..', 'builders', 'marks');
 
 function except(array: string[], excludes: string[]) {

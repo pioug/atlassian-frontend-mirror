@@ -1,5 +1,11 @@
 # @atlaskit/editor-core
 
+## 253.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 253.0.0
 
 ### Patch Changes

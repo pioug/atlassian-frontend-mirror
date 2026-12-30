@@ -217,6 +217,7 @@ const DatePicker: React.ForwardRefExoticComponent<
 	// then returns focus, and Firefox first moves focus to `<body>` as the popover hides. Neither is
 	// the user leaving or arriving at the field.
 	const isCalendarClosing = () =>
+		// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 		fg('platform-dst-top-layer') && !getIsOpen() && calendarRef.current !== null;
 
 	const onCalendarChange = ({ iso }: { iso: string }) => {
@@ -424,6 +425,7 @@ const DatePicker: React.ForwardRefExoticComponent<
 		const isEscapeClose = isEscapeCloseRef.current;
 		isEscapeCloseRef.current = false;
 
+		// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 		if (fg('platform-dst-top-layer') && isEscapeClose) {
 			setIsOpen(false);
 			setShouldSetFocusOnCurrentDay(false);

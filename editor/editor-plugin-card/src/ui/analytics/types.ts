@@ -67,11 +67,8 @@ export type DatasourceDeletedEvent = {
 	subject: EVENT_SUBJECT.DATASOURCE;
 };
 
-export type LinkEvent = LinkCreatedEvent | LinkUpdatedEvent | LinkDeletedEvent;
+type LinkEvent = LinkCreatedEvent | LinkUpdatedEvent | LinkDeletedEvent;
 
-export type DatasourceEvent =
-	| DatasourceCreatedEvent
-	| DatasourceUpdatedEvent
-	| DatasourceDeletedEvent;
+type DatasourceEvent = DatasourceCreatedEvent | DatasourceUpdatedEvent | DatasourceDeletedEvent;
 
 export type CardPluginEvent = LinkEvent | DatasourceEvent;

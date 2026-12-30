@@ -90,6 +90,7 @@ export const BackgroundColorItem = ({
 
 	const onPaletteKeyDown = useCallback((event: React.KeyboardEvent) => {
 		if (
+			// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 			event.key === 'Escape' &&
 			fg('platform-dst-top-layer') &&
 			isExperimentEnabled('platform_editor_table_menu_fixes')

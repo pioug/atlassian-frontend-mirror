@@ -4,6 +4,7 @@ import { IntlProvider } from 'react-intl';
 
 import Button from '@atlaskit/button/default/button';
 import { cssMap } from '@atlaskit/css';
+import { type ConfigModalProps } from '@atlaskit/link-datasource/types';
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import { type DatasourceAdf, type InlineCardAdf } from '@atlaskit/linking-common/types';
 import { CloseButton } from '@atlaskit/modal-dialog/close-button';
@@ -16,7 +17,6 @@ import Textfield from '@atlaskit/textfield/text-field';
 import { token } from '@atlaskit/tokens';
 
 import SmartLinkClient from '../../examples-helpers/smartLinkCustomClient';
-import { type ConfigModalProps } from '../../src/common/types';
 import { CancelButton } from '../../src/ui/common/modal/cancel-button';
 import { useDatasourceContext } from '../../src/ui/common/modal/datasource-context/useDatasourceContext';
 import { DatasourceModal } from '../../src/ui/common/modal/datasource-modal';

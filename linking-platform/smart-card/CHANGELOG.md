@@ -1,5 +1,22 @@
 # @atlaskit/smart-card
 
+## 46.34.8
+
+### Patch Changes
+
+- Updated dependencies
+
+## 46.34.7
+
+### Patch Changes
+
+- [`dd89a0d0bd6a0`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/dd89a0d0bd6a0) -
+  [ux] Show a confirmation dialog when a user chooses Connect on an unauthorized third-party Smart
+  Link in the `platform_sl_3p_pre_connect_modal` experiment. Users with the win-back gate enabled
+  skip this experiment in every app. Smart Links uses the product's registered host adapter when
+  available and falls back to the standalone dialog in any app. Track each eligible Connect click
+  through dismissal or authentication in both experiment groups.
+
 ## 46.34.6
 
 ### Patch Changes

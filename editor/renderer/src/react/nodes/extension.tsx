@@ -385,6 +385,7 @@ export const renderExtension = (
 				css={[!isInsideOfInlineExtension && containerStyle]}
 			>
 				{asInlineAnalytics}
+				{/* eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting. */}
 				{fg('platform_inline_bodied_macro_usage_metrics') &&
 					node?.type === 'bodiedExtension' &&
 					fireAnalyticsEvent &&

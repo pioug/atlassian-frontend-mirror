@@ -110,6 +110,7 @@ export function createBidiWarningsDecorationSetFromDoc({
 			// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 			const renderKey = uuid();
 
+			// oxlint-disable-next-line @atlaskit/editor/require-widget-key -- Existing widget without a stable key.
 			return Decoration.widget(
 				position,
 				(_el) =>

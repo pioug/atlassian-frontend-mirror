@@ -146,6 +146,7 @@ export default function Label({
 				isInvalid && invalidStyles,
 				isDisabled && disabledStyles,
 				isDisabled && (isChecked || isIndeterminate) && disabledCheckedStyles,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-semantic-spacing') && label && semanticTextLabelLayoutStyles,
 			]}
 			data-testid={testId}

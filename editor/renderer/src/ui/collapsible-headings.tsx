@@ -208,6 +208,7 @@ export function CollapsibleHeadingsProvider({
 	);
 
 	const isEnabledForDocument =
+		// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 		fg('platform_editor_collapsible_headings_vc_fix') && isEnabled && Boolean(pmDocument);
 	const contextValue = useMemo<CollapsibleHeadingsContextValue>(
 		() => ({ controller, isEnabled: isEnabledForDocument }),

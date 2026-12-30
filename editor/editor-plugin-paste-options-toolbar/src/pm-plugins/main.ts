@@ -114,6 +114,7 @@ export function createPlugin(
 				blur: (view, event) => {
 					if (
 						options?.useNewPasteMenu ||
+						// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 						(fg('platform-dst-new-menu') && isInsidePasteToolbar(event.relatedTarget))
 					) {
 						return false;

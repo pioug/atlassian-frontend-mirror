@@ -64,6 +64,7 @@ export const useAssetsClient = (
 				// the primary Unit workspace; on any failure fall back to the legacy current-site lookup.
 				let workspaceId: string;
 				const isUnitsEnabledForAssets =
+					// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 					fg('astral_units_workspace_host_resolver') &&
 					!!cloudId &&
 					(await fetchIsUnitsEnabledForAssets(cloudId));

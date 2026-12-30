@@ -4,8 +4,7 @@
  */
 import { useCallback, useState } from 'react';
 
-import { cssMap, jsx } from '@compiled/react';
-
+import { cssMap, jsx } from '@atlaskit/css';
 import { Main } from '@atlaskit/navigation-system/layout/main';
 import { Root } from '@atlaskit/navigation-system/layout/root';
 import { token } from '@atlaskit/tokens';

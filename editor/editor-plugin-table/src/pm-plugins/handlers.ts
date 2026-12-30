@@ -8,10 +8,12 @@ import type { ContentNodeWithPos } from '@atlaskit/editor-prosemirror/utils';
 import { findParentNodeOfType } from '@atlaskit/editor-prosemirror/utils';
 import { CellSelection } from '@atlaskit/editor-tables/cell-selection';
 import { findTable } from '@atlaskit/editor-tables/utils';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type { TablePluginState } from '../types';
 import { defaultTableSelection } from './default-table-selection';
+import { pluginKey as tablePluginKey } from './plugin-key';
 import { pluginKey as tableResizingPluginKey } from './table-resizing/plugin-key';
 import { isTableCollapsible } from './utils/collapse';
 import {
@@ -146,12 +148,33 @@ const updateTableNodePluginState: BuilderTablePluginState =
 			return pluginState;
 		}
 
+		const ordering = nextTableSorting(tr, table);
+		const resizeHandleColumnIndex = nextResizeHandleColumnIndex(
+			tr,
+			pluginState.resizeHandleColumnIndex,
+		);
+
+		// The header and number column flags come from the table node, so the same node with nothing to
+		// reset means identical state. Keep the reference so subscribers aren't notified, and skip the work.
+		if (
+			pluginState.tableNode === tableNode &&
+			ordering === pluginState.ordering &&
+			resizeHandleColumnIndex === pluginState.resizeHandleColumnIndex &&
+			pluginState.hoveredColumns === defaultTableSelection.hoveredColumns &&
+			pluginState.hoveredRows === defaultTableSelection.hoveredRows &&
+			// Table actions (for example toggling the header row) can change the flags without the node.
+			!tr.getMeta(tablePluginKey) &&
+			isExperimentEnabled('platform_editor_table_inp')
+		) {
+			return pluginState;
+		}
+
 		return {
 			...pluginState,
 			...defaultTableSelection,
 			tableNode,
-			ordering: nextTableSorting(tr, table),
-			resizeHandleColumnIndex: nextResizeHandleColumnIndex(tr, pluginState.resizeHandleColumnIndex),
+			ordering,
+			resizeHandleColumnIndex,
 			isNumberColumnEnabled: checkIfNumberColumnEnabled(tr.selection),
 			isHeaderColumnEnabled: checkIfHeaderColumnEnabled(tr.selection),
 			isHeaderRowEnabled: checkIfHeaderRowEnabled(tr.selection),

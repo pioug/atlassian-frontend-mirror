@@ -7,6 +7,7 @@ export function isBlockAnnotationTarget(node: Node, schema: Schema): boolean {
 
 	return (
 		node.type === media ||
+		// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 		(node.type === extension &&
 			fg('cc_maui_annotations_on_extensions') &&
 			// @ts-expect-error TS2345 (FUN-1770 migration; preserve existing behavior)

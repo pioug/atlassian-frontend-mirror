@@ -40,9 +40,6 @@
 	},
 	"references": [
 		{
-			"path": "../../helpers/browser-apis/tsconfig.app.json"
-		},
-		{
 			"path": "../../../build/website/docs/tsconfig.app.json"
 		},
 		{
@@ -59,9 +56,6 @@
 		},
 		{
 			"path": "../inp-collector/tsconfig.app.json"
-		},
-		{
-			"path": "../../platform/feature-experiments/tsconfig.app.json"
 		},
 		{
 			"path": "../../design-system/tokens/tsconfig.app.json"

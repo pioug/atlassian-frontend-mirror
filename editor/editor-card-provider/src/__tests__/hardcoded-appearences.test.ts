@@ -16,6 +16,7 @@ describe('hardcoded appearences', () => {
 	beforeEach(() => {
 		// Since we use module level caching,
 		// we need to clear it up for clean test run
+		// eslint-disable-next-line @atlaskit/editor/no-before-each-reset-modules -- Preserve existing module initialization between tests.
 		jest.resetModules();
 		mockFetch = jest.fn();
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any

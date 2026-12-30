@@ -67,6 +67,7 @@ export class LayoutSectionView implements NodeView {
 			this.isEmpty = isEmpty;
 		}
 
+		// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 		if (fg('platform_editor_adf_with_localid') && node.attrs.localId !== this.node.attrs.localId) {
 			this.contentDOM.setAttribute('data-local-id', node.attrs.localId ?? '');
 		}

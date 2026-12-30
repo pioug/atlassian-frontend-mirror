@@ -183,6 +183,7 @@ class PanelNodeView {
 		// The floating toolbar writes a CSS anchor name to the panel wrapper. Reparsing
 		// that style change replaces the anchor and dismisses the active picker.
 		if (
+			// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 			fg('platform-dst-top-layer') &&
 			mutation.type === 'attributes' &&
 			mutation.target === this.dom &&

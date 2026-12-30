@@ -3,7 +3,7 @@
  *
  * Generates Typescript types for analytics events from analytics.spec.yaml
  *
- * @codegen <<SignedSource::72b6cee154c2512cb2f7504e8e95c2ad>>
+ * @codegen <<SignedSource::ced869eb9e4d1c61490f1a275320209f>>
  * @codegenCommand afm workspace @atlassian/analytics-tooling analytics:codegen smart-card
  */
 export type PackageMetaDataContextType = {
@@ -184,6 +184,13 @@ export type ModalOpenedPreAuthValuePropositionAttributesType = {};
 export type ModalClosedPreAuthValuePropositionAttributesType = {
 	closeMethod: 'button' | 'escape' | 'overlay' | 'coordinator';
 	dwellTime: number;
+};
+export type ModalOpenedSmartLinkPreConnectAttributesType = {
+	journeyId?: string | null;
+};
+export type ModalClosedSmartLinkPreConnectAttributesType = {
+	journeyId?: string | null;
+	outcome: 'connect' | 'dismiss';
 };
 export type RelatedLinksSuccessAttributesType = {
 	incomingCount: number;
@@ -514,6 +521,12 @@ export type AnalyticsEventAttributes = {
 	 * Fired when the user dismisses the pre-auth value proposition modal without connecting.
 	 *  */
 	'ui.modal.closed.preAuthValueProposition': ModalClosedPreAuthValuePropositionAttributesType;
+	/**
+	 * Fired when the pre-connect dialog is shown after an eligible Smart Link Connect click. */
+	'ui.modal.opened.smartLinkPreConnect': ModalOpenedSmartLinkPreConnectAttributesType;
+	/**
+	 * Fired when the user continues from or dismisses the Smart Link pre-connect dialog. */
+	'ui.modal.closed.smartLinkPreConnect': ModalClosedSmartLinkPreConnectAttributesType;
 	/**
 	 * fired when related links are retrieved successfully */
 	'operational.relatedLinks.success': RelatedLinksSuccessAttributesType;

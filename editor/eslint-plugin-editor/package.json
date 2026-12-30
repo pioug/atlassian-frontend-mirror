@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/eslint-plugin-editor",
-	"version": "2.4.0",
+	"version": "2.6.0",
 	"description": "Custom ESLint plugin for Editor",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"

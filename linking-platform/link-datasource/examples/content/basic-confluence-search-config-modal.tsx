@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 import { IntlProvider } from 'react-intl';
 
 import Button from '@atlaskit/button/standard-button';
+import { CONFLUENCE_SEARCH_DATASOURCE_ID } from '@atlaskit/link-datasource/confluence-search-modal';
+import { type ConfluenceSearchDatasourceParameters } from '@atlaskit/link-datasource/confluence-search-modal/types';
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import {
 	defaultInitialVisibleConfluenceColumnKeys,
@@ -13,9 +15,7 @@ import {
 } from '@atlaskit/link-test-helpers/datasource';
 
 import SmartLinkClient from '../../examples-helpers/smartLinkCustomClient';
-import { CONFLUENCE_SEARCH_DATASOURCE_ID } from '../../src/ui/confluence-search-modal';
 import { ConfluenceSearchConfigModal } from '../../src/ui/confluence-search-modal/modal/ConfluenceSearchConfigModal';
-import { type ConfluenceSearchDatasourceParameters } from '../../src/ui/confluence-search-modal/types';
 
 mockDatasourceFetchRequests({
 	type: 'confluence',

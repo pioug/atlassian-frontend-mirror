@@ -3,8 +3,7 @@
  * @jsx jsx
  */
 
-import { cssMap, jsx } from '@compiled/react';
-
+import { cssMap, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 

@@ -282,6 +282,7 @@ export class UploadServiceImpl implements UploadService {
 					name: file.name,
 					mimeType: file.type,
 					size: file.size,
+					// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 					...(fg('platform_media_upload_without_read') &&
 					this.tenantUploadParams.skipRemoteFileState
 						? { skipRemoteFileState: true }

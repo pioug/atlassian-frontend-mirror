@@ -73,6 +73,8 @@ interface GlyphSizeProps {
 interface NewCoreGlyphSpacingProps {
 	// eslint-disable-next-line @repo/internal/deprecations/deprecation-ticket-required
 	/**
+	 * Spacing around the icon.
+	 *
 	 * @deprecated Use a `Flex` wrapper with `cssMap` padding tokens instead. Migrate with the `32.0.2-icon-spacing-to-flex-primitive` codemod in `npx @atlaskit/codemod-cli`, or the `no-icon-spacing-prop` ESLint rule.
 	 */
 	spacing?: IconSpacing;
@@ -136,10 +138,10 @@ interface LegacyOtherGlyphProps {
 
 interface IconInternalGlyphProps {
 	/**
-	 * @deprecated
 	 * Custom icon string that should contain an SVG element with set `viewBox`,
 	 * `width`, and `height` attributes.
-	 * It's recommended to use the `glyph` prop instead.
+	 *
+	 * @deprecated It's recommended to use the `glyph` prop instead.
 	 */
 	dangerouslySetGlyph?: string;
 }
@@ -160,8 +162,10 @@ export interface IconProps extends GlyphProps, IconInternalGlyphProps {
 export interface UNSAFE_NewCoreGlyphProps extends NewCoreGlyphProps {
 	shouldRecommendSmallIcon?: boolean;
 	/**
-	 * @internal NOT FOR PUBLIC USE.
+	 * NOT FOR PUBLIC USE.
 	 * SVG markup rendered inside the icon's `<svg>`. Set by the generated core icons and by animated icons.
+	 *
+	 * @internal
 	 */
 	dangerouslySetGlyph?: string;
 	/**
@@ -169,8 +173,10 @@ export interface UNSAFE_NewCoreGlyphProps extends NewCoreGlyphProps {
 	 */
 	name?: string;
 	/**
-	 * @internal NOT FOR PUBLIC USE.
+	 * NOT FOR PUBLIC USE.
 	 * Set by animated icons (`@atlaskit/icon/animated/*`) so their motion can extend past the icon bounds.
+	 *
+	 * @internal
 	 */
 	isAnimatedIcon?: boolean;
 }

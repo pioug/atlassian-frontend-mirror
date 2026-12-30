@@ -10,6 +10,7 @@ import {
 } from '@atlaskit/editor-common/analytics/types/enums';
 import { getBrowserInfo } from '@atlaskit/editor-common/browser';
 import type { PortalProviderAPI } from '@atlaskit/editor-common/common';
+import { selectNodeAtPos } from '@atlaskit/editor-common/node-selection';
 import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import { DRAG_HANDLE_SELECTOR } from '@atlaskit/editor-common/styles/drag-handle';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
@@ -47,7 +48,6 @@ import { boundKeydownHandler } from './keymap';
 import { defaultActiveAnchorTracker } from './utils/active-anchor-tracker';
 import { getMultiSelectAnalyticsAttributes } from './utils/analytics';
 import { AnchorRectCache, isAnchorSupported } from './utils/anchor-utils';
-import { selectNode } from './utils/getSelection';
 import { getSelectedSlicePosition } from './utils/selection';
 import { getTrMetadata } from './utils/transactions';
 
@@ -109,7 +109,7 @@ const destroyFn = (api: ExtractInjectionAPI<BlockControlsPlugin> | undefined) =>
 
 							if ($head.node() === $anchor.node()) {
 								const $from = $anchor.min($head);
-								selectNode(tr, $from.pos, $from.node().type.name, api);
+								selectNodeAtPos(tr, $from.pos, $from.node().type.name);
 							} else {
 								tr.setSelection(
 									TextSelection.create(tr.doc, multiSelectDnD.userAnchor, multiSelectDnD.userHead),

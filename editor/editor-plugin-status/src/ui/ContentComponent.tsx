@@ -65,6 +65,7 @@ export function ContentComponent({
 		(closingPayload?: ClosingPayload) => {
 			// The click may have selected another status before light dismiss runs.
 			if (
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-dst-top-layer') &&
 				pluginKey.getState(editorView.state)?.showStatusPickerAt !== showStatusPickerAt
 			) {

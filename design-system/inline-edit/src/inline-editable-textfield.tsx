@@ -80,6 +80,7 @@ const InlineEditableTextfield = (props: InlineEditableTextfieldProps): React.JSX
 				props.editButtonLabel ??
 				// Match the visible read view (`defaultValue || placeholder`) so an empty value
 				// announces the placeholder that sighted users see.
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				(fg('platform_inline_edit_accessible_name') && typeof defaultValue === 'string'
 					? defaultValue || placeholder
 					: undefined)

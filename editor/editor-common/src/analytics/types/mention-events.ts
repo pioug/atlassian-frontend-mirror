@@ -126,7 +126,7 @@ type MentionProviderErroredPayload = OperationalAEP<
 >;
 
 // Attributes that are just an object with a string key and value
-export type MentionAttributes = {
+type MentionAttributes = {
 	[key: string]: string;
 };
 

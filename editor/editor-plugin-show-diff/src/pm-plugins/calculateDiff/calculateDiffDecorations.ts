@@ -732,6 +732,7 @@ const calculateDiffDecorationsInner = ({
 			deletedColumns.forEach((column) => {
 				const offset = tableMap.positionAt(0, column, table);
 				decorations.push(
+					// oxlint-disable-next-line @atlaskit/editor/require-widget-key -- Existing widget without a stable key.
 					Decoration.widget(
 						change.fromB + CELL_CONTENT_OFFSET + offset,
 						() => createRemovedLozenge(intl, isActive, changeColorScheme, true),
@@ -1123,6 +1124,7 @@ const calculateDiffDecorationsInner = ({
 				// If the original node position is known (e.g. a panel type change), also render
 				// the old block node as a "deleted" widget so the reviewer sees the before/after.
 				const isSmartNodeLevelAttrChange =
+					// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 					diffType === 'smart' &&
 					fg('platform_editor_ai_smart_diff') &&
 					isAiXstateMigrationEnabledNoExposure() &&

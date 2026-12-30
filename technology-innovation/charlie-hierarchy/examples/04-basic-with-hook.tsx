@@ -4,13 +4,13 @@ import { hierarchy } from '@visx/hierarchy';
 import type { HierarchyNode } from '@visx/hierarchy/lib/types';
 
 import Button from '@atlaskit/button/default/button';
+import { CharlieHierarchy } from '@atlaskit/charlie-hierarchy/charlie-hierarchy';
+import { HierarchyContainer, useHierarchyData } from '@atlaskit/charlie-hierarchy/use-hierarchy';
 import { cssMap } from '@atlaskit/css';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Stack } from '@atlaskit/primitives/compiled/stack';
 import { token } from '@atlaskit/tokens';
 
-import { CharlieHierarchy } from '../src';
-import { HierarchyContainer, useHierarchyData } from '../src/hooks/use-hierarchy';
 import { rootNode as hierarchyRootNode, type Node } from './common/basic-hierarchy';
 
 const styles = cssMap({

@@ -147,6 +147,10 @@ const rule: Rule.RuleModule = createLintRule({
 			});
 		},
 		ImportDeclaration: (node: ESTree.ImportDeclaration, { config }, context) => {
+			if ('importKind' in node && node.importKind === 'type') {
+				return;
+			}
+
 			const importSource = node.source.value as string;
 			if (!isSupportedImportSource(importSource)) {
 				return;
@@ -195,8 +199,8 @@ function getSpecifiers({
 }) {
 	const supportedImports = SUPPORTED_IMPORT_MAP[importSource];
 
-	// We aren't supporting namespace imports
-	if (node.specifiers.some(isImportNamespaceSpecifier)) {
+	// Preserve module evaluation for imports without bindings.
+	if (!node.specifiers.length || node.specifiers.some(isImportNamespaceSpecifier)) {
 		return;
 	}
 

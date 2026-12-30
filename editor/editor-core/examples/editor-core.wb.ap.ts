@@ -4,7 +4,6 @@ import { default as KitchenSinkExample } from './0-kitchen-sink';
 import { default as BasicComposableEditorExample } from './1-basic-composable-editor';
 import { default as ChromelessEditorComponentComposableExample } from './1-chromeless-editor-component-composable';
 import { default as CommentEditorComponentComposableExample } from './1-comment-editor-component-composable';
-import { default as ComposableEditorCustomToolbarExample } from './1-composable-editor-custom-toolbar';
 import { default as FullPageEditorComposableExample } from './1-full-page-editor-composable';
 import { default as LegacyEditorMigratorExample } from './1-legacy-editor-migrator';
 import { default as LiveViewComposableEditorExample } from './1-live-view-composable-editor';
@@ -24,7 +23,6 @@ import { default as FullPageTemplateContextPanelAlwaysOpenExample } from './5-fu
 import { default as FullPageWithConfluenceFlexibleBlockCardsExample } from './5-full-page-with-confluence-flexible-block-cards';
 import { default as FullPageWithConfluenceSmartCardsExample } from './5-full-page-with-confluence-smart-cards';
 import { default as FullPageWithXExtensionsExample } from './5-full-page-with-x-extensions';
-import { default as ChromelessExample } from './10-chromeless';
 import { default as CollaborativeEditingExample } from './21-collaborative-editing';
 import { default as AnnotationExperimentExample } from './26-annotation-experiment';
 import { default as JiraCloneExample } from './30-jira-clone';
@@ -48,9 +46,6 @@ export const ChromelessEditorComponentComposable: WorkbenchExample<
 export const CommentEditorComponentComposable: WorkbenchExample<
 	typeof CommentEditorComponentComposableExample
 > = wb(CommentEditorComponentComposableExample);
-export const ComposableEditorCustomToolbar: WorkbenchExample<
-	typeof ComposableEditorCustomToolbarExample
-> = wb(ComposableEditorCustomToolbarExample);
 export const FullPageEditorComposable: WorkbenchExample<typeof FullPageEditorComposableExample> =
 	wb(FullPageEditorComposableExample);
 export const LegacyEditorMigrator: WorkbenchExample<typeof LegacyEditorMigratorExample> = wb(
@@ -68,7 +63,6 @@ export const LiveViewComposableEditor: WorkbenchExample<typeof LiveViewComposabl
 			},
 		],
 	});
-export const Chromeless: WorkbenchExample<typeof ChromelessExample> = wb(ChromelessExample);
 export const CommentBitbucket: WorkbenchExample<typeof CommentBitbucketExample> =
 	wb(CommentBitbucketExample);
 export const CommentConfluence: WorkbenchExample<typeof CommentConfluenceExample> =

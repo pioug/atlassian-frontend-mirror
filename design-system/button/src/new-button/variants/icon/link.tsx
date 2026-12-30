@@ -384,6 +384,7 @@ const LinkIconButtonBase = <RouterLinkConfig extends Record<string, any> = never
 							spacing === 'compact' && styles.spacingCompact,
 							shape === 'circle' && styles.circle,
 							fg('platform-semantic-spacing') && semanticStyles.base,
+							// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 							fg('platform-semantic-spacing') &&
 								spacing === 'compact' &&
 								semanticStyles.spacingCompact,
@@ -440,6 +441,7 @@ const LinkIconButtonBase = <RouterLinkConfig extends Record<string, any> = never
 				spacing === 'compact' && styles.spacingCompact,
 				shape === 'circle' && styles.circle,
 				fg('platform-semantic-spacing') && semanticStyles.base,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-semantic-spacing') && spacing === 'compact' && semanticStyles.spacingCompact,
 				fg('platform-semantic-spacing') && semanticStyles.iconButton,
 			)}

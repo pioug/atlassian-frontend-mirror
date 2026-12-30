@@ -293,7 +293,7 @@ export interface PickerRefHandler {
 }
 
 export interface Props {
-	/** The containing popup owns the dialog role, accessible name, and initial focus. */
+	/** The containing popup owns the dialog role and accessible name; the picker still focuses search after async load unless focus is already inside the popup. */
 	hasOwningPopup?: boolean;
 	/**
 	 * The current Confluence page content id. When provided (and the
@@ -307,6 +307,10 @@ export interface Props {
 	 */
 	hideToneSelector?: boolean;
 	/**
+	 * Element that held focus when an owning-popup picker mounted, before async load completed.
+	 */
+	initialActiveElement?: Element | null;
+	/**
 	 * Callback performed when picker reference is being set.
 	 */
 	onPickerRef?: PickerRefHandler;
@@ -319,6 +323,7 @@ export interface Props {
 
 const EmojiPickerComponent = ({
 	hasOwningPopup = false,
+	initialActiveElement,
 	onSelection,
 	onPickerRef,
 	hideToneSelector,
@@ -883,6 +888,7 @@ const EmojiPickerComponent = ({
 		if (
 			e.key === KeyboardKeys.Enter &&
 			!(
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform_ally_emoji_fixes_various') &&
 				e.target instanceof HTMLButtonElement &&
 				e.target.type === 'button'
@@ -1067,7 +1073,9 @@ const EmojiPickerComponent = ({
 						resultsCount={visibleEmojis.length}
 						contentId={contentId}
 						fireAnalytics={fireAnalytics}
-						focusSearch={!hasOwningPopup && shouldFocusSearch.current}
+						focusSearch={shouldFocusSearch.current}
+						hasOwningPopup={hasOwningPopup}
+						initialActiveElement={initialActiveElement}
 					/>
 				)}
 				{!(isSearchOnTop && isUploadOrDeleteOpen) && (

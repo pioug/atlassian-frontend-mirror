@@ -4,9 +4,8 @@
  */
 import { useCallback, useState } from 'react';
 
-import { css, cssMap, jsx } from '@compiled/react';
-
 import Button from '@atlaskit/button/default/button';
+import { css, cssMap, jsx } from '@atlaskit/css';
 import Field from '@atlaskit/form/field';
 import Modal from '@atlaskit/modal-dialog/modal-dialog';
 import ModalHeader from '@atlaskit/modal-dialog/modal-header';

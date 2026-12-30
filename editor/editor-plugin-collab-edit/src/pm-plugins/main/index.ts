@@ -76,9 +76,7 @@ export const createPlugin = (
 	return new SafePlugin({
 		key: pluginKey,
 		state: {
-			// Ignored via go/ees005
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			init(config: any) {
+			init(config) {
 				return PluginState.init(config);
 			},
 			apply(

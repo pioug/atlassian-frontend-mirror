@@ -309,6 +309,7 @@ export class ExtensionNode<AdditionalParams = unknown> extends ReactNodeView<
 		return (
 			event.target instanceof HTMLInputElement ||
 			event.target instanceof HTMLTextAreaElement ||
+			// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 			(isNativeEmbedExtension(this.node) &&
 				fg('platform_native_embeds_database_runtime') &&
 				event.target instanceof Element &&

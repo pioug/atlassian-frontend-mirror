@@ -3,7 +3,7 @@
  *
  * To change the format of this file, modify `createIconNames` in icon-build-process/src/create-icon-names.tsx.
  *
- * @codegen <<SignedSource::96b8f9b02df44dc54af11a99f2856819>>
+ * @codegen <<SignedSource::fe58ee1a263cc99fd0d570836e46fd03>>
  * @codegenCommand yarn build:icon-glyphs
  */
 import type { LabIconName } from './core-icon-loaders';
@@ -401,6 +401,17 @@ export const labIconNames: readonly [LabIconName, ...LabIconName[]] = [
 	'skip',
 	'skip-unskip',
 	'software',
+	'software-access-extension',
+	'software-audit',
+	'software-procurement',
+	'software-reclaim',
+	'software-remove-access',
+	'software-renewal',
+	'software-report',
+	'software-request-access',
+	'software-request-app',
+	'software-retirement',
+	'software-upgrade',
 	'sort-options',
 	'spaces',
 	'speedometer-left-down',

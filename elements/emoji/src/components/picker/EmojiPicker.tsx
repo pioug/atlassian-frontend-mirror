@@ -28,7 +28,7 @@ export interface Props extends LoadingProps {
 	contentId?: string;
 	/** Optional product-owned credit check for AI generation only. */
 	getAICreditStatus?: GetAICreditStatus;
-	/** The containing popup owns the dialog role, accessible name, and initial focus. */
+	/** The containing popup owns the dialog role and accessible name; the picker still focuses search after async load unless focus is already inside the popup. */
 	hasOwningPopup?: boolean;
 	/**
 	 * Flag to disable tone selector.

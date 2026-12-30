@@ -40,6 +40,7 @@ export const createPlugin =
 						// Find position of the first text node in case it has multiple text nodes created by Japanese IME
 						const { $from } = tr.selection;
 						const pos = $from.before($from.depth);
+						// oxlint-disable-next-line @atlaskit/editor/require-widget-key -- Existing widget without a stable key.
 						const spanDecoration = Decoration.widget(pos, () => {
 							const spanElement = document.createElement('span');
 							return spanElement;

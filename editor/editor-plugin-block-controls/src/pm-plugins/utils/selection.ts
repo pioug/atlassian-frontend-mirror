@@ -1,4 +1,5 @@
 import { INSERTED_TRAILING_PARAGRAPH_TO_LAST_NODE_META } from '@atlaskit/editor-common/block-type';
+import { getNodeSelectionForPos } from '@atlaskit/editor-common/node-selection';
 import { isMultiBlockRange } from '@atlaskit/editor-common/selection';
 import { expandToBlockRange } from '@atlaskit/editor-common/selection/utils';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
@@ -15,7 +16,6 @@ import { getTableSelectionClosesToPos } from '@atlaskit/editor-tables/get-table-
 
 import type { BlockControlsPlugin } from '../../blockControlsPluginType';
 import { getBlockControlsMeta, key } from '../main';
-import { newGetSelection } from './getSelection';
 
 export const getMultiSelectionIfPosInside = (
 	api: ExtractInjectionAPI<BlockControlsPlugin>,
@@ -203,5 +203,5 @@ export const createPreservedSelection = (
 		return getTableSelectionClosesToPos($from);
 	}
 
-	return newGetSelection(doc, false, expanded.$from.pos) || undefined;
+	return getNodeSelectionForPos(doc, expanded.$from.pos) || undefined;
 };

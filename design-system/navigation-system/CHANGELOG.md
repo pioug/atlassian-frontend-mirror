@@ -1,5 +1,12 @@
 # @atlassian/navigation-system
 
+## 12.3.6
+
+### Patch Changes
+
+- [`b669ddec3bf44`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/b669ddec3bf44) -
+  Use the Design System re-export of the existing JSX factory while preserving compiled output.
+
 ## 12.3.5
 
 ### Patch Changes

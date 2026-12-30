@@ -199,6 +199,7 @@ export const Pressable: React.ForwardRefExoticComponent<
 
 		const handleClick = useCallback(
 			(e: React.MouseEvent<HTMLButtonElement>, analyticsEvent: UIAnalyticsEvent) => {
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				if (fg('platform_ufo_pending_press') && interactionContext?.confirmPendingPress) {
 					interactionContext.confirmPendingPress(interactionName, e.timeStamp);
 				} else {
@@ -235,6 +236,7 @@ export const Pressable: React.ForwardRefExoticComponent<
 				type={type}
 				onClick={onClick}
 				onClickCapture={
+					// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 					fg('platform_ufo_pending_press') && interactionContext?.confirmPendingPress
 						? handleClickCapture
 						: providedOnClickCapture

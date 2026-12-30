@@ -11,11 +11,12 @@ import { markdownItHighlights } from './highlights';
 import { markdownItMedia } from './media';
 import type { MarkdownTransformerOptions } from './types';
 
-// Ignored via go/ees005
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function filterMdToPmSchemaMapping(schema: Schema, map: any) {
+type TokenName = keyof typeof mdToPmMapping;
+type TokenMapping = Record<TokenName, MarkdownParser['tokens'][string]>;
+
+function filterMdToPmSchemaMapping(schema: Schema, map: TokenMapping) {
 	return Object.keys(map).reduce<MarkdownParser['tokens']>((newMap, key: string) => {
-		const value = map[key];
+		const value = map[key as TokenName];
 		const block = value.block || value.node;
 		const mark = value.mark;
 

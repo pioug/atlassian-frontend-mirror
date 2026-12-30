@@ -344,6 +344,7 @@ export const Trigger: React.ForwardRefExoticComponent<
 				}
 				canAppear={() => !showAddReactionText}
 				isScreenReaderAnnouncementDisabled={
+					// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 					fg('platform_reactions_dedupe_picker_tooltip') &&
 					!disabled &&
 					!reactionPickerTriggerIcon &&

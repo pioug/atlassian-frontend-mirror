@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import fetchMock from 'fetch-mock/cjs/client';
 
 import AnalyticsListener from '@atlaskit/analytics-next/AnalyticsListener';
+import { Popup } from '@atlaskit/popup/popup';
 // These imports are not included in the manifest file to avoid circular package dependencies blocking our Typescript and bundling tooling
 import { mockNonUploadingEmojiResourceFactory } from '@atlaskit/util-data-test/mock-non-uploading-emoji-resource-factory';
 import type { ServiceConfig } from '@atlaskit/util-service-support/types';
@@ -1282,6 +1283,133 @@ describe('<EmojiPicker />', () => {
 			});
 			expect(frames.length).toBeGreaterThan(0);
 			expect(tab).toHaveFocus();
+			expect(searchbox).not.toHaveFocus();
+		});
+
+		it('focuses the search box after async load when hosted in an owning Popup dialog', async () => {
+			passGate('platform_emoji_search_top');
+			passGate('platform-dst-top-layer');
+			const user = userEvent.setup();
+
+			function PickerInPopup() {
+				const [isOpen, setIsOpen] = React.useState(false);
+				return (
+					<Popup
+						role="dialog"
+						label="Emoji picker"
+						isOpen={isOpen}
+						onClose={() => setIsOpen(false)}
+						trigger={(triggerProps) => (
+							<button {...triggerProps} type="button" onClick={() => setIsOpen((open) => !open)}>
+								Open emoji picker
+							</button>
+						)}
+						content={() => <EmojiPicker hasOwningPopup emojiProvider={getEmojiResourcePromise()} />}
+					/>
+				);
+			}
+
+			renderWithIntl(<PickerInPopup />);
+
+			const trigger = screen.getByRole('button', { name: 'Open emoji picker' });
+			await user.click(trigger);
+
+			const searchbox = await screen.findByRole('searchbox');
+			expect(screen.getAllByRole('dialog')).toHaveLength(1);
+			await waitFor(() => expect(searchbox).toHaveFocus());
+		});
+
+		it('does not steal focus from a sibling control focused by the owning Popup dialog', async () => {
+			passGate('platform_emoji_search_top');
+			passGate('platform-dst-top-layer');
+			const frames: FrameRequestCallback[] = [];
+			rafSpy.mockImplementation((cb: FrameRequestCallback) => frames.push(cb));
+
+			renderWithIntl(
+				<Popup
+					role="dialog"
+					label="Emoji picker"
+					isOpen
+					trigger={(triggerProps) => (
+						<button {...triggerProps} type="button">
+							Open emoji picker
+						</button>
+					)}
+					content={() => (
+						<>
+							<button type="button">Popup action</button>
+							<EmojiPicker hasOwningPopup emojiProvider={getEmojiResourcePromise()} />
+						</>
+					)}
+				/>,
+			);
+
+			const popupAction = screen.getByRole('button', { name: 'Popup action' });
+			expect(popupAction).toHaveFocus();
+
+			const searchbox = await screen.findByRole('searchbox');
+			act(() => {
+				frames.forEach((cb) => cb(0));
+			});
+			expect(frames.length).toBeGreaterThan(0);
+			expect(popupAction).toHaveFocus();
+			expect(searchbox).not.toHaveFocus();
+		});
+
+		it('respects keyboard navigation during loading', async () => {
+			passGate('platform_emoji_search_top');
+			passGate('platform-dst-top-layer');
+			const user = userEvent.setup();
+
+			let release!: () => void;
+			const provider = new Promise<void>((resolve) => {
+				release = resolve;
+			}).then(() => getEmojiResourcePromise());
+			function PickerInPopup() {
+				const [isOpen, setIsOpen] = React.useState(false);
+				return (
+					<Popup
+						role="dialog"
+						label="Emoji picker"
+						isOpen={isOpen}
+						onClose={() => setIsOpen(false)}
+						trigger={(triggerProps) => (
+							<button {...triggerProps} type="button" onClick={() => setIsOpen((open) => !open)}>
+								Open emoji picker
+							</button>
+						)}
+						content={() => <EmojiPicker hasOwningPopup emojiProvider={provider} />}
+					/>
+				);
+			}
+
+			renderWithIntl(
+				<>
+					<input aria-label="Prior field" />
+					<PickerInPopup />
+				</>,
+			);
+
+			const trigger = screen.getByRole('button', { name: 'Open emoji picker' });
+			trigger.focus();
+			await user.keyboard('{Enter}');
+
+			expect(screen.getByRole('dialog')).toBeInTheDocument();
+			expect(screen.queryByRole('searchbox')).toBeNull();
+			expect(trigger).toHaveFocus();
+			await user.tab({ shift: true });
+			const prior = screen.getByLabelText('Prior field');
+			expect(prior).toHaveFocus();
+			expect(screen.getByRole('dialog')).toBeInTheDocument();
+			await act(async () => {
+				release();
+				await provider;
+			});
+			const searchbox = await screen.findByRole('searchbox');
+			await act(async () => {
+				await new Promise<void>((done) => requestAnimationFrame(() => done()));
+			});
+			expect(prior).toHaveFocus();
 			expect(searchbox).not.toHaveFocus();
 		});
 

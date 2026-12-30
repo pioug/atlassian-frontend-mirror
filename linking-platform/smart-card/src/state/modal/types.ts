@@ -2,9 +2,9 @@ import { type ReactNode } from 'react';
 
 export type SmartLinkModalAPI = {
 	/**
-	 * Remove modal component.
+	 * Pass the modal's key when closing asynchronously so a replacement stays open.
 	 */
-	close: () => void;
+	close: (key?: string) => void;
 	/**
 	 * Insert a modal component on the root of Card or standalone HoverCard.
 	 * This is to ensure that the modal would not be unmounted

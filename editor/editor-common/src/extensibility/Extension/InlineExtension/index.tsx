@@ -24,7 +24,7 @@ import ExtensionLozenge from '../Lozenge';
 import { overlay } from '../styles';
 import { wrapperStyle } from './styles';
 
-export interface Props {
+interface Props {
 	children?: React.ReactNode;
 	hideConfigureLabel?: boolean;
 	isLivePageViewMode?: boolean;

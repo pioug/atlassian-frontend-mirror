@@ -1,18 +1,13 @@
 import { selectNodeAtPos } from '@atlaskit/editor-common/node-selection';
 import { isMultiBlockRange } from '@atlaskit/editor-common/selection';
 import { expandToBlockRange } from '@atlaskit/editor-common/selection/utils';
-import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { NodeRange, Node as PMNode, ResolvedPos } from '@atlaskit/editor-prosemirror/model';
 import {
 	TextSelection,
 	type Selection,
 	type Transaction,
 } from '@atlaskit/editor-prosemirror/state';
-import { selectTableClosestToPos } from '@atlaskit/editor-tables/select-table-closest-to-pos';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
-import type { BlockControlsPlugin } from '../../blockControlsPluginType';
-import { selectNode } from './getSelection';
 import { adjustSelectionBoundsForEdgePositions } from './selection';
 
 const isPosWithinRange = (pos: number, range: NodeRange): boolean => {
@@ -51,7 +46,6 @@ const getExpandedSelectionRange = ({
 };
 
 export type ExpandAndUpdateSelectionOptions = {
-	api: ExtractInjectionAPI<BlockControlsPlugin>;
 	isShiftPressed: boolean;
 	nodeType: string;
 	selection: Selection;
@@ -73,7 +67,6 @@ export const expandAndUpdateSelection = ({
 	startPos,
 	isShiftPressed,
 	nodeType,
-	api,
 }: ExpandAndUpdateSelectionOptions): void => {
 	const resolvedStartPos = tr.doc.resolve(startPos);
 
@@ -98,14 +91,7 @@ export const expandAndUpdateSelection = ({
 				Math.max(selection.to, expandedRange.$to.pos),
 			),
 		);
-	} else if (fg('platform_editor_maui_jira_updates')) {
-		// Under the gate (and when on the simplified newGetSelection path), use
-		// the platform-level composer — same path as open-remix-modal, no drift.
-		selectNodeAtPos(tr, startPos, nodeType);
-	} else if (nodeType === 'table') {
-		selectTableClosestToPos(tr, tr.doc.resolve(startPos + 1));
 	} else {
-		// Select the clicked drag handle's node only
-		selectNode(tr, startPos, nodeType, api);
+		selectNodeAtPos(tr, startPos, nodeType);
 	}
 };

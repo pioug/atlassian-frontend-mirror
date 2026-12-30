@@ -4,8 +4,7 @@
  */
 import React from 'react';
 
-import { css, jsx } from '@compiled/react';
-
+import { css, jsx } from '@atlaskit/css';
 import { ResolvedClient } from '@atlaskit/link-test-helpers/smart-card/mocks/clients';
 import { iconTestUrls } from '@atlaskit/link-test-helpers/smart-card/mocks/clients';
 import { withWaitForItem } from '@atlaskit/link-test-helpers/with-wait-for-item';

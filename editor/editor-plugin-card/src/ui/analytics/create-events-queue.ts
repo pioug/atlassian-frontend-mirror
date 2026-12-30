@@ -1,4 +1,4 @@
-export type Subscriber<T> = (event: T) => void;
+type Subscriber<T> = (event: T) => void;
 
 export type EditorCardPluginEvents<T> = {
 	flush: () => void;

@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/icon-loader",
-	"version": "0.2.0",
+	"version": "0.2.1",
 	"description": "Load @atlaskit/icon and @atlaskit/icon-lab icons from runtime names.",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",

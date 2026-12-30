@@ -1087,6 +1087,7 @@ export const GeneratedAvatar = (props: GeneratedAvatarProps): JSX.Element => {
 	// Keep the shared hue, but use v1 for artwork without a refreshed SVG.
 	const getOriginalArtworkHue = () => {
 		if (
+			// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 			fg('rovo_agents_studio_use_agent_color') &&
 			!props.isRovoDev &&
 			fg('rovo_agent_avatar_refresh_teu26') &&

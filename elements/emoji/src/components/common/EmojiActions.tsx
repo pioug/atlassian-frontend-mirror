@@ -196,6 +196,8 @@ export const EmojiActions = (props: EmojiActionsProps): JSX.Element => {
 			<div css={[emojiActionsWrapper, styles.stableSearchRow]}>
 				<EmojiPickerListSearch
 					autoFocus={props.focusSearch}
+					hasOwningPopup={props.hasOwningPopup}
+					initialActiveElement={props.initialActiveElement}
 					onChange={onChange}
 					query={query}
 					resultsCount={resultsCount}

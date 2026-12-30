@@ -1,5 +1,19 @@
 # @atlaskit/reactions
 
+## 37.15.2
+
+### Patch Changes
+
+- [`67a33b1a44db7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/67a33b1a44db7) -
+  Move the reactions dialog pagination control out of the tablist so it only owns tabs, behind
+  platform_ally_emoji_fixes_various_2
+
+## 37.15.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.15.0
 
 ### Minor Changes

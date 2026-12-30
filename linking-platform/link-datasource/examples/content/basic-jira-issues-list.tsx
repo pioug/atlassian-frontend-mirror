@@ -1,12 +1,12 @@
 import React from 'react';
 
+import { DatasourceTableViewWithWrappers as DatasourceTableView } from '@atlaskit/link-datasource/datasource-table-view-with-wrappers';
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import { mockDatasourceFetchRequests } from '@atlaskit/link-test-helpers/datasource';
 
 import { HoverableContainer } from '../../examples-helpers/hoverableContainer';
 import SmartLinkClient from '../../examples-helpers/smartLinkCustomClient';
 import { useCommonTableProps } from '../../examples-helpers/useCommonTableProps';
-import { DatasourceTableViewWithWrappers as DatasourceTableView } from '../../src/ui/datasource-table-view/DatasourceTableViewWithWrappers';
 
 mockDatasourceFetchRequests();
 

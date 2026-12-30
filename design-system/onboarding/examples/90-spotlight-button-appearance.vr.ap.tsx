@@ -4,9 +4,8 @@
  */
 import { Component } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
 import Button from '@atlaskit/button/button';
+import { css, jsx } from '@atlaskit/css';
 import Spotlight from '@atlaskit/onboarding/spotlight';
 import SpotlightManager from '@atlaskit/onboarding/spotlight-manager';
 import SpotlightTarget from '@atlaskit/onboarding/spotlight-target';

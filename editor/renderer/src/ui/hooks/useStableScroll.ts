@@ -1,6 +1,6 @@
 import { useRef, useCallback } from 'react';
 
-export interface UseStableScrollOptions {
+interface UseStableScrollOptions {
 	/**
 	 * Maximum time (in ms) to wait for stability before scrolling anyway
 	 * @default 10000
@@ -13,7 +13,7 @@ export interface UseStableScrollOptions {
 	stabilityWaitTime?: number;
 }
 
-export interface UseStableScrollReturn {
+interface UseStableScrollReturn {
 	/**
 	 * Cleans up all timers and observers
 	 */

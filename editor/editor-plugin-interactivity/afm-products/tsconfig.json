@@ -19,9 +19,6 @@
 	},
 	"references": [
 		{
-			"path": "../../../helpers/browser-apis/afm-products/tsconfig.json"
-		},
-		{
 			"path": "../../editor-plugin-analytics/afm-products/tsconfig.json"
 		},
 		{
@@ -32,9 +29,6 @@
 		},
 		{
 			"path": "../../inp-collector/afm-products/tsconfig.json"
-		},
-		{
-			"path": "../../../platform/feature-experiments/afm-products/tsconfig.json"
 		},
 		{
 			"path": "../../editor-common/afm-products/tsconfig.json"

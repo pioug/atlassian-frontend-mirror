@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-paste-options-toolbar
 
+## 42.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 42.0.0
 
 ### Patch Changes

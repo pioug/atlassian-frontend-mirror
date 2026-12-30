@@ -22,7 +22,7 @@ const SMALL_LINK_TOOLBAR_ANALYTICS_SOURCE = 'smallLinkToolbar';
 
 export type OnDropdownChange = (isOpen: boolean) => void;
 
-export type DropdownProps = {
+type DropdownProps = {
 	editorView: EditorView;
 	/** Callback fired when the Configure dropdown item is clicked */
 	onConfigureClick: () => void;

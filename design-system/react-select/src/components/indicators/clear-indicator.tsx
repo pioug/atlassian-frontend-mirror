@@ -115,6 +115,7 @@ export const ClearIndicator: <Option, IsMulti extends boolean, Group extends Gro
 				fg('platform-dst-tokens-finesse') && clearIndicatorStyles.finesse,
 				isCompact && clearIndicatorStyles.compact,
 				fg('platform-semantic-spacing') && semanticClearIndicatorStyles.default,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-semantic-spacing') && isCompact && semanticClearIndicatorStyles.compact,
 			]}
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop

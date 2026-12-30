@@ -2,13 +2,13 @@ import React, { useEffect, useState } from 'react';
 
 import { IntlProvider } from 'react-intl';
 
+import { BitbucketTransformer } from '@atlaskit/editor-bitbucket-transformer';
 import { CollapsedEditor } from '@atlaskit/editor-core/CollapsedEditor';
 import Editor from '@atlaskit/editor-core/editor';
 import { EditorContext } from '@atlaskit/editor-core/EditorContext';
 import { token } from '@atlaskit/tokens';
 import { getMockTaskDecisionResource } from '@atlaskit/util-data-test/task-decision-story-data';
 
-import { BitbucketTransformer } from '../src';
 import exampleHTML from './helpers/exampleHTML';
 import ToolsDrawer from './helpers/ToolsDrawer';
 

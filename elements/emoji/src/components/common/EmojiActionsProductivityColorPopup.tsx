@@ -72,6 +72,7 @@ export const ProductivityColorPopupContent = ({
 		};
 		const handleEscape = (event: globalThis.KeyboardEvent) => {
 			if (
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform_ally_emoji_fixes_various') &&
 				(event.key === 'Escape' || event.key === 'Esc')
 			) {

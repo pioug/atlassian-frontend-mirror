@@ -1,6 +1,7 @@
 import React from 'react';
 
-import { DocumentViewer } from '../src/documentViewer';
+import { DocumentViewer } from '@atlaskit/media-document-viewer/document-viewer';
+
 import { contents, imageUrl } from './utils/dummy-data';
 
 export default function Basic(): React.JSX.Element {

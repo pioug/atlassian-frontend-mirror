@@ -8,6 +8,7 @@ import type { CardState } from '@atlaskit/linking-common/store';
 import { auth } from '@atlaskit/outbound-auth-flow-client/auth';
 import { AuthError } from '@atlaskit/outbound-auth-flow-client/error';
 import { mockExp } from '@atlassian/experiment-test-utils/mock-exp';
+import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
 import { wasExperimentExposed } from '@atlassian/experiment-test-utils/was-experiment-exposed';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
@@ -59,8 +60,10 @@ const setup = (
 	const view = renderHook(
 		() => {
 			const store = useContext(ConnectAuthPromptContext)!;
+			const { authorize, connect } = useSmartCardActions('connect-card', resourceUrl);
 			return {
-				authorize: useSmartCardActions('connect-card', resourceUrl).authorize,
+				authorize,
+				connect,
 				prompt: useSyncExternalStore(
 					hasFlagDisplayHandler ? store.registerFlagDisplayHandler : store.subscribe,
 					store.getSnapshot,
@@ -271,6 +274,30 @@ describe('Connect prompt authorization callbacks', () => {
 			attemptId: expect.stringMatching(/\S/),
 			retryOfAttemptId: fireOriginEvent.mock.calls[0]?.[1].attemptId,
 			fromStage: 'auth_pending',
+		});
+	});
+
+	it('uses the caller’s journey for an eligible Connect click and the resulting OAuth attempt', () => {
+		failGate('platform_sl_connect_auth_winback_enabled_fg');
+		passGate('platform_sl_3p_pre_connect_modal_fg');
+		mockExpDisabled('platform_sl_3p_pre_connect_modal');
+		jest.mocked(auth).mockReturnValueOnce(deferredAuth().promise);
+		const { result, fireEvent } = setup();
+		const journey = { journeyId: 'supplied-journey' };
+
+		act(() => result.current.connect('inline', { fireEvent, journey }));
+
+		expect(wasExperimentExposed('platform_sl_3p_pre_connect_modal')).toBe(true);
+		expect(fireEvent).toHaveBeenCalledWith('ui.button.clicked.connectAccount', {
+			display: 'inline',
+			definitionId: 'd1',
+			...journey,
+		});
+		expect(fireEvent).toHaveBeenCalledWith('track.applicationAccount.authStarted', {
+			...journey,
+			attemptId: expect.stringMatching(/\S/),
+			retryOfAttemptId: null,
+			fromStage: 'connect_offer',
 		});
 	});
 

@@ -166,8 +166,10 @@ export interface PopupSelectProps<
 	 */
 	spacing?: 'default' | 'compact';
 	/**
-	 *  @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}
-	 *  Use isInvalid instead. The state of validation if used in a form
+	 * The state of validation if used in a form
+	 *
+	 * @deprecated {@link https://hello.atlassian.net/browse/ENGHEALTH-14529 Internal documentation for deprecation (no external access)}
+	 *  Use isInvalid instead.
 	 */
 	validationState?: ValidationState;
 	/**

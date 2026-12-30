@@ -3,8 +3,7 @@
  * @jsx jsx
  */
 
-import { cssMap, jsx } from '@compiled/react';
-
+import { cssMap, jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
 import InlineMessage from '@atlaskit/inline-message/inline-message';
 import Link from '@atlaskit/link/link';

@@ -38,7 +38,7 @@ import CategoryList from './CategoryList';
 import ElementList from './ElementList/ElementList';
 import ElementSearch from './ElementSearch';
 
-export type StatelessElementBrowserProps = {
+type StatelessElementBrowserProps = {
 	/**
 	 * If search field should be focused on the initial load
 	 */

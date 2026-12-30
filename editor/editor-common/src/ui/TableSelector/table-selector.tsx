@@ -21,7 +21,7 @@ export const TABLE_SELECTOR_BUTTON_SIZE = 17;
 
 const MULTIPLICATION_SYMBOL = '×';
 
-export interface TableSelectorButtonProps {
+interface TableSelectorButtonProps {
 	col: number;
 	handleInitialButtonFocus: () => void;
 	isActive: boolean;
@@ -32,7 +32,7 @@ export interface TableSelectorButtonProps {
 	row: number;
 }
 
-export interface OnTableSizeSelection {
+interface OnTableSizeSelection {
 	(rowsCount: number, colsCount: number, event?: SyntheticEvent): void;
 }
 

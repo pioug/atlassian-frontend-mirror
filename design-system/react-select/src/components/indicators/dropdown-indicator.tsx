@@ -115,6 +115,7 @@ export const DropdownIndicator: <Option, IsMulti extends boolean, Group extends 
 				isDisabled && fg('platform-dst-tokens-finesse') && dropdownStyles.finesseDisabled,
 				isCompact && dropdownStyles.compact,
 				fg('platform-semantic-spacing') && semanticDropdownStyles.default,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-semantic-spacing') && isCompact && semanticDropdownStyles.compact,
 			]}
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop

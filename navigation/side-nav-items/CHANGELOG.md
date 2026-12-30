@@ -1,5 +1,13 @@
 # @atlaskit/side-nav-items
 
+## 2.9.4
+
+### Patch Changes
+
+- [`9e78d2a64aca9`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9e78d2a64aca9) -
+  Use the strict ADS CSS import where the compiled output is unchanged.
+- Updated dependencies
+
 ## 2.9.3
 
 ### Patch Changes

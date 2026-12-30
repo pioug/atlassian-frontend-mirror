@@ -65,7 +65,9 @@ type TInitialFocusProps =
 export type TPopoverForwardedProps = TPopoverBaseProps &
 	TInitialFocusProps & {
 		/**
-		 * @internal Allows asynchronous wrappers to own initial focus.
+		 * Allows asynchronous wrappers to own initial focus.
+		 *
+		 * @internal
 		 */
 		// eslint-disable-next-line @repo/internal/react/consistent-props-definitions, @repo/internal/react/boolean-prop-naming-convention -- restricted Entry Point escape hatch
 		UNSAFE__disableInitialAutoFocus?: boolean;

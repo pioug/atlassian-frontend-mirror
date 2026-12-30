@@ -597,6 +597,7 @@ export function hasPendingLinkHydration(source: 'address' | 'helper'): boolean {
 
 // The caller has already checked the URL cleanup gate. Only check the campaign gate
 // for links that request a supported surface so other opens do not log exposures.
+// eslint-disable-next-line @atlaskit/platform/inline-usage -- Existing violation exposed by feature-gate subpath linting.
 const areNewLinkOptionsOn = (): boolean => fg('rovo_chat_campaign_new_params');
 
 function toAppliedSurface(

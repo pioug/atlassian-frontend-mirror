@@ -14,6 +14,7 @@ import ChevronLeftIcon from '@atlaskit/icon/core/chevron-left';
 import ChevronRightIcon from '@atlaskit/icon/core/chevron-right';
 import ModalHeader from '@atlaskit/modal-dialog/modal-header';
 import ModalTitle from '@atlaskit/modal-dialog/modal-title';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Flex } from '@atlaskit/primitives/compiled/flex';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
@@ -42,6 +43,15 @@ const styles = cssMap({
 		alignSelf: 'self-start',
 		marginLeft: 'auto',
 		marginRight: token('space.100'),
+	},
+
+	// Outside the tablist the button loses the tablist's own inline padding, so it takes that
+	// spacing itself and stays where it has always been.
+	rightNavigationOutsideTablistStyle: {
+		marginTop: token('space.050'),
+		alignSelf: 'self-start',
+		marginLeft: 'auto',
+		marginRight: token('space.200'),
 	},
 
 	fullWidthStyle: {
@@ -176,12 +186,18 @@ const LeftNavigationButton = ({ handlePreviousPage }: LeftNavigationButtonProp) 
 	);
 };
 
-type RightNavigationButtonProp = Pick<ReactionsDialogModalHeaderProps, 'handleNextPage'>;
-const RightNavigationButton = ({ handleNextPage }: RightNavigationButtonProp) => {
+type RightNavigationButtonProp = Pick<ReactionsDialogModalHeaderProps, 'handleNextPage'> & {
+	isOutsideTablist?: boolean;
+};
+const RightNavigationButton = ({ handleNextPage, isOutsideTablist }: RightNavigationButtonProp) => {
 	const intl = useIntl();
 
 	return (
-		<Flex xcss={styles.rightNavigationStyle}>
+		<Flex
+			xcss={
+				isOutsideTablist ? styles.rightNavigationOutsideTablistStyle : styles.rightNavigationStyle
+			}
+		>
 			<IconButton
 				spacing="compact"
 				onClick={handleNextPage}
@@ -297,10 +313,16 @@ export const ReactionsDialogHeader = ({
 								</div>
 							);
 						})}
-						{!isSinglePage && !isOnLastPage && (
+						{/* A tablist may only own tabs, so the pagination control moves out from under it.
+						    This also keeps aria-setsize equal to the number of tabs, since TabList counts
+						    its own children. */}
+						{!isSinglePage && !isOnLastPage && !fg('platform_ally_emoji_fixes_various_2') && (
 							<RightNavigationButton handleNextPage={handleNextPage} />
 						)}
 					</TabList>
+					{!isSinglePage && !isOnLastPage && fg('platform_ally_emoji_fixes_various_2') && (
+						<RightNavigationButton handleNextPage={handleNextPage} isOutsideTablist />
+					)}
 				</div>
 			</Inline>
 		</Stack>

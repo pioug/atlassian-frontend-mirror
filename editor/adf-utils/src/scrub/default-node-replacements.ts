@@ -2,7 +2,7 @@ import type { ADFEntity, EntityParent } from '../types';
 import type { ValueReplacements } from './default-value-replacements';
 import { scrubAttrs } from './scrub-content';
 
-export type NodeReplacer = (
+type NodeReplacer = (
 	node: ADFEntity,
 	context: {
 		parent: EntityParent;

@@ -472,6 +472,7 @@ const DateTimePicker: React.ForwardRefExoticComponent<
 					providedZoneValue,
 				);
 				const valueToParse =
+					// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 					fg('platform-dst-dtp-preserve-offset') &&
 					!providedParseValue &&
 					!isZoneExplicitRef.current

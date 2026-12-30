@@ -384,6 +384,7 @@ export const typeAheadPlugin: TypeAheadPlugin = ({ api }) => {
 			if (newTriggerHandler?.onOpen && isANewHandler) {
 				// The command built here is never executed. `WrapperTypeAhead` pauses the session on open.
 				if (
+					// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 					fg('platform_editor_ease_of_use_metrics') &&
 					!fg('platform_editor_fix_slash_menu_ease_of_use_metrics')
 				) {

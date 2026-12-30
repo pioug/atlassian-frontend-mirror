@@ -151,6 +151,7 @@ const Section: React.ForwardRefExoticComponent<
 						// @ts-expect-error
 						css={[
 							isSideNavSection && styles.sideNavSectionHeading,
+							// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 							fg('platform-semantic-spacing') &&
 								isSideNavSection &&
 								semanticStyles.sideNavSectionHeading,

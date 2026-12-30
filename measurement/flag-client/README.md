@@ -312,7 +312,7 @@ Run from the `platform/` directory:
 ```bash
 afm test unit packages/measurement/flag-client
 afm ts check --project ./packages/measurement/flag-client/tsconfig.app.json
-afm lint eslint packages/measurement/flag-client
+afm lint packages/measurement/flag-client
 ```
 
 The shared test vectors in `src/__tests__/__fixtures__/` are vendored from the feature-flag-platform

@@ -3,8 +3,7 @@
  * @jsx jsx
  */
 
-import { css, jsx } from '@compiled/react';
-
+import { css, jsx } from '@atlaskit/css';
 import Lozenge from '@atlaskit/lozenge/new/lozenge';
 import Spinner from '@atlaskit/spinner/spinner';
 import type { Size } from '@atlaskit/spinner/types';

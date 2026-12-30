@@ -467,8 +467,11 @@ const LinkButtonBase = <RouterLinkConfig extends Record<string, any> = never>(
 				hasIconAfter && styles.buttonIconAfter,
 				shouldFitContainer && styles.fullWidth,
 				fg('platform-semantic-spacing') && semanticStyles.base,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-semantic-spacing') && spacing === 'compact' && semanticStyles.spacingCompact,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-semantic-spacing') && hasIconBefore && semanticStyles.buttonIconBefore,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-semantic-spacing') && hasIconAfter && semanticStyles.buttonIconAfter,
 			)}
 		>

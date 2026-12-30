@@ -1,5 +1,13 @@
 # @atlaskit/prosemirror-history
 
+## 1.6.2
+
+### Patch Changes
+
+- [`023368d2fd344`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/023368d2fd344) -
+  Remove exports that nothing imports from internal modules, and delete the declarations that are
+  left with no use. No public entry point, package export or runtime behaviour changes.
+
 ## 1.6.1
 
 ### Patch Changes

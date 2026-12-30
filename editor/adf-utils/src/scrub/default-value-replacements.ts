@@ -1,7 +1,7 @@
 import { hash } from './hash';
 
-export type Value = string | number | boolean | undefined | null;
-export type ValueReplacer<V extends Value> = (value: V) => V;
+type Value = string | number | boolean | undefined | null;
+type ValueReplacer<V extends Value> = (value: V) => V;
 
 export type ValueReplacements = {
 	href: ValueReplacer<string>;

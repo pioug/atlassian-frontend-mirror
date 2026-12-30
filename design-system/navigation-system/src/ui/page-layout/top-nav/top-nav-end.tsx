@@ -270,6 +270,7 @@ export function TopNavEnd({
 		enabled: fg('platform-dst-chat-panel-layout'),
 	});
 	useLayoutEffect(() => {
+		// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 		if (fg('platform-dst-chat-panel-layout') && hasContainerBreakpoints) {
 			setIsOpen(false);
 		}
@@ -355,6 +356,7 @@ export function TopNavEnd({
 		</nav>
 	);
 
+	// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 	return fg('platform-dst-chat-panel-layout') && !fg('platform-dst-top-layer') ? (
 		<OpenLayerObserverNamespaceProvider namespace={openLayerObserverTopNavEndNamespace}>
 			{content}

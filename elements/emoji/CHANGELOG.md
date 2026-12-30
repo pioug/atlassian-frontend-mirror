@@ -1,5 +1,34 @@
 # @atlaskit/emoji
 
+## 73.18.5
+
+### Patch Changes
+
+- [`20e9fee412c0a`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/20e9fee412c0a) -
+  Keep editor mention email search and its picker layout enabled permanently after rollout.
+- Updated dependencies
+
+## 73.18.4
+
+### Patch Changes
+
+- [`57a45d390cd70`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/57a45d390cd70) -
+  Migrate `platform_editor_emoji_hover_show_tooltip` to `@atlaskit/platform-feature-experiments` and
+  remove its legacy registry entry. The existing Statsig parameter, fallback, and exposure behavior
+  are preserved.
+
+  Remove the unused `@atlaskit/tmp-editor-statsig` dependency from `@atlaskit/editor-plugin-emoji`.
+
+- Updated dependencies
+
+## 73.18.3
+
+### Patch Changes
+
+- [`13003ab9aaec7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/13003ab9aaec7) -
+  Focus emoji picker search after async load when hosted inside an owning top-layer popup behind
+  platform-dst-top-layer.
+
 ## 73.18.2
 
 ### Patch Changes

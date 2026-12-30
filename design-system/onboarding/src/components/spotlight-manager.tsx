@@ -81,6 +81,8 @@ interface SpotlightManagerProps {
 	children: ReactNode;
 	// eslint-disable-next-line @repo/internal/deprecations/deprecation-ticket-required
 	/**
+	 * Component that wraps the spotlight manager's children.
+	 *
 	 * @deprecated
 	 * Component is deprecated and will be removed in the future.
 	 */

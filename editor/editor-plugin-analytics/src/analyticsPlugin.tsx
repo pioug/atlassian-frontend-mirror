@@ -2,6 +2,7 @@ import { useLayoutEffect } from 'react';
 
 import type { AnalyticsWithChannel } from '@atlaskit/adf-schema/steps/analytics';
 import { AnalyticsStep } from '@atlaskit/adf-schema/steps/analytics';
+import type { CreateUIAnalyticsEvent } from '@atlaskit/analytics-next/types';
 import { useAnalyticsEvents } from '@atlaskit/analytics-next/useAnalyticsEvents';
 import type {
 	FireAnalyticsEventOptions,
@@ -16,6 +17,7 @@ import { measureRender } from '@atlaskit/editor-common/performance/measure-rende
 import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
 import type { FeatureFlags } from '@atlaskit/editor-common/types/feature-flags';
 import type { Transaction } from '@atlaskit/editor-prosemirror/state';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 
 import type { AnalyticsPlugin, AnalyticsPluginOptions } from './analyticsPluginType';
 import { createAttachPayloadIntoTransaction } from './pm-plugins/analytics-api/attach-payload-into-transaction';
@@ -101,6 +103,9 @@ function createPlugin(options: AnalyticsPluginOptions, featureFlags: FeatureFlag
 const analyticsPlugin: AnalyticsPlugin = ({ config: options = {}, api }) => {
 	const featureFlags = api?.featureFlags?.sharedState.currentState() || {};
 	const analyticsEventPropQueue: Set<{ channel?: string; payload: BaseEventPayload }> = new Set();
+	// The shared state has no `createAnalyticsEvent` once the editor state is gone, which is the
+	// case for an event a plugin hook fires as it unmounts.
+	let lastCreateAnalyticsEvent: CreateUIAnalyticsEvent | null = null;
 
 	return {
 		name: 'analytics',
@@ -146,10 +151,18 @@ const analyticsPlugin: AnalyticsPlugin = ({ config: options = {}, api }) => {
 				channel: string = editorAnalyticsChannel,
 				options?: FireAnalyticsEventOptions,
 			) {
-				const { createAnalyticsEvent } = api?.analytics?.sharedState.currentState() ?? {};
+				let { createAnalyticsEvent } = api?.analytics?.sharedState.currentState() ?? {};
 
 				if (options?.context) {
 					payload = getStateContext(options.context.selection, payload);
+				}
+
+				if (
+					!createAnalyticsEvent &&
+					lastCreateAnalyticsEvent &&
+					isExperimentEnabled('platform_editor_interactivity_unmount_snapshot')
+				) {
+					createAnalyticsEvent = lastCreateAnalyticsEvent;
 				}
 
 				if (!createAnalyticsEvent) {
@@ -176,6 +189,7 @@ const analyticsPlugin: AnalyticsPlugin = ({ config: options = {}, api }) => {
 				tr.setMeta(analyticsPluginKey, { createAnalyticsEvent });
 
 				dispatch(tr);
+				lastCreateAnalyticsEvent = options.createAnalyticsEvent ?? createAnalyticsEvent;
 
 				// Attach all analytics events to the transaction
 				analyticsEventPropQueue.forEach(({ payload, channel }) => {

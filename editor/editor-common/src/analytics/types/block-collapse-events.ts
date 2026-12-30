@@ -2,7 +2,7 @@ import type { ACTION, ACTION_SUBJECT, INPUT_METHOD } from './enums';
 import type { MODE, PLATFORMS } from './general-events';
 import type { TrackAEP } from './utils';
 
-export type HeadingCollapseToggledAEP = TrackAEP<
+type HeadingCollapseToggledAEP = TrackAEP<
 	ACTION.TOGGLED,
 	ACTION_SUBJECT.HEADING,
 	undefined,

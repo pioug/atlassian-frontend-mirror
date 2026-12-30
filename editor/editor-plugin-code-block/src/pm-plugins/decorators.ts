@@ -135,6 +135,7 @@ export const createDecorationSetFromLineAttributes = (
 
 		// side -1 is used so the line numbers are the first thing to the left of the lines of code.
 		// totalLineCount is used to know whether or not to update the line numbers when a new line is added or removed.
+		// oxlint-disable-next-line @atlaskit/editor/require-widget-key -- Existing widget without a stable key.
 		return Decoration.widget(lineStart, createLineNumberWidget, {
 			type: DECORATION_WIDGET_TYPE,
 			side: -1,

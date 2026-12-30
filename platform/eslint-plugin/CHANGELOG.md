@@ -1,5 +1,27 @@
 # @atlaskit/eslint-plugin-platform
 
+## 6.5.1
+
+### Patch Changes
+
+- [`85f5f56ec5d2d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/85f5f56ec5d2d) -
+  Recognize Platform feature gate and experiment subpath imports in lint checks, and migrate
+  getBooleanFF subpath imports to the fg subpath when applying the prefer-fg autofix. Reuse existing
+  fg imports when migrating getBooleanFF to avoid duplicate bindings.
+
+  Evaluate enable-ssr-for-hubs when the home route path is read instead of during module
+  initialization.
+
+  Add inline suppressions for existing feature-gate lint violations exposed by subpath import
+  recognition. Runtime behavior is unchanged by the suppressions.
+
+  Exclude test files and test-only packages from feature-gate usage lint checks.
+
+  Build Quick Find recent-activity queries and read default user-preference gates at runtime instead
+  of module initialization. Guard missing module scopes in the prefer-fg autofix.
+
+- Updated dependencies
+
 ## 6.5.0
 
 ### Minor Changes

@@ -266,9 +266,7 @@ function converter(
 					// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 					return schema.nodes.mention.createChecked({
 						id: node.firstChild.getAttribute('atlassian-id'),
-						// Ignored via go/ees005
-						// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-						text: cdata!.nodeValue,
+						text: cdata.nodeValue,
 					});
 				}
 				break;
@@ -280,9 +278,7 @@ function converter(
 				// @ts-expect-error TS18048: noUncheckedIndexedAccess flags this pre-existing access assumption.
 				return schema.nodes.mention.createChecked({
 					id: node.getAttribute('atlassian-id'),
-					// Ignored via go/ees005
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-					text: cdata!.nodeValue,
+					text: cdata.nodeValue,
 				});
 			case 'FAB:MEDIA-GROUP':
 				const mediaNodes: PMNode[] = [];

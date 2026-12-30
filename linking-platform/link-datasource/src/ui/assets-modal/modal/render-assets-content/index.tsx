@@ -65,6 +65,11 @@ const contentContainerStyles = css({
 	overflow: 'auto',
 });
 
+const fitTableStyles = css({
+	height: 'auto',
+	maxHeight: MODAL_HEIGHT,
+});
+
 const tableBordersStyles = css({
 	border: `${token('border.width')} solid ${token('color.border')}`,
 	borderTopLeftRadius: token('radius.large', '8px'),
@@ -143,6 +148,7 @@ export const RenderAssetsContent = (props: RenderAssetsContentProps): JSX.Elemen
 		parameters,
 	} = props;
 
+	const shouldFitTable = fg('asset_macro_ui_uplift_bugfix');
 	const resolvedWithNoResults = status === 'resolved' && !responseItems.length;
 	const isAssetsReferenceAttributeFeatureEnabledForCurrentUser =
 		isAssetsReferenceAttributeFeatureEnabled() && !props.nestedSelectionDisabled;
@@ -152,7 +158,7 @@ export const RenderAssetsContent = (props: RenderAssetsContentProps): JSX.Elemen
 
 	const issueLikeDataTableView = useMemo(
 		() => (
-			<div css={[contentContainerStyles, tableBordersStyles]}>
+			<div css={[contentContainerStyles, tableBordersStyles, shouldFitTable && fitTableStyles]}>
 				{isAssetsReferenceAttributeFeatureEnabledForCurrentUser ? (
 					<AssetsNestedDatasourceDetailsProvider
 						columns={columns}
@@ -210,6 +216,7 @@ export const RenderAssetsContent = (props: RenderAssetsContentProps): JSX.Elemen
 			parameters,
 			responseItems,
 			responseItemIds,
+			shouldFitTable,
 			status,
 			visibleColumnKeys,
 		],

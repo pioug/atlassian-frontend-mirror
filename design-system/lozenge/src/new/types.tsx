@@ -85,6 +85,8 @@ type NewLozengeBaseProps = {
 	testId?: string;
 
 	/**
+	 * Previously controlled the visual emphasis of the lozenge. This prop now has no effect.
+	 *
 	 * @deprecated Deprecated. Will be removed in a future major release. Lozenge will be bold by default. For labels and categorization, use Tag instead.
 	 */
 	isBold?: boolean;

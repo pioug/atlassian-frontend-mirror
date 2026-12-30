@@ -3,8 +3,83 @@ import outdent from 'outdent';
 import { tester } from '../../../../__tests__/utils/_tester';
 import rule from '../index';
 
+const platformEvaluationAPIs = [
+	{
+		source: '@atlaskit/platform-feature-flags/fg',
+		name: 'fg',
+		args: "'my_gate'",
+	},
+	{
+		source: '@atlaskit/platform-feature-flags/getBooleanFF',
+		name: 'getBooleanFF',
+		args: "'my_gate'",
+	},
+	{
+		source: '@atlaskit/platform-feature-experiments/exp-val',
+		name: 'expVal',
+		args: "'my_exp', 'variant', 'control'",
+	},
+	{
+		source: '@atlaskit/platform-feature-experiments/is-experiment-enabled',
+		name: 'isExperimentEnabled',
+		args: "'my_exp'",
+	},
+	{
+		source: '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure',
+		name: 'UNSAFE_expValNoExposure',
+		args: "'my_exp', 'variant', 'control'",
+	},
+];
+
 tester.run('feature-flags/no-module-level-eval', rule, {
 	valid: [
+		...platformEvaluationAPIs.map(({ source, name, args }) => ({
+			name: `${name} evaluated inside a function (Platform subpath)`,
+			code: outdent`
+                import { ${name} } from '${source}';
+
+                const read = () => ${name}(${args});
+            `,
+		})),
+		{
+			name: 'Platform resolver, experiment overrides and component wrapper at module level',
+			code: outdent`
+                import { setBooleanFeatureFlagResolver } from '@atlaskit/platform-feature-flags/setBooleanFeatureFlagResolver';
+                import { UNSAFE_overrideExperiment } from '@atlaskit/platform-feature-experiments/dev-override';
+                import { componentWithFG } from '@atlaskit/platform-feature-flags-react/component-with-fg';
+
+                setBooleanFeatureFlagResolver(() => false);
+                UNSAFE_overrideExperiment('my_exp', { isEnabled: true });
+                const Component = componentWithFG('my_gate', NewComponent, OldComponent);
+            `,
+		},
+		{
+			name: 'Locally shadowed Platform gate does not evaluate the imported gate',
+			code: outdent`
+                import { fg } from '@atlaskit/platform-feature-flags/fg';
+
+                {
+                    const fg = () => false;
+                    const value = fg();
+                }
+            `,
+		},
+		{
+			name: 'Platform evaluation function name from an unrelated import',
+			code: "import { expVal } from 'some-other-lib'; const value = expVal('my_exp');",
+		},
+		{
+			name: 'Statsig subpath evaluations inside a function and initialization at module level',
+			code: outdent`
+                import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
+
+                FeatureGates.initialize({});
+                const read = () => [
+                    FeatureGates.checkGate('my_gate'),
+                    FeatureGates.getExperimentValue('my_exp', 'variant', 'control'),
+                ];
+            `,
+		},
 		{
 			name: 'Renamed Jira experiment evaluated inside a function',
 			code: "import { expVal } from '@jira/platform__feature-experiments'; const read = () => expVal('exp', 'key', false);",
@@ -132,6 +207,36 @@ tester.run('feature-flags/no-module-level-eval', rule, {
 		},
 	],
 	invalid: [
+		...platformEvaluationAPIs.flatMap(({ source, name, args }) => [
+			{
+				name: `${name} evaluated at module level (Platform subpath)`,
+				code: outdent`
+                    import { ${name} } from '${source}';
+
+                    const value = ${name}(${args});
+                `,
+				errors: [{ messageId: 'noModuleLevelEval' }],
+			},
+			{
+				name: `Aliased ${name} evaluated at module level (Platform subpath)`,
+				code: outdent`
+                    import { ${name} as readValue } from '${source}';
+
+                    const value = readValue(${args});
+                `,
+				errors: [{ messageId: 'noModuleLevelEval' }],
+			},
+		]),
+		{
+			name: 'Statsig subpath evaluations at module level',
+			code: outdent`
+                import Gates from '@atlaskit/feature-gate-js-client/feature-gates';
+
+                const gate = Gates.checkGate('my_gate');
+                const experiment = Gates.getExperimentValue('my_exp', 'variant', 'control');
+            `,
+			errors: [{ messageId: 'noModuleLevelEval' }, { messageId: 'noModuleLevelEval' }],
+		},
 		{
 			name: 'Renamed Jira experiment evaluated at module level',
 			code: "import { expVal } from '@jira/platform__feature-experiments'; const value = expVal('exp', 'key', false);",

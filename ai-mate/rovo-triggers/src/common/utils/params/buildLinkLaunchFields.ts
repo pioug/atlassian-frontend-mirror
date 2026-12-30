@@ -32,6 +32,7 @@ const HELPER_CARRIED_FIELDS = ['prompt', 'skill', 'surface'] as const;
 export type HelperCarriedLinkLaunchField = (typeof HELPER_CARRIED_FIELDS)[number];
 
 export const isLinkSkillEnabled = (): boolean =>
+	// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 	fg('rovo_chat_campaign_new_params') && fg('rovo_chat_url_param_fixes');
 
 // The colon keeps the action outside the slug alphabet, including the named skill "browse".

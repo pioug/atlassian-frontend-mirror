@@ -59,6 +59,7 @@ const ButtonItem: import('react').MemoExoticComponent<
 
 		const handleClick = useCallback(
 			(e: React.MouseEvent<HTMLButtonElement>) => {
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				if (fg('platform_ufo_pending_press') && interactionContext?.confirmPendingPress) {
 					interactionContext.confirmPendingPress(interactionName, e.timeStamp);
 				} else {
@@ -102,6 +103,7 @@ const ButtonItem: import('react').MemoExoticComponent<
 						disabled={isDisabled}
 						onClick={handleClick}
 						onClickCapture={
+							// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 							fg('platform_ufo_pending_press') && interactionContext?.confirmPendingPress
 								? handleClickCapture
 								: onClickCapture

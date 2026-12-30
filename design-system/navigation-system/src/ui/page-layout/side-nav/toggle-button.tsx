@@ -60,19 +60,15 @@ export const SideNavToggleButton: ({
 	onClick,
 }: {
 	/**
-	 * @deprecated
-	 *
-	 * This prop is being replaced by `defaultSideNavCollapsed` on the `Root` element,
-	 * and will be removed in the future.
-	 *
-	 * ---
-	 *
 	 * Whether the side nav should be collapsed by default __on desktop screens__.
 	 *
 	 * It is always collapsed by default for mobile screens.
 	 *
 	 * __Note:__ If using this prop, ensure that it is also provided to the `SideNav` slot.
 	 * This is to ensure the state is in sync before post-SSR hydration.
+	 *
+	 * @deprecated This prop is being replaced by `defaultSideNavCollapsed` on the `Root` element,
+	 * and will be removed in the future.
 	 */
 	defaultCollapsed?: boolean;
 	/**
@@ -108,19 +104,15 @@ export const SideNavToggleButton: ({
 	onClick,
 }: {
 	/**
-	 * @deprecated
-	 *
-	 * This prop is being replaced by `defaultSideNavCollapsed` on the `Root` element,
-	 * and will be removed in the future.
-	 *
-	 * ---
-	 *
 	 * Whether the side nav should be collapsed by default __on desktop screens__.
 	 *
 	 * It is always collapsed by default for mobile screens.
 	 *
 	 * __Note:__ If using this prop, ensure that it is also provided to the `SideNav` slot.
 	 * This is to ensure the state is in sync before post-SSR hydration.
+	 *
+	 * @deprecated This prop is being replaced by `defaultSideNavCollapsed` on the `Root` element,
+	 * and will be removed in the future.
 	 */
 	defaultCollapsed?: boolean;
 	/**

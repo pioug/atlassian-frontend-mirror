@@ -8,6 +8,11 @@ const importSources = ['@emotion/core', '@emotion/react', '@emotion/styled', 'st
 
 tester.run('imports - ignored', rule, {
 	valid: [
+		...importSources.map((importSource) => ({
+			name: `[${importSource}] explicit type-only declaration`,
+			code: `import type { CSSObject } from '${importSource}';`,
+			options: [{ canAutoFix: true }],
+		})),
 		{
 			name: "[@atlaskit/primitives.xcss] - is ignored (it's okay to use, for now)",
 			code: `
@@ -139,6 +144,13 @@ tester.run('imports - fixable', rule, {
 tester.run('imports - not fixable', rule, {
 	valid: [],
 	invalid: importSources.flatMap((importSource) => [
+		{
+			name: `[${importSource}] side-effect import`,
+			code: `import '${importSource}';`,
+			errors: [{ messageId: 'use-compiled' }],
+			options: [{ canAutoFix: true }],
+			output: null,
+		},
 		{
 			name: `[${importSource}] namespace import`,
 			code: `

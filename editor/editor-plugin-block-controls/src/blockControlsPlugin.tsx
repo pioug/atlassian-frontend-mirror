@@ -10,9 +10,9 @@ import {
 	BLOCK_CONTROLS_RIGHT_SECTION,
 	BLOCK_CONTROLS_RIGHT_SURFACE,
 } from '@atlaskit/editor-common/block-controls/surface-keys';
+import { selectNodeAtPos } from '@atlaskit/editor-common/node-selection';
 import { expandSelectionBounds } from '@atlaskit/editor-common/selection';
 import type { DIRECTION } from '@atlaskit/editor-common/types/block-controls';
-import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import type { PMPlugin } from '@atlaskit/editor-common/types/plugin-factory';
 import { TextSelection } from '@atlaskit/editor-prosemirror/state';
 import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/state';
@@ -49,7 +49,6 @@ import { selectionPreservationPluginKey } from './pm-plugins/selection-preservat
 import { createSelectionPreservationPlugin } from './pm-plugins/selection-preservation/pm-plugin';
 import { createSparseSurfacesPlugin, sparseSurfacesKey } from './pm-plugins/sparse-surfaces';
 import { expandAndUpdateSelection } from './pm-plugins/utils/expand-and-update-selection';
-import { selectNode } from './pm-plugins/utils/getSelection';
 import { CommittedBlockControlsSurfaces } from './surface-lifecycle/block-controls-surfaces';
 import { getBlockControlsSurfaceDragHandleComponents } from './ui/block-controls-surface-drag-handle-registration';
 import { GlobalStylesWrapper } from './ui/global-styles';
@@ -187,7 +186,6 @@ export const blockControlsPlugin: BlockControlsPlugin = ({ api, config }) => {
 						startPos,
 						isShiftPressed,
 						nodeType,
-						api: api as ExtractInjectionAPI<BlockControlsPlugin>,
 					});
 					return tr;
 				},
@@ -429,11 +427,11 @@ export const blockControlsPlugin: BlockControlsPlugin = ({ api, config }) => {
 					let expandedNormalisedSel;
 					if ($from.nodeAfter && $from.nodeAfter === $to.nodeBefore) {
 						// Single node
-						selectNode(tr, $from.pos, $from.nodeAfter.type.name, api);
+						selectNodeAtPos(tr, $from.pos, $from.nodeAfter.type.name);
 						expandedNormalisedSel = tr.selection;
 					} else if ($from.nodeAfter === $to.nodeBefore) {
 						// Single node
-						selectNode(tr, $from.pos, $expandedAnchor.node().type.name, api);
+						selectNodeAtPos(tr, $from.pos, $expandedAnchor.node().type.name);
 						expandedNormalisedSel = tr.selection;
 					} else if (
 						$to.nodeBefore?.type.name === 'mediaSingle' ||

@@ -8,7 +8,7 @@ const HEADING_SELECTOR = [1, 2, 3, 4, 5, 6]
 
 export const COLLAPSED_CONTENT_OWNERS_ATTRIBUTE = 'data-renderer-collapsed-content-owners';
 
-export type OriginalHiddenAttributes = WeakMap<HTMLElement, string | null>;
+type OriginalHiddenAttributes = WeakMap<HTMLElement, string | null>;
 
 function getDirectRendererChild(
 	rendererDocument: HTMLElement,

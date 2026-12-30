@@ -333,6 +333,7 @@ const InnerTextArea: React.ForwardRefExoticComponent<
 				fontStyles[isMonospaced ? 'monospace' : 'default'],
 				atomicDensityStyles[isCompact ? 'compact' : 'default'],
 				resizeStyles[resize],
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-semantic-spacing') &&
 					appearance === 'none' &&
 					semanticAtomicInlinePaddingStyles.borderless,

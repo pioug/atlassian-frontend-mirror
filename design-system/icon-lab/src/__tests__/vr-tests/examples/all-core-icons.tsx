@@ -3,7 +3,7 @@
  *
  * To change the format of this file, modify `createVRTest` in icon-build-process/src/create-vr-test.tsx.
  *
- * @codegen <<SignedSource::526bbe016f9bf9e5e5dde147b6ecb307>>
+ * @codegen <<SignedSource::cbe32c465cf2667918793d098b678d92>>
  * @codegenCommand yarn build:icon-glyphs
  */
 /**
@@ -411,6 +411,17 @@ import SkillIcon from '../../../../core/skill';
 import SkipIcon from '../../../../core/skip';
 import SkipUnskipIcon from '../../../../core/skip-unskip';
 import SoftwareIcon from '../../../../core/software';
+import SoftwareAccessExtensionIcon from '../../../../core/software-access-extension';
+import SoftwareAuditIcon from '../../../../core/software-audit';
+import SoftwareProcurementIcon from '../../../../core/software-procurement';
+import SoftwareReclaimIcon from '../../../../core/software-reclaim';
+import SoftwareRemoveAccessIcon from '../../../../core/software-remove-access';
+import SoftwareRenewalIcon from '../../../../core/software-renewal';
+import SoftwareReportIcon from '../../../../core/software-report';
+import SoftwareRequestAccessIcon from '../../../../core/software-request-access';
+import SoftwareRequestAppIcon from '../../../../core/software-request-app';
+import SoftwareRetirementIcon from '../../../../core/software-retirement';
+import SoftwareUpgradeIcon from '../../../../core/software-upgrade';
 import SortOptionsIcon from '../../../../core/sort-options';
 import SpacesIcon from '../../../../core/spaces';
 import SpeedometerLeftIcon from '../../../../core/speedometer-left';
@@ -1061,6 +1072,17 @@ const Icons = [
 	CertificateIcon,
 	InventoryIcon,
 	SoftwareIcon,
+	SoftwareAccessExtensionIcon,
+	SoftwareAuditIcon,
+	SoftwareProcurementIcon,
+	SoftwareReclaimIcon,
+	SoftwareRemoveAccessIcon,
+	SoftwareRenewalIcon,
+	SoftwareReportIcon,
+	SoftwareRequestAccessIcon,
+	SoftwareRequestAppIcon,
+	SoftwareRetirementIcon,
+	SoftwareUpgradeIcon,
 ];
 
 const groupSize = 50;

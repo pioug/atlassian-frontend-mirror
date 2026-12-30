@@ -222,6 +222,7 @@ export const HoverCardComponent = ({
 		(event: any) => {
 			// Popup events bubble through the enclosing Smart Link, including portals.
 			// A second top-layer popup can light-dismiss the spotlight before its click runs.
+			// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 			if (fg('platform_sl_one_click_chat_spotlight_v2_fg') && isSpotlightActive()) {
 				initHideCard();
 				hideCard();
@@ -249,6 +250,7 @@ export const HoverCardComponent = ({
 				} else {
 					fadeInTimeoutId.current = setTimeout(() => {
 						// The spotlight may mount while this hover delay is pending.
+						// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 						if (fg('platform_sl_one_click_chat_spotlight_v2_fg') && isSpotlightActive()) {
 							fadeInTimeoutId.current = undefined;
 							return;
@@ -428,6 +430,7 @@ export const HoverCardComponent = ({
 
 	// On the top layer the card is anchored at the cursor point. `Popup` anchors to its trigger,
 	// and its cursor offset can push the card past the viewport edge.
+	// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 	if (fg('platform-dst-top-layer') && !gatedPlacement) {
 		return (
 			<>

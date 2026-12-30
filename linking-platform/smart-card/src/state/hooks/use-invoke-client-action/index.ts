@@ -62,6 +62,7 @@ const useInvokeClientAction = ({
 						id: id ?? experienceId,
 						resourceType,
 						prompt,
+						// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 						...(fg('platform_sl_one_click_chat_spotlight_v2_fg') &&
 						actionSubjectId === 'rovoChatPrompt' &&
 						interactionSource

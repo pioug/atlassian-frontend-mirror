@@ -1,5 +1,28 @@
 # @atlaskit/icon-lab
 
+## 7.17.0
+
+### Minor Changes
+
+- [`4f8435c634334`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4f8435c634334) -
+  This release adds icons in `@atlaskit/icon-lab`.
+
+  ### Added:
+
+  **`@atlaskit/icon-lab/core`**
+
+  - `software-access-extension`
+  - `software-audit`
+  - `software-procurement`
+  - `software-reclaim`
+  - `software-remove-access`
+  - `software-renewal`
+  - `software-report`
+  - `software-request-access`
+  - `software-request-app`
+  - `software-retirement`
+  - `software-upgrade`
+
 ## 7.16.0
 
 ### Minor Changes

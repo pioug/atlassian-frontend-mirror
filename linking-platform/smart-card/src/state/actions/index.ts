@@ -14,6 +14,8 @@ import type { CardAppearance, MetadataStatus } from '@atlaskit/linking-common/ty
 import { getStatus } from '@atlaskit/linking-common/utils/get-status';
 import { auth } from '@atlaskit/outbound-auth-flow-client/auth';
 import type { AuthError } from '@atlaskit/outbound-auth-flow-client/error';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { ROVO_POST_MESSAGE_EVENT_TYPE } from '@atlaskit/rovo-triggers/post-message-to-pubsub';
 import { type ChatSmartLink3PPostAuthLaunchPayload } from '@atlaskit/rovo-triggers/types';
 
@@ -24,7 +26,10 @@ import { getIsRovoChatEnabled } from '../../utils/rovo';
 import { type CardInnerAppearance } from '../../view/Card/types';
 import { startUfoExperience } from '../analytics/startUfoExperience';
 import { useBeginConnectAuthPrompt } from '../connect-auth-prompt/context';
-import { isConnectAuthFlagHost } from '../connect-auth-prompt/eligibility';
+import {
+	isConnectAuthFlagEnabled,
+	isConnectAuthFlagHost,
+} from '../connect-auth-prompt/eligibility';
 import type { ConnectAuthPromptAttempt } from '../connect-auth-prompt/types';
 import { getByDefinitionId } from '../getByDefinitionId';
 import { getDefinitionId } from '../getDefinitionId';
@@ -33,13 +38,28 @@ import { getServices } from '../getServices';
 import useActionFlags from '../hooks/use-action-flags';
 import useInvokeClientAction from '../hooks/use-invoke-client-action';
 import useResolve, { type ResolveUrlParams } from '../hooks/use-resolve';
+import { getIsFirstPartyLink } from '../hooks/use-smart-link-cross-product-url-wrapper/getIsFirstPartyLink';
 import {
+	type AuthJourney,
 	type AuthJourneyAttempt,
 	type AuthStartTracking,
 	createAuthAttempt,
+	createAuthJourney,
 	fireAuthStarted,
 } from './auth-journey';
 import { getSlackPostAuthChatEligibility } from './slack-post-auth-chat/get-slack-post-auth-chat-eligibility';
+import { useOpenPreConnectModal } from './use-open-pre-connect-modal';
+
+type LinkState = Pick<CardState, 'details' | 'status'>;
+
+const isLinkEligibleForPreConnect = ({ details, status }: LinkState) =>
+	status === SmartLinkStatus.Unauthorized &&
+	Boolean(getServices(details)[0]?.url) &&
+	!getIsFirstPartyLink(details);
+
+type AuthorizationOptions = AuthStartTracking & {
+	skipWinBack?: boolean;
+};
 
 const POST_AUTH_CHAT_EXTENSION_KEY = 'google-object-provider';
 // Smart Card resolver key differs from the consumer-facing Rovo payload key.
@@ -141,6 +161,7 @@ export const useSmartCardActions = (
 
 	const flags = useActionFlags();
 	const beginConnectAuthPrompt = useBeginConnectAuthPrompt();
+	const openPreConnectModal = useOpenPreConnectModal(fireEvent);
 
 	const context = useSmartLinkContext();
 	const { store, rovoOptions, onSmartLinkAuthFailed, postAuthChat } = context;
@@ -284,8 +305,8 @@ export const useSmartCardActions = (
 	const authorize = useCallback(
 		(
 			appearance: CardInnerAppearance,
-			{ details, status }: Pick<CardState, 'details' | 'status'>,
-			startTracking?: AuthStartTracking,
+			{ details, status }: LinkState,
+			options?: AuthorizationOptions,
 		) => {
 			const pageUrl =
 				typeof window !== 'undefined' ? window.location.href.split('#')[0] : undefined;
@@ -300,8 +321,8 @@ export const useSmartCardActions = (
 				});
 			}
 			if (!service) {
-				if (startTracking && !startTracking.onlyWhenEnrolled) {
-					fireAuthStarted(startTracking.fireEvent);
+				if (options && !options.onlyWhenEnrolled) {
+					fireAuthStarted(options.fireEvent);
 				}
 				return;
 			}
@@ -463,7 +484,7 @@ export const useSmartCardActions = (
 
 			let enrolled = false;
 			const promptAttempt =
-				status === 'unauthorized' && isFlagHost
+				!options?.skipWinBack && status === 'unauthorized' && isFlagHost
 					? beginConnectAuthPrompt?.({
 							getProvider: () => getProviderIfAvailable(details),
 							onEnrolled: () => {
@@ -478,16 +499,16 @@ export const useSmartCardActions = (
 						})
 					: undefined;
 
-			if (startTracking?.journey) {
+			if (options?.journey) {
 				lastTrackedAttempt = createAuthAttempt(
-					startTracking.fromStage ?? 'connect_offer',
-					startTracking.journey,
+					options.fromStage ?? 'connect_offer',
+					options.journey,
 				);
-			} else if (enrolled && startTracking) {
+			} else if (enrolled && options) {
 				lastTrackedAttempt = createAuthAttempt('connect_offer');
 			}
-			if (startTracking && (enrolled || !startTracking.onlyWhenEnrolled)) {
-				fireAuthStarted(startTracking.fireEvent, lastTrackedAttempt);
+			if (options && (enrolled || !options.onlyWhenEnrolled)) {
+				fireAuthStarted(options.fireEvent, lastTrackedAttempt);
 			}
 			launchProviderAuth(promptAttempt, lastTrackedAttempt);
 		},
@@ -505,19 +526,75 @@ export const useSmartCardActions = (
 		],
 	);
 
-	const connect = useCallback(
-		(appearance: CardInnerAppearance, tracking?: AuthStartTracking) => {
-			const state = getSmartLinkState();
+	const recordConnectClick = useCallback(
+		(display: CardInnerAppearance, state: LinkState, journey?: AuthJourney) => {
 			if (state.status === SmartLinkStatus.Unauthorized) {
 				fireEvent('ui.button.clicked.connectAccount', {
-					display: appearance,
+					display,
 					definitionId: getDefinitionId(state.details) ?? null,
-					...tracking?.journey,
+					...journey,
 				});
 			}
+		},
+		[fireEvent],
+	);
+
+	const authorizeDirectly = useCallback(
+		(appearance: CardInnerAppearance, tracking?: AuthStartTracking) => {
+			const state = getSmartLinkState();
+			recordConnectClick(appearance, state, tracking?.journey);
 			authorize(appearance, state, tracking);
 		},
-		[authorize, fireEvent, getSmartLinkState],
+		[authorize, getSmartLinkState, recordConnectClick],
+	);
+
+	const connect = useCallback(
+		(appearance: CardInnerAppearance, tracking: AuthStartTracking) => {
+			const state = getSmartLinkState();
+			// The win-back gate excludes every app, even when the host cannot show a flag.
+			const eligible =
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
+				fg('platform_sl_3p_pre_connect_modal_fg') &&
+				!isConnectAuthFlagEnabled() &&
+				context.config?.authFlow !== 'disabled' &&
+				isLinkEligibleForPreConnect(state);
+			const journey = tracking.journey ?? (eligible ? createAuthJourney() : undefined);
+			recordConnectClick(appearance, state, journey);
+
+			if (!eligible) {
+				authorize(appearance, state, tracking);
+				return;
+			}
+			if (!isExperimentEnabled('platform_sl_3p_pre_connect_modal')) {
+				authorize(appearance, state, {
+					...tracking,
+					journey,
+					skipWinBack: true,
+				});
+				return;
+			}
+
+			const provider = getProviderIfAvailable(state.details);
+			openPreConnectModal({
+				hostAdapter: context.renderers?.preConnectModal,
+				providerName: provider?.text,
+				providerIcon: provider?.icon,
+				journey,
+				onConfirm: () => {
+					const current = getSmartLinkState();
+					if (isLinkEligibleForPreConnect(current)) {
+						// Keep this click out of win-back even if its gate changed while the dialog was open.
+						authorize(appearance, current, {
+							...tracking,
+							journey,
+							fromStage: 'pre_connect_modal',
+							skipWinBack: true,
+						});
+					}
+				},
+			});
+		},
+		[authorize, context, getSmartLinkState, openPreConnectModal, recordConnectClick],
 	);
 
 	const invoke = useCallback(
@@ -543,12 +620,11 @@ export const useSmartCardActions = (
 		() => ({
 			register,
 			reload,
-			// Direct callers also rely on the click event for unauthorized links.
-			authorize: connect,
+			authorize: authorizeDirectly,
 			connect,
 			invoke,
 			loadMetadata,
 		}),
-		[register, reload, connect, invoke, loadMetadata],
+		[register, reload, authorizeDirectly, connect, invoke, loadMetadata],
 	);
 };

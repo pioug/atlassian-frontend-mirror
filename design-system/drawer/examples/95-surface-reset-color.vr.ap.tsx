@@ -5,8 +5,7 @@
 
 import { type CSSProperties, useState } from 'react';
 
-import { cssMap, jsx } from '@compiled/react';
-
+import { cssMap, jsx } from '@atlaskit/css';
 import { Drawer } from '@atlaskit/drawer/drawer';
 import { DrawerContent } from '@atlaskit/drawer/drawer-content';
 import { token } from '@atlaskit/tokens';

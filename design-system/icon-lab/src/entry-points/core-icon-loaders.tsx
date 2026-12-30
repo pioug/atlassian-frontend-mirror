@@ -3,9 +3,10 @@
  *
  * To change the format of this file, modify `createIconLoaders` in icon-build-process/src/create-icon-loaders.tsx.
  *
- * @codegen <<SignedSource::5fdd0c75929407546777544eb53128c1>>
+ * @codegen <<SignedSource::ade50d91114bb8fc7dde7e5a3a20ef9b>>
  * @codegenCommand yarn build:icon-glyphs
  */
+/* eslint-disable import/no-extraneous-dependencies -- Imports this package's own per-icon entry points by name, as the generated glyphs do, so the paths resolve from both src and the published build. */
 import type { ComponentType } from 'react';
 
 import type { NewCoreIconProps } from '@atlaskit/icon/types';
@@ -407,6 +408,17 @@ export type LabIconName =
 	| 'skip'
 	| 'skip-unskip'
 	| 'software'
+	| 'software-access-extension'
+	| 'software-audit'
+	| 'software-procurement'
+	| 'software-reclaim'
+	| 'software-remove-access'
+	| 'software-renewal'
+	| 'software-report'
+	| 'software-request-access'
+	| 'software-request-app'
+	| 'software-retirement'
+	| 'software-upgrade'
 	| 'sort-options'
 	| 'spaces'
 	| 'speedometer-left'
@@ -2111,6 +2123,50 @@ const iconLoaders: Readonly<Record<LabIconName, LabIconImporter>> = {
 	software: () =>
 		import(
 			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software" */ '@atlaskit/icon-lab/core/software'
+		).then((module) => module.default),
+	'software-access-extension': () =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-access-extension" */ '@atlaskit/icon-lab/core/software-access-extension'
+		).then((module) => module.default),
+	'software-audit': () =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-audit" */ '@atlaskit/icon-lab/core/software-audit'
+		).then((module) => module.default),
+	'software-procurement': () =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-procurement" */ '@atlaskit/icon-lab/core/software-procurement'
+		).then((module) => module.default),
+	'software-reclaim': () =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-reclaim" */ '@atlaskit/icon-lab/core/software-reclaim'
+		).then((module) => module.default),
+	'software-remove-access': () =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-remove-access" */ '@atlaskit/icon-lab/core/software-remove-access'
+		).then((module) => module.default),
+	'software-renewal': () =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-renewal" */ '@atlaskit/icon-lab/core/software-renewal'
+		).then((module) => module.default),
+	'software-report': () =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-report" */ '@atlaskit/icon-lab/core/software-report'
+		).then((module) => module.default),
+	'software-request-access': () =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-request-access" */ '@atlaskit/icon-lab/core/software-request-access'
+		).then((module) => module.default),
+	'software-request-app': () =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-request-app" */ '@atlaskit/icon-lab/core/software-request-app'
+		).then((module) => module.default),
+	'software-retirement': () =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-retirement" */ '@atlaskit/icon-lab/core/software-retirement'
+		).then((module) => module.default),
+	'software-upgrade': () =>
+		import(
+			/* webpackChunkName: "@atlaskit-internal_icon-lab-core--software-upgrade" */ '@atlaskit/icon-lab/core/software-upgrade'
 		).then((module) => module.default),
 	'sort-options': () =>
 		import(

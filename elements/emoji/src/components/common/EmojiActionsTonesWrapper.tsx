@@ -148,6 +148,7 @@ export const TonesWrapper = (props: TonesWrapperProps): JSX.Element | null => {
 	const onProductivityColorPreviewKeyDown = useCallback(
 		(event: KeyboardEvent<HTMLButtonElement>) => {
 			if (
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				showToneSelector &&
 				fg('platform_ally_emoji_fixes_various') &&
 				(event.key === 'Escape' || event.key === 'Esc')

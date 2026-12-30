@@ -160,6 +160,7 @@ const ProgressBar: ({
 }: DefaultProgressBarProps) => {
 	const valueParsed = isIndeterminate ? MIN_VALUE : Math.max(MIN_VALUE, Math.min(value, MAX_VALUE));
 
+	// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 	if (fg('platform-dst-progress-bar-stop-dot') && !isIndeterminate) {
 		// Use the clamped value for the geometry too, and treat NaN as empty.
 		const progress = Number.isNaN(valueParsed) ? MIN_VALUE : valueParsed;

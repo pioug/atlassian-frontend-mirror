@@ -4,8 +4,7 @@
  */
 import { type ReactNode } from 'react';
 
-import { cssMap, jsx } from '@compiled/react';
-
+import { cssMap, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 
 type DummyProps = {

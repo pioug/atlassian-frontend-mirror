@@ -409,13 +409,6 @@ type SideNavProps = CommonSlotProps & {
 	 */
 	label?: string;
 	/**
-	 * @deprecated
-	 *
-	 * This prop is being replaced by `defaultSideNavCollapsed` on the `Root` element,
-	 * and will be removed in the future.
-	 *
-	 * ---
-	 *
 	 * Whether the side nav should be collapsed by default __on desktop screens__.
 	 *
 	 * It is always collapsed by default for mobile screens.
@@ -426,6 +419,9 @@ type SideNavProps = CommonSlotProps & {
 	 *
 	 * __Note:__ If using this prop, ensure that it is also provided to the `SideNavToggleButton`.
 	 * This is to ensure the state is in sync before post-SSR hydration.
+	 *
+	 * @deprecated This prop is being replaced by `defaultSideNavCollapsed` on the `Root` element,
+	 * and will be removed in the future.
 	 */
 	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
 	defaultCollapsed?: boolean;

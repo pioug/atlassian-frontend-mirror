@@ -36,7 +36,7 @@ export type EditorContext<T> = React.Context<T> & { value: T };
 
 const fatalErrorPositionMap = new Map<string, number>();
 
-export interface CardNodeViewProps extends ReactComponentProps {
+interface CardNodeViewProps extends ReactComponentProps {
 	eventDispatcher?: EventDispatcher;
 	providerFactory?: ProviderFactory;
 }

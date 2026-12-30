@@ -126,7 +126,7 @@ no exit tracks, and write "Exit: none" in the header. Ask about:
 
 From `platform/`:
 
-- `afm lint eslint packages/design-system/icon/src`
+- `afm lint packages/design-system/icon/src`
 - `afm ts check --project ./packages/design-system/icon/tsconfig.json`
 - `afm test unit packages/design-system/icon --run-in-band` (if the runner fails writing its cache,
   rerun outside the sandbox)

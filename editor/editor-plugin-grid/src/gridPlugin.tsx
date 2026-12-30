@@ -165,6 +165,8 @@ const GridNext = ({
 				// eslint-disable-next-line @atlaskit/ui-styling-standard/no-classname-prop -- Ignored via go/DSP-18766
 				className={classnames('gridContainer', gridType)}
 				style={{
+					// TODO: EDITOR-10785 - Fix forced layout read
+					// oxlint-disable-next-line @atlaskit/editor/no-forced-layout-in-hot-path
 					height: `${containerElement.scrollHeight}px`,
 					display: visible ? 'block' : 'none',
 					width: `${overlayWidth}px`,

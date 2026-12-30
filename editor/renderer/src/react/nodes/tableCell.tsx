@@ -298,7 +298,7 @@ const getWithCellProps = (WrapperComponent: React.ElementType) => {
 };
 const TH = getWithCellProps('th');
 
-export const withSortableColumn = (WrapperComponent: React.ElementType) => {
+const withSortableColumn = (WrapperComponent: React.ElementType) => {
 	return function THWithSortableColumn(props: CellWithSortingProps): React.JSX.Element {
 		const intl = useIntl();
 		const { allowColumnSorting, onSorting, children, sortOrdered, isHeaderRow } = props;

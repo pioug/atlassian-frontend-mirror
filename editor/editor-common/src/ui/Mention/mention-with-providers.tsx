@@ -16,7 +16,7 @@ import type {
 } from './mention-node-data-provider';
 import ResourcedMentionWithProfilecard from './mention-with-profilecard';
 
-export interface Props {
+interface Props {
 	accessLevel?: string;
 	disabledTooltip?: string;
 	eventHandlers?: MentionEventHandlers;
@@ -30,13 +30,9 @@ export interface Props {
 	userType?: MentionNodeDataUserType;
 }
 
-export interface MentionWithProvidersProps extends Props {
+interface MentionWithProvidersProps extends Props {
 	mentionNodeData?: MentionNodeData;
 	renderAvatarSlot?: boolean;
-}
-
-export interface State {
-	profilecardProvider: ProfilecardProvider | null;
 }
 
 const GENERIC_USER_IDS = ['HipChat', 'all', 'here'];

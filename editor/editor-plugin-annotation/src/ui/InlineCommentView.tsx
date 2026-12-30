@@ -123,6 +123,7 @@ export function InlineCommentView({
 	let domLookupError: unknown;
 	try {
 		const domRef = findDomRefAtPos(position, editorView.domAtPos.bind(editorView));
+		// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 		if (fg('cc_maui_annotations_on_extensions') && isExtensionSelection) {
 			if (domRef instanceof HTMLElement) {
 				dom = domRef;
@@ -139,6 +140,7 @@ export function InlineCommentView({
 	// Native embed extension nodes are rendered by a node view. Depending on
 	// the wrapper, domAtPos can return no element (or throw) even though
 	// EditorView.nodeDOM can. Use that direct lookup as a block-comment anchor.
+	// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 	if (fg('cc_maui_annotations_on_extensions') && !dom && isExtensionSelection) {
 		const nodeDom = editorView.nodeDOM(selection.from);
 		if (nodeDom instanceof HTMLElement) {

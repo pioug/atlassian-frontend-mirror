@@ -266,6 +266,7 @@ export function ThemeProvider({
 			: {}),
 	};
 	const inlineThemeStyles =
+		// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 		fg('platform-static-theme-loading') && !hasHoistedInlineThemeStyles
 			? getInlineThemeStyles(theme, chosenColorMode)
 			: [];

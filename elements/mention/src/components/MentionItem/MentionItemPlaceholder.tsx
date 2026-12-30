@@ -2,19 +2,12 @@ import React from 'react';
 
 import { useIntl } from 'react-intl';
 
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import Skeleton from '@atlaskit/skeleton';
 import { token } from '@atlaskit/tokens';
 import { PickerItemContent } from '@atlaskit/user-picker/picker-item-content';
 
 import { messages } from '../i18n';
-import {
-	AvatarSkeletonWrapper,
-	AvatarStyle,
-	MentionItemStyle,
-	NameSectionStyle,
-	RowStyle,
-} from './styles';
+import { AvatarSkeletonWrapper, MentionItemStyle } from './styles';
 
 type MentionItemPlaceholderProps = {
 	forwardedRef?: React.Ref<HTMLDivElement>;
@@ -57,14 +50,7 @@ export default function MentionItemPlaceholder({
 			role="status"
 			aria-label={label}
 		>
-			{isExperimentEnabled('platform_editor_mentions_email_search') ? (
-				<PickerItemContent avatar={avatar} title={name} />
-			) : (
-				<RowStyle>
-					<AvatarStyle>{avatar}</AvatarStyle>
-					<NameSectionStyle>{name}</NameSectionStyle>
-				</RowStyle>
-			)}
+			<PickerItemContent avatar={avatar} title={name} />
 		</MentionItemStyle>
 	);
 }

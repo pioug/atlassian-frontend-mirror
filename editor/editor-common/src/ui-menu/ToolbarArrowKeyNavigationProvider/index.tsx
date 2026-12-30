@@ -169,6 +169,7 @@ export const ToolbarArrowKeyNavigationProvider = ({
 			// it owns its keys: the arrow keys, Tab, and Escape (which closes it and returns focus to its
 			// opener). So the toolbar ignores keys from a layer inside it. A layer around the toolbar
 			// (for example a floating toolbar's popup) does not count.
+			// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 			if (fg('platform-dst-top-layer') && targetElement instanceof Element) {
 				const layer = targetElement.closest('[popover], dialog');
 				if (layer && wrapperRef.current?.contains(layer)) {

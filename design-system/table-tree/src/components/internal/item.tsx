@@ -9,6 +9,8 @@ import Items from './items';
 
 type ItemProps<Item> = {
 	/**
+	 * Nesting depth of the table-tree item.
+	 *
 	 * @default 0
 	 */
 	depth?: number;

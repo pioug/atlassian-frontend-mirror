@@ -1,7 +1,6 @@
 /**
  * @jsxRuntime classic
  * @jsx jsx
- * @jsxFrag Fragment
  */
 
 import { type JSX, useCallback, useEffect, useState } from 'react';

@@ -71,18 +71,24 @@ export type AppLogoProps = SharedProps & {
 
 export type ThemedIconProps = AppIconProps & {
 	/**
-	 * @deprecated icon color of the logo. Only supported for logos that support custom theming.
+	 * icon color of the logo. Only supported for logos that support custom theming.
+	 *
+	 * @deprecated
 	 */
 	iconColor?: string;
 };
 
 export type ThemedLogoProps = AppLogoProps & {
 	/**
-	 * @deprecated icon color of the logo. Only supported for logos that support custom theming.
+	 * icon color of the logo. Only supported for logos that support custom theming.
+	 *
+	 * @deprecated
 	 */
 	iconColor?: string;
 	/**
-	 * @deprecated text color of the logo. Only supported for logos that support custom theming.
+	 * text color of the logo. Only supported for logos that support custom theming.
+	 *
+	 * @deprecated
 	 */
 	textColor?: string;
 };

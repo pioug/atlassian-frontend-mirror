@@ -95,7 +95,9 @@ interface CustomSelectProps extends WithAnalyticsEventsProps {
 	isInvalid?: boolean;
 	// eslint-disable-next-line @repo/internal/deprecations/deprecation-ticket-required
 	/**
-	 * @deprecated Use isInvalid instead. The state of validation if used in a form.
+	 * The state of validation if used in a form.
+	 *
+	 * @deprecated Use isInvalid instead.
 	 */
 	validationState?: ValidationState;
 	descriptionId?: string;

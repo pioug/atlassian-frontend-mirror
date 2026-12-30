@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-plugin-interactivity",
-	"version": "26.0.0",
+	"version": "26.0.1",
 	"description": "Interactivity plugin for @atlaskit/editor-core",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",
@@ -22,14 +22,11 @@
 		".": "./src/index.ts"
 	},
 	"dependencies": {
-		"@atlaskit/browser-apis": "workspace:^",
 		"@atlaskit/editor-plugin-analytics": "workspace:^",
 		"@atlaskit/editor-plugin-context-identifier": "workspace:^",
 		"@atlaskit/editor-plugin-editor-viewmode": "workspace:^",
 		"@atlaskit/inp-collector": "workspace:^",
-		"@atlaskit/platform-feature-experiments": "workspace:^",
-		"@babel/runtime": "root:*",
-		"bind-event-listener": "root:*"
+		"@babel/runtime": "root:*"
 	},
 	"peerDependencies": {
 		"@atlaskit/editor-common": "workspace:^",

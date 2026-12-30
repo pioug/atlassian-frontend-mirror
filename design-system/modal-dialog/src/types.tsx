@@ -149,11 +149,13 @@ export interface ModalDialogProps {
 	testId?: string;
 
 	/**
-	 * @internal NOT FOR PUBLIC USE.
+	 * NOT FOR PUBLIC USE.
 	 * This prop is used to disable the new motion uplift.
 	 * It is strictly only used for cases where the motion uplift is not working as expected.
 	 *
 	 * @warning Use with caution. This prop will be removed in a future release.
+	 *
+	 * @internal
 	 */
 	UNSAFE_shouldDisableMotionUplift?: boolean | undefined;
 }

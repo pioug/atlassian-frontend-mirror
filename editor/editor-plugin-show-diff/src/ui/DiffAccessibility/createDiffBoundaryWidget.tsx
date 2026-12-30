@@ -39,6 +39,7 @@ export const createDiffBoundaryWidget = (
 	side: number = isStart ? -0.5 : -2,
 ): Decoration => {
 	let unmount: (() => void) | undefined;
+	// oxlint-disable-next-line @atlaskit/editor/require-widget-key -- Existing widget without a stable key.
 	return Decoration.widget(
 		pos,
 		(view) => {

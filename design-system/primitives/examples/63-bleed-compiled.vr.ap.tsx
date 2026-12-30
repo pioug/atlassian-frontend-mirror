@@ -4,9 +4,7 @@
  */
 import type { JSX } from 'react';
 
-import { jsx } from '@compiled/react';
-
-import { cssMap } from '@atlaskit/css';
+import { cssMap, jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
 import HeadingContextProvider from '@atlaskit/heading/heading-context/default';
 import { Bleed } from '@atlaskit/primitives/compiled/bleed';

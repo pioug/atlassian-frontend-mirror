@@ -15,7 +15,7 @@ import type { ExtensionsPluginInjectionAPI } from '../../types';
 import { styledImage } from '../styles';
 import { LozengeComponent } from './LozengeComponent';
 
-export interface Props {
+interface Props {
 	customContainerStyles?: CSSProperties;
 	// When true, the node exposes no configuration affordance, so the "Configure {name}"
 	// lozenge label is omitted. Decided by ExtensionComponent from the same signal the

@@ -11,10 +11,14 @@ import { ChevronContainer } from './chevron-container';
 
 interface ChevronProps {
 	/**
+	 * Accessible label for the expand control.
+	 *
 	 * @default 'Expand'
 	 */
 	expandLabel?: string;
 	/**
+	 * Accessible label for the collapse control.
+	 *
 	 * @default 'Collapse'
 	 */
 	collapseLabel?: string;

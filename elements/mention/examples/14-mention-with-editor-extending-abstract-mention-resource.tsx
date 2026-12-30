@@ -8,16 +8,15 @@ import { useUniversalPreset } from '@atlaskit/editor-core/preset-universal/useUn
 import { ToolbarHelp } from '@atlaskit/editor-core/ToolbarHelp';
 import { usePreset } from '@atlaskit/editor-core/use-preset';
 import { type HelpDialogPlugin } from '@atlaskit/editor-plugins/help-dialog';
-// These imports are not included in the manifest file to avoid circular package dependencies blocking our Typescript and bundling tooling
-import { mentionTestResult } from '@atlaskit/util-data-test/mention-test-data';
-
-import { AbstractMentionResource } from '../src/api/AbstractMentionResource';
-import type { ResolvingMentionProvider } from '../src/api/MentionResource';
+import { AbstractMentionResource } from '@atlaskit/mention/abstract-mention-resource';
+import type { ResolvingMentionProvider } from '@atlaskit/mention/mention-resource';
 import {
 	type MentionResourceConfig,
 	type MentionNameDetails,
 	MentionNameStatus,
-} from '../src/types';
+} from '@atlaskit/mention/types';
+// These imports are not included in the manifest file to avoid circular package dependencies blocking our Typescript and bundling tooling
+import { mentionTestResult } from '@atlaskit/util-data-test/mention-test-data';
 
 /**
  * The user resolver resolves pre-mentioned users, using their IDs, by mapping

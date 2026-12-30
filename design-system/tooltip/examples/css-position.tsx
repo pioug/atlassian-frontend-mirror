@@ -4,8 +4,7 @@
  */
 import { type CSSProperties, forwardRef, type ReactNode, useRef, useState } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
+import { css, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 import Tooltip from '@atlaskit/tooltip/Tooltip';
 

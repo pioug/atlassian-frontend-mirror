@@ -3,8 +3,7 @@
  * @jsx jsx
  */
 import '@testing-library/jest-dom';
-import { css, jsx } from '@compiled/react';
-
+import { css, jsx } from '@atlaskit/css';
 import { DropdownItemGroup } from '@atlaskit/dropdown-menu/dropdown-item-group';
 import { DropdownMenu } from '@atlaskit/dropdown-menu/dropdown-menu';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';

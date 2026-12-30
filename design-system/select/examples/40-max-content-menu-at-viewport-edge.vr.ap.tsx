@@ -4,8 +4,7 @@
  */
 import React from 'react';
 
-import { cssMap, jsx } from '@compiled/react';
-
+import { cssMap, jsx } from '@atlaskit/css';
 import { Label } from '@atlaskit/form/label/default';
 import Select from '@atlaskit/select/default';
 import type { StylesConfig } from '@atlaskit/select/types';

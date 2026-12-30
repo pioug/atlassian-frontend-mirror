@@ -103,6 +103,7 @@ export const createDropTargetDecoration = (
 ): Decoration => {
 	// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 	const key = uuid();
+	// oxlint-disable-next-line @atlaskit/editor/require-widget-key -- Existing widget without a stable key.
 	return Decoration.widget(
 		pos,
 		(_, getPosUnsafe) => {
@@ -148,6 +149,7 @@ export const createLayoutDropTargetDecoration = (
 ): Decoration => {
 	// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 	const key = uuid();
+	// oxlint-disable-next-line @atlaskit/editor/require-widget-key -- Existing widget without a stable key.
 	return Decoration.widget(
 		pos,
 		(_, getPosUnsafe) => {

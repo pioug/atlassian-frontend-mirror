@@ -4,7 +4,6 @@ import React from 'react';
 
 import EditorPanelIcon from '@atlaskit/icon/core/status-information';
 import Lozenge from '@atlaskit/lozenge/new/lozenge';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import Tag from '@atlaskit/tag/removable-tag';
 import type { TagColor } from '@atlaskit/tag/types';
@@ -26,16 +25,8 @@ import { leftClick } from '../../util/left-click';
 import AsyncLockCircleIcon from '../LockCircleIcon';
 import MessagesIntlProvider from '../MessagesIntlProvider';
 import AsyncNoAccessTooltip from '../NoAccessTooltip';
-import { MentionItemLayoutNext } from './MentionItemLayout';
-import { MentionItemLayoutLegacy } from './MentionItemLayoutLegacy';
-import {
-	AccessSectionStyle,
-	InfoSectionStyle,
-	MentionItemStyle,
-	RowStyle as RowStyleLegacy,
-	RowStyleNext,
-	TimeStyle,
-} from './styles';
+import { MentionItemLayout } from './MentionItemLayout';
+import { AccessSectionStyle, InfoSectionStyle, MentionItemStyle, TimeStyle } from './styles';
 
 // Lazy-loaded so `@atlaskit/skeleton` (only needed for the loading
 // placeholder) doesn't enter the bundle for every `@atlaskit/mention`
@@ -127,9 +118,6 @@ export default class MentionItem extends React.PureComponent<Props, {}> {
 
 	render(): React.JSX.Element {
 		const { mention, selected, forwardedRef } = this.props;
-		const height = isExperimentEnabled('platform_editor_mentions_email_search')
-			? PICKER_ITEM_HEIGHT
-			: this.props.height;
 		const { id, presence, name, mentionName, lozenge, accessLevel, isXProductUser } = mention;
 
 		if (mention.isPlaceholder) {
@@ -137,8 +125,12 @@ export default class MentionItem extends React.PureComponent<Props, {}> {
 				<MessagesIntlProvider>
 					{/* Height-preserving fallback so the row doesn't collapse and jump
 					 * while the lazy placeholder chunk loads. */}
-					<React.Suspense fallback={<MentionItemStyle height={height} aria-hidden />}>
-						<MentionItemPlaceholder height={height} forwardedRef={forwardedRef} id={id} />
+					<React.Suspense fallback={<MentionItemStyle height={PICKER_ITEM_HEIGHT} aria-hidden />}>
+						<MentionItemPlaceholder
+							height={PICKER_ITEM_HEIGHT}
+							forwardedRef={forwardedRef}
+							id={id}
+						/>
 					</React.Suspense>
 				</MessagesIntlProvider>
 			);
@@ -148,21 +140,13 @@ export default class MentionItem extends React.PureComponent<Props, {}> {
 
 		const xProductUserInfoIconColor = selected ? token('color.icon.selected') : token('color.icon');
 
-		let RowStyle = RowStyleLegacy;
-		let isAgent = false;
-		if (expValEquals('platform_editor_agent_mentions', 'isEnabled', true)) {
-			RowStyle = RowStyleNext;
-			isAgent = isAgentMention(mention);
-		}
-
-		const ItemLayout = isExperimentEnabled('platform_editor_mentions_email_search')
-			? MentionItemLayoutNext
-			: MentionItemLayoutLegacy;
+		const isAgent =
+			expValEquals('platform_editor_agent_mentions', 'isEnabled', true) && isAgentMention(mention);
 		return (
 			<MessagesIntlProvider>
 				<MentionItemStyle
 					selected={selected}
-					height={height}
+					height={PICKER_ITEM_HEIGHT}
 					onMouseDown={this.onMentionSelected}
 					onMouseMove={this.onMentionMenuItemMouseMove}
 					onMouseEnter={this.onMentionMenuItemMouseEnter}
@@ -174,7 +158,7 @@ export default class MentionItem extends React.PureComponent<Props, {}> {
 					data-selected={selected}
 					ref={forwardedRef}
 				>
-					<ItemLayout mention={mention} selected={selected} legacyRow={RowStyle}>
+					<MentionItemLayout mention={mention} selected={selected}>
 						<InfoSectionStyle restricted={restricted}>
 							{fg('platform-dst-lozenge-tag-badge-visual-uplifts')
 								? renderTag(lozenge)
@@ -197,7 +181,7 @@ export default class MentionItem extends React.PureComponent<Props, {}> {
 							</React.Suspense>
 						) : null}
 						{isXProductUser && <EditorPanelIcon color={xProductUserInfoIconColor} label={''} />}
-					</ItemLayout>
+					</MentionItemLayout>
 				</MentionItemStyle>
 			</MessagesIntlProvider>
 		);

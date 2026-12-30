@@ -20,6 +20,7 @@ describe('sleep detector', () => {
 
 	beforeEach(async () => {
 		jest.useFakeTimers();
+		// eslint-disable-next-line @atlaskit/editor/no-before-each-reset-modules -- Preserve existing module initialization between tests.
 		jest.resetModules();
 		sleepDetector = await import('../sleep-detector');
 		start = Date.now();

@@ -1,5 +1,13 @@
 # @atlaskit/avatar
 
+## 31.0.11
+
+### Patch Changes
+
+- [`bea446ddcfb85`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bea446ddcfb85) -
+  Simplify avatar appearance and hexagon frame styles while preserving existing rendering and
+  interactions.
+
 ## 31.0.10
 
 ### Patch Changes

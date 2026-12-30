@@ -1,5 +1,8 @@
 Blocks CSS-in-JS libraries other than `@compiled/react`, including Emotion and styled-components.
 
+An explicit `import type` declaration is valid because TypeScript erases the entire import. Runtime
+imports, inline type specifiers in value declarations, and JSX import-source pragmas are checked.
+
 **WARNING** It may be unsafe to mix usages of `@compiled/react` with other CSS-in-JS libraries on
 the same component. When converting to `@compiled/react` verify ALL changes. For this reason, the
 autofixer has been disabled by default, but it may be useful to enable to empower a migration.

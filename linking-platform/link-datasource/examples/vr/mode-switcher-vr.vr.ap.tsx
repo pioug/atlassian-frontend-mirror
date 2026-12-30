@@ -5,8 +5,7 @@
 
 import { useState } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
+import { css, jsx } from '@atlaskit/css';
 import { token } from '@atlaskit/tokens';
 
 import { ModeSwitcher } from '../../src/ui/common/modal/mode-switcher/ModeSwitcher';

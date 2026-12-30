@@ -55,7 +55,7 @@ type ReducerState = {
 	selectedItemIndex?: number;
 };
 
-export type ReducerAction = {
+type ReducerAction = {
 	payload: Partial<ReducerState> & {
 		enableEmptyStateNavigation?: boolean;
 		positions?: number;
@@ -302,7 +302,7 @@ const skipBackwardOffsetToSafeItem = (
 	return currentIndex + 1;
 };
 
-export type useSelectAndFocusReturnType = {
+type useSelectAndFocusReturnType = {
 	focusedCategoryIndex?: number;
 	focusedItemIndex?: number;
 	focusOnEmptyStateButton?: boolean;

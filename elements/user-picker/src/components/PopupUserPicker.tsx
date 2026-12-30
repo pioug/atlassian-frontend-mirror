@@ -134,6 +134,7 @@ export class PopupUserPickerWithoutAnalytics extends React.Component<PopupUserPi
 				width={width}
 				styles={selectStyles}
 				components={
+					// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 					fg('rovo_credits_shared_query_cache') && this.props.components
 						? this.getComponentsWithOverrides(!!popupTitle, this.props.components)
 						: getPopupComponents(!!popupTitle)

@@ -8,6 +8,7 @@ import {
 	ACTION_SUBJECT_ID,
 	EVENT_TYPE,
 } from '@atlaskit/editor-common/analytics/types/enums';
+import { selectNodeAtPos } from '@atlaskit/editor-common/node-selection';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { findDomRefAtPos } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
@@ -23,7 +24,7 @@ import {
 	isCollapsedHeading,
 	prepareCollapsedHeadingSelection,
 } from '../pm-plugins/utils/collapsed-heading';
-import { isHandleCorrelatedToSelection, selectNode } from '../pm-plugins/utils/getSelection';
+import { isHandleCorrelatedToSelection } from '../pm-plugins/utils/getSelection';
 import {
 	getNodeMarginsForDragPreview,
 	getNodeSpacingForDragPreview,
@@ -95,7 +96,7 @@ export const useBlockControlsSurfaceDragSource = ({
 					) {
 						api?.blockControls?.commands.setMultiSelectPositions()({ tr });
 					} else {
-						tr = selectNode(tr, handlePos, nodeType, api);
+						selectNodeAtPos(tr, handlePos, nodeType);
 					}
 					return tr;
 				});

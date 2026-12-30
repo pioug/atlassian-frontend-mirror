@@ -1,7 +1,7 @@
 import type { ACTION, ACTION_SUBJECT, INPUT_METHOD } from './enums';
 import type { TrackAEP } from './utils';
 
-export type NumberedHeadingsToggledAEP = TrackAEP<
+type NumberedHeadingsToggledAEP = TrackAEP<
 	ACTION.TOGGLED,
 	ACTION_SUBJECT.NUMBERED_HEADINGS,
 	undefined,

@@ -10,8 +10,11 @@ module.exports = {
 		'only-export-plugin': require('./rules/only-export-plugin'),
 		// Ignored via go/ees005
 		'no-re-export': require('./rules/no-re-exports').rule,
+		// eslint-disable-next-line import/no-commonjs
+		'no-before-each-reset-modules': require('./rules/no-before-each-reset-modules').rule,
 		// Ignored via go/ees005
 		'no-htmlElement-assignment': require('./rules/no-htmlElement-assignment').rule,
+		'require-widget-key': require('./rules/require-widget-key').rule,
 		'enforce-common-peer-dep': require('./rules/enforce-editor-common-peer-dependency'),
 		// Ignored via go/ees005
 		'enforce-todo-comment-format': require('./rules/enforce-todo-comment-format').rule,
@@ -22,5 +25,6 @@ module.exports = {
 		'no-prosemirror-decorations': require('./rules/no-prosemirror-decorations'),
 		'tmp-editor-deprecated-standalone-copy-in-sync': require('./rules/tmp-editor-deprecated-standalone-copy-in-sync'),
 		'editor-standalone-copy-in-sync': require('./rules/editor-standalone-copy-in-sync'),
+		'no-forced-layout-in-hot-path': require('./rules/forced-layout-apis').hotPathRule,
 	},
 };

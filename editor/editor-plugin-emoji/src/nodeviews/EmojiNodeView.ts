@@ -27,8 +27,8 @@ import type {
 	EmojiRepresentation,
 	OptionalEmojiDescriptionWithVariations,
 } from '@atlaskit/emoji/types';
+import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type { EmojiPlugin } from '../emojiPluginType';
 import type { EmojiNodeDataProvider } from '../pm-plugins/providers/EmojiNodeDataProvider';
@@ -277,7 +277,7 @@ export class EmojiNodeView implements NodeView {
 	 * showing both the browser tooltip and the custom tooltip.
 	 */
 	private createTooltip(element: HTMLElement, shortName: string): void {
-		if (!expValEquals('platform_editor_emoji_hover_show_tooltip', 'isEnabled', true)) {
+		if (!isExperimentEnabled('platform_editor_emoji_hover_show_tooltip')) {
 			return;
 		}
 

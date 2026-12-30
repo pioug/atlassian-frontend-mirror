@@ -122,6 +122,7 @@ type Listener = (outcome: LinkLaunchOutcome) => void;
 const listeners: Listener[] = [];
 const queued: LinkLaunchOutcome[] = [];
 
+// eslint-disable-next-line @atlaskit/platform/inline-usage -- Existing violation exposed by feature-gate subpath linting.
 const isRecording = (): boolean => fg('rovo_chat_campaign_attribution');
 
 /** How many outcomes wait for a subscriber. Tests read it, since a gate keeps one value per test. */

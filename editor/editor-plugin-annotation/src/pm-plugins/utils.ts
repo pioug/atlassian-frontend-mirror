@@ -556,6 +556,7 @@ export const isSelectionValid = (
 	// Extension content lives outside the editor document, so an eligible whole-block
 	// selection must not be rejected for having no commentable text descendants.
 	const isSupportedExtensionSelection =
+		// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 		fg('cc_maui_annotations_on_extensions') &&
 		isSupportedBlockNodeSelection &&
 		selection instanceof NodeSelection &&
@@ -595,6 +596,7 @@ export const isSupportedBlockNode = (
 	return (
 		supportedBlockNodes.indexOf(node.type.name) >= 0 ||
 		(node.type.name === 'mediaSingle' && supportedBlockNodes.indexOf('media') >= 0) ||
+		// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 		(fg('cc_maui_annotations_on_extensions') && isBlockNodeSupported?.(node) === true)
 	);
 };

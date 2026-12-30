@@ -58,7 +58,7 @@ import { TableCell, TableHeader } from './tableCell';
 import type { TableCellEdgeProps } from './tableCell';
 import { TableStickyScrollbar } from './TableStickyScrollbar';
 
-export type TableArrayMapped = {
+type TableArrayMapped = {
 	rowNodes: Array<PMNode | null>;
 	rowReact: React.ReactElement;
 };
@@ -82,7 +82,7 @@ export const isTableResizingEnabled = (appearance: RendererAppearance): boolean 
 export const isStickyScrollbarEnabled = (appearance: RendererAppearance): boolean =>
 	isFullWidthOrFullPageAppearance(appearance);
 
-export const orderChildren = (
+const orderChildren = (
 	children: React.ReactElement[],
 	tableNode: PMNode,
 	smartCardStorage: WithSmartCardStorageProps['smartCardStorage'],
@@ -130,30 +130,30 @@ export const orderChildren = (
 	return sortedTable.map((elem) => elem.rowReact);
 };
 
-export const hasRowspan = (row: PMNode): boolean => {
+const hasRowspan = (row: PMNode): boolean => {
 	let hasRowspan = false;
 	row.forEach((cell: PMNode) => (hasRowspan = hasRowspan || cell.attrs.rowspan > 1));
 	return hasRowspan;
 };
 
-export const getRefTop = (refElement: HTMLElement): number => {
+const getRefTop = (refElement: HTMLElement): number => {
 	return Math.round(refElement.getBoundingClientRect().top);
 };
 
-export const shouldHeaderStick = (
+const shouldHeaderStick = (
 	scrollTop: number,
 	tableTop: number,
 	tableBottom: number,
 	rowHeight: number,
 ): boolean => tableTop <= scrollTop && !(tableBottom - rowHeight <= scrollTop);
 
-export const shouldHeaderPinBottom = (
+const shouldHeaderPinBottom = (
 	scrollTop: number,
 	tableBottom: number,
 	rowHeight: number,
 ): boolean => tableBottom - rowHeight <= scrollTop && !(tableBottom < scrollTop);
 
-export const addSortableColumn = (
+const addSortableColumn = (
 	// Ignored via go/ees005
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	rows: React.ReactElement<any>[],
@@ -187,7 +187,7 @@ export type TableProps = SharedTableProps & {
 	tableNode?: PMNode;
 };
 
-export const isHeaderRowEnabled = (
+const isHeaderRowEnabled = (
 	rows: (React.ReactElement | number | string | React.ReactFragment | React.ReactPortal)[],
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): any => {
@@ -208,7 +208,7 @@ export const isHeaderRowEnabled = (
 	return children.every((node: React.ReactElement) => node.type === TableHeader);
 };
 
-export const tableCanBeSticky = (
+const tableCanBeSticky = (
 	node: PMNode | undefined,
 	children: (React.ReactElement | number | string | React.ReactFragment | React.ReactPortal)[],
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -216,12 +216,12 @@ export const tableCanBeSticky = (
 	return isHeaderRowEnabled(children) && node && node.firstChild && !hasRowspan(node.firstChild);
 };
 
-export interface TableOrderStatus {
+interface TableOrderStatus {
 	columnIndex: number;
 	order: SortOrder;
 }
 
-export interface TableState {
+interface TableState {
 	headerRowHeight: number;
 	stickyMode: StickyMode;
 	wrapperWidth: number;
@@ -255,7 +255,7 @@ const TableFakeBorders = ({ isNumberColumnEnabled }: { isNumberColumnEnabled?: b
  * borders only when the current renderer is the nested renderer for a reference
  * synced block.
  */
-export const RefSyncBlockFakeBorders = ({
+const RefSyncBlockFakeBorders = ({
 	isNumberColumnEnabled,
 }: {
 	isNumberColumnEnabled: boolean;

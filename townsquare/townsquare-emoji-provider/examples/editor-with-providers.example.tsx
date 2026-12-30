@@ -8,11 +8,11 @@ import { cssMap } from '@atlaskit/css';
 import EditorPopup from '@atlaskit/editor-common/Popup';
 import withReactEditorViewOuterListeners from '@atlaskit/editor-common/ui-react/with-react-editor-view-outer-listeners';
 import { ComposableEditor } from '@atlaskit/editor-core/composable-editor';
-import { createDefaultPreset } from '@atlaskit/editor-core/preset-default';
 import { emojiPlugin } from '@atlaskit/editor-plugins/emoji';
 import EmojiPicker from '@atlaskit/emoji/emoji-picker';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { token } from '@atlaskit/tokens';
+import { createDefaultPreset } from '@atlassian/editor-standalone/preset-default';
 
 import { getEmojiProviderForCloudId } from '../src/provider';
 import adfDoc from './__mocks__/adfDoc.json';

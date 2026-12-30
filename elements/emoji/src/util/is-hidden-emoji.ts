@@ -46,6 +46,7 @@ export const isHiddenEmoji = (emoji: EmojiDescription): boolean => {
 		return true;
 	}
 
+	// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 	if (fg('platform_teamoji_relentless_suffering') && isPickerExcludedEmoji(emoji)) {
 		return true;
 	}

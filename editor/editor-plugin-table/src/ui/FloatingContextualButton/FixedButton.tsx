@@ -164,10 +164,14 @@ export const FixedButton = ({
 	}, [targetCellRef, cellLayoutVersion]);
 
 	const left = useMemo(() => {
+		// TODO: EDITOR-10785 - Fix forced layout read
+		// oxlint-disable-next-line @atlaskit/editor/no-forced-layout-in-hot-path
 		const targetCellRect = targetCellRef.getBoundingClientRect();
 		const baseLeft = calcLeftPos({
 			buttonWidth: BUTTON_WIDTH,
 			cellRectLeft: targetCellRect.left,
+			// TODO: EDITOR-10785 - Fix forced layout read
+			// oxlint-disable-next-line @atlaskit/editor/no-forced-layout-in-hot-path
 			cellRefWidth: targetCellRef.clientWidth,
 			offset,
 		});

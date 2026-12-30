@@ -507,6 +507,7 @@ export class MediaCardView extends Component<
 		const doc = this.props.rendererContext?.adDoc;
 		// Resolve duplicates before the first render, when the gallery cache may still be empty.
 		if (
+			// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 			!imageLoadMode &&
 			doc &&
 			fg('platform_media_viewer_use_binary') &&
@@ -627,7 +628,7 @@ export const getClipboardAttrs = ({
 	};
 };
 
-export const MediaCardInternal = (props: MediaCardProps): React.JSX.Element => {
+const MediaCardInternal = (props: MediaCardProps): React.JSX.Element => {
 	const mediaClient = useContext(MediaClientContext);
 
 	return (

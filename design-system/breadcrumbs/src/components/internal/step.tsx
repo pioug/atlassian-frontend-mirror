@@ -213,6 +213,7 @@ const Step: React.ForwardRefExoticComponent<
 			? `${token('space.300')} + ${isSmall ? token('space.0') : token('space.025')}`
 			: '0px';
 		const maxWidth =
+			// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 			fg('platform_dst_breadcrumbs-refresh') && truncationWidth != null
 				? `calc(${truncationWidth}px + ${leadingIconWidth})`
 				: truncationWidth;
@@ -242,6 +243,7 @@ const Step: React.ForwardRefExoticComponent<
 					fg('platform_dst_breadcrumbs-refresh') && styles.iconWrapperSpacing,
 					isSmall && styles.iconWrapperSmallSpacing,
 					!fg('platform_dst_breadcrumbs-refresh') && isSmall && unboundedStyles.iconWrapperSmall,
+					// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 					fg('platform_dst_breadcrumbs-refresh') &&
 						isSmall &&
 						unboundedStyles.iconWrapperSmallRefresh,
@@ -259,6 +261,7 @@ const Step: React.ForwardRefExoticComponent<
 				<span
 					css={[
 						styles.text,
+						// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 						fg('platform_dst_breadcrumbs-refresh') &&
 							Boolean(iconAfter) &&
 							styles.textWithIconAfter,

@@ -15,6 +15,7 @@ export const isConnectAuthFlagHost = ({
 	return product === 'CONFLUENCE' || JIRA_PRODUCTS.includes(product);
 };
 
+// eslint-disable-next-line @atlaskit/platform/inline-usage -- Existing violation exposed by feature-gate subpath linting.
 export const isConnectAuthFlagEnabled = (): boolean =>
 	fg('platform_sl_connect_auth_winback_enabled_fg');
 

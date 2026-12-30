@@ -9,7 +9,7 @@ import type { JiraIssueDatasourceParameters } from '@atlaskit/link-datasource/ji
 import type { CardContext } from '@atlaskit/link-provider/types';
 import type { DatasourceParameters } from '@atlaskit/linking-types/datasource';
 
-export interface useFetchDatasourceInfoProps {
+interface useFetchDatasourceInfoProps {
 	cardContext?: CardContext;
 	isRegularCardNode: boolean;
 	nodeParameters?: DatasourceParameters | JiraIssueDatasourceParameters;

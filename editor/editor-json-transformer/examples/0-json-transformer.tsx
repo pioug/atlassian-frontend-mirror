@@ -9,13 +9,12 @@ import { css, jsx } from '@compiled/react';
 /* eslint-enable @typescript-eslint/consistent-type-imports */
 
 import type { MediaProvider } from '@atlaskit/editor-common/provider-factory/media-provider';
+import { JSONTransformer } from '@atlaskit/editor-json-transformer/JSONTransformer-2';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { storyMediaProviderFactory } from '@atlaskit/editor-test-helpers/media-provider';
 import { token } from '@atlaskit/tokens';
 import { getMockTaskDecisionResource } from '@atlaskit/util-data-test/task-decision-story-data';
 import Editor from '@atlassian/editor-standalone/editor';
-
-import { JSONTransformer } from '../src/JSONTransformer-2';
 
 const container = css({
 	display: 'grid',

@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-emoji
 
+## 42.1.0
+
+### Minor Changes
+
+- [`57a45d390cd70`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/57a45d390cd70) -
+  Migrate `platform_editor_emoji_hover_show_tooltip` to `@atlaskit/platform-feature-experiments` and
+  remove its legacy registry entry. The existing Statsig parameter, fallback, and exposure behavior
+  are preserved.
+
+  Remove the unused `@atlaskit/tmp-editor-statsig` dependency from `@atlaskit/editor-plugin-emoji`.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 42.0.0
 
 ### Patch Changes

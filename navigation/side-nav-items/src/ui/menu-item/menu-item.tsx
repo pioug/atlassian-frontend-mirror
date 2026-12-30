@@ -928,6 +928,7 @@ const MenuItemBaseNoRef = <T extends HTMLAnchorElement | HTMLButtonElement>(
 					<div
 						css={[
 							actionsOnHoverStyles.root,
+							// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 							fg('platform-dst-motion-uplift-sidenav-inner') &&
 								isMotionEnabled &&
 								actionsOnHoverStyles.enterMotion,

@@ -4,11 +4,10 @@
  */
 import { Component } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
 import Button from '@atlaskit/button/default/button';
 import IconButton from '@atlaskit/button/icon/button';
 import Code from '@atlaskit/code/code';
+import { css, jsx } from '@atlaskit/css';
 import CrossIcon from '@atlaskit/icon/core/cross';
 import Spotlight from '@atlaskit/onboarding/spotlight';
 import SpotlightManager from '@atlaskit/onboarding/spotlight-manager';

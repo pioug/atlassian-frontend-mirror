@@ -27,6 +27,7 @@ const InlineMenu = (props: MenuProps<OptionType, boolean>): JSX.Element => {
 			// The inline menu takes the consumer `styles.menu`, as the popup menu does.
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop
 			style={
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-dst-top-layer') && selectProps.styles.menu
 					? (getStyles('menu', props) as CSSProperties)
 					: undefined

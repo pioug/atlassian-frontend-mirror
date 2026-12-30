@@ -99,6 +99,7 @@ export const LoadingIndicator: <Option, IsMulti extends boolean, Group extends G
 				loadingIndicatorStyles.default,
 				isCompact && loadingIndicatorStyles.compact,
 				fg('platform-semantic-spacing') && semanticLoadingIndicatorStyles.default,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-semantic-spacing') && isCompact && semanticLoadingIndicatorStyles.compact,
 			]}
 			// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop

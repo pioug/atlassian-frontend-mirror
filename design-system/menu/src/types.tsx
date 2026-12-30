@@ -146,6 +146,8 @@ export interface MenuItemPrimitiveProps {
 	isDisabled: boolean | undefined;
 	isSelected: boolean | undefined;
 	/**
+	 * Controls whether the item title is rendered as a heading.
+	 *
 	 * @deprecated This API exists to support functionality in `@atlaskit/side-navigation` and should not be used. Once the new navigation is fully rolled out, this prop will be removed.
 	 */
 	isTitleHeading: boolean | undefined;
@@ -155,6 +157,8 @@ export interface MenuItemPrimitiveProps {
 
 export interface MenuItemProps {
 	/**
+	 * CSS class applied to the menu item.
+	 *
 	 * @deprecated
 	 * This prop must not be used and will be deleted soon. Style overrides are not supported.
 	 * If you need a custom list item, do not use `@atlaskit/menu`.
@@ -302,6 +306,8 @@ export interface CustomItemComponentProps {
 	children: React.ReactNode;
 
 	/**
+	 * CSS class passed to the custom item component.
+	 *
 	 * @deprecated
 	 * This prop must not be used and will be deleted soon. Style overrides are not supported.
 	 * If you need a custom list item, do not use `@atlaskit/menu`.

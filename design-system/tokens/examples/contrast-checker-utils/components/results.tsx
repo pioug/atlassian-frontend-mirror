@@ -4,11 +4,11 @@
  */
 import { Fragment, useMemo, useState } from 'react';
 
-import { cssMap, jsx } from '@compiled/react';
 import { VariableSizeList as List } from 'react-window';
 
 import Button from '@atlaskit/button/default/button';
 import { Checkbox } from '@atlaskit/checkbox/checkbox';
+import { cssMap, jsx } from '@atlaskit/css';
 import Heading from '@atlaskit/heading/heading';
 import SearchIcon from '@atlaskit/icon/core/search';
 import { Box } from '@atlaskit/primitives/compiled/box';

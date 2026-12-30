@@ -1,5 +1,17 @@
 # @atlaskit/eslint-plugin-ui-styling-standard
 
+## 3.2.2
+
+### Patch Changes
+
+- [`a6961ffa271bf`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/a6961ffa271bf) -
+  Allow declaration-level `import type` from legacy styling libraries in `use-compiled`. These
+  imports are erased before runtime. Keep reporting value imports, inline type specifiers, and
+  Emotion JSX pragmas.
+
+  Keep the diagnostic for side-effect imports and preserve the original module evaluation when
+  autofix is enabled.
+
 ## 3.2.1
 
 ### Patch Changes

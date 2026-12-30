@@ -183,7 +183,7 @@ export class BlockCardComponent extends React.PureComponent<
 
 const WrappedBlockCard = Card(BlockCardComponent, UnsupportedBlock);
 
-export type BlockCardNodeViewProps = Pick<
+type BlockCardNodeViewProps = Pick<
 	SmartCardProps,
 	| 'actionOptions'
 	| 'pluginInjectionApi'
@@ -195,7 +195,7 @@ export type BlockCardNodeViewProps = Pick<
 	| 'smartCardContext'
 >;
 
-export class BlockCard extends ReactNodeView<BlockCardNodeViewProps> {
+class BlockCard extends ReactNodeView<BlockCardNodeViewProps> {
 	// eslint-disable-next-line @atlaskit/platform/prefer-crypto-random-uuid -- Use crypto.randomUUID instead
 	private id = uuid();
 
@@ -294,7 +294,7 @@ export class BlockCard extends ReactNodeView<BlockCardNodeViewProps> {
 	}
 }
 
-export interface BlockCardNodeViewProperties {
+interface BlockCardNodeViewProperties {
 	actionOptions: BlockCardNodeViewProps['actionOptions'];
 	allowDatasource: boolean | undefined;
 	CompetitorPrompt?: React.ComponentType<{ linkType?: string; sourceUrl: string }>;

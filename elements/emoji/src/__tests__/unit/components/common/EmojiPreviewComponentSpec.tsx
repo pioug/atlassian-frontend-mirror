@@ -2,23 +2,13 @@ import React from 'react';
 
 import { screen } from '@testing-library/react';
 
-import { mockExpDisabled } from '@atlassian/experiment-test-utils/mock-exp-disabled';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
-
 import { EmojiPreviewComponent } from '../../../../components/common/EmojiPreviewComponent';
 import { imageEmoji } from '../../_test-data';
 import { renderWithIntl } from '../../_testing-library';
 
 const emoji = { ...imageEmoji, name: 'Preview emoji' };
 
-describe.each([
-	['control', mockExpDisabled],
-	['treatment', mockExpEnabled],
-] as const)('EmojiPreviewComponent in the %s', (_variant, setExperiment) => {
-	beforeEach(() => {
-		setExperiment('platform_editor_mentions_email_search');
-	});
-
+describe('EmojiPreviewComponent', () => {
 	it('displays the name and short name alongside the emoji image', async () => {
 		const { container } = renderWithIntl(<EmojiPreviewComponent emoji={emoji} />);
 

@@ -30,7 +30,7 @@ type MultiBodiedExtensionLoadingContext = {
 	loading: boolean;
 };
 
-export type MultiBodiedExtensionContext = {
+type MultiBodiedExtensionContext = {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	NodeRenderer: React.ComponentType<any>;
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any

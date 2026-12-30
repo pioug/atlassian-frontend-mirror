@@ -30,6 +30,7 @@ export const replaceRichInlineNodes = (
 	Object.entries(hydratedValues).forEach(([fieldName, values]) => {
 		values.forEach((value) => {
 			if (
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('jql-function-arg-hydration') &&
 				(value.type !== 'focusArea' || isExperimentEnabled('focus_in_jira_m1'))
 			) {

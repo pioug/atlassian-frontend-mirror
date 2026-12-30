@@ -771,14 +771,20 @@ const ButtonBase: React.ForwardRefExoticComponent<
 					isSplitButton && styles.splitButton,
 					isNavigationSplitButton && styles.navigationSplitButton,
 					fg('platform-semantic-spacing') && semanticStyles.base,
+					// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 					fg('platform-semantic-spacing') && spacing === 'compact' && semanticStyles.spacingCompact,
+					// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 					fg('platform-semantic-spacing') &&
 						!isIconButton &&
 						!isNavigationSplitButton &&
 						semanticStyles.contentSized,
+					// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 					fg('platform-semantic-spacing') && hasIconBefore && semanticStyles.buttonIconBefore,
+					// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 					fg('platform-semantic-spacing') && hasIconAfter && semanticStyles.buttonIconAfter,
+					// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 					fg('platform-semantic-spacing') && isIconButton && semanticStyles.iconButton,
+					// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 					fg('platform-semantic-spacing') &&
 						isNavigationSplitButton &&
 						semanticStyles.navigationSplitButton,

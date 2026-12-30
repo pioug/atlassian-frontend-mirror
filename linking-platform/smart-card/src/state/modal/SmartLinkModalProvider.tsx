@@ -1,6 +1,5 @@
 import React, {
 	type ReactElement,
-	type ReactNode,
 	Suspense,
 	useCallback,
 	useContext,
@@ -22,17 +21,13 @@ export const SmartLinkModalProvider = ({
 	reuseParentConnectAuthStore,
 }: SmartLinkModalProviderProps): React.JSX.Element => {
 	const parentConnectAuthStore = useContext(ConnectAuthPromptContext);
-	const [element, setElement] = useState<ReactNode | ReactElement>(null);
+	const [element, setElement] = useState<ReactElement | null>(null);
 
 	const api: SmartLinkModalAPI = useMemo(
 		() => ({
-			open: (modal) =>
-				setElement(
-					<Suspense fallback={null}>
-						<StopPropagation>{modal}</StopPropagation>
-					</Suspense>,
-				),
-			close: () => setElement(null),
+			open: setElement,
+			close: (key) =>
+				setElement((current) => (key === undefined || current?.key === key ? null : current)),
 		}),
 		[],
 	);
@@ -51,7 +46,11 @@ export const SmartLinkModalProvider = ({
 		<>
 			<SmartLinkModalContext.Provider value={api}>{children}</SmartLinkModalContext.Provider>
 			<ErrorBoundary fallbackRender={fallbackRender} onReset={onReset}>
-				{element}
+				{element && (
+					<Suspense fallback={null}>
+						<StopPropagation>{element}</StopPropagation>
+					</Suspense>
+				)}
 			</ErrorBoundary>
 		</>
 	);

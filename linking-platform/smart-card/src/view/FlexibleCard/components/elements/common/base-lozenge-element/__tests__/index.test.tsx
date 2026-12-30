@@ -3,9 +3,9 @@
  * @jsx jsx
  */
 import '@testing-library/jest-dom';
-import { css, jsx } from '@compiled/react';
 import { IntlProvider } from 'react-intl';
 
+import { css, jsx } from '@atlaskit/css';
 import { SmartLinkActionType } from '@atlaskit/linking-types/smart-link-actions';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 import { screen } from '@atlassian/testing-library/screen';

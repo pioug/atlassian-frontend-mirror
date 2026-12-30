@@ -163,6 +163,7 @@ const BaseDateTimeElement = ({
 		context = formatDate(date, {
 			...ABSOLUTE_DATE_FORMAT,
 			timeZone:
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('dfo_issue_view_remote_data_srr_group') && timeZone && isValidTimeZone(timeZone)
 					? timeZone
 					: 'UTC',

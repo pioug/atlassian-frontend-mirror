@@ -485,9 +485,11 @@ const TagNewComponent = forwardRef<HTMLSpanElement, TagNewProps>(function TagNew
 					trailingMetric !== '' &&
 					styles.trailingMetricEndPadding,
 				fg('platform-semantic-spacing') && semanticStyles.baseStyles,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-semantic-spacing') &&
 					(isMotionEnabled || !hasMargin) &&
 					semanticStyles.noMarginStyles,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-semantic-spacing') && isRemovable && semanticStyles.removableStyles,
 			]}
 			data-testid={testId}
@@ -620,6 +622,7 @@ export const TagDropdownTriggerComponent: import('react').ForwardRefExoticCompon
 					trailingMetric !== '' &&
 					styles.trailingMetricEndPadding,
 				fg('platform-semantic-spacing') && semanticStyles.baseStyles,
+				// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 				fg('platform-semantic-spacing') && !hasMargin && semanticStyles.noMarginStyles,
 			)}
 			onClick={isLoading ? undefined : onClick}

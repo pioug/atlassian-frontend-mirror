@@ -21,6 +21,8 @@ interface CommonProps {
 	 */
 	defaultValue: any;
 	/**
+	 * Visible label for the editable field.
+	 *
 	 * @deprecated Use `inputLabel` instead.
 	 */
 	label?: ReactNode;
@@ -54,6 +56,8 @@ interface CommonProps {
 	// eslint-disable-next-line @repo/internal/react/boolean-prop-naming-convention
 	readViewFitContainerWidth?: boolean;
 	/**
+	 * Accessible text representing the field's displayed value.
+	 *
 	 * @deprecated Use `valueLabel` instead.
 	 */
 	editButtonLabel?: string;
@@ -62,6 +66,8 @@ interface CommonProps {
 	 */
 	valueLabel?: string;
 	/**
+	 * Accessible instruction for starting an edit.
+	 *
 	 * @deprecated Use `editInstructionLabel` instead.
 	 */
 	editLabel?: string;

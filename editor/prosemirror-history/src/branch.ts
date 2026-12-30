@@ -108,7 +108,7 @@ export type ExternalPromotionResult = {
  * The result of an all-or-nothing pop of an external event: either a fully applied transform with
  * the branch it leaves behind, or the reason the operation cannot happen at all. Nothing in between.
  */
-export type ExternalPopResult =
+type ExternalPopResult =
 	| {
 			externalMetadata: ExternalItemMetadata;
 			ok: true;

@@ -41,7 +41,7 @@ const markStyles = css({
 	boxShadow: token('elevation.shadow.overlay'),
 });
 
-export const AnnotationDraft = ({
+const AnnotationDraft = ({
 	draftPosition,
 	children,
 }: React.PropsWithChildren<{ draftPosition: Position }>): jsx.JSX.Element => {

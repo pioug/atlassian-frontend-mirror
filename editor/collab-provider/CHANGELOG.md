@@ -1,5 +1,14 @@
 # @atlaskit/collab-provider
 
+## 50.0.1
+
+### Patch Changes
+
+- [`554114c0e1c82`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/554114c0e1c82) -
+  Type document content in validation and analytics. This internal type cleanup leaves runtime
+  behavior unchanged.
+- Updated dependencies
+
 ## 50.0.0
 
 ### Patch Changes

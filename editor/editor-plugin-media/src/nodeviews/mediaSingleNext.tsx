@@ -664,7 +664,8 @@ export const MediaSingleNodeNext = (
 					onClick={clickPlaceholder}
 					placeholderMessage={
 						mediaOptions.allowImagePreview
-							? UNSAFE_expValNoExposure('cc_comments_media_viewer_sidebar', 'isEnabled', false) &&
+							? // eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
+								UNSAFE_expValNoExposure('cc_comments_media_viewer_sidebar', 'isEnabled', false) &&
 								fg('cc_comments_inset_media_viewer') &&
 								!isVideo(mediaNode?.firstChild?.attrs.__fileMimeType)
 								? captionMessages.placeholderWithClickAgainPrompt

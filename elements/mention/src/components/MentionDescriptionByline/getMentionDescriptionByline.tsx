@@ -6,7 +6,6 @@ import { type MentionDescription, UserType } from '../../types';
 import { messages } from '../i18n';
 import { renderHighlight } from '../MentionItem/MentionHighlightHelpers';
 
-/** Content for MentionItemLayoutNext, selected by the email-search experiment. */
 export const getMentionDescriptionByline = (
 	mention: MentionDescription,
 	intl: IntlShape,

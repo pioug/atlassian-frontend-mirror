@@ -53,6 +53,103 @@ tester.run('feature-flags/prefer-fg', rule, {
 	],
 	invalid: [
 		{
+			name: 'Migrate a Platform getBooleanFF subpath import to the fg subpath',
+			code: outdent`
+                import { getBooleanFF } from '@atlaskit/platform-feature-flags/getBooleanFF';
+
+                const isEnabled = getBooleanFF('is.enabled');
+            `,
+			output: outdent`
+                import { fg } from '@atlaskit/platform-feature-flags/fg';
+
+                const isEnabled = fg('is.enabled');
+            `,
+			errors,
+		},
+		{
+			name: 'Preserve getBooleanFF subpath import when other references remain',
+			code: outdent`
+                import { getBooleanFF } from '@atlaskit/platform-feature-flags/getBooleanFF';
+
+                const readFlag = getBooleanFF;
+                const isEnabled = getBooleanFF('is.enabled');
+            `,
+			output: outdent`
+                import { getBooleanFF } from '@atlaskit/platform-feature-flags/getBooleanFF';
+                import { fg } from '@atlaskit/platform-feature-flags/fg';
+
+                const readFlag = getBooleanFF;
+                const isEnabled = fg('is.enabled');
+            `,
+			errors,
+		},
+		{
+			name: 'Reuse an existing Platform fg subpath import when migrating all getBooleanFF references',
+			code: outdent`
+                import { fg } from '@atlaskit/platform-feature-flags/fg';
+                import { getBooleanFF } from '@atlaskit/platform-feature-flags/getBooleanFF';
+
+                const isEnabled = getBooleanFF('is.enabled');
+            `,
+			output: outdent`
+                import { fg } from '@atlaskit/platform-feature-flags/fg';
+
+
+                const isEnabled = fg('is.enabled');
+            `,
+			errors,
+		},
+		{
+			name: 'Reuse an existing Platform fg subpath import when other getBooleanFF references remain',
+			code: outdent`
+                import { fg } from '@atlaskit/platform-feature-flags/fg';
+                import { getBooleanFF } from '@atlaskit/platform-feature-flags/getBooleanFF';
+
+                const readFlag = getBooleanFF;
+                const isEnabled = getBooleanFF('is.enabled');
+            `,
+			output: outdent`
+                import { fg } from '@atlaskit/platform-feature-flags/fg';
+                import { getBooleanFF } from '@atlaskit/platform-feature-flags/getBooleanFF';
+
+                const readFlag = getBooleanFF;
+                const isEnabled = fg('is.enabled');
+            `,
+			errors,
+		},
+		{
+			name: 'Reuse an existing Platform fg subpath import when migrating a getBooleanFF barrel import',
+			code: outdent`
+                import { fg } from '@atlaskit/platform-feature-flags/fg';
+                import { getBooleanFF } from '@atlaskit/platform-feature-flags';
+
+                const isEnabled = getBooleanFF('is.enabled');
+            `,
+			output: outdent`
+                import { fg } from '@atlaskit/platform-feature-flags/fg';
+
+
+                const isEnabled = fg('is.enabled');
+            `,
+			errors,
+		},
+		{
+			name: 'Reuse an existing Platform barrel fg import when migrating a getBooleanFF subpath import',
+			code: outdent`
+                import { fg } from '@atlaskit/platform-feature-flags';
+                import { getBooleanFF } from '@atlaskit/platform-feature-flags/getBooleanFF';
+
+                const isEnabled = getBooleanFF('is.enabled');
+            `,
+			output: outdent`
+                import { fg } from '@atlaskit/platform-feature-flags';
+
+
+                const isEnabled = fg('is.enabled');
+            `,
+			errors,
+		},
+		{
 			code: outdent`
                 import { getBooleanFF, fg } from '@atlaskit/platform-feature-flags';
 

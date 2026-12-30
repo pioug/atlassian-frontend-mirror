@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 import { IntlProvider } from 'react-intl';
 
 import Button from '@atlaskit/button/default/button';
+import { JiraIssuesConfigModalWithWrappers as JiraIssuesConfigModal } from '@atlaskit/link-datasource/jira-issues-config-modal-with-wrappers';
+import { JIRA_LIST_OF_LINKS_DATASOURCE_ID } from '@atlaskit/link-datasource/jira-issues-modal';
 import { SmartCardProvider } from '@atlaskit/link-provider/smart-card-provider';
 import {
 	defaultInitialVisibleJiraColumnKeys,
@@ -13,8 +15,6 @@ import {
 } from '@atlaskit/link-test-helpers/datasource';
 
 import SmartLinkClient from '../../examples-helpers/smartLinkCustomClient';
-import { JIRA_LIST_OF_LINKS_DATASOURCE_ID } from '../../src/ui/jira-issues-modal';
-import { JiraIssuesConfigModalWithWrappers as JiraIssuesConfigModal } from '../../src/ui/jira-issues-modal/JiraIssuesConfigModalWithWrappers';
 
 mockDatasourceFetchRequests({
 	delayedResponse: false,

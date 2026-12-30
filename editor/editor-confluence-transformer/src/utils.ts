@@ -356,9 +356,7 @@ export const getExtensionMacroParams = (
 		value: any;
 	}
 > => {
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	const macroParams: Record<string, { value: any }> = {};
+	const macroParams: Record<string, { value: unknown }> = {};
 	Object.keys(params).forEach((key) => {
 		/** Safe check for empty keys */
 		if (key) {

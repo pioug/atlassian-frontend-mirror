@@ -1,8 +1,9 @@
 import React, { lazy, type ReactNode, useState } from 'react';
 
-import { renderHook } from '@atlassian/testing-library/render-hook';
+import { act, renderHook } from '@testing-library/react';
+
 import { screen } from '@atlassian/testing-library/screen';
-import { act, fireEvent, render } from '@atlassian/testing-library/testing-library/react';
+import { fireEvent, render } from '@atlassian/testing-library/testing-library/react';
 import { within } from '@atlassian/testing-library/within';
 
 import { SmartLinkModalProvider } from '../SmartLinkModalProvider';
@@ -147,8 +148,23 @@ describe('useSmartLinkModal', () => {
 		expect(modal).toBeInTheDocument();
 	});
 
+	it('keeps the replacement when an earlier dialog finishes closing', () => {
+		const { result } = renderHook(useSmartLinkModal, { wrapper: SmartLinkModalProvider });
+		act(() => result.current.open(<p key="first">First request</p>));
+		expect(screen.getByText('First request')).toBeInTheDocument();
+
+		act(() => {
+			result.current.open(<p key="second">Second request</p>);
+			result.current.close('first');
+		});
+		expect(screen.getByText('Second request')).toBeInTheDocument();
+
+		act(() => result.current.close('second'));
+		expect(screen.queryByText('Second request')).not.toBeInTheDocument();
+	});
+
 	it('does not throw error when context is not available', () => {
-		const result = renderHook(() => useSmartLinkModal());
+		const { result } = renderHook(useSmartLinkModal);
 
 		act(() => {
 			result.current.open(<div />);

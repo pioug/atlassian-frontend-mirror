@@ -1,5 +1,19 @@
 # @atlaskit/editor-plugin-block-controls
 
+## 43.0.2
+
+### Patch Changes
+
+- [`6b0bed6e647de`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6b0bed6e647de) -
+  Remove the fully rolled-out MaUI Jira updates feature gate.
+- Updated dependencies
+
+## 43.0.1
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 43.0.0
 
 ### Patch Changes

@@ -3,11 +3,11 @@ import React from 'react';
 import { IntlProvider } from 'react-intl';
 import { DiProvider, injectable } from 'react-magnetic-di';
 
+import ColorPicker from '@atlaskit/color-picker/ColorPicker';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { token } from '@atlaskit/tokens';
 
 import { simplePalette } from '../mock-data';
-import ColorPicker from '../src';
 
 const platformFgInjectable = injectable(fg, () => true);
 

@@ -659,6 +659,7 @@ export const createNodeChangedDecorationWidget = ({
 	}
 
 	if (
+		// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 		fg('ai_a11y_remediation_pipeline_2') &&
 		portalProviderAPI &&
 		// Cue widgets are inline spans; only place them where inline content is valid.
@@ -738,12 +739,14 @@ export const createNodeChangedDecorationWidget = ({
 			//
 			// Sides order the widgets against each other only — both still paint before the real node.
 			decorations.push(
+				// oxlint-disable-next-line @atlaskit/editor/require-widget-key -- Existing widget without a stable key.
 				Decoration.widget(
 					safeInsertPos,
 					createMarginAbsorber({ testId: 'show-diff-margin-absorber' }),
 					{ side: 0 },
 				),
 			);
+			// oxlint-disable-next-line @atlaskit/editor/require-widget-key -- Existing widget without a stable key.
 			decorations.push(Decoration.widget(safeInsertPos, shapedSpacer, { side: 1 }));
 		}
 	}

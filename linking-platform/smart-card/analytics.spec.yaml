@@ -142,7 +142,9 @@ attributes:
     journeyId:
       required: false
       type: string
-      description: Opaque UUID shared by the Connect click and its authentication attempts.
+      description:
+        Opaque UUID shared by the Connect click, any dialog interactions and authentication
+        attempts.
   AuthJourneyAttributes: &AuthJourneyAttributes
     <<: *AuthJourneyId
     attemptId:
@@ -370,6 +372,24 @@ events:
           required: true
           type: number
           description: Time in milliseconds from modal open complete to dismiss.
+
+  - modal opened (smartLinkPreConnect):
+      type: ui
+      description:
+        Fired when the pre-connect dialog is shown after an eligible Smart Link Connect click.
+      attributes:
+        <<: [*PackageMetaDataContext, *CommonContext, *AuthJourneyId]
+
+  - modal closed (smartLinkPreConnect):
+      type: ui
+      description:
+        Fired when the user continues from or dismisses the Smart Link pre-connect dialog.
+      attributes:
+        <<: [*PackageMetaDataContext, *CommonContext, *AuthJourneyId]
+        outcome:
+          required: true
+          type: ['connect', 'dismiss']
+          description: The action the user took in the dialog.
 
   - relatedLinks success:
       type: operational

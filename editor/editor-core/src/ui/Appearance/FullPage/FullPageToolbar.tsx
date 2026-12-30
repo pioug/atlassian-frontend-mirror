@@ -124,6 +124,8 @@ export const EditorToolbar: React.MemoExoticComponent<
 	useEffect(() => {
 		if (twoLineEditorToolbar) {
 			const updateOnResize = () => {
+				// TODO: EDITOR-10785 - Fix forced layout read
+				// oxlint-disable-next-line @atlaskit/editor/no-forced-layout-in-hot-path
 				setShouldSplitToolbar(window.innerWidth <= MAXIMUM_TWO_LINE_TOOLBAR_BREAKPOINT);
 			};
 			// Ignored via go/ees005

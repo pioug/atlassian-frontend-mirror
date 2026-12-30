@@ -78,7 +78,7 @@ export type ModalTypeToComponentMap = {
 	datasourceId: string;
 };
 
-export const modalTypeToComponentMap: {
+const modalTypeToComponentMap: {
 	[key in DatasourceModalType]: ModalTypeToComponentMap;
 } = {
 	jira: {

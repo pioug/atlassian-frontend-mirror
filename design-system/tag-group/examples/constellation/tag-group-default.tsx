@@ -2,8 +2,7 @@
  * @jsxRuntime classic
  * @jsx jsx
  */
-import { css, jsx } from '@compiled/react';
-
+import { css, jsx } from '@atlaskit/css';
 import TagGroup from '@atlaskit/tag-group/tag-group';
 import Tag from '@atlaskit/tag/removable-tag';
 import { token } from '@atlaskit/tokens';

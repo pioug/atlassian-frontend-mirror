@@ -31,10 +31,11 @@ export interface SimpleTagProps {
 	 */
 	maxWidth?: string | number;
 	/**
-	 * @internal
 	 * **Temporary / Internal only for migration.**
 	 *
 	 * This prop will be removed via codemod after migration is complete.
+	 *
+	 * @internal
 	 */
 	migration_fallback?: MigrationFallback;
 	/**

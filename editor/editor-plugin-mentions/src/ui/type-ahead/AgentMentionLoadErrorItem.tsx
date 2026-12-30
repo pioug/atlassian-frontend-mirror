@@ -9,7 +9,6 @@ import { useIntl } from 'react-intl';
 import { cssMap, jsx } from '@atlaskit/css';
 import { mentionMessages } from '@atlaskit/editor-common/messages/mentions';
 import StatusErrorIcon from '@atlaskit/icon/core/status-error';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Text } from '@atlaskit/primitives/compiled/text';
 import { token } from '@atlaskit/tokens';
@@ -24,8 +23,8 @@ const styles = cssMap({
 		cursor: 'pointer',
 		display: 'flex',
 		font: token('font.body'),
-		minHeight: '40px',
-		paddingBlock: token('space.100'),
+		minHeight: '50px',
+		paddingBlock: token('space.075'),
 		paddingInline: token('space.150'),
 		textAlign: 'left',
 		width: '100%',
@@ -33,10 +32,6 @@ const styles = cssMap({
 	retryText: {
 		color: token('color.link'),
 		font: token('font.body'),
-	},
-	spacedRow: {
-		minHeight: '50px',
-		paddingBlock: token('space.075'),
 	},
 });
 
@@ -64,10 +59,7 @@ export const AgentMentionLoadErrorItem = ({
 	return (
 		<button
 			type="button"
-			css={[
-				styles.retryRow,
-				isExperimentEnabled('platform_editor_mentions_email_search') && styles.spacedRow,
-			]}
+			css={styles.retryRow}
 			tabIndex={-1}
 			onMouseDown={handleMouseDown}
 			onClick={handleClick}

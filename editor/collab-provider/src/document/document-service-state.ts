@@ -4,6 +4,7 @@ import type {
 	CollabInitPayload,
 } from '@atlaskit/editor-common/collab';
 import { JSONTransformer } from '@atlaskit/editor-json-transformer/JSONTransformer-2';
+import type { JSONDocNode } from '@atlaskit/editor-json-transformer/types';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import { Transaction } from '@atlaskit/editor-prosemirror/state';
@@ -238,9 +239,11 @@ export abstract class DocumentServiceState {
 		this.updateDocumentAnalytics(doc, version, caller);
 	};
 
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	private updateDocumentAnalytics = (doc: any, version: number, caller?: string) => {
+	private updateDocumentAnalytics = (
+		doc: Pick<JSONDocNode, 'content'>,
+		version: number,
+		caller?: string,
+	) => {
 		const updatedVersion = this.getCurrentPmVersion();
 		const isDocContentValid = this.validatePMJSONDocument(doc);
 		// ESS-5023: only emit error event if updated client version is still behind server version
@@ -285,9 +288,7 @@ export abstract class DocumentServiceState {
 		}
 	};
 
-	// Ignored via go/ees005
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	private validatePMJSONDocument = (doc: any) => {
+	private validatePMJSONDocument = (doc: Pick<JSONDocNode, 'content'>) => {
 		try {
 			if (!this.getState?.()) {
 				this.analyticsHelper?.sendErrorEvent(

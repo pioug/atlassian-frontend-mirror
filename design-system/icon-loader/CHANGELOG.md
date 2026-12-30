@@ -1,5 +1,13 @@
 # @atlaskit/icon-loader
 
+## 0.2.1
+
+### Patch Changes
+
+- [`4f8435c634334`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/4f8435c634334) -
+  The 11 new `software-*` Icon Lab icons added in `@atlaskit/icon-lab` can now be loaded by name.
+- Updated dependencies
+
 ## 0.2.0
 
 ### Minor Changes

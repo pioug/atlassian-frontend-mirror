@@ -18,10 +18,6 @@ import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import { findParentNodeOfType } from '@atlaskit/editor-prosemirror/utils';
 import Lozenge from '@atlaskit/lozenge/new/lozenge';
 import { isResolvingMentionProvider } from '@atlaskit/mention/is-resolving-mention-provider';
-import {
-	MENTION_ITEM_HEIGHT,
-	MENTION_ITEM_HEIGHT_REFRESHED,
-} from '@atlaskit/mention/mention-item/styles';
 import type {
 	InlineInviteOption,
 	MentionStats,
@@ -133,6 +129,7 @@ const createInviteItem = ({
 	onInviteItemMount: () => void;
 }): TypeAheadItem => {
 	const Panel =
+		// eslint-disable-next-line @atlaskit/platform/no-preconditioning -- Existing violation exposed by feature-gate subpath linting.
 		fg('inline_invite_from_mentions_v2_kill_switch') && inlineInviteOption
 			? mentionProvider.InlineInvitePanel
 			: undefined;
@@ -178,24 +175,15 @@ const createInviteItem = ({
 
 const makeMentionToTypeaheadItem =
 	({
-		useRefreshedItemHeight,
 		profilecardProvider,
 		dispatchAnalyticsEvent,
 	}: {
 		dispatchAnalyticsEvent: DispatchAnalyticsEvent | undefined;
 		profilecardProvider?: Promise<ProfilecardProvider>;
-		useRefreshedItemHeight: boolean;
 	}) =>
 	(mention: MentionDescription): TypeAheadItem => {
-		const emailSearch = isExperimentEnabled('platform_editor_mentions_email_search');
-		const itemHeight = emailSearch
-			? PICKER_ITEM_HEIGHT
-			: useRefreshedItemHeight
-				? MENTION_ITEM_HEIGHT_REFRESHED
-				: MENTION_ITEM_HEIGHT;
-		const customComponentHeight = emailSearch
-			? itemHeight + (isExperimentEnabled('platform_editor_mention_picker_spacing') ? 2 : 8)
-			: itemHeight;
+		const customComponentHeight =
+			PICKER_ITEM_HEIGHT + (isExperimentEnabled('platform_editor_mention_picker_spacing') ? 2 : 8);
 
 		if (isAgentMentionLoadErrorEnabled(mention)) {
 			return {
@@ -217,7 +205,7 @@ const makeMentionToTypeaheadItem =
 						mention={mention}
 						selected={isSelected}
 						onSelection={onClick}
-						height={itemHeight}
+						height={PICKER_ITEM_HEIGHT}
 						profilecardProvider={profilecardProvider}
 						dispatchAnalyticsEvent={dispatchAnalyticsEvent}
 					/>
@@ -236,7 +224,7 @@ const makeMentionToTypeaheadItem =
 					mention={mention}
 					selected={isSelected}
 					onSelection={onClick}
-					height={itemHeight}
+					height={PICKER_ITEM_HEIGHT}
 					profilecardProvider={profilecardProvider}
 					dispatchAnalyticsEvent={dispatchAnalyticsEvent}
 				/>
@@ -251,7 +239,6 @@ const makeMentionToTypeaheadItem =
 export const mentionToTypeaheadItem = (mention: MentionDescription): TypeAheadItem =>
 	makeMentionToTypeaheadItem({
 		dispatchAnalyticsEvent: undefined,
-		useRefreshedItemHeight: expVal('platform_editor_agent_mentions', 'isEnabled', false),
 	})(mention);
 
 /**
@@ -667,7 +654,6 @@ export const createTypeAheadConfig = ({
 		},
 		toItem: memoize(
 			makeMentionToTypeaheadItem({
-				useRefreshedItemHeight: enableAgentSectioning,
 				profilecardProvider,
 				dispatchAnalyticsEvent: api?.analytics?.actions.fireAnalyticsEvent,
 			}),

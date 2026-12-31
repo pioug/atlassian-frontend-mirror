@@ -1,5 +1,14 @@
 # @atlaskit/email-renderer
 
+## 10.3.6
+
+### Patch Changes
+
+- [`6f1b850548639`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6f1b850548639) -
+  Give every image the email renderer emits an alt attribute, behind
+  platform_ally_emoji_fixes_various_2
+- Updated dependencies
+
 ## 10.3.5
 
 ### Patch Changes

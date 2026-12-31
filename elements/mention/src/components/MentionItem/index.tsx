@@ -7,7 +7,6 @@ import Lozenge from '@atlaskit/lozenge/new/lozenge';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import Tag from '@atlaskit/tag/removable-tag';
 import type { TagColor } from '@atlaskit/tag/types';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 import { PICKER_ITEM_HEIGHT } from '@atlaskit/user-picker/picker-item-content';
 
@@ -140,8 +139,7 @@ export default class MentionItem extends React.PureComponent<Props, {}> {
 
 		const xProductUserInfoIconColor = selected ? token('color.icon.selected') : token('color.icon');
 
-		const isAgent =
-			expValEquals('platform_editor_agent_mentions', 'isEnabled', true) && isAgentMention(mention);
+		const isAgent = isAgentMention(mention);
 		return (
 			<MessagesIntlProvider>
 				<MentionItemStyle

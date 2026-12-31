@@ -12,7 +12,7 @@ import type { Transaction } from '@atlaskit/editor-prosemirror/state';
  */
 export const MAX_SEND_HOLD_MS = 2000;
 
-export type CollabSendHold = {
+type CollabSendHold = {
 	/**
 	 * Whether the flush is currently held. Reads the clock, so a hold that has outlived
 	 * {@link MAX_SEND_HOLD_MS} reports as released without needing a transaction to clear it.

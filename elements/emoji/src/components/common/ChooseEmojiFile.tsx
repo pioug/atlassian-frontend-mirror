@@ -19,7 +19,6 @@ import { FormattedMessage, type WrappedComponentProps } from 'react-intl';
 
 import Button from '@atlaskit/button/default/button';
 import { cssMap } from '@atlaskit/css';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import TextField from '@atlaskit/textfield/text-field';
@@ -42,9 +41,8 @@ const uploadAddRowNew = css({
 });
 
 // Without a Rovo section, the upload panel fills the picker and the drop area takes the free
-// height, so the panel matches the default picker height.
-// When cleaning up platform_emoji_search_top, keep these conditional on there being no Rovo
-// section: the Rovo layout has its own height and spacing.
+// height, so the panel matches the default picker height. These stay conditional on there being
+// no Rovo section: the Rovo layout has its own height and spacing.
 const plainUploadFill = css({
 	flexGrow: 1,
 });
@@ -187,10 +185,8 @@ export const ChooseEmojiFile: MemoExoticComponent<
 	const isUploading = uploadStatus === UploadStatus.Uploading;
 	const addEmojiDisabled = !previewImage || !name || isUploading;
 
-	const isSearchOnTop =
-		fg('platform_emoji_search_top') || isExperimentEnabled('platform_editor_slash_command');
-	const isPlainLayout = isSearchOnTop && !aiSection;
-	const isRovoLayout = isSearchOnTop && !!aiSection;
+	const isPlainLayout = !aiSection;
+	const isRovoLayout = !!aiSection;
 
 	return (
 		<div
@@ -198,10 +194,7 @@ export const ChooseEmojiFile: MemoExoticComponent<
 			data-testid={uploadEmojiComponentTestId}
 		>
 			<div css={emojiUploadTopNew}>
-				<label
-					css={[!isSearchOnTop && uploadChooseFileMessage, labelStylesNew]}
-					htmlFor="new-emoji-name-input"
-				>
+				<label css={labelStylesNew} htmlFor="new-emoji-name-input">
 					{previewImage ? (
 						<FormattedMessage {...messages.emojiPreviewTitle} />
 					) : (

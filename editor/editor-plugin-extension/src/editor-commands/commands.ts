@@ -166,7 +166,7 @@ export const removeDescendantNodes = (sourceNode?: PMNode): Command =>
 		},
 	);
 
-export const removeSelectedNodeWithAnalytics = (
+const removeSelectedNodeWithAnalytics = (
 	state: EditorState,
 	tr: Transaction,
 	analyticsApi?: EditorAnalyticsAPI,
@@ -193,7 +193,7 @@ export const removeSelectedNodeWithAnalytics = (
 	return removeSelectedNode(tr);
 };
 
-export const checkAndRemoveExtensionNode = (
+const checkAndRemoveExtensionNode = (
 	state: EditorState,
 	tr: Transaction,
 	analyticsApi?: EditorAnalyticsAPI,

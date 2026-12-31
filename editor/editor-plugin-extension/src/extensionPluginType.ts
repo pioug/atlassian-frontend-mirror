@@ -159,7 +159,7 @@ export type ExtensionPluginDependencies = [
 	OptionalPlugin<BlockMenuPlugin>,
 ];
 
-export type RegisterExtensionLoadingHandler = (options: {
+type RegisterExtensionLoadingHandler = (options: {
 	extensionType: string;
 	handler: NonNullable<ExtensionHandlers[string]>;
 }) => () => void;

@@ -219,11 +219,6 @@ const pageStyles = cssMap({
 		marginBlock: 0,
 		paddingInlineStart: token('space.300'),
 	},
-	smartLinkRow: {
-		alignItems: 'center',
-		display: 'flex',
-		gap: token('space.100'),
-	},
 	smartLink: {
 		alignItems: 'center',
 		backgroundColor: token('elevation.surface'),

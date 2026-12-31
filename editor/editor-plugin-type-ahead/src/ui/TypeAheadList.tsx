@@ -19,7 +19,6 @@ import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-e
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { Text } from '@atlaskit/primitives/compiled/text';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 
 import type { InputMethodType } from '../pm-plugins/analytics';
 import { closeTypeAhead } from '../pm-plugins/commands/close-type-ahead';
@@ -549,45 +548,28 @@ const TypeAheadListComponent = React.memo(
 							onMouseMove={(e) => onMouseMove(e, currentRow)}
 						>
 							{currentRow.type === 'section' ? (
-								expValEquals('platform_editor_agent_mentions', 'isEnabled', true) ? (
-									sectionLozenge ? (
-										<Box
-											paddingInline="space.150"
-											paddingBlockStart="space.150"
-											paddingBlockEnd="space.050"
-										>
-											<Inline as="span" space="space.075" alignBlock="center">
-												<Text as="span" size="small" color="color.text.subtle" weight="medium">
-													{currentRow.section.title}
-												</Text>
-												{sectionLozenge}
-											</Inline>
-										</Box>
-									) : (
-										<Box
-											paddingInline="space.150"
-											paddingBlockStart="space.100"
-											paddingBlockEnd="space.050"
-										>
+								sectionLozenge ? (
+									<Box
+										paddingInline="space.150"
+										paddingBlockStart="space.150"
+										paddingBlockEnd="space.050"
+									>
+										<Inline as="span" space="space.075" alignBlock="center">
 											<Text as="span" size="small" color="color.text.subtle" weight="medium">
 												{currentRow.section.title}
 											</Text>
-										</Box>
-									)
+											{sectionLozenge}
+										</Inline>
+									</Box>
 								) : (
-									<Box paddingInline="space.150" paddingBlock="space.050">
-										{sectionLozenge ? (
-											<Inline as="span" space="space.075" alignBlock="center">
-												<Text as="span" size="small" color="color.text.subtle" weight="medium">
-													{currentRow.section.title}
-												</Text>
-												{sectionLozenge}
-											</Inline>
-										) : (
-											<Text as="span" size="small" color="color.text.subtle" weight="medium">
-												{currentRow.section.title}
-											</Text>
-										)}
+									<Box
+										paddingInline="space.150"
+										paddingBlockStart="space.100"
+										paddingBlockEnd="space.050"
+									>
+										<Text as="span" size="small" color="color.text.subtle" weight="medium">
+											{currentRow.section.title}
+										</Text>
 									</Box>
 								)
 							) : (

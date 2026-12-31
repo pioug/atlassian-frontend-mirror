@@ -1,3 +1,5 @@
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+
 import { createTag } from '../create-tag';
 import type { NodeSerializerOpts } from '../interfaces';
 import { createContentId } from '../static';
@@ -35,12 +37,15 @@ export const styles: string = `
 }
 `;
 
-const icons: { [K in DecisionState]: string } = {
+// Built per render so the feature gate is read at serialize time rather than at module load.
+const createIcons = (): { [K in DecisionState]: string } => ({
 	DECIDED: createTag('img', {
 		class: className + '-icon',
 		src: createContentId('decision'),
+		// The adjacent decision text carries the meaning, so the bullet is decorative.
+		alt: fg('platform_ally_emoji_fixes_various_2') ? '' : undefined,
 	}),
-};
+});
 
 interface DecisionItemAttrs {
 	localId: string;
@@ -56,7 +61,7 @@ export default function decisionItem({ attrs, text }: NodeSerializerOpts): strin
 	const state = (attrs as DecisionItemAttrs).state;
 
 	const iconTd: TableData = {
-		text: icons[state],
+		text: createIcons()[state],
 		attrs: { class: className + '-iconTd' },
 	};
 

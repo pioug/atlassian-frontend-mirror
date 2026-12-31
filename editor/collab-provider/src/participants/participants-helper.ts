@@ -11,7 +11,7 @@ type UserType = Pick<ProviderParticipant, 'name' | 'avatar' | 'userId' | 'email'
 
 // Names are hard
 export type GetUserType = ((userId: string) => Promise<UserType>) | undefined;
-export type GetUsersType = ((userIds: string[]) => Promise<UserType[]>) | undefined;
+type GetUsersType = ((userIds: string[]) => Promise<UserType[]>) | undefined;
 
 export type BatchProps = {
 	/** Defaults to {@link #DEFAULT_BATCH_FETCH_SIZE} if none provided **/

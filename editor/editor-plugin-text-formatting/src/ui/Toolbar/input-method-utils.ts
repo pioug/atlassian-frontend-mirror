@@ -5,7 +5,7 @@ import { ToolbarType } from './types';
 
 type ToolbarTypeToInputMethodMap = Record<ToolbarType, InputMethodToolbar>;
 
-export const toolbarTypeToInputMethod: ToolbarTypeToInputMethodMap = {
+const toolbarTypeToInputMethod: ToolbarTypeToInputMethodMap = {
 	[ToolbarType.PRIMARY]: INPUT_METHOD.TOOLBAR,
 	[ToolbarType.FLOATING]: INPUT_METHOD.FLOATING_TB,
 };

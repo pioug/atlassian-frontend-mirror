@@ -25,11 +25,11 @@ import {
 import { addSynchronyEntityAnalytics, addSynchronyErrorAnalytics } from '../analytics';
 import { trackLastRemoteConflictPluginKey } from '../track-reconnection-conflict';
 
-export type SynchronyEntity = {
+type SynchronyEntity = {
 	off: (evt: 'disconnected' | 'error', handler: (...args: unknown[]) => void) => void;
 	on: (evt: 'disconnected' | 'error', handler: (...args: unknown[]) => void) => void;
 };
-export interface CollabHandlers {
+interface CollabHandlers {
 	connectedHandler: (data: CollabEventConnectionData) => void;
 	dataConflictHandler: (data: CollabEventConflictPayload) => void;
 	dataHandler: (data: CollabEventRemoteData) => void;

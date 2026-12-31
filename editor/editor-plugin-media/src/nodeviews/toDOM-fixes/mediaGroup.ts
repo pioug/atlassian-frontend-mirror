@@ -18,48 +18,9 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
  * In the long term likely `toDOM` will move back out of `adf-schema` in which
  * case we can consolidate them.
  */
-export const defaultImageCardDimensions = {
+const defaultImageCardDimensions = {
 	width: 156,
 	height: 125,
-};
-
-export const defaultHorizontalCardDimensions = {
-	width: 435,
-	height: 125,
-};
-
-export const defaultSquareCardDimensions = {
-	width: 300,
-	height: 300,
-};
-
-/**
- * Duplicate logic from `@atlaskit/media-card` for computing the dimensions of a media group card.
- * From: `packages/media/media-card/src/utils/cardDimensions.ts`
- *
- * WHY?
- * This will eventually move to `@atlaskit/adf-schema` and we cannot reference
- * `@atlaskit/media-card` from here or it will cause dependency issues.
- *
- * In the long term likely `toDOM` will move back out of `adf-schema` in which
- * case we can consolidate them.
- */
-export const getDefaultCardDimensions = (
-	appearance: 'image' | 'square' | 'horizontal' | 'auto' = 'auto',
-): Required<typeof defaultImageCardDimensions> => {
-	if (appearance === 'image') {
-		return defaultImageCardDimensions;
-	}
-
-	if (appearance === 'square') {
-		return defaultSquareCardDimensions;
-	}
-
-	if (appearance === 'horizontal') {
-		return defaultHorizontalCardDimensions;
-	}
-
-	return defaultImageCardDimensions;
 };
 
 // @nodeSpecException:toDOM patch

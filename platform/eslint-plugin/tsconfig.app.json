@@ -54,6 +54,9 @@
 			"path": "../../volt/volt-components-entry-point-config/tsconfig.app.json"
 		},
 		{
+			"path": "../../techstack/eslint-utils/tsconfig.app.json"
+		},
+		{
 			"path": "../../native-embeds/native-embeds-core/tsconfig.app.json"
 		}
 	]

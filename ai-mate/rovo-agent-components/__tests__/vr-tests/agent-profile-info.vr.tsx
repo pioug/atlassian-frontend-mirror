@@ -9,6 +9,5 @@ snapshot(AgentProfileExample, {
 	description: 'agent profile example with creator icon removed',
 	featureFlags: {
 		...snapshotOptions.featureFlags,
-		platform_editor_agent_mentions: true,
 	},
 });

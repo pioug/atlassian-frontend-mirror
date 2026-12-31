@@ -17,8 +17,6 @@ import { css, jsx } from '@compiled/react';
 import { injectIntl, type WithIntlProps, type WrappedComponentProps } from 'react-intl';
 
 import { cssMap } from '@atlaskit/css';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { ToneValueType } from '../../types';
 import { EmojiPickerListSearch } from '../picker/EmojiPickerListSearch';
@@ -145,14 +143,7 @@ export const EmojiActions = (props: EmojiActionsProps): JSX.Element => {
 
 	if (uploading) {
 		return (
-			<div
-				css={[
-					previewFooterNew,
-					(fg('platform_emoji_search_top') ||
-						isExperimentEnabled('platform_editor_slash_command')) &&
-						uploadPanelFill,
-				]}
-			>
+			<div css={[previewFooterNew, uploadPanelFill]}>
 				<EmojiUploadPicker
 					onUploadCancelled={onUploadCancelled}
 					onUploadEmoji={onUploadEmoji}
@@ -169,14 +160,7 @@ export const EmojiActions = (props: EmojiActionsProps): JSX.Element => {
 
 	if (emojiToDelete) {
 		return (
-			<div
-				css={[
-					previewFooterNew,
-					(fg('platform_emoji_search_top') ||
-						isExperimentEnabled('platform_editor_slash_command')) &&
-						uploadPanelFill,
-				]}
-			>
+			<div css={[previewFooterNew, uploadPanelFill]}>
 				<EmojiDeletePreview
 					emoji={emojiToDelete}
 					onDeleteEmoji={onDeleteEmoji}

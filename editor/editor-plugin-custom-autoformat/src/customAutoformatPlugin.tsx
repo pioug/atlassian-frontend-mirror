@@ -23,7 +23,7 @@ import type {
 	CustomAutoformatState,
 } from './types';
 
-export const createPMPlugin = (
+const createPMPlugin = (
 	{ providerFactory }: PMPluginFactoryParams,
 	options: CustomAutoformatPluginOptions,
 	api?: ExtractInjectionAPI<CustomAutoformatPlugin>,
@@ -134,7 +134,7 @@ export const createPMPlugin = (
 	});
 };
 
-export const setProvider =
+const setProvider =
 	(provider?: AutoformattingProvider) =>
 	(tr: Transaction): Transaction => {
 		return autoformatAction(tr, { action: 'setProvider', provider });

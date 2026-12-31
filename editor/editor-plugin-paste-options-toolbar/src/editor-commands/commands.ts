@@ -52,7 +52,7 @@ export const showToolbar = (
 	return createCommand(commandAction);
 };
 
-export const changeToPlainText = (): Command => {
+const changeToPlainText = (): Command => {
 	const plaintextTransformer = (tr: Transaction, state: EditorState) => {
 		const pluginState: PasteOptionsPluginState = pasteOptionsPluginKey.getState(state);
 		if (pluginState.selectedOption === ToolbarDropdownOption.PlainText) {
@@ -94,7 +94,7 @@ export const dropdownClickHandler = (): Command => {
 	return highlightContent();
 };
 
-export const changeToRichText = (): Command => {
+const changeToRichText = (): Command => {
 	const transformer = (tr: Transaction, state: EditorState) => {
 		const pluginState: PasteOptionsPluginState = pasteOptionsPluginKey.getState(state);
 		if (pluginState.selectedOption === ToolbarDropdownOption.RichText) {
@@ -137,7 +137,7 @@ export const changeToRichTextWithAnalytics =
 		return withAnalytics(editorAnalyticsAPI, payloadCallback)(changeToRichText());
 	};
 
-export const changeToMarkDown = (markdownToPmConverter?: MarkdownToPmConverter): Command => {
+const changeToMarkDown = (markdownToPmConverter?: MarkdownToPmConverter): Command => {
 	const markdownTransformer = (tr: Transaction, state: EditorState) => {
 		const pluginState: PasteOptionsPluginState = pasteOptionsPluginKey.getState(state);
 		if (pluginState.selectedOption === ToolbarDropdownOption.Markdown) {

@@ -51,7 +51,6 @@ export type MediaPluginDependencies = [
 	OptionalPlugin<ConnectivityPlugin>,
 	OptionalPlugin<InteractionPlugin>,
 	OptionalPlugin<ToolbarPlugin>,
-	OptionalPlugin<MediaEditingPlugin>,
 ];
 
 export type MediaNextEditorPluginType = NextEditorPlugin<

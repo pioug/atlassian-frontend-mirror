@@ -6,7 +6,7 @@ import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import type { ExternalState, ExternalStateKey } from '../externalStatePluginType';
 import { ExternalStateStep } from './external-state-step';
 
-export type ExternalStatePluginState = {
+type ExternalStatePluginState = {
 	state: ExternalState;
 };
 

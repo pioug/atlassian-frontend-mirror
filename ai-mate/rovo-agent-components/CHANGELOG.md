@@ -1,5 +1,25 @@
 # @atlaskit/rovo-agent-components
 
+## 11.0.0
+
+### Major Changes
+
+- [`bb06d64efde22`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/bb06d64efde22) -
+  Publish these AI and Studio packages with the public Meta-main Relay dependencies already declared
+  by their AFM source manifests. Consumers upgrading from the previous packages must align their
+  `react-relay` and `relay-runtime` dependencies with `0.0.0-main-0d365fde`; the earlier published
+  versions declared Relay `^20.1.1` and are not compatible with that new dependency contract.
+
+### Patch Changes
+
+- Updated dependencies
+
+## 10.27.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 10.27.1
 
 ### Patch Changes

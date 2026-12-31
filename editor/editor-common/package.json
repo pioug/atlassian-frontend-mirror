@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-common",
-	"version": "145.0.2",
+	"version": "146.0.0",
 	"description": "A package that contains common classes and components for editor and renderer",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -495,7 +495,6 @@
 		"./paste/md": "./src/paste/md.ts",
 		"./utils/measure": "./src/utils/performance/measure.ts",
 		"./messages/media-and-embed-toolbar": "./src/messages/media-and-embed-toolbar.ts",
-		"./messages/media-editing": "./src/messages/media-editing.ts",
 		"./analytics/types/media-events": "./src/analytics/types/media-events.ts",
 		"./media-inline-image-card": "./src/media-inline/media-inline-image-card.tsx",
 		"./media-inline/constants": "./src/media-inline/constants.ts",

@@ -1,5 +1,12 @@
 # @atlaskit/link-create
 
+## 6.31.1
+
+### Patch Changes
+
+- [`1ccfe25d216de`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1ccfe25d216de) -
+  Use the public Atlaskit CSS helpers for Link Create messages.
+
 ## 6.31.0
 
 ### Minor Changes

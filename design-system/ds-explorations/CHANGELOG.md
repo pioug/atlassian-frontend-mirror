@@ -1,5 +1,13 @@
 # @atlaskit/ds-explorations
 
+## 6.3.8
+
+### Patch Changes
+
+- [`d76b815e6dded`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d76b815e6dded) -
+  Regenerate styling metadata for the new `color.border.selected.bold` token.
+- Updated dependencies
+
 ## 6.3.7
 
 ### Patch Changes

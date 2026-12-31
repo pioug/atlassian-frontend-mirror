@@ -97,15 +97,8 @@ export const FullPageConfluenceHydratable: WorkbenchExample<
 export const FullPageConfluenceLimitedMode: WorkbenchExample<
 	typeof FullPageConfluenceLimitedModeExample
 > = wb(FullPageConfluenceLimitedModeExample);
-// The media toolbar shows the image editing button only when this experiment is on.
-export const FullPageConfluence: WorkbenchExample<typeof FullPageConfluenceExample> = wb(
-	FullPageConfluenceExample,
-	{
-		defaultExps: {
-			platform_editor_add_image_editing: { isEnabled: true },
-		},
-	},
-);
+export const FullPageConfluence: WorkbenchExample<typeof FullPageConfluenceExample> =
+	wb(FullPageConfluenceExample);
 export const FullPageTemplateContextPanelAlwaysOpen: WorkbenchExample<
 	typeof FullPageTemplateContextPanelAlwaysOpenExample
 > = wb(FullPageTemplateContextPanelAlwaysOpenExample);

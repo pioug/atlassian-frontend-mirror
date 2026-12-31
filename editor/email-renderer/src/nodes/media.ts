@@ -1,4 +1,5 @@
 import { N30 } from '@atlaskit/adf-schema/colors';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { createTag } from '../create-tag';
 import type { NodeSerializerOpts, MediaMetaDataContextItem } from '../interfaces';
@@ -82,6 +83,11 @@ const renderImage = ({ attrs, marks }: NodeSerializerOpts, metadata?: MediaMetaD
 			class: `${className}-img`,
 			style,
 			src,
+			// Prefer the author's alt text, then the file name; an unnamed image is left decorative
+			// rather than described with a value the reader cannot act on.
+			alt: fg('platform_ally_emoji_fixes_various_2')
+				? attrs.alt || metadata?.name || ''
+				: undefined,
 		});
 		return createTag('div', { class: `${className}-wrapper` }, img);
 	}
@@ -117,6 +123,8 @@ const renderLozenge = (metadata?: MediaMetaDataContextItem) => {
 		src: createContentId(iconType),
 		width: `${ICON_DIMENSION}`,
 		height: `${ICON_DIMENSION}`,
+		// The file name is rendered beside the icon, so the icon is decorative.
+		alt: fg('platform_ally_emoji_fixes_various_2') ? '' : undefined,
 	});
 
 	const iconTag = createTag('span', {}, icon);
@@ -170,6 +178,8 @@ const renderPreview = (node: NodeSerializerOpts, metadata: MediaMetaDataContextI
 	const previewImg = createTag('img', {
 		class: `${className}-preview-img`,
 		src: `cid:${node.attrs.id}`,
+		// The description underneath names the file, so the preview is decorative.
+		alt: fg('platform_ally_emoji_fixes_various_2') ? '' : undefined,
 	});
 
 	const iconType = getIconFromMediaType(metadata.mediaType);
@@ -178,6 +188,7 @@ const renderPreview = (node: NodeSerializerOpts, metadata: MediaMetaDataContextI
 		src: createContentId(iconType),
 		width: `${ICON_DIMENSION}`,
 		height: `${ICON_DIMENSION}`,
+		alt: fg('platform_ally_emoji_fixes_various_2') ? '' : undefined,
 	});
 	const iconTag = createTag('span', { class: `${className}-preview-img-wrapper` }, icon);
 	const textTag = createTag(

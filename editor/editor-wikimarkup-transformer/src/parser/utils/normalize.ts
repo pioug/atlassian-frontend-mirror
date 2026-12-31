@@ -30,11 +30,7 @@ export function normalizeNestedExpands(
 	return output;
 }
 
-export function normalizeInlineNodes(
-	nodes: PMNode[],
-	schema: Schema,
-	_parentNode?: string,
-): PMNode[] {
+function normalizeInlineNodes(nodes: PMNode[], schema: Schema, _parentNode?: string): PMNode[] {
 	const output: PMNode[] = [];
 	let inlineNodeBuffer: PMNode[] = [];
 	for (const node of nodes) {

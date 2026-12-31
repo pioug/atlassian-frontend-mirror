@@ -22,6 +22,7 @@ export const defaultCustomTheme: { name: ActiveTokens; value: string }[] = [
 	{ name: 'color.background.selected.bold.hovered', value: '#452269' },
 	{ name: 'color.background.selected.bold.pressed', value: '#2d1645' },
 	{ name: 'color.border.selected', value: '#64329a' },
+	{ name: 'color.border.selected.bold', value: '#64329a' },
 
 	/* Link tokens */
 	{ name: 'color.link', value: '#64329a' },

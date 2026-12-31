@@ -4,9 +4,7 @@
  */
 import { type ReactNode } from 'react';
 
-import { css, jsx } from '@compiled/react';
-
-import { cssMap, cx } from '@atlaskit/css';
+import { css, cssMap, cx, jsx } from '@atlaskit/css';
 import SuccessIcon from '@atlaskit/icon/core/check-circle';
 import StatusErrorIcon from '@atlaskit/icon/core/status-error';
 import { Box } from '@atlaskit/primitives/compiled/box';

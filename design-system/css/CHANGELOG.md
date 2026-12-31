@@ -1,5 +1,13 @@
 # @atlaskit/css
 
+## 1.1.15
+
+### Patch Changes
+
+- [`d76b815e6dded`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d76b815e6dded) -
+  Regenerate styling metadata for the new `color.border.selected.bold` token.
+- Updated dependencies
+
 ## 1.1.14
 
 ### Patch Changes

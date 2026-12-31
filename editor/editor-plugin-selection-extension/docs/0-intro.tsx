@@ -60,7 +60,7 @@ export type SelectionExtensionCallbackOptions = {
   selectionRanges?: SelectionRange[];
 };
 
-export type SelectionExtensions = {
+type SelectionExtensions = {
   external?: SelectionExtension[];
   firstParty?: SelectionExtension[];
 };
@@ -70,7 +70,7 @@ export type SelectionRange = {
   start: SelectionPointer;
 };
 
-export type SelectionPointer = {
+type SelectionPointer = {
   pointer: string;
   position?: number;
 };
@@ -197,7 +197,7 @@ export type SelectionExtensionPluginState = {
   startTrackChanges?: boolean;
 };
 
-export type ReplaceWithAdfStatus = 'success' | 'document-changed' | 'failed-to-replace';
+type ReplaceWithAdfStatus = 'success' | 'document-changed' | 'failed-to-replace';
 export type ReplaceWithAdfResult = { status: ReplaceWithAdfStatus };
 
 export type InsertAdfAtEndOfDocResult = { status: 'success' | 'failed' };

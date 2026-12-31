@@ -5,7 +5,7 @@ import UnsupportedInline from '@atlaskit/editor-common/UnsupportedInline';
 import type { UnsupportedContentTooltipPayload } from '@atlaskit/editor-common/utils/unsupportedContent/types';
 import type { Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 
-export type Props = InlineNodeViewComponentProps & {
+type Props = InlineNodeViewComponentProps & {
 	children?: React.ReactNode;
 	dispatchAnalyticsEvent?: (payload: UnsupportedContentTooltipPayload) => void;
 	node?: PMNode;

@@ -5,7 +5,7 @@ import { PluginKey } from '@atlaskit/editor-prosemirror/state';
 
 import { checkFormattingIsPresent } from '../editor-commands/utils';
 
-export interface ClearFormattingState {
+interface ClearFormattingState {
 	formattingIsPresent?: boolean;
 }
 

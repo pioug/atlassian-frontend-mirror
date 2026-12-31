@@ -10,7 +10,7 @@ import { keymap } from '@atlaskit/editor-prosemirror/keymap';
 
 import { clearFormattingWithAnalyticsNext } from '../editor-commands/clear-formatting';
 
-export function keymapPlugin(editorAnalyticsAPI: EditorAnalyticsAPI | undefined): SafePlugin {
+function keymapPlugin(editorAnalyticsAPI: EditorAnalyticsAPI | undefined): SafePlugin {
 	const list = {};
 	bindKeymapWithEditorCommand(
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion

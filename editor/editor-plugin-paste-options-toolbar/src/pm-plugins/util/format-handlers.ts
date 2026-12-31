@@ -214,7 +214,7 @@ function richTextSliceTransactionWithSelectionAdjust({
  * Parse markdown text into a slice for paste replacement, using markdown-plus
  * only when the paste parser experiment is enabled.
  */
-export function getMarkdownSlice(
+function getMarkdownSlice(
 	text: string,
 	schema: Schema,
 	selection: Selection,

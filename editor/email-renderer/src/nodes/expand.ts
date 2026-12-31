@@ -1,3 +1,5 @@
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+
 import { createTag } from '../create-tag';
 import type { NodeSerializerOpts } from '../interfaces';
 import { createContentId } from '../static';
@@ -46,6 +48,8 @@ export default function expand({ attrs, text }: NodeSerializerOpts): string {
 		text: createTag('img', {
 			class: className + '-icon',
 			src: createContentId('expand'),
+			// The expand title next to it carries the meaning, so the chevron is decorative.
+			alt: fg('platform_ally_emoji_fixes_various_2') ? '' : undefined,
 		}),
 		attrs: { class: className + '-iconWrapper' },
 	};

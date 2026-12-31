@@ -42,7 +42,6 @@ export { helpDialogMessages } from './help-dialog';
 export { highlightMessages } from './highlight';
 export { messages as blockControlsMessages } from './block-controls';
 export { mediaInsertMessages } from './media-insert';
-export { mediaEditingMessages } from './media-editing';
 export { selectionExtensionMessages } from './selection-extension';
 export { selectionToolbarMessages } from './selection-toolbar';
 export { contextPanelMessages } from './context-panel';
@@ -111,11 +110,6 @@ const _default_1: {
 		id: string;
 	};
 	error: {
-		defaultMessage: string;
-		description: string;
-		id: string;
-	};
-	imageEdit: {
 		defaultMessage: string;
 		description: string;
 		id: string;
@@ -377,12 +371,6 @@ const _default_1: {
 		defaultMessage: 'View more',
 		description:
 			'The text is shown as a button in the editor toolbar overflow menu when additional toolbar options are available for the user to view.',
-	},
-	imageEdit: {
-		id: 'fabric.editor.imageEdit',
-		defaultMessage: 'Edit image',
-		description:
-			'Label for the button in the image floating toolbar that opens the image editing panel where users can crop, flip, or rotate the selected image.',
 	},
 	error: {
 		id: 'fabric.editor.error.message.label',

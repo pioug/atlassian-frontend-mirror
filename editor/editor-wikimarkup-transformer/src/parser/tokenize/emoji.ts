@@ -150,7 +150,7 @@ export const adfEmojiItems: AdfEmojiItems = {
 	},
 };
 
-export interface WikiToEmojiMapping {
+interface WikiToEmojiMapping {
 	[key: string]: string;
 }
 export const wikiToAdfEmojiMapping: WikiToEmojiMapping = {

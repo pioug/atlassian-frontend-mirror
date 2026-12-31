@@ -16,7 +16,6 @@ import {
 
 import AkButton from '@atlaskit/button/default/button';
 import Heading from '@atlaskit/heading/heading';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import { Text } from '@atlaskit/primitives/compiled/text';
@@ -154,20 +153,15 @@ const EmojiDeletePreview = ({
 	};
 
 	const { formatMessage } = intl;
-	const isSearchOnTop =
-		fg('platform_emoji_search_top') || isExperimentEnabled('platform_editor_slash_command');
 
 	return (
 		<FocusLock
 			// The focus lock wrapper fills the panel so the preview can grow
-			css={isSearchOnTop && deleteFocusLockFill}
+			css={deleteFocusLockFill}
 			noFocusGuards
 			focusOptions={fg('platform_ally_emoji_fixes_various') ? { preventScroll: true } : undefined}
 		>
-			<div
-				css={[deletePreviewNew, isSearchOnTop && deletePreviewFill]}
-				data-testid={emojiDeletePreviewTestId}
-			>
+			<div css={[deletePreviewNew, deletePreviewFill]} data-testid={emojiDeletePreviewTestId}>
 				<div css={deleteTextSection}>
 					<Box paddingBlockEnd="space.100">
 						<Heading size="small" as={fg('platform_ally_emoji_fixes_various') ? 'h2' : undefined}>

@@ -1,5 +1,18 @@
 # @atlaskit/rovo-triggers
 
+## 14.13.0
+
+### Minor Changes
+
+- [`6d26dd843db61`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/6d26dd843db61) -
+  Reserve the first message size for eligible Rovo Chat mini-modal launches from Post Office behind
+  the rovo_chat_mini_modal_prompt_preview gate. The new getPendingOnceEvent helper lets the
+  mini-modal preview a queued launch without consuming it.
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 14.12.2
 
 ### Patch Changes

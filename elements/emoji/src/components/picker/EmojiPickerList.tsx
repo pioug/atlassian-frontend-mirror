@@ -9,7 +9,6 @@ import React, {
 
 import type { VirtualItem as VirtualItemContext } from '@tanstack/react-virtual';
 
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { EmojiPickerListContextProvider } from '../../context/EmojiPickerListContext';
@@ -22,8 +21,6 @@ import {
 	yourUploadsCategory,
 } from '../../util/constants';
 import { filterHiddenEmojis } from '../../util/filter-hidden-emojis';
-import { getProductivityColorPreviewEmojis } from '../../util/productivity-colors';
-import EmojiActions from '../common/EmojiActions';
 import type { OnDeleteEmoji } from '../common/EmojiDeletePreview';
 import { type CategoryGroupKey, type CategoryId } from './categories';
 import { CategoryHeadingItem } from './CategoryHeadingItem';
@@ -61,32 +58,19 @@ export const EmojiPickerVirtualListInternal: React.ForwardRefExoticComponent<
 		onEmojiDelete = noop,
 		onCategoryActivated = noop,
 		onAtlassianSubcategoryChange,
-		onSearch = noop,
 		size = defaultEmojiPickerSize,
 		query,
 		loading,
 		selectedTone,
-		onToneSelected,
-		onToneSelectorCancelled,
-		toneEmoji,
 		uploading,
 		uploadEnabled,
 		emojiToDelete,
-		initialUploadName,
-		uploadErrorMessage,
-		onUploadCancelled,
-		onUploadEmoji,
-		onUploadPreviewErrorChange,
 		onDeleteEmoji,
 		onCloseDelete,
-		onFileChooserClicked,
 		onOpenUpload,
-		onProductivityColorSelected,
 		activeCategoryId,
 		selectedProductivityColor,
 		useFooterSpaceForList,
-		contentId,
-		fireAnalytics,
 	} = props;
 
 	const listRef = useRef<ListRef>(null);
@@ -96,15 +80,9 @@ export const EmojiPickerVirtualListInternal: React.ForwardRefExoticComponent<
 	const isDeletingEmojiRef = useRef(false);
 	const [activeAtlassianSubcategory, setActiveAtlassianSubcategory] = useState<string | null>(null);
 	const visibleEmojis = useMemo(() => filterHiddenEmojis(emojis), [emojis]);
-	const productivityColorPreviewEmojis = useMemo(
-		() => getProductivityColorPreviewEmojis(visibleEmojis),
-		[visibleEmojis],
-	);
 
 	useEffect(() => {
-		if (fg('platform_emoji_search_top') || isExperimentEnabled('platform_editor_slash_command')) {
-			onAtlassianSubcategoryChange?.(activeAtlassianSubcategory);
-		}
+		onAtlassianSubcategoryChange?.(activeAtlassianSubcategory);
 	}, [activeAtlassianSubcategory, onAtlassianSubcategoryChange]);
 
 	const {
@@ -370,46 +348,8 @@ export const EmojiPickerVirtualListInternal: React.ForwardRefExoticComponent<
 		);
 	}, [size, query, visibleEmojis.length, useFooterSpaceForList]);
 
-	const isSearchOnTop =
-		fg('platform_emoji_search_top') || isExperimentEnabled('platform_editor_slash_command');
-
 	return (
-		<EmojiPickerTabPanel
-			showSearchResults={!!query}
-			isHidden={isSearchOnTop && (uploading || !!emojiToDelete)}
-		>
-			{!isSearchOnTop && (
-				<EmojiActions
-					selectedTone={selectedTone}
-					onToneSelected={onToneSelected}
-					onToneSelectorCancelled={onToneSelectorCancelled}
-					toneEmoji={toneEmoji}
-					activeCategoryId={activeCategoryId}
-					activeAtlassianSubcategory={activeAtlassianSubcategory}
-					productivityColorPreviewEmojis={productivityColorPreviewEmojis}
-					selectedProductivityColor={selectedProductivityColor}
-					uploading={uploading}
-					uploadEnabled={uploadEnabled}
-					emojiToDelete={emojiToDelete}
-					initialUploadName={initialUploadName}
-					uploadErrorMessage={uploadErrorMessage}
-					onUploadPreviewErrorChange={onUploadPreviewErrorChange}
-					onUploadCancelled={onUploadCancelled}
-					onUploadEmoji={onUploadEmoji}
-					onCloseDelete={handleOnCloseDelete}
-					onDeleteEmoji={
-						fg('platform_ally_emoji_fixes_various') ? handleOnDeleteEmoji : onDeleteEmoji
-					}
-					onFileChooserClicked={onFileChooserClicked}
-					onOpenUpload={onOpenUpload}
-					onProductivityColorSelected={onProductivityColorSelected}
-					query={query}
-					onChange={onSearch}
-					resultsCount={visibleEmojis.length}
-					contentId={contentId}
-					fireAnalytics={fireAnalytics}
-				/>
-			)}
+		<EmojiPickerTabPanel showSearchResults={!!query} isHidden={uploading || !!emojiToDelete}>
 			<EmojiPickerListContextProvider initialEmojisFocus={{ rowIndex: 1, columnIndex: 0 }}>
 				<VirtualList
 					ref={listRef}

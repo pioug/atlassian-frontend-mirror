@@ -39,7 +39,6 @@ import {
 	removeSelectedNode,
 } from '@atlaskit/editor-prosemirror/utils';
 import { akEditorSelectedNodeClassName } from '@atlaskit/editor-shared-styles/constants';
-import ImageCropIcon from '@atlaskit/icon-lab/core/image-crop';
 import CopyIcon from '@atlaskit/icon/core/copy';
 import DeleteIcon from '@atlaskit/icon/core/delete';
 import DownloadIcon from '@atlaskit/icon/core/download';
@@ -49,7 +48,6 @@ import SmartLinkCardIcon from '@atlaskit/icon/core/smart-link-card';
 import UploadIcon from '@atlaskit/icon/core/upload';
 import { mediaFilmstripItemDOMSelector } from '@atlaskit/media-filmstrip/dom';
 import { messages } from '@atlaskit/media-ui/messages';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import type { MediaNextEditorPluginType } from '../../mediaPluginType';
@@ -168,20 +166,6 @@ export const handleShowMediaViewer = ({
 	api?.core.actions.execute(api?.media.commands.showMediaViewer(selectedNodeAttrs));
 };
 
-export const handleShowImageEditor = ({
-	api,
-	mediaPluginState,
-}: {
-	api: ExtractInjectionAPI<MediaNextEditorPluginType> | undefined;
-	mediaPluginState: MediaPluginState;
-}): false | undefined => {
-	const selectedNodeAttrs = getSelectedNearestMediaContainerNodeAttrs(mediaPluginState);
-	if (!selectedNodeAttrs) {
-		return false;
-	}
-	api?.core.actions.execute(api?.mediaEditing?.commands.showImageEditor(selectedNodeAttrs));
-};
-
 const generateMediaCardFloatingToolbar = (
 	state: EditorState,
 	intl: IntlShape,
@@ -273,7 +257,6 @@ const generateMediaSingleFloatingToolbar = (
 		allowResizingInTables,
 		allowMediaInline,
 		allowMediaInlineImages,
-		allowImageEditing,
 		allowImagePreview,
 		allowVideoPreview,
 		isViewOnly,
@@ -481,37 +464,6 @@ const generateMediaSingleFloatingToolbar = (
 		}
 	}
 
-	if (
-		allowAdvancedToolBarOptions &&
-		allowImageEditing &&
-		isExperimentEnabled('platform_editor_add_image_editing')
-	) {
-		const selectedMediaSingleNode = getSelectedMediaSingle(state);
-		const mediaNode = selectedMediaSingleNode?.node.content.firstChild;
-		// Disable image editing for external media, as we cannot save changes to external images per CORS policy
-		const isExternal = mediaNode?.attrs?.type === 'external';
-		// Disable image editing for gifs as CropperJS does not support gif editing
-		const isGif = mediaNode?.attrs?.__fileMimeType === 'image/gif';
-		if (!isVideo(mediaNode?.attrs?.__fileMimeType) && !isExternal && !isGif) {
-			toolbarButtons.push({
-				id: 'editor.media.edit',
-				testId: 'image-edit-toolbar-button',
-				type: 'button',
-				icon: ImageCropIcon,
-				title: intl.formatMessage(commonMessages.imageEdit),
-				onClick: () => {
-					return (
-						handleShowImageEditor({
-							api: pluginInjectionApi,
-							mediaPluginState: pluginState,
-						}) ?? false
-					);
-				},
-				supportsViewMode: false,
-			});
-		}
-	}
-
 	// open link
 	if (
 		allowLinking &&
@@ -556,7 +508,7 @@ const getMediaTypeMessage = (selectedNodeTypeSingle: string): MessageDescriptor 
 		: messages.file_unknown_is_selected;
 };
 
-export const overflowDropdwonBtnTriggerTestId = 'media-overflow-dropdown-trigger';
+const overflowDropdwonBtnTriggerTestId = 'media-overflow-dropdown-trigger';
 
 const isMediaSelection = (selection: Selection, nodeType: NodeType[]) => {
 	if (selection instanceof NodeSelection) {

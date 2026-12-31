@@ -62,7 +62,7 @@ export const buildExtensionNode = <S extends Schema>(
 	}
 };
 
-export const performNodeUpdate =
+const performNodeUpdate =
 	(editorAnalyticsAPI: EditorAnalyticsAPI | undefined) =>
 	(
 		type: 'inlineExtension' | 'extension' | 'bodiedExtension' | 'multiBodiedExtension',

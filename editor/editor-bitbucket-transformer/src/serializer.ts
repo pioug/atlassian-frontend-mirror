@@ -41,7 +41,7 @@ export type MarkSerializer = {
 export type MarkSerializers = Readonly<Record<string, MarkSerializer>>;
 
 export class MarkdownSerializerState extends PMMarkdownSerializerState {
-	context = { insideTable: false };
+	context = { insideTable: false, insideExpand: false };
 	captionForMedia = '';
 
 	nodes: NodeSerializers;
@@ -125,6 +125,12 @@ export class MarkdownSerializerState extends PMMarkdownSerializerState {
 		const progress = (node: PMNode | null, _?: PMNode, index?: number) => {
 			let marks = node ? node.marks.filter((mark) => this.marks[mark.type.name]) : [];
 
+			// Keep a continuous strike open across changes of inner formatting.
+			const struck = this.context.insideExpand && marks.some((mark) => mark.type.name === 'strike');
+			if (struck && marks.length > 1) {
+				marks.sort((a, b) => Number(b.type.name === 'strike') - Number(a.type.name === 'strike'));
+			}
+
 			let leading = trailing;
 			trailing = '';
 			// If whitespace has to be expelled from the node, adjust
@@ -148,7 +154,8 @@ export class MarkdownSerializerState extends PMMarkdownSerializerState {
 					// eslint-disable-next-line @typescript-eslint/no-explicit-any
 					node = inner ? (node as any).withText(inner) : null;
 					if (!node) {
-						marks = active;
+						// Whitespace between struck spans must not keep an inner delimiter open.
+						marks = struck ? active.filter((mark) => mark.isInSet(marks)) : active;
 					}
 				}
 			}

@@ -9,7 +9,6 @@ import { css, jsx } from '@compiled/react';
 import { useIntl } from 'react-intl';
 
 import { cssMap, cx } from '@atlaskit/css';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Pressable } from '@atlaskit/primitives/compiled/pressable';
 import { token } from '@atlaskit/tokens';
@@ -82,9 +81,6 @@ const styles = cssMap({
 
 const categorySelectorNew = css({
 	flex: '0 0 auto',
-	backgroundColor: token('elevation.surface'),
-	borderTopLeftRadius: token('radius.large', '8px'),
-	borderTopRightRadius: token('radius.large', '8px'),
 	paddingTop: token('space.0'),
 	paddingBottom: token('space.0'),
 	borderBottomWidth: token('border.width'),
@@ -95,13 +91,6 @@ const categorySelectorNew = css({
 	button: {
 		display: 'flex',
 	},
-});
-
-// The tabs sit below the search, so they keep only the divider, without the header background.
-// When cleaning up platform_emoji_search_top, remove backgroundColor, borderTopLeftRadius and
-// borderTopRightRadius from categorySelectorNew and remove this style.
-const categorySelectorBelowSearch = css({
-	backgroundColor: 'transparent',
 });
 
 const categorySelectorTablistNew = css({
@@ -147,7 +136,6 @@ const CategorySelector = (props: Props): JSX.Element => {
 	);
 	const [currentFocus, setCurrentFocus] = useState(0);
 	const categoryRef = useRef<HTMLDivElement>(null);
-	const hasSetInitialFocus = useRef(false);
 	const prevDynamicCategories = usePrevious(dynamicCategories);
 	const { formatMessage } = useIntl();
 
@@ -171,32 +159,6 @@ const CategorySelector = (props: Props): JSX.Element => {
 		},
 		[categoryRef, setCurrentFocus],
 	);
-
-	useEffect(() => {
-		// The picker focuses the search on open, so no tab takes initial focus
-		if (fg('platform_emoji_search_top') || isExperimentEnabled('platform_editor_slash_command')) {
-			return;
-		}
-		if (hasSetInitialFocus.current || !activeCategoryId) {
-			return;
-		}
-
-		const activeCategoryIndex = categories.indexOf(activeCategoryId);
-		if (activeCategoryIndex === -1) {
-			return;
-		}
-
-		const picker = categoryRef.current?.closest('[data-emoji-picker-container]');
-		const activeElement = categoryRef.current?.ownerDocument.activeElement;
-
-		if (activeElement && picker?.contains(activeElement)) {
-			hasSetInitialFocus.current = true;
-			return;
-		}
-
-		focusCategory(activeCategoryIndex);
-		hasSetInitialFocus.current = true;
-	}, [activeCategoryId, categories, focusCategory]);
 
 	const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
 		if (!CATEGORYSELECTOR_KEYBOARD_KEYS_SUPPORTED.includes(e.key)) {
@@ -281,17 +243,7 @@ const CategorySelector = (props: Props): JSX.Element => {
 			</div>
 		);
 	}
-	return (
-		<div
-			css={[
-				categorySelectorNew,
-				(fg('platform_emoji_search_top') || isExperimentEnabled('platform_editor_slash_command')) &&
-					categorySelectorBelowSearch,
-			]}
-		>
-			{categoriesSection}
-		</div>
-	);
+	return <div css={categorySelectorNew}>{categoriesSection}</div>;
 };
 
 export default CategorySelector;

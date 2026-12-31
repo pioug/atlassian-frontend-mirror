@@ -37,7 +37,10 @@
 	"exclude": [],
 	"compilerOptions": {
 		"noUncheckedIndexedAccess": true,
-		"lib": ["ES2021.String", "ES2022"],
+		"lib": [
+			"ES2021.String",
+			"ES2022"
+		],
 		"composite": true,
 		"outDir": "../../../tsDist/@atlaskit__eslint-plugin-volt-strict-mode/app",
 		"isolatedDeclarations": true
@@ -51,6 +54,9 @@
 		},
 		{
 			"path": "../../volt/volt-components-entry-point-config/tsconfig.app.json"
+		},
+		{
+			"path": "../../techstack/eslint-utils/tsconfig.app.json"
 		}
 	]
 }

@@ -5,7 +5,6 @@ import { EmojiPickerWithUpload } from './picker.fixture.vr.ap';
 snapshotInformational(EmojiPickerWithUpload, {
 	description: 'Emoji picker with preview',
 	featureFlags: {
-		platform_emoji_search_top: [true, false],
 		platform_ally_emoji_fixes_various: true,
 	},
 	ignoredErrors: [
@@ -27,7 +26,6 @@ snapshotInformational(EmojiPickerWithUpload, {
 snapshotInformational(EmojiPickerWithUpload, {
 	description: 'Emoji picker reflowed into a 320 x 256 viewport',
 	featureFlags: {
-		platform_emoji_search_top: true,
 		platform_ally_emoji_fixes_various: true,
 		platform_ally_emoji_fixes_various_2: true,
 	},

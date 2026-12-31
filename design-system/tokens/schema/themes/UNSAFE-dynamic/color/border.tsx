@@ -40,7 +40,8 @@ const color: ValueSchema<BorderColorTokenSchema<BaseToken>> = {
 				value: dynamicColor.foreground,
 			},
 			selected: {
-				value: dynamicColor.foreground,
+				'[default]': { value: dynamicColor.foreground },
+				bold: { value: dynamicColor.foreground },
 			},
 			danger: {
 				'[default]': { value: dynamicColor.foreground },

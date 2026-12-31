@@ -9,7 +9,7 @@ export const DEFAULT_STATUS: StatusType = {
 	color: 'neutral',
 };
 
-export const DEFAULT_STATUS_NEW: StatusType = {
+const DEFAULT_STATUS_NEW: StatusType = {
 	text: '',
 	color: 'neutral',
 	style: 'mixedCase',

@@ -1,3 +1,4 @@
+import { renderExpandBody } from './expand-markdown';
 import { parseMarkdownFormatting, unescapeHtmlAttribute } from './util';
 
 const TRAILING_NEWLINE_REGEX = /\n$/u;
@@ -15,7 +16,7 @@ function removeSpecialCharacters(node: Node) {
 	Array.from(node.childNodes).forEach((child) => removeSpecialCharacters(child));
 }
 
-function parseContent(text: string): { body: string; title: string } | null {
+function parseExpand(text: string): { body: string; title: string } | null {
 	const newlineIndex = text.indexOf('\n');
 
 	if (newlineIndex === -1) {
@@ -24,9 +25,9 @@ function parseContent(text: string): { body: string; title: string } | null {
 	}
 
 	const title = text.substring(0, newlineIndex).trim();
-	const body = text.substring(newlineIndex + 1).trim();
+	const body = text.substring(newlineIndex + 1);
 
-	if (!body || body.length === 0) {
+	if (!body.trim()) {
 		return null;
 	}
 
@@ -34,6 +35,74 @@ function parseContent(text: string): { body: string; title: string } | null {
 		title,
 		body,
 	};
+}
+
+function createExpandElement(
+	source: Element,
+	type: 'expand' | 'nestedExpand',
+	title: string,
+): HTMLElement {
+	const element = source.ownerDocument.createElement('div');
+	element.setAttribute('data-node-type', type);
+	element.setAttribute('data-title', title);
+	if (type === 'expand') {
+		element.setAttribute('data-expanded', 'false');
+	}
+	return element;
+}
+
+function appendLegacyExpandBody(expand: HTMLElement, body: string): void {
+	// eslint-disable-next-line @atlassian/perf-linting/no-expensive-split-replace -- Ignored via go/ees017 (to be fixed)
+	for (const line of body.trim().split('\n')) {
+		if (line.trim()) {
+			const paragraph = expand.ownerDocument.createElement('p');
+			paragraph.textContent = line;
+			expand.appendChild(paragraph);
+		}
+	}
+}
+
+function transformExpand(
+	source: Element,
+	parseExpandMarkdown = false,
+	supportsTaskList?: boolean,
+): HTMLElement | null {
+	const text = source.textContent || '';
+	const parsed = parseExpand(text);
+	if (!parsed) {
+		if (!parseExpandMarkdown) {
+			return null;
+		}
+		// Keep incomplete fences editable as code rather than dropping the user's text.
+		const pre = source.ownerDocument.createElement('pre');
+		pre.setAttribute('data-language', 'expand');
+		pre.textContent = text;
+		return pre;
+	}
+
+	const expand = createExpandElement(source, 'expand', parsed.title);
+	if (!parseExpandMarkdown) {
+		appendLegacyExpandBody(expand, parsed.body);
+		return expand;
+	}
+
+	const body = renderExpandBody(source.ownerDocument, parsed.body, 'expand', supportsTaskList);
+	for (const code of body.querySelectorAll('pre > code.language-expand')) {
+		const pre = code.parentElement;
+		if (pre?.parentNode !== body) {
+			continue;
+		}
+		const child = parseExpand(code.textContent || '');
+		if (child) {
+			const nested = createExpandElement(code, 'nestedExpand', child.title);
+			nested.appendChild(
+				renderExpandBody(source.ownerDocument, child.body, 'nestedExpand', supportsTaskList),
+			);
+			pre.replaceWith(nested);
+		}
+	}
+	expand.appendChild(body);
+	return expand;
 }
 
 /**
@@ -44,6 +113,7 @@ export function transformHtml(
 	html: string,
 	options: {
 		disableBitbucketLinkStripping?: boolean;
+		parseExpandMarkdown?: boolean;
 		shouldParseCaptions?: boolean;
 		shouldParseCodeSuggestions?: boolean;
 		shouldParseImageResizingAttributes?: boolean;
@@ -86,33 +156,14 @@ export function transformHtml(
 		});
 	}
 
-	// convert expand code block to a expand panel
-	Array.from(el.querySelectorAll('div.language-expand')).forEach(function (div) {
-		const parsedResult = parseContent(div.textContent || '');
-
-		if (div.parentNode) {
-			if (parsedResult) {
-				const expandDiv = document.createElement('div');
-				expandDiv.setAttribute('data-node-type', 'expand');
-				expandDiv.setAttribute('data-title', parsedResult.title);
-				expandDiv.setAttribute('data-expanded', 'false');
-
-				// eslint-disable-next-line @atlassian/perf-linting/no-expensive-split-replace -- Ignored via go/ees017 (to be fixed)
-				parsedResult.body.split('\n').forEach(function (line) {
-					if (!line.trim()) {
-						return;
-					}
-
-					const p = document.createElement('p');
-					p.textContent = line;
-					expandDiv.appendChild(p);
-				});
-
-				div.parentNode.insertBefore(expandDiv, div);
-			}
-			div.parentNode.removeChild(div);
+	for (const div of el.querySelectorAll('div.language-expand')) {
+		const replacement = transformExpand(div, options.parseExpandMarkdown, options.supportsTaskList);
+		if (replacement) {
+			div.replaceWith(replacement);
+		} else {
+			div.remove();
 		}
-	});
+	}
 
 	// Convert mention containers, i.e.:
 	//   <a href="/abodera/" rel="nofollow" title="@abodera" class="mention mention-me">Artur Bodera</a>
@@ -580,6 +631,13 @@ export function transformHtml(
 	function validateImageNodeParent(node: Node): boolean {
 		const ALLOWED_PARENTS = ['LI', 'UL', 'OL', 'TD', 'TH', 'TR', 'TBODY', 'THEAD', 'TABLE'];
 
+		if (
+			options.parseExpandMarkdown &&
+			node instanceof HTMLElement &&
+			node.matches('[data-node-type="expand"], [data-node-type="nestedExpand"]')
+		) {
+			return true;
+		}
 		if (node === el) {
 			return true;
 		}

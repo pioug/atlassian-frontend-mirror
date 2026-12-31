@@ -25,7 +25,6 @@ import type { Fragment, Node, Schema, Slice } from '@atlaskit/editor-prosemirror
 import type { Selection, Transaction } from '@atlaskit/editor-prosemirror/state';
 import { findParentNode } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
-import { expVal } from '@atlaskit/tmp-editor-statsig/expVal';
 
 import type { PastePlugin } from '../index';
 import { getPasteSource } from './util';
@@ -50,7 +49,6 @@ import {
 const isAgentUserType = (userType: unknown): boolean => userType === 'APP' || userType === 'AGENT';
 
 const shouldSuppressPastedMentionNotification = (node: Node) =>
-	expVal('platform_editor_agent_mentions', 'isEnabled', false) &&
 	isAgentUserType(node.attrs.userType);
 
 type PasteContext = {

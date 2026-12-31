@@ -145,7 +145,7 @@ export const mediaProportionalWidthCSSCalc = ({
 type MediaJustifyContentCSSProps = {
 	layout: MediaSingleLayout;
 };
-export const mediaJustifyContentCSS = ({ layout }: MediaJustifyContentCSSProps): string => {
+const mediaJustifyContentCSS = ({ layout }: MediaJustifyContentCSSProps): string => {
 	switch (layout) {
 		case 'align-end':
 		case 'wrap-right':
@@ -167,7 +167,7 @@ type PrepareWrapperContentDOMProps = {
 	layout: MediaSingleLayout;
 	mediaSingleDimensionWidth: number;
 };
-export const prepareWrapperContentDOM = ({
+const prepareWrapperContentDOM = ({
 	layout,
 	dataAttrs,
 	childMediaWidth,
@@ -234,7 +234,7 @@ export const prepareWrapperContentDOM = ({
 	];
 };
 
-export const getToDom =
+const getToDom =
 	(allowPixelResizing: boolean) =>
 	(node: PMNode): DOMOutputSpec => {
 		const mediaSingleAttrs = node.attrs;

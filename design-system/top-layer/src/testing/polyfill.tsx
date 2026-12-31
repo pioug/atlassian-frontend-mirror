@@ -264,6 +264,27 @@ const openAutoStack: HTMLElement[] = [];
  */
 const openHintStack: HTMLElement[] = [];
 
+/**
+ * Tracks elements opened through the polyfill APIs or direct attribute writes so hot paths can skip
+ * top-layer checks in O(1) when no top-layer element is open.
+ */
+const openTopLayerElements = new Set<HTMLElement>();
+
+function isTrackedTopLayerElementOpen({ element }: { element: HTMLElement }): boolean {
+	if (element instanceof HTMLDialogElement) {
+		return element.hasAttribute('open');
+	}
+	return isPopoverOpen({ element });
+}
+
+function trackOpenTopLayerElement({ element }: { element: HTMLElement }) {
+	openTopLayerElements.add(element);
+}
+
+function untrackOpenTopLayerElement({ element }: { element: HTMLElement }) {
+	openTopLayerElements.delete(element);
+}
+
 function isPopoverOpen({ element }: { element: HTMLElement }): boolean {
 	return element.hasAttribute('data-popover-open');
 }
@@ -618,6 +639,7 @@ const popoverRemovingSteps: { run: ((args: { popover: HTMLElement }) => void) | 
  * Spec: https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element:html-element-removing-steps
  */
 function runDialogRemovingSteps({ dialog }: { dialog: TPolyfillDialog }) {
+	untrackOpenTopLayerElement({ element: dialog });
 	unregisterEscapeLayer({ element: dialog });
 	removeModalDialog({ dialog });
 	dialog._isModal = false;
@@ -633,6 +655,7 @@ function runDialogInsertionSteps({ dialog }: { dialog: TPolyfillDialog }) {
 	dialog._isModal = false;
 	dialog.removeAttribute('data-top-layer-polyfill-modal');
 	if (dialog.hasAttribute('open') && dialog.isConnected) {
+		trackOpenTopLayerElement({ element: dialog });
 		registerEscapeLayer({ layer: { type: 'dialog', element: dialog } });
 	}
 }
@@ -697,6 +720,31 @@ function flushRemovalObserver() {
 		return;
 	}
 	processRemovalRecords({ records: observer.takeRecords() });
+}
+
+/**
+ * Whether at least one tracked popover or dialog is currently open and connected.
+ * Returns in O(1) when empty. When non-empty, short-circuits on the first still-connected open
+ * element without flushing `MutationObserver` records, while pruning stale entries that were
+ * closed or disconnected outside polyfill methods.
+ *
+ * Detached open dialogs that remain in `watchedDialogs` for insertion steps are not included:
+ * a removed and re-inserted dialog is never modal (per the HTML spec), and surface-reset overrides
+ * for content inside a re-inserted open dialog are handled by
+ * `hasInertOrOpenLayerFlatTreeAncestor`.
+ */
+function hasOpenTopLayerElement(): boolean {
+	if (openTopLayerElements.size === 0) {
+		return false;
+	}
+	for (const element of openTopLayerElements) {
+		if (!element.isConnected || !isTrackedTopLayerElementOpen({ element })) {
+			openTopLayerElements.delete(element);
+		} else {
+			return true;
+		}
+	}
+	return false;
 }
 
 // A `MutationObserver` does not see into shadow trees, so observe each root that holds the node.
@@ -845,6 +893,69 @@ function getBlockingModalDialog({ document }: { document: Document }): TPolyfill
 	);
 }
 
+const ELEMENT_NODE = 1;
+const TEXT_NODE = 3;
+const DOCUMENT_FRAGMENT_NODE = 11;
+
+/**
+ * Iterative flat-tree check for an inclusive `inert` ancestor or an open top-layer host that may
+ * have been opened outside polyfill methods (for example `<dialog open>` parsed from `innerHTML`,
+ * `dialog.open = true`, `toggleAttribute('open')`, or `setAttributeNode`).
+ */
+function hasInertOrOpenLayerFlatTreeAncestor({ node }: { node: Node }): boolean {
+	let current: Node | null = node;
+	while (current !== null) {
+		const nodeType = current.nodeType;
+		if (nodeType === ELEMENT_NODE) {
+			const element = current as Element;
+			if (
+				element.hasAttribute('inert') ||
+				element.hasAttribute('data-popover-open') ||
+				(element.localName === 'dialog' && element.hasAttribute('open'))
+			) {
+				return true;
+			}
+			const slot: HTMLSlotElement | null = element.assignedSlot;
+			current = slot !== null ? slot : element.parentNode;
+		} else if (nodeType === TEXT_NODE) {
+			const slot: HTMLSlotElement | null = (current as Text).assignedSlot;
+			current = slot !== null ? slot : current.parentNode;
+		} else if (nodeType === DOCUMENT_FRAGMENT_NODE && 'host' in current) {
+			current = (current as ShadowRoot).host;
+		} else {
+			current = current.parentNode;
+		}
+	}
+	return false;
+}
+
+/**
+ * Iterative flat-tree check for an inclusive `inert` ancestor. Avoids recursive calls, callback
+ * allocations, and `instanceof` checks on the common path when no modal dialog blocks the document.
+ */
+function hasInertFlatTreeAncestor({ node }: { node: Node }): boolean {
+	let current: Node | null = node;
+	while (current !== null) {
+		const nodeType = current.nodeType;
+		if (nodeType === ELEMENT_NODE) {
+			const element = current as Element;
+			if (element.hasAttribute('inert')) {
+				return true;
+			}
+			const slot: HTMLSlotElement | null = element.assignedSlot;
+			current = slot !== null ? slot : element.parentNode;
+		} else if (nodeType === TEXT_NODE) {
+			const slot: HTMLSlotElement | null = (current as Text).assignedSlot;
+			current = slot !== null ? slot : current.parentNode;
+		} else if (nodeType === DOCUMENT_FRAGMENT_NODE && 'host' in current) {
+			current = (current as ShadowRoot).host;
+		} else {
+			current = current.parentNode;
+		}
+	}
+	return false;
+}
+
 /**
  * Whether `node` is inert: it is in an `inert` subtree, or it is outside the modal dialog that
  * blocks its document. Popovers outside that dialog are inert too, as in a browser. The blocking
@@ -855,6 +966,9 @@ function isInert({ node }: { node: Node }): boolean {
 	const ownerDocument = node.ownerDocument;
 	const blockingDialog =
 		ownerDocument && node.isConnected ? getBlockingModalDialog({ document: ownerDocument }) : null;
+	if (blockingDialog === null) {
+		return hasInertFlatTreeAncestor({ node });
+	}
 	const result = findInFlatTreeAncestors<'inert' | 'escapes-inertness'>({
 		node,
 		visit: ({ candidate }) => {
@@ -1243,6 +1357,13 @@ if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'functio
 					? originalGetComputedStyle.call(window, element)
 					: originalGetComputedStyle.call(window, element, pseudoElement);
 			if (pseudoElement || !(element instanceof Element)) {
+				return declaration;
+			}
+			// Fast-path when no tracked top-layer element is open and the element has no inclusive
+			// `inert` ancestor or untracked open top-layer host (such as `<dialog open>` from
+			// `innerHTML` or `dialog.open = true`). Leaves the declaration untouched, which also works
+			// on jsdom 31 read-only computed styles.
+			if (!hasOpenTopLayerElement() && !hasInertOrOpenLayerFlatTreeAncestor({ node: element })) {
 				return declaration;
 			}
 			const pointerEvents = getHitTestPointerEvents({
@@ -1795,6 +1916,7 @@ function hidePopoverElement({
 			}
 		}
 		element.removeAttribute('data-popover-open');
+		untrackOpenTopLayerElement({ element });
 		unregisterEscapeLayer({ element });
 		watchedPopovers.delete(element);
 		[openAutoStack, openHintStack].forEach((stack) => {
@@ -1919,6 +2041,9 @@ function hidePopoversInStackNotInChainTo({
 }
 
 function handleDocumentPointerdown(event: PointerEvent) {
+	if (openAutoStack.length === 0 && openHintStack.length === 0) {
+		return;
+	}
 	flushRemovalObserver();
 	if (openAutoStack.length === 0 && openHintStack.length === 0) {
 		return;
@@ -1928,6 +2053,10 @@ function handleDocumentPointerdown(event: PointerEvent) {
 }
 
 function handleDocumentPointerup(event: PointerEvent) {
+	if (openAutoStack.length === 0 && openHintStack.length === 0) {
+		popoverPointerdownTarget.current = null;
+		return;
+	}
 	flushRemovalObserver();
 	if (openAutoStack.length === 0 && openHintStack.length === 0) {
 		popoverPointerdownTarget.current = null;
@@ -1963,6 +2092,9 @@ const pseudoSelector = String.raw`::?[\w-]+`;
 const selectorTokens = new RegExp([escapedCharacter, quotedString, pseudoSelector].join('|'), 'g');
 
 function replaceTopLayerSelectors(selector: string): string {
+	if (!selector.includes(':')) {
+		return selector;
+	}
 	const normalizedSelector = selector.toLowerCase();
 	if (!normalizedSelector.includes(':modal') && !normalizedSelector.includes(':popover-open')) {
 		return selector;
@@ -2023,18 +2155,70 @@ if (typeof HTMLElement !== 'undefined') {
 		// Spec: https://html.spec.whatwg.org/multipage/popover.html#the-popover-attribute
 		const originalSetAttribute = HTMLElement.prototype.setAttribute;
 		HTMLElement.prototype.setAttribute = function setAttribute(name: string, value: string) {
-			const mode = getPopoverMode({ element: this });
+			const len = name.length;
+			if (
+				len === 7 &&
+				(name === 'popover' ||
+					((name.charCodeAt(0) | 32) === 112 && name.toLowerCase() === 'popover'))
+			) {
+				const mode = getPopoverMode({ element: this });
+				originalSetAttribute.call(this, name, value);
+				if (mode !== getPopoverMode({ element: this })) {
+					hidePopoverElement({ element: this, focusPreviousElement: true, fireEvents: true });
+				}
+				return;
+			}
 			originalSetAttribute.call(this, name, value);
-			if (name.toLowerCase() === 'popover' && mode !== getPopoverMode({ element: this })) {
-				hidePopoverElement({ element: this, focusPreviousElement: true, fireEvents: true });
+			if (
+				len === 17 &&
+				(name === 'data-popover-open' ||
+					((name.charCodeAt(0) | 32) === 100 && name.toLowerCase() === 'data-popover-open'))
+			) {
+				trackOpenTopLayerElement({ element: this });
+				return;
+			}
+			if (
+				len === 4 &&
+				(name === 'open' || ((name.charCodeAt(0) | 32) === 111 && name.toLowerCase() === 'open')) &&
+				this instanceof HTMLDialogElement
+			) {
+				trackOpenTopLayerElement({ element: this });
 			}
 		};
 		const originalRemoveAttribute = HTMLElement.prototype.removeAttribute;
 		HTMLElement.prototype.removeAttribute = function removeAttribute(name: string) {
-			const mode = getPopoverMode({ element: this });
+			const len = name.length;
+			if (
+				len === 7 &&
+				(name === 'popover' ||
+					((name.charCodeAt(0) | 32) === 112 && name.toLowerCase() === 'popover'))
+			) {
+				const mode = getPopoverMode({ element: this });
+				originalRemoveAttribute.call(this, name);
+				if (mode !== null) {
+					hidePopoverElement({ element: this, focusPreviousElement: true, fireEvents: true });
+				}
+				return;
+			}
 			originalRemoveAttribute.call(this, name);
-			if (name.toLowerCase() === 'popover' && mode !== null) {
-				hidePopoverElement({ element: this, focusPreviousElement: true, fireEvents: true });
+			if (
+				len === 17 &&
+				(name === 'data-popover-open' ||
+					((name.charCodeAt(0) | 32) === 100 && name.toLowerCase() === 'data-popover-open'))
+			) {
+				untrackOpenTopLayerElement({ element: this });
+				return;
+			}
+			if (
+				len === 4 &&
+				(name === 'open' || ((name.charCodeAt(0) | 32) === 111 && name.toLowerCase() === 'open')) &&
+				this instanceof HTMLDialogElement
+			) {
+				untrackOpenTopLayerElement({ element: this });
+				if (watchedDialogs.has(this as TPolyfillDialog)) {
+					flushRemovalObserver();
+					stopWatchingDialog({ dialog: this as TPolyfillDialog });
+				}
 			}
 		};
 
@@ -2098,6 +2282,7 @@ if (typeof HTMLElement !== 'undefined') {
 			const originallyFocusedElement = getFocusedElement({ document: this.ownerDocument });
 
 			this.setAttribute('data-popover-open', '');
+			trackOpenTopLayerElement({ element: this });
 			watchPopoverForRemoval({ popover: this });
 			const stack = getStackForMode({ mode });
 			if (stack && !stack.includes(this)) {
@@ -2201,7 +2386,9 @@ if (typeof HTMLElement !== 'undefined') {
 		const originalDispatchEvent = EventTarget.prototype.dispatchEvent;
 		EventTarget.prototype.dispatchEvent = function dispatchEvent(this: EventTarget, event: Event) {
 			const result = originalDispatchEvent.call(this, event);
-			runEscapeDefaultAction(event);
+			if (openTopLayerElements.size > 0 || watchedDialogs.size > 0) {
+				runEscapeDefaultAction(event);
+			}
 			return result;
 		};
 	}
@@ -2253,6 +2440,7 @@ if (typeof HTMLDialogElement !== 'undefined') {
 			}
 
 			this.setAttribute('open', '');
+			trackOpenTopLayerElement({ element: this });
 			this._isModal = true;
 			this.setAttribute('data-top-layer-polyfill-modal', '');
 			// The document is now blocked by this dialog: everything outside it is inert.
@@ -2305,6 +2493,7 @@ if (typeof HTMLDialogElement !== 'undefined') {
 			}
 
 			this.setAttribute('open', '');
+			trackOpenTopLayerElement({ element: this });
 			this._isModal = false;
 			this.removeAttribute('data-top-layer-polyfill-modal');
 			// Non-modal dialogs can opt into Escape through closedby.
@@ -2343,6 +2532,7 @@ if (typeof HTMLDialogElement !== 'undefined') {
 			flushRemovalObserver();
 
 			this.removeAttribute('open');
+			untrackOpenTopLayerElement({ element: this });
 			unregisterEscapeLayer({ element: this });
 			stopWatchingDialog({ dialog: this });
 			const wasModal = Boolean(this._isModal);

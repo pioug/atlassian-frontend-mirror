@@ -57,7 +57,7 @@ const getOpenTypeAhead = (
 };
 
 /** Creates the placeholder-text ProseMirror plugin and its controlled typeahead action. */
-export function createPlugin(
+function createPlugin(
 	dispatch: Dispatch<PlaceholderTextPluginState>,
 	options: PlaceholderTextOptions,
 	api: ExtractInjectionAPI<PlaceholderTextPlugin> | undefined,

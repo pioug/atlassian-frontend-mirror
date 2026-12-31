@@ -29,6 +29,20 @@ import { render } from '@atlassian/testing-library/testing-library/react';
 const hiddenStyles = css({ display: 'none' });
 const transparentStyles = css({ opacity: 0 });
 const invisibleStyles = css({ visibility: 'hidden' });
+const collapsedStyles = css({ visibility: 'collapse' });
+
+function countAncestors({ element }: { element: Element }): number {
+	let count = 0;
+	for (
+		let current: Element | null = element;
+		current;
+		// oxlint-disable-next-line testing-library/no-node-access -- measuring exact DOM ancestor depth for getComputedStyle call count
+		current = current.parentElement
+	) {
+		count += 1;
+	}
+	return count;
+}
 
 // `popover` is set imperatively rather than as a JSX attribute because
 // eslint-plugin-react does not yet recognise the Popover API attribute.
@@ -202,6 +216,142 @@ describe('toBeVisible patch', () => {
 		const popover = screen.getByTestId('open-popover');
 		popover.style.opacity = '0';
 		expect(popover).toBeVisible();
+	});
+
+	it('preserves jest-dom semantics for detached elements, invalid inputs, styles, and <details>', () => {
+		const detached = document.createElement('div');
+		expect(detached).not.toBeVisible();
+		expect(() => expect(detached).toBeVisible()).toThrow(/element is not in the document/);
+
+		expect(() => expect(null).toBeVisible()).toThrow(/HTMLElement or an SVGElement/);
+		expect(() => expect(document.createTextNode('text')).toBeVisible()).toThrow(
+			/HTMLElement or an SVGElement/,
+		);
+
+		render(
+			<div>
+				<div data-testid="collapsed" css={collapsedStyles}>
+					collapsed
+				</div>
+				<div data-testid="transparent" css={transparentStyles}>
+					transparent
+				</div>
+				<div data-testid="hidden-attr" hidden>
+					hidden attribute
+				</div>
+				<details data-testid="closed-details">
+					<summary data-testid="closed-summary">Summary</summary>
+					<div data-testid="closed-details-body">Details body</div>
+				</details>
+				<details data-testid="open-details" open>
+					<summary data-testid="open-summary">Summary</summary>
+					<div data-testid="open-details-body">Details body</div>
+				</details>
+			</div>,
+		);
+
+		expect(screen.getByTestId('collapsed')).not.toBeVisible();
+		expect(screen.getByTestId('transparent')).not.toBeVisible();
+		expect(screen.getByTestId('hidden-attr')).not.toBeVisible();
+		expect(screen.getByTestId('closed-details')).not.toBeVisible();
+		expect(screen.getByTestId('closed-summary')).toBeVisible();
+		expect(screen.getByTestId('closed-details-body')).not.toBeVisible();
+		expect(screen.getByTestId('open-details')).toBeVisible();
+		expect(screen.getByTestId('open-summary')).toBeVisible();
+		expect(screen.getByTestId('open-details-body')).toBeVisible();
+	});
+
+	it('handles modal vs non-modal dialogs under an opacity 0 ancestor', () => {
+		function DialogsUnderOpacityFixture() {
+			const modalRef = useRef<HTMLDialogElement>(null);
+			const nonModalRef = useRef<HTMLDialogElement>(null);
+			useEffect(() => {
+				const modalDialog = modalRef.current;
+				const nonModalDialog = nonModalRef.current;
+				modalDialog?.showModal();
+				nonModalDialog?.show();
+				return () => {
+					modalDialog?.close();
+					nonModalDialog?.close();
+				};
+			}, []);
+			return (
+				<div css={transparentStyles}>
+					<dialog ref={modalRef} aria-label="modal">
+						<div data-testid="modal-content">modal</div>
+					</dialog>
+					<dialog ref={nonModalRef} aria-label="non-modal">
+						<div data-testid="non-modal-content">non-modal</div>
+					</dialog>
+				</div>
+			);
+		}
+
+		render(<DialogsUnderOpacityFixture />);
+		expect(screen.getByTestId('modal-content')).toBeVisible();
+		expect(screen.getByTestId('non-modal-content')).not.toBeVisible();
+	});
+
+	it('preserves top-layer failure messages when assertions fail', () => {
+		render(
+			<div>
+				<ClosedPopoverFixture />
+				<OpenPopoverFixture />
+			</div>,
+		);
+		const closedPopover = screen.getByTestId('closed-popover');
+		expect(() => expect(closedPopover).toBeVisible()).toThrow(/inside a closed popover/);
+
+		const openPopover = screen.getByTestId('open-popover');
+		openPopover.style.opacity = '0';
+		expect(() => expect(openPopover).not.toBeVisible()).toThrow(/inside an open popover/);
+	});
+
+	it('calls getComputedStyle at most once per ancestor during a single visibility walk', () => {
+		render(
+			<div>
+				<div data-testid="outer">
+					<div data-testid="inner">
+						<div data-testid="target">target</div>
+					</div>
+				</div>
+				<div data-testid="hidden-node" hidden>
+					hidden
+				</div>
+				<ClosedPopoverFixture />
+				<OpenPopoverFixture />
+			</div>,
+		);
+
+		const target = screen.getByTestId('target');
+		const ancestorCount = countAncestors({ element: target });
+
+		const getComputedStyleSpy = jest.spyOn(window, 'getComputedStyle');
+		try {
+			expect(target).toBeVisible();
+			expect(getComputedStyleSpy).toHaveBeenCalledTimes(ancestorCount);
+
+			getComputedStyleSpy.mockClear();
+			expect(screen.getByTestId('hidden-node')).not.toBeVisible();
+			expect(getComputedStyleSpy).toHaveBeenCalledTimes(0);
+
+			getComputedStyleSpy.mockClear();
+			expect(screen.getByTestId('closed-popover')).not.toBeVisible();
+			expect(getComputedStyleSpy).toHaveBeenCalledTimes(0);
+
+			getComputedStyleSpy.mockClear();
+			expect(document.createElement('div')).not.toBeVisible();
+			expect(getComputedStyleSpy).toHaveBeenCalledTimes(0);
+
+			const openPopover = screen.getByTestId('open-popover');
+			const openPopoverAncestorCount = countAncestors({ element: openPopover });
+			getComputedStyleSpy.mockClear();
+			expect(openPopover).toBeVisible();
+			// The open popover host skips its own style check, so only its ancestors are checked.
+			expect(getComputedStyleSpy).toHaveBeenCalledTimes(openPopoverAncestorCount - 1);
+		} finally {
+			getComputedStyleSpy.mockRestore();
+		}
 	});
 
 	// Required by @atlassian/a11y/require-jest-coverage. The matcher under test is

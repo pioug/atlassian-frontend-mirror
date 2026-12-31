@@ -1,5 +1,13 @@
 # @atlaskit/menu
 
+## 11.2.3
+
+### Patch Changes
+
+- [`3d2363dab4692`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/3d2363dab4692) -
+  Use `color.border.selected.bold` for the Side navigation notch when `platform-dst-tokens-finesse`
+  is enabled.
+
 ## 11.2.2
 
 ### Patch Changes

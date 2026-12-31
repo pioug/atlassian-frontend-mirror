@@ -12,11 +12,3 @@ const ignoredErrors: ErrorFilterOption[] = [
 ];
 
 snapshot(AgentProfileCardExample, { ignoredErrors });
-
-snapshot(AgentProfileCardExample, {
-	description: 'Agent profile card with drop 1 fixes',
-	featureFlags: {
-		platform_editor_agent_mentions: true,
-	},
-	ignoredErrors,
-});

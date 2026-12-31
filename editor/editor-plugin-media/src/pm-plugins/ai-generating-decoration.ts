@@ -19,7 +19,7 @@ export const aiGeneratingDecorationPluginKey: PluginKey = new PluginKey('aiGener
 
 // ── Types ───────────────────────────────────────────────────────────────────
 
-export type AIGeneratingAction =
+type AIGeneratingAction =
 	| { mediaId: string; type: 'SET_GENERATING' }
 	| { mediaId: string; type: 'CLEAR_GENERATING' }
 	| { type: 'CLEAR_ALL' };

@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-plugin-max-content-size",
-	"version": "41.0.0",
+	"version": "42.0.0",
 	"description": "max-content-size plugin for @atlaskit/editor-core",
 	"author": "Atlassian Pty Ltd",
 	"license": "Apache-2.0",

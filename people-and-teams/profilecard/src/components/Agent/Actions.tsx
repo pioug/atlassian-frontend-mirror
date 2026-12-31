@@ -8,7 +8,6 @@ import { Box } from '@atlaskit/primitives/compiled/box';
 import { Inline } from '@atlaskit/primitives/compiled/inline';
 import { AgentDropdownMenu } from '@atlaskit/rovo-agent-components/ui/AgentDropdownMenu';
 import { useAnalyticsEvents } from '@atlaskit/teams-app-internal-analytics/use-analytics-events';
-import { expValEquals } from '@atlaskit/tmp-editor-statsig/exp-val-equals';
 import { token } from '@atlaskit/tokens';
 
 import { type ProfileClient, type RovoAgentProfileCardInfo } from '../../types';
@@ -98,14 +97,7 @@ export const AgentActions = ({
 
 	return (
 		<>
-			<Inline
-				space="space.100"
-				xcss={
-					expValEquals('platform_editor_agent_mentions', 'isEnabled', true)
-						? styles.actionsWrapperStyles
-						: styles.actionsWrapperStylesLegacy
-				}
-			>
+			<Inline space="space.100" xcss={styles.actionsWrapperStyles}>
 				<Box xcss={styles.chatToAgentButtonContainer}>
 					<Button
 						shouldFitContainer

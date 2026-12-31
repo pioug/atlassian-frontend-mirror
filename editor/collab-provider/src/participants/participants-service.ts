@@ -37,8 +37,8 @@ const logger = createLogger('PresenceService', 'pink');
 const SEND_PRESENCE_INTERVAL = 150 * 1000; // 150 seconds
 const DEFAULT_FETCH_USERS_INTERVAL = 500; // 0.5 second
 const UNIDENTIFIED = 'unidentified';
-export const SINGLE_COLLAB_MODE = 'single';
-export const MULTI_COLLAB_MODE = 'collab';
+const SINGLE_COLLAB_MODE = 'single';
+const MULTI_COLLAB_MODE = 'collab';
 
 // Sliding inactivity window for agent (AI provider) participants that are added locally from
 // remote agent-authored steps. Reset on each new step for that agent.

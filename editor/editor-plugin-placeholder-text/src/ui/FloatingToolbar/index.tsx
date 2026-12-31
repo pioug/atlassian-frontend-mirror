@@ -19,9 +19,9 @@ export type Coordinates = {
 	top?: number;
 };
 
-export type PositionOffset = Coordinates;
+type PositionOffset = Coordinates;
 
-export interface Props {
+interface Props {
 	absoluteOffset?: PositionOffset;
 	alignX?: 'left' | 'center' | 'right';
 	alignY?: 'bottom' | 'top';

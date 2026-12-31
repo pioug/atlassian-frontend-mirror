@@ -67,13 +67,12 @@ describe('<UploadingEmojiPicker />', () => {
 		Object.defineProperty(constants, 'EMOJI_SEARCH_DEBOUNCE', { value: 0 });
 	});
 
-	describe('platform_emoji_search_top', () => {
+	describe('search on top', () => {
 		let emojiProvider: Promise<any>;
 
 		const getTabPanel = () => screen.getByRole('tabpanel', { hidden: true });
 
 		beforeEach(() => {
-			passGate('platform_emoji_search_top');
 			emojiProvider = getEmojiResourcePromise({ uploadSupported: true });
 		});
 

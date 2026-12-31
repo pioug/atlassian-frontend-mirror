@@ -74,11 +74,11 @@ export default InteractionSurface;
 
 /**
  * THIS SECTION WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::e7bd71ae732a0032dd03ad4c8b1bb20a>>
+ * @codegen <<SignedSource::4876524218b7f31b3d47be67b7c34394>>
  * @codegenId interactions
  * @codegenCommand yarn codegen-styles
  * @codegenParams ["background"]
- * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::687824bf7dd9cdc8affbd8c64594c61f>>
+ * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::135341aab96b0f0568722c173021ff9a>>
  */
 type InteractionBackgroundColor =
 	| 'accent.lime.subtlest'

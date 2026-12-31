@@ -70,7 +70,6 @@ export function mediaPluginOptions({ intl, options, providers }: Props): MediaPl
 		editorAppearance: options.editorAppearance,
 		isCopyPasteEnabled: true,
 		alignLeftOnInsert: false,
-		allowImageEditing: true,
 		// END SECTION
 		// SECTION: From confluence/next/packages/full-page-editor/src/FullPageEditorComponent.tsx
 		waitForMediaUpload: true,

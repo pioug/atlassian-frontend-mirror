@@ -34,8 +34,8 @@ describe('generateTokenMap', () => {
 		const lightTokenMap = generateTokenMap(brandColor, 'light').light!;
 		const darkTokenMap = generateTokenMap(brandColor, 'dark').dark!;
 
-		expect(Object.entries(lightTokenMap).length).toEqual(25);
-		expect(Object.entries(darkTokenMap).length).toEqual(25);
+		expect(Object.entries(lightTokenMap).length).toEqual(26);
+		expect(Object.entries(darkTokenMap).length).toEqual(26);
 
 		Object.entries(lightTokenMap!).forEach(([tokenName, index]) => {
 			const darkIndex = darkTokenMap![tokenName as Token] as number;

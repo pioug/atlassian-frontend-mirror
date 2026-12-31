@@ -29,13 +29,6 @@ export type SelectionExtensionSelectionInfo = {
 	to: number;
 };
 
-export type SelectionCoords = {
-	bottom: number;
-	left: number;
-	right: number;
-	top: number;
-};
-
 export type SelectionExtension = {
 	component?: ComponentType<SelectionExtensionComponentProps>;
 	icon?: ComponentType<PropsWithChildren<{ label: string }>>;
@@ -45,7 +38,7 @@ export type SelectionExtension = {
 };
 
 // inspired by content api operation https://bitbucket.org/atlassian/pf-adf-service/src/master/src/lib/update/types.ts
-export type SelectionPointer = {
+type SelectionPointer = {
 	pointer: string;
 	// position only applicable if selection is a text node
 	position?: number;
@@ -56,7 +49,7 @@ export type SelectionRange = {
 	start: SelectionPointer;
 };
 
-export type SelectionExtensions = {
+type SelectionExtensions = {
 	external?: SelectionExtension[];
 	firstParty?: SelectionExtension[];
 };
@@ -69,13 +62,6 @@ export type SelectionExtensionPluginOptions = {
 	pageModes?: SelectionExtensionModes | SelectionExtensionModes[];
 };
 
-/**
- * @private
- * @deprecated Use {@link SelectionExtensionPluginOptions} instead.
- * @see https://product-fabric.atlassian.net/browse/ED-27496
- */
-export type SelectionExtensionPluginConfiguration = SelectionExtensionPluginOptions;
-
 export type SelectionExtensionCoords = { bottom: number; left: number; right: number; top: number };
 
 export type BoundingBoxOffset = {
@@ -83,7 +69,7 @@ export type BoundingBoxOffset = {
 	top: number;
 };
 
-export type InsertPosition = {
+type InsertPosition = {
 	// can set from/to if selection is a text node
 	from?: number;
 	pointer: string;
@@ -129,7 +115,7 @@ export type SelectionExtensionPluginState = {
 	startTrackChanges?: boolean;
 };
 
-export type ReplaceWithAdfStatus = 'success' | 'document-changed' | 'failed-to-replace';
+type ReplaceWithAdfStatus = 'success' | 'document-changed' | 'failed-to-replace';
 export type ReplaceWithAdfResult = { status: ReplaceWithAdfStatus };
 
 export type InsertAdfAtEndOfDocResult = { status: 'success' | 'failed' };

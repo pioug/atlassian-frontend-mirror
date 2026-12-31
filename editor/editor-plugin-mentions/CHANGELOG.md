@@ -1,5 +1,20 @@
 # @atlaskit/editor-plugin-mentions
 
+## 47.0.0
+
+### Patch Changes
+
+- [`9d61fcc1f3df7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9d61fcc1f3df7) -
+  Keep the shipped Editor agent mention insertion, paste, typeahead, and profile card behavior
+  enabled.
+- Updated dependencies
+
+## 46.0.5
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 46.0.4
 
 ### Patch Changes

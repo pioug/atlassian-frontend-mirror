@@ -9,7 +9,6 @@ import type { Mark } from '@atlaskit/editor-prosemirror/model';
 import type { Transaction } from '@atlaskit/editor-prosemirror/state';
 import { isResolvingMentionProvider } from '@atlaskit/mention/is-resolving-mention-provider';
 import type { MentionProvider, MentionDescription } from '@atlaskit/mention/types';
-import { expVal } from '@atlaskit/tmp-editor-statsig/expVal';
 
 import type { MentionsPlugin } from '../mentionsPluginType';
 
@@ -116,8 +115,7 @@ export const insertMention =
 				mentionProvider,
 				mentionInsertDisplayName,
 				tr,
-				suppressInviteXProductUser:
-					expVal('platform_editor_agent_mentions', 'isEnabled', false) && isAgentUserType(userType),
+				suppressInviteXProductUser: isAgentUserType(userType),
 			})({ name, id, userType, nickname, localId, accessLevel, isXProductUser });
 			return tr.insert(tr.selection.from, mentionFragment);
 		};

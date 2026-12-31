@@ -14,7 +14,6 @@ import { NodeSelection, TextSelection } from '@atlaskit/editor-prosemirror/state
 import { findChildrenByAttr } from '@atlaskit/editor-prosemirror/utils';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { navigateToTeamsApp } from '@atlaskit/teams-app-config/utils/teams-app-navigation/navigate-to-teams-app';
-import { expVal } from '@atlaskit/tmp-editor-statsig/expVal';
 
 import type { MentionsPlugin } from '../mentionsPluginType';
 import { getAgentMentionParentContext } from '../pm-plugins/agent-mention-context';
@@ -202,11 +201,6 @@ export const profileCardRenderer = ({
 
 			navigatingToProfile = false;
 			options?.profilecardProvider?.then((provider) => {
-				if (!expVal('platform_editor_agent_mentions', 'isEnabled', false)) {
-					renderDefaultProfileCard(userId, provider);
-					return;
-				}
-
 				if (isAgentMentionType(currentNode.attrs?.userType)) {
 					renderEditorProfileCard();
 				} else {

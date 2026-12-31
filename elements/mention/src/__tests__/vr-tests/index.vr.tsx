@@ -22,8 +22,4 @@ snapshot(ErrorMentionList);
 // // Simple mention
 snapshot(SimpleMention);
 
-snapshot(MentionItemWithAgent, {
-	featureFlags: {
-		platform_editor_agent_mentions: true,
-	},
-});
+snapshot(MentionItemWithAgent, {});

@@ -15,11 +15,11 @@ export const AGENT_SHIMMER_DEFAULT_DURATION_MS = 3000;
 export const AGENT_EDIT_HIGHLIGHT_DEFAULT_DURATION_MS = 2000;
 
 // Skeleton-loader bar over the agent-authored range, plus a Rovo AI telepointer at the end.
-export const AGENT_SHIMMER_CLASS = 'collab-agent-shimmer';
+const AGENT_SHIMMER_CLASS = 'collab-agent-shimmer';
 // Purple "just edited" highlight shown over the range after the skeleton clears — same style as the
 // editor AI "improve writing" in-editor highlight (subtle purple background + dashed purple underline).
-export const AGENT_EDIT_HIGHLIGHT_CLASS = 'collab-agent-edit-highlight';
-export const ROVO_AGENT_TELEPOINTER_LABEL_CLASS = 'ai-in-editor-telepointer-label';
+const AGENT_EDIT_HIGHLIGHT_CLASS = 'collab-agent-edit-highlight';
+const ROVO_AGENT_TELEPOINTER_LABEL_CLASS = 'ai-in-editor-telepointer-label';
 export const ADD_AGENT_SHIMMER_META = 'addAgentShimmer'; // register the shimmer decorations
 export const HIGHLIGHT_AGENT_SHIMMER_META = 'highlightAgentShimmer'; // skeleton → purple highlight phase
 export const REMOVE_AGENT_SHIMMER_META = 'removeAgentShimmer'; // remove them once the shimmer ends

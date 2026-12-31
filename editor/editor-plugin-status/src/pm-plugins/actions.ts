@@ -24,7 +24,7 @@ import type { ClosingPayload, StatusType } from '../types';
 import { createStatusNode, getDefaultStatusAttrs } from '../utils/createStatusNode';
 import { pluginKey } from './plugin-key';
 
-export const verifyAndInsertStatus = (
+const verifyAndInsertStatus = (
 	statusNode: Node,
 	tr: Transaction,
 	annotationMarks?: Mark[] | undefined,

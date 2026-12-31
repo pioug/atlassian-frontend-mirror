@@ -9,7 +9,6 @@ import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-edi
 import type { UiComponentFactoryParams } from '@atlaskit/editor-common/types/ui-components';
 import { OutsideClickTargetRefContext } from '@atlaskit/editor-common/ui-react';
 import withOuterListeners from '@atlaskit/editor-common/ui-react/with-react-editor-view-outer-listeners';
-import { useSharedPluginState } from '@atlaskit/editor-common/useSharedPluginState';
 import { useSharedPluginStateSelector } from '@atlaskit/editor-common/useSharedPluginStateSelector';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { akEditorFloatingDialogZIndex } from '@atlaskit/editor-shared-styles/constants';
@@ -37,93 +36,6 @@ type InlineEmojiPopupProps = Pick<
 	api: ExtractInjectionAPI<EmojiPlugin>;
 	contentId?: string;
 	editorView: EditorView;
-};
-
-export const InlineEmojiPopupOld = ({
-	api,
-	popupsMountPoint,
-	popupsBoundariesElement,
-	popupsScrollableElement,
-	editorView,
-	contentId,
-	onClose,
-}: InlineEmojiPopupProps & { onClose: () => void }): React.JSX.Element | null => {
-	const { emojiProvider, inlineEmojiPopupOpen: isOpen } =
-		useSharedPluginState(api, ['emoji'])?.emojiState ?? {};
-
-	const intl = useIntl();
-	useEffect(() => {
-		if (isOpen && fg('platform_editor_ease_of_use_metrics')) {
-			api?.core.actions.execute(
-				api?.metrics?.commands.handleIntentToStartEdit({
-					shouldStartTimer: false,
-					shouldPersistActiveSession: true,
-				}),
-			);
-		}
-	}, [isOpen, api]);
-
-	const handleOnClose = useCallback(() => {
-		if (fg('platform_editor_ease_of_use_metrics')) {
-			api?.core.actions.execute(api?.metrics?.commands.startActiveSessionTimer());
-		}
-		onClose?.();
-	}, [onClose, api]);
-
-	const focusEditor = useCallback(() => {
-		// use requestAnimationFrame to run this async after the call
-		requestAnimationFrame(() => editorView.focus());
-	}, [editorView]);
-
-	const handleSelection = useCallback(
-		(emojiId: EmojiId) => {
-			api.core.actions.execute(api.emoji.commands.insertEmoji(emojiId, INPUT_METHOD.PICKER));
-			handleOnClose();
-		},
-		[api.core.actions, api.emoji.commands, handleOnClose],
-	);
-
-	if (!isOpen || !emojiProvider) {
-		return null;
-	}
-
-	const domRef = getDomRefFromSelection(
-		editorView,
-		ACTION_SUBJECT_ID.PICKER_EMOJI,
-		api?.analytics?.actions,
-	);
-	return (
-		<PopupWithListeners
-			ariaLabel={intl.formatMessage(emojiPopupMessages.emojiPickerAriaLabel)}
-			// eslint-disable-next-line @atlassian/perf-linting/no-unstable-inline-props -- Ignored via go/ees017 (to be fixed)
-			offset={[0, 12]}
-			mountTo={popupsMountPoint}
-			boundariesElement={popupsBoundariesElement}
-			scrollableElement={popupsScrollableElement}
-			zIndex={akEditorFloatingDialogZIndex}
-			fitHeight={350}
-			fitWidth={350}
-			target={domRef}
-			onUnmount={focusEditor}
-			focusTrap
-			preventOverflow
-			handleClickOutside={handleOnClose}
-			handleEscapeKeydown={handleOnClose}
-			captureClick
-		>
-			<OutsideClickTargetRefContext.Consumer>
-				{(setOutsideClickTargetRef) => (
-					<EmojiPicker
-						contentId={contentId}
-						getAICreditStatus={api.emoji.actions.getAICreditStatus}
-						emojiProvider={Promise.resolve(emojiProvider)}
-						onPickerRef={setOutsideClickTargetRef}
-						onSelection={handleSelection}
-					/>
-				)}
-			</OutsideClickTargetRefContext.Consumer>
-		</PopupWithListeners>
-	);
 };
 
 const InlineEmojiPopupContent = ({

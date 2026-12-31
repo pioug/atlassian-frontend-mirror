@@ -23,7 +23,7 @@ import { getMediaAttrs } from './toDOMAttrs';
  * In the long term likely `toDOM` will move back out of `adf-schema` in which
  * case we can consolidate them.
  */
-export const defaultImageCardDimensions = {
+const defaultImageCardDimensions = {
 	width: 156,
 	height: 125,
 };

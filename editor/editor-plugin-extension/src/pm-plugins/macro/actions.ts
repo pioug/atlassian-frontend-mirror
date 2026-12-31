@@ -133,7 +133,7 @@ export const insertMacroFromMacroBrowser =
 		return false;
 	};
 
-export const resolveMacro = (
+const resolveMacro = (
 	macro?: MacroAttributes,
 	state?: EditorState,
 	optionalAttrs?: object,

@@ -4,7 +4,10 @@ import type { BaseToken } from '../../../palettes/palette';
 const color: ValueSchema<DeepPartial<BorderColorTokenSchema<BaseToken>>> = {
 	color: {
 		border: {
-			selected: { value: 'Neutral1000' },
+			selected: {
+				'[default]': { value: 'Neutral1000' },
+				bold: { value: 'Neutral1000' },
+			},
 		},
 	},
 };

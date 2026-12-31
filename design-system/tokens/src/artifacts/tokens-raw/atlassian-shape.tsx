@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::d6009bf9cc8cf406181a816c3708fc6c>>
+ * @codegen <<SignedSource::32b470c3596c35f46e7d8f8a013b4876>>
  * @codegenCommand yarn build tokens
  */
 
@@ -354,7 +354,7 @@ const tokens: Token[] = [
         "2px"
       ],
       "introduced": "6.1.0",
-      "description": "Use for the width of a border or visual indicator that communicates selection, such as an active tab or a chosen item. Pair with color.border.selected. Do not use as a substitute for a separate keyboard focus indicator."
+      "description": "Use for the width of a border or visual indicator that communicates selection, such as an active tab or a chosen item. Pair with color.border.selected.bold for tabs and navigation indicators, or color.border.selected for other selected borders. Do not use as a substitute for a separate keyboard focus indicator."
     },
     "value": "2px",
     "filePath": "schema/themes/atlassian-shape/shape.tsx",
@@ -367,7 +367,7 @@ const tokens: Token[] = [
           "2px"
         ],
         "introduced": "6.1.0",
-        "description": "Use for the width of a border or visual indicator that communicates selection, such as an active tab or a chosen item. Pair with color.border.selected. Do not use as a substitute for a separate keyboard focus indicator."
+        "description": "Use for the width of a border or visual indicator that communicates selection, such as an active tab or a chosen item. Pair with color.border.selected.bold for tabs and navigation indicators, or color.border.selected for other selected borders. Do not use as a substitute for a separate keyboard focus indicator."
       },
       "value": "BorderWidth2"
     },

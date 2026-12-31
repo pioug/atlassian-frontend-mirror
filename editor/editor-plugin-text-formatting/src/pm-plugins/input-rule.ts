@@ -26,7 +26,7 @@ enum ValidAutoformatChars {
 	CODE = '`',
 }
 
-export const ValidCombinations: Record<ValidAutoformatChars, string[]> = {
+const ValidCombinations: Record<ValidAutoformatChars, string[]> = {
 	[ValidAutoformatChars.STRIKE]: [
 		// e.g: _~~lol~~_
 		ValidAutoformatChars.ITALIC,
@@ -343,7 +343,7 @@ function getCodeInputRules(
 	return [ruleWithCodeAnalytics(backTickRule)];
 }
 
-export function inputRulePlugin(
+function inputRulePlugin(
 	schema: Schema,
 	editorAnalyticsAPI: EditorAnalyticsAPI | undefined,
 	api: ExtractInjectionAPI<TextFormattingPlugin> | undefined,

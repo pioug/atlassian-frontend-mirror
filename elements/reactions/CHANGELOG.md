@@ -1,5 +1,21 @@
 # @atlaskit/reactions
 
+## 37.15.4
+
+### Patch Changes
+
+- [`f3cbd4fcd287c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f3cbd4fcd287c) -
+  Give each reaction in the reactions dialog its own tab panel so the selected tab controls a panel
+  that exists and the reactor list renders when the dialog opens on a reaction other than the first,
+  behind platform_ally_emoji_fixes_various_2
+- Updated dependencies
+
+## 37.15.3
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 37.15.2
 
 ### Patch Changes

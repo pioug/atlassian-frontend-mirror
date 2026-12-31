@@ -1,11 +1,18 @@
 import type { Mark, Node as PMNode } from '@atlaskit/editor-prosemirror/model';
 
 import { generateOuterBacktickChain } from './backtick-chain';
-import type { MarkdownSerializerState } from './serializer';
+import type {
+	MarkdownSerializerState,
+	MarkSerializers,
+	NodeSerializer,
+	NodeSerializers,
+} from './serializer';
 import tableNodes from './tableSerializer';
 import { escapeMarkdown, escapeHtmlAttribute } from './util';
 
+const BRACED_MENTION_ID = /^\{[\w:-]+\}$/u;
 const FOUR_SPACES_START_REGEX = /^\s{4}/u;
+const EXPAND_BLOCK_START_REGEX = /^( {0,3})([>=|-])/u;
 
 /**
  * Render caption content as markdown text by applying marks directly
@@ -32,6 +39,129 @@ function renderCaptionAsMarkdown(node: PMNode, state: MarkdownSerializerState): 
 		return false; // Don't recurse further
 	});
 	return result;
+}
+
+function createTextSerializer(escapeLine: typeof escapeMarkdown): NodeSerializer {
+	return (state, node, parent, index) => {
+		const previousNode = index === 0 ? null : parent.child(index - 1);
+		let text = node.textContent;
+
+		// BB converts 4 spaces at the beginning of the line to code block
+		// that's why we escape 4 spaces with zero-width-non-joiner
+		const fourSpaces = '    ';
+		if (!previousNode && FOUR_SPACES_START_REGEX.test(node.textContent)) {
+			text = node.textContent.replace(fourSpaces, '\u200c' + fourSpaces);
+		}
+
+		const lines = text.split('\n');
+		for (let i = 0; i < lines.length; i++) {
+			const startOfLine = state.atBlank() || !!state.closed;
+			state.write();
+			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
+			state.out += escapeLine(lines[i], startOfLine, state.context.insideTable);
+			if (i !== lines.length - 1) {
+				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
+				if (lines[i] && lines[i].length && lines[i + 1] && lines[i + 1].length) {
+					state.out += '  ';
+				}
+				state.out += '\n';
+			}
+		}
+	};
+}
+
+const ENTITY_START = /&(?=(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);)/giu;
+
+function expandDestination(url: string): string {
+	const destination = url.replace(/[\\()]/gu, '\\$&');
+	return destination.includes('&') ? destination.replace(ENTITY_START, '\\&') : destination;
+}
+
+// Escape block markers including heading underlines and table delimiters after hard breaks.
+const expandText: NodeSerializer = createTextSerializer((line, startOfLine, insideTable) => {
+	let escaped = escapeMarkdown(line, startOfLine && !line.startsWith('&'), insideTable);
+	if (escaped.includes('~') || escaped.includes('<')) escaped = escaped.replace(/[~<]/gu, '\\$&');
+	if (escaped.includes('&')) escaped = escaped.replace(ENTITY_START, '\\&');
+	return startOfLine ? escaped.replace(EXPAND_BLOCK_START_REGEX, '$1\\$2') : escaped;
+});
+
+function serializeExpandCode(state: MarkdownSerializerState, node: PMNode): void {
+	const language = String(node.attrs.language || '').replace(/[\r\n]+/gu, ' ');
+	// Backticks in the info string invalidate a backtick fence in CommonMark.
+	const fence = language.includes('`')
+		? '~'.repeat(
+				(node.textContent.match(/~+/gu) ?? []).reduce(
+					(size, run) => Math.max(size, run.length + 1),
+					3,
+				),
+			)
+		: generateOuterBacktickChain(node.textContent, 3);
+	state.write(fence + language + '\n');
+	// The parser consumes one newline before the closing fence.
+	state.text((node.textContent || '\u200c') + '\n', false);
+	state.write(fence);
+	state.closeBlock(node);
+}
+
+function writeMedia(
+	state: MarkdownSerializerState,
+	parent: PMNode,
+	url: string,
+	alt: string,
+): void {
+	const widthAttributeMarkdown = parent.attrs.width ? ` data-width='${parent.attrs.width}'` : '';
+	const widthTypeAttributeMarkdown = parent.attrs.widthType
+		? ` data-width-type='${parent.attrs.widthType}'`
+		: '';
+	const layoutAttributeMarkdown = parent.attrs.layout
+		? ` data-layout='${parent.attrs.layout}'`
+		: '';
+
+	// Check if caption was set by the mediaSingle serializer
+	const captionText = state.captionForMedia || '';
+	const captionAttributeMarkdown = captionText ? ` data-caption='${captionText}'` : '';
+
+	const nodeAttributesMarkdown =
+		widthAttributeMarkdown +
+		widthTypeAttributeMarkdown +
+		layoutAttributeMarkdown +
+		captionAttributeMarkdown;
+
+	if (nodeAttributesMarkdown) {
+		state.write(`![${alt}](${url}){:${nodeAttributesMarkdown} }`);
+	} else {
+		state.write(`![${alt}](${url})`);
+	}
+	// Clear caption after use to avoid leaking to subsequent media nodes
+	state.captionForMedia = '';
+}
+
+/** Override only the Markdown rules used inside an expand, including nested bodies. */
+export function getExpandSerializers(
+	state: MarkdownSerializerState,
+): [NodeSerializers, MarkSerializers] {
+	return [
+		{
+			...state.nodes,
+			text: expandText,
+			codeBlock: serializeExpandCode,
+			media(state, node, parent) {
+				const alt = String(node.attrs.alt || '')
+					.replace(/[\r\n]+/gu, ' ')
+					.replace(/[\\`*_[\]<>!&]/gu, '\\$&');
+				writeMedia(state, parent, expandDestination(node.attrs.url || ''), alt);
+			},
+		},
+		{
+			...state.marks,
+			link: {
+				open: '[',
+				close(_state, mark) {
+					return '](' + expandDestination(String(mark.attrs.href)) + ')';
+				},
+			},
+		},
+	];
 }
 
 const editorNodes = {
@@ -171,31 +301,7 @@ const editorNodes = {
 		}
 	},
 	media(state: MarkdownSerializerState, node: PMNode, parent: PMNode): void {
-		const widthAttributeMarkdown = parent.attrs.width ? ` data-width='${parent.attrs.width}'` : '';
-		const widthTypeAttributeMarkdown = parent.attrs.widthType
-			? ` data-width-type='${parent.attrs.widthType}'`
-			: '';
-		const layoutAttributeMarkdown = parent.attrs.layout
-			? ` data-layout='${parent.attrs.layout}'`
-			: '';
-
-		// Check if caption was set by the mediaSingle serializer
-		const captionText = state.captionForMedia || '';
-		const captionAttributeMarkdown = captionText ? ` data-caption='${captionText}'` : '';
-
-		const nodeAttributesMarkdown =
-			widthAttributeMarkdown +
-			widthTypeAttributeMarkdown +
-			layoutAttributeMarkdown +
-			captionAttributeMarkdown;
-
-		if (nodeAttributesMarkdown) {
-			state.write(`![](${node.attrs.url}){:${nodeAttributesMarkdown} }`);
-		} else {
-			state.write(`![](${node.attrs.url})`);
-		}
-		// Clear caption after use to avoid leaking to subsequent media nodes
-		state.captionForMedia = '';
+		writeMedia(state, parent, node.attrs.url, '');
 	},
 	image(state: MarkdownSerializerState, node: PMNode): void {
 		// Note: the 'title' is not escaped in this flavor of markdown.
@@ -211,32 +317,7 @@ const editorNodes = {
 	hardBreak(state: MarkdownSerializerState): void {
 		state.write('  \n');
 	},
-	text(state: MarkdownSerializerState, node: PMNode, parent: PMNode, index: number): void {
-		const previousNode = index === 0 ? null : parent.child(index - 1);
-		let text = node.textContent;
-
-		// BB converts 4 spaces at the beginning of the line to code block
-		// that's why we escape 4 spaces with zero-width-non-joiner
-		const fourSpaces = '    ';
-		if (!previousNode && FOUR_SPACES_START_REGEX.test(node.textContent)) {
-			text = node.textContent.replace(fourSpaces, '\u200c' + fourSpaces);
-		}
-
-		const lines = text.split('\n');
-		for (let i = 0; i < lines.length; i++) {
-			const startOfLine = state.atBlank() || !!state.closed;
-			state.write();
-			// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
-			state.out += escapeMarkdown(lines[i], startOfLine, state.context.insideTable);
-			if (i !== lines.length - 1) {
-				// @ts-expect-error TS2532: current noUncheckedIndexedAccess diagnostic.
-				if (lines[i] && lines[i].length && lines[i + 1] && lines[i + 1].length) {
-					state.out += '  ';
-				}
-				state.out += '\n';
-			}
-		}
-	},
+	text: createTextSerializer(escapeMarkdown),
 	empty_line(state: MarkdownSerializerState, node: PMNode): void {
 		state.write('\u200c'); // zero-width-non-joiner
 		state.closeBlock(node);
@@ -244,7 +325,7 @@ const editorNodes = {
 	mention(state: MarkdownSerializerState, node: PMNode, parent: PMNode, index: number): void {
 		const isLastNode = parent.childCount === index + 1;
 		let delimiter = '';
-		if (!isLastNode) {
+		if (!isLastNode && !(state.context.insideExpand && BRACED_MENTION_ID.test(node.attrs.id))) {
 			const nextNode = parent.child(index + 1);
 			const nextNodeHasLeadingSpace = nextNode.textContent.indexOf(' ') === 0;
 			delimiter = nextNodeHasLeadingSpace ? '' : ' ';

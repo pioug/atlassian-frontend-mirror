@@ -69,7 +69,7 @@ interface PasteMenuItemProps {
 	pasteType: PasteType;
 }
 
-export const isPasteOptionSelected = (
+const isPasteOptionSelected = (
 	pasteType: PasteType,
 	selectedOption: ToolbarDropdownOption,
 ): boolean => {

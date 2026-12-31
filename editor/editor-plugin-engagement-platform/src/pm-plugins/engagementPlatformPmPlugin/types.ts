@@ -26,21 +26,21 @@ export interface EngagementPlatformPmPluginState {
 }
 
 /** Command to EP plugin, that set state of a message with given ID. */
-export interface SetMessageStateCommand {
+interface SetMessageStateCommand {
 	messageId: string;
 	state: boolean;
 	type: 'setMessageState';
 }
 
 /** Command to EP plugin, that set promise for starting a message with given ID. */
-export interface SetStartMessagePromiseCommand {
+interface SetStartMessagePromiseCommand {
 	messageId: string;
 	promise: Promise<boolean> | undefined;
 	type: 'setStartMessagePromise';
 }
 
 /** Command to EP plugin, that set promise for stopping a message with given ID. */
-export interface SetStopMessagePromiseCommand {
+interface SetStopMessagePromiseCommand {
 	messageId: string;
 	promise: Promise<boolean> | undefined;
 	type: 'setStopMessagePromise';

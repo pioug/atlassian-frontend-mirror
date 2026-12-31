@@ -113,7 +113,7 @@ const getInsertMediaInlineAnalytics = (
 	};
 };
 
-export type FailToInsertDiagnostics = {
+type FailToInsertDiagnostics = {
 	allowMediaInlineImages?: boolean;
 	mediaInlineFlag?: boolean;
 	schemaHasMediaInline?: boolean;

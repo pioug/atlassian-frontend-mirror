@@ -44,7 +44,7 @@ const PopupWithListeners = componentWithFG(
 	withReactEditorViewOuterListeners(Popup),
 );
 
-export enum InputMethod {
+enum InputMethod {
 	blur = 'blur',
 	escKey = 'escKey',
 	enterKey = 'enterKey',
@@ -55,7 +55,7 @@ export enum closingMethods {
 	ArrowRight = 'arrowRight',
 }
 
-export interface Props {
+interface Props {
 	api?: ExtractInjectionAPI<StatusPlugin>;
 	boundariesElement?: HTMLElement;
 	closeStatusPicker: (closingPayload?: ClosingPayload) => void;
@@ -77,7 +77,7 @@ export interface Props {
 	target: HTMLElement | null;
 }
 
-export interface State {
+interface State {
 	color: Color;
 	isNew?: boolean;
 	localId?: string;

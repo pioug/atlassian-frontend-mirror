@@ -22,7 +22,6 @@ import { ToolbarDropdownMenuProvider } from '@atlaskit/editor-toolbar/toolbar-dr
 import { toolbarMenuElements } from '@atlaskit/editor-toolbar/toolbar-menu-elements';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { expVal } from '@atlaskit/tmp-editor-statsig/expVal';
 
 import { hideToolbar, highlightContent, showToolbar } from '../../editor-commands/commands';
 import type {
@@ -59,7 +58,7 @@ export const containsAgentMention = (slice?: Slice | null): boolean => {
 };
 
 export const shouldSuppressPasteActionsForAgentMention = (slice?: Slice | null): boolean =>
-	expVal('platform_editor_agent_mentions', 'isEnabled', false) && containsAgentMention(slice);
+	containsAgentMention(slice);
 
 export const shouldSuppressPasteActionsForSingleLink = (slice?: Slice | null): boolean =>
 	!isNotSingleLink(slice ?? undefined);
@@ -137,7 +136,7 @@ export function getVisualEndBottom(
  *
  * Returns `null` if no block ancestor can be resolved to a DOM element.
  */
-export function findBlockAncestorDOM(editorView: EditorView, pos: number): HTMLElement | null {
+function findBlockAncestorDOM(editorView: EditorView, pos: number): HTMLElement | null {
 	try {
 		const $pos = editorView.state.doc.resolve(pos);
 		// Walk up the document tree from the resolved position's innermost
@@ -170,7 +169,7 @@ export function findBlockAncestorDOM(editorView: EditorView, pos: number): HTMLE
  * at the paste end position, vertically centered with the line.
  * Used for short pastes without AI actions.
  */
-export function onInlinePositionCalculated(
+function onInlinePositionCalculated(
 	editorView: EditorView,
 	pasteEndPos: number,
 	targetElement: HTMLElement,

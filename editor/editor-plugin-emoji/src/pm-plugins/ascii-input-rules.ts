@@ -6,9 +6,7 @@ import {
 	EVENT_TYPE,
 	INPUT_METHOD,
 } from '@atlaskit/editor-common/analytics/types/enums';
-import type ProviderFactory from '@atlaskit/editor-common/provider-factory/provider-factory';
 import { SafePlugin } from '@atlaskit/editor-common/safe-plugin';
-import type { FeatureFlags } from '@atlaskit/editor-common/types/feature-flags';
 import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-editor-plugin';
 import { createRule } from '@atlaskit/editor-common/utils';
 import type { Node, Schema } from '@atlaskit/editor-prosemirror/model';
@@ -274,17 +272,3 @@ class AsciiEmojiTransactionCreator {
 		return this.state.schema.text(this.match.trailingString);
 	}
 }
-
-const plugins = (
-	schema: Schema,
-	providerFactory: ProviderFactory,
-	featureFlags: FeatureFlags,
-	editorAnalyticsAPI: EditorAnalyticsAPI | undefined,
-	pluginInjectionApi: ExtractInjectionAPI<EmojiPlugin> | undefined,
-): SafePlugin[] => {
-	return [inputRulePlugin(schema, editorAnalyticsAPI, pluginInjectionApi)].filter(
-		(plugin) => !!plugin,
-	);
-};
-
-export default plugins;

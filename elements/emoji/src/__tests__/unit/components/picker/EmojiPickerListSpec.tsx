@@ -8,7 +8,6 @@ import { IntlProvider } from 'react-intl';
 import FeatureGates from '@atlaskit/feature-gate-js-client/feature-gates';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
-import { tonePreviewTestId } from '../../../../components/common/TonePreviewButton';
 import { messages } from '../../../../components/i18n';
 import { RENDER_EMOJI_PICKER_CATEGORY_HEADING_TESTID } from '../../../../components/picker/EmojiPickerCategoryHeading';
 import {
@@ -555,38 +554,6 @@ describe('<EmojiPickerList />', () => {
 
 			expect(screen.queryByTestId('image-emoji-:red_star:')).not.toBeInTheDocument();
 			expect(await screen.findByTestId('image-emoji-:blue_star:')).toBeInTheDocument();
-		});
-
-		it('should use the selected colour zero square emoji for the productivity colour button preview', async () => {
-			const blueStarEmoji = createProductivityStarEmoji('blue', 'color-first');
-			const blueZeroSquareEmoji: EmojiDescription = {
-				...imageEmoji,
-				id: 'atlassian-0_zero_square_blue',
-				name: '0 Zero Square Blue',
-				shortName: ':0_zero_square_blue:',
-				type: 'ATLASSIAN',
-				category: 'PRODUCTIVITY',
-				color: 'blue',
-				keywords: ['0', 'zero'],
-				variantBase: true,
-				variantChildren: ['0_zero_square_red'],
-			};
-
-			renderEmojiPickerList({
-				activeCategoryId: 'ATLASSIAN',
-				emojis: [blueStarEmoji, blueZeroSquareEmoji],
-				onProductivityColorSelected: jest.fn(),
-				selectedProductivityColor: 'blue',
-			});
-
-			const productivityColorButton = await screen.findByTestId(tonePreviewTestId);
-
-			expect(
-				within(productivityColorButton).getByTestId('image-emoji-:0_zero_square_blue:'),
-			).toBeInTheDocument();
-			expect(
-				within(productivityColorButton).queryByTestId('image-emoji-:blue_star:'),
-			).not.toBeInTheDocument();
 		});
 	});
 });

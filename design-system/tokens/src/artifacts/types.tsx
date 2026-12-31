@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::62a062b7ce51435e2e49cf4539974b6f>>
+ * @codegen <<SignedSource::b20d54722acc65fff8993604276f83b9>>
  * @codegenCommand yarn build tokens
  */
 export type ActiveTokens =
@@ -333,6 +333,7 @@ export type ActiveTokens =
 	| 'color.border.input.search'
 	| 'color.border.inverse'
 	| 'color.border.selected'
+	| 'color.border.selected.bold'
 	| 'color.border.brand'
 	| 'color.border.danger'
 	| 'color.border.danger.subtle'

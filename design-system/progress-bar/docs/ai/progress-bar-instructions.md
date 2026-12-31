@@ -6,6 +6,16 @@
 - **ariaLabel** - Accessibility label for screen readers
 - **testId** - Testing identifier
 
+# Usage guidance
+
+- Always show the value next to the bar as visible text, such as "3 of 5" or "60%", and describe
+  the same state in `ariaLabel`. The track has low contrast, so the bar alone doesn't communicate
+  progress.
+- Don't use a progress bar as decoration or for data visualization.
+- A determinate bar that isn't complete draws a stop dot at the end of the track. Complete and
+  indeterminate bars have no dot. Don't recreate the bar with custom elements to remove or restyle
+  the dot.
+
 # Translating from Tailwind
 
 An example diff of a migration from Tailwind generated code to ADS generated code.

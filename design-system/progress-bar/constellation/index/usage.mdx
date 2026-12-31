@@ -2,6 +2,10 @@
 order: 2
 ---
 
+import Image from '@atlaskit/image';
+
+import progressBarAnatomy from './images/progress-bar-anatomy.png';
+import progressBarAnatomyDark from './images/progress-bar-anatomy-dark.png';
 import progressBarDo from './images/progress-bar-loading-do.png';
 import progressBarDont from './images/progress-bar-data-viz-dont.png';
 
@@ -17,11 +21,31 @@ For short loading times, use a [spinner](/components/spinner) instead.
 
 ## Parts
 
-![The example progress bar is a light grey horizontal line partially filled with a dark blue fill.](./images/progress-bar-anatomy.png)
+<Image
+	src={progressBarAnatomy}
+	srcDark={progressBarAnatomyDark}
+	alt="A partly filled progress bar, with the unfilled track after the line and a small dot at the end of the track. Callouts mark 1 the progress line, 2 the progress bar container, 3 the track and 4 the stop dot."
+/>
 
-1. Progress line: Progress is visually represented by a filled line. It can be partially filled,
+1. **Progress line:** Progress is visually represented by a filled line. It can be partially filled,
    complete, or indeterminate (partial completion of an unknown amount).
-2. Progress bar container: This determines the length of the bar within the available screen space.
+2. **Progress bar container:** This determines the length of the bar within the available screen
+   space.
+3. **Track:** The unfilled part of the container shows how much of the process is left.
+4. **Stop dot:** A small dot in the bar's colour marks the end of the track, so you can see where
+   the bar ends.
+
+### Stop dot
+
+The track is a light fill, so on its own its end can be hard to see. The stop dot marks the end of
+the track, and a small gap separates the filled line from the rest of the track.
+
+![Two close-ups of the end of a progress bar track. On a light surface, a 4px dot in color.background.neutral.bold sits 1px in from the end of a light grey track. On a purple surface, the inverse bar uses a 4px white dot in elevation.surface. Next to each close-up, example bars at 0% and partly filled show the dot at the end, and a complete success bar shows no dot.](./images/progress-bar-stop-dot.png)
+
+- The dot uses the bar's colour for each appearance, so it matches the filled line.
+- At 0%, a second dot marks the start of the track.
+- When the bar is complete, it fills the whole track and the dot is no longer shown.
+- Indeterminate progress bars don't have a fixed end, so they don't show a dot.
 
 ## Accessibility
 
@@ -30,8 +54,13 @@ For short loading times, use a [spinner](/components/spinner) instead.
 Always provide a clear `ariaLabel` that describes the current state of the progress bar. For
 example, "5 of 10 files uploaded", not "Files uploading".
 
-Wherever possible, also include this text as visual helper text. This lets people know what
-sub-processes are taking place.
+### Always show the value
+
+Show the value next to the bar as text, such as "3 of 5" or "60%". The track is light and its
+contrast is low, so the bar alone isn't enough to tell how far a process has got. The visible text
+also lets people know what sub-processes are taking place.
+
+Don't use a progress bar as decoration, or without any text that describes it.
 
 Use a clear success state when the actions required to continue have been fulfilled.
 

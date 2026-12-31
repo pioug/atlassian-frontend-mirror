@@ -1,21 +1,15 @@
 # @atlaskit/platform-feature-flags
 
-Allows usage of feature flags in platform components.
+Provides runtime feature gate checks for Platform components.
 
-## Registration
+## Runtime gate checks
 
-Feature flags are required to be registered in their respective package before they will be available in the api.
-This is because the types used in this package are dynamically generated based on flags defined in their "package.json".
-Definitions can be like so:
+`fg()` and `getBooleanFF()` take a gate name as a string and evaluate it through the runtime
+feature gate resolver. Declare `@atlaskit/platform-feature-flags` as a dependency of the consuming
+package. Gate keys are managed in Statsig and need no `platform-feature-flags` entry in the
+consuming package's `package.json`.
 
-```json5
-{
-  'platform-feature-flags': {
-    'flag-name': {
-      type: 'boolean',
-      // required
-    },
-  },
-}
-```
+See the
+[Platform feature gate and experiment guidance](../../../.agents/skills/feature-gates-experiments/SKILL.md)
+for target apps and test overrides.
 

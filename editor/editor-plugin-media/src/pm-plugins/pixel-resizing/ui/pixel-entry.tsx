@@ -189,7 +189,7 @@ const dividerStyles = xcss({
 	marginInlineEnd: 'space.050',
 });
 
-export const PixelEntryComponentNext = ({
+const PixelEntryComponentNext = ({
 	maxWidth,
 	formatMessage,
 	handleFieldChange,

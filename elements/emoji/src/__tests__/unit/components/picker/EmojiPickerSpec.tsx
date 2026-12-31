@@ -9,7 +9,6 @@ import { Popup } from '@atlaskit/popup/popup';
 // These imports are not included in the manifest file to avoid circular package dependencies blocking our Typescript and bundling tooling
 import { mockNonUploadingEmojiResourceFactory } from '@atlaskit/util-data-test/mock-non-uploading-emoji-resource-factory';
 import type { ServiceConfig } from '@atlaskit/util-service-support/types';
-import { mockExpEnabled } from '@atlassian/experiment-test-utils/mock-exp-enabled';
 import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import EmojiRepository from '../../../../api/EmojiRepository';
@@ -56,7 +55,7 @@ import { isMessagesKey } from '../../../../util/is-messages-key';
 import {
 	getEmojiResourcePromiseFromRepository,
 	getEmojiResourcePromise,
-	atlassianEmojis,
+	imageEmoji,
 	mediaEmoji,
 	siteEmojiFoo,
 	standardEmojis,
@@ -1203,18 +1202,6 @@ describe('<EmojiPicker />', () => {
 			);
 		});
 
-		it('focuses the selected Atlassian category instead of search', async () => {
-			await helper.setupPicker();
-			const atlassianCategory = await screen.findByRole('tab', {
-				name: messages.productivityCategory.defaultMessage,
-			});
-
-			await waitFor(() => {
-				expect(atlassianCategory).toHaveFocus();
-				expect(helperTestingLibrary.getEmojiSearchInput()).not.toHaveFocus();
-			});
-		});
-
 		it('should have no accessibility violations', async () => {
 			const { container } = await helper.setupPicker();
 			const list = getUpdatedList();
@@ -1224,7 +1211,7 @@ describe('<EmojiPicker />', () => {
 		});
 	});
 
-	describe('platform_emoji_search_top', () => {
+	describe('search on top', () => {
 		let rafSpy: jest.SpyInstance;
 		let cafSpy: jest.SpyInstance;
 
@@ -1246,18 +1233,7 @@ describe('<EmojiPicker />', () => {
 			cafSpy.mockRestore();
 		});
 
-		it('focuses the search box and no tab when the gate is enabled', async () => {
-			passGate('platform_emoji_search_top');
-			await helper.setupPicker();
-
-			const searchbox = await screen.findByRole('searchbox');
-			await waitFor(() => expect(searchbox).toHaveFocus());
-			screen.getAllByRole('tab').forEach((tab) => expect(tab).not.toHaveFocus());
-		});
-
-		it('focuses the search box when only the platform_editor_slash_command experiment is enabled', async () => {
-			failGate('platform_emoji_search_top');
-			mockExpEnabled('platform_editor_slash_command');
+		it('focuses the search box and no tab', async () => {
 			await helper.setupPicker();
 
 			const searchbox = await screen.findByRole('searchbox');
@@ -1266,7 +1242,6 @@ describe('<EmojiPicker />', () => {
 		});
 
 		it('does not steal focus from an element already inside the picker', async () => {
-			passGate('platform_emoji_search_top');
 			const frames: FrameRequestCallback[] = [];
 			rafSpy.mockImplementation((cb: FrameRequestCallback) => frames.push(cb));
 			await helper.setupPicker();
@@ -1287,7 +1262,6 @@ describe('<EmojiPicker />', () => {
 		});
 
 		it('focuses the search box after async load when hosted in an owning Popup dialog', async () => {
-			passGate('platform_emoji_search_top');
 			passGate('platform-dst-top-layer');
 			const user = userEvent.setup();
 
@@ -1320,7 +1294,6 @@ describe('<EmojiPicker />', () => {
 		});
 
 		it('does not steal focus from a sibling control focused by the owning Popup dialog', async () => {
-			passGate('platform_emoji_search_top');
 			passGate('platform-dst-top-layer');
 			const frames: FrameRequestCallback[] = [];
 			rafSpy.mockImplementation((cb: FrameRequestCallback) => frames.push(cb));
@@ -1357,7 +1330,6 @@ describe('<EmojiPicker />', () => {
 		});
 
 		it('respects keyboard navigation during loading', async () => {
-			passGate('platform_emoji_search_top');
 			passGate('platform-dst-top-layer');
 			const user = userEvent.setup();
 
@@ -1413,35 +1385,58 @@ describe('<EmojiPicker />', () => {
 			expect(searchbox).not.toHaveFocus();
 		});
 
-		it('shows the productivity colour control instead of the tone button when the Productivity subcategory is in view', async () => {
-			passGate('platform_emoji_search_top');
-			const productivityEmoji = (color: string, order: number): EmojiDescription =>
-				({
-					...atlassianEmojis[0],
-					id: `0_zero_square_${color}`,
-					name: `zero square ${color}`,
-					shortName: `:0_zero_square_${color}:`,
-					type: 'ATLASSIAN',
-					category: 'PRODUCTIVITY',
-					color,
-					order,
-				}) as EmojiDescription;
+		it('shows the productivity colour control using the zero square emoji instead of the tone button when the Productivity subcategory is in view', async () => {
+			const blueStarEmoji: EmojiDescription = {
+				...imageEmoji,
+				id: 'atlassian-blue_star',
+				name: 'Blue Star',
+				shortName: ':blue_star:',
+				type: 'ATLASSIAN',
+				category: 'PRODUCTIVITY',
+				color: 'blue',
+				order: 1,
+			};
+			const blueZeroSquareEmoji: EmojiDescription = {
+				...imageEmoji,
+				id: 'atlassian-0_zero_square_blue',
+				name: '0 Zero Square Blue',
+				shortName: ':0_zero_square_blue:',
+				type: 'ATLASSIAN',
+				category: 'PRODUCTIVITY',
+				color: 'blue',
+				keywords: ['0', 'zero'],
+				variantBase: true,
+				variantChildren: ['0_zero_square_red'],
+				order: 2,
+			};
+			const redZeroSquareEmoji: EmojiDescription = {
+				...imageEmoji,
+				id: 'atlassian-0_zero_square_red',
+				name: '0 Zero Square Red',
+				shortName: ':0_zero_square_red:',
+				type: 'ATLASSIAN',
+				category: 'PRODUCTIVITY',
+				color: 'red',
+				variantParent: '0_zero_square_blue',
+				order: 3,
+			};
 			const repository = new EmojiRepository([
-				productivityEmoji('red', 1),
-				productivityEmoji('blue', 2),
+				blueStarEmoji,
+				blueZeroSquareEmoji,
+				redZeroSquareEmoji,
 				...standardEmojis,
 			]);
 			await helper.setupPicker({
 				emojiProvider: getEmojiResourcePromiseFromRepository(repository),
 			});
 
-			await waitFor(() => {
-				expect(
-					screen.getByRole('button', {
-						name: messages.emojiSelectColorButtonAriaLabelText.defaultMessage,
-					}),
-				).toBeInTheDocument();
+			const colorButton = await screen.findByRole('button', {
+				name: messages.emojiSelectColorButtonAriaLabelText.defaultMessage,
 			});
+			expect(
+				within(colorButton).getByTestId('image-emoji-:0_zero_square_blue:'),
+			).toBeInTheDocument();
+			expect(within(colorButton).queryByTestId('image-emoji-:blue_star:')).not.toBeInTheDocument();
 			expect(
 				screen.queryByRole('button', {
 					name: messages.emojiSelectSkinToneButtonAriaLabelText.defaultMessage,

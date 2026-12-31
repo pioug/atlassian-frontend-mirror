@@ -7,6 +7,7 @@ import { flushPromises } from '@atlaskit/editor-test-helpers/e2e-helpers';
 import type { EmojiProvider } from '@atlaskit/emoji/types';
 import { getEmojiResource } from '@atlaskit/util-data-test/get-emoji-resource';
 import { skipAutoA11yFile } from '@atlassian/a11y-jest-testing/skip-file-decorator';
+import { failGate, passGate } from '@atlassian/feature-flags-test-utils/mock-gates';
 
 import { itemAt } from '../__tests__/_required';
 import { renderWithIntl } from '../__tests__/_testing-library';
@@ -102,20 +103,31 @@ const mockHandlePaginationChange = jest.fn();
 
 const { findByText, findByRole, queryAllByText, queryAllByRole } = screen;
 
+const dialog = (extraProps: Partial<ReactionsDialogProps> = {}) => (
+	<ReactionsDialog
+		reactions={reactionsData}
+		emojiProvider={getEmojiResource() as Promise<EmojiProvider>}
+		handleCloseReactionsDialog={mockHandleCloseReactionsDialog}
+		handlePaginationChange={mockHandlePaginationChange}
+		selectedEmojiId="1f6bf"
+		{...extraProps}
+	/>
+);
+
 const renderReactionsDialog = async (extraProps: Partial<ReactionsDialogProps> = {}) => {
-	renderWithIntl(
-		<ReactionsDialog
-			reactions={reactionsData}
-			emojiProvider={getEmojiResource() as Promise<EmojiProvider>}
-			handleCloseReactionsDialog={mockHandleCloseReactionsDialog}
-			handlePaginationChange={mockHandlePaginationChange}
-			selectedEmojiId="1f6bf"
-			{...extraProps}
-		/>,
-	);
-	return await act(async () => {
+	const { rerender } = renderWithIntl(dialog(extraProps));
+	await act(async () => {
 		await flushPromises();
 	});
+	return {
+		// The selected reaction is a prop, so selecting another one is a re-render from the parent.
+		selectReaction: async (selectedEmojiId: string) => {
+			rerender(dialog({ ...extraProps, selectedEmojiId }));
+			await act(async () => {
+				await flushPromises();
+			});
+		},
+	};
 };
 
 it('exposes the named modal and its pagination to keyboard users', async () => {
@@ -406,6 +418,59 @@ it('fills the agent description with a skeleton while the full label loads', asy
 		flexDirection: 'column',
 	});
 	expect(screen.queryByText(/with Bette Davis-test/)).not.toBeInTheDocument();
+});
+
+describe('tab panels', () => {
+	// One reactor per reaction, so whatever the panel renders names the tab it belongs to.
+	const reactions = reactionsData.slice(0, 3).map((reaction, index) => ({
+		...reaction,
+		users: [{ id: `user-${index}`, displayName: `Reactor ${index}`, accountId: `account${index}` }],
+	}));
+
+	it('gives the selected tab a panel of its own when the fix is enabled', async () => {
+		passGate('platform_ally_emoji_fixes_various_2');
+		// The second reaction on the page, which Tabs had no panel to match.
+		await renderReactionsDialog({ reactions, selectedEmojiId: '1f6c1' });
+
+		const selectedTab = itemAt(queryAllByRole('tab'), 1);
+		expect(selectedTab).toHaveAttribute('aria-selected', 'true');
+
+		const panel = await findByRole('tabpanel');
+		expect(selectedTab).toHaveAttribute('aria-controls', panel.id);
+		expect(panel).toHaveAttribute('aria-labelledby', selectedTab.id);
+		expect(within(panel).getByText('Reactor 1')).toBeVisible();
+		// The unselected tabs keep no panel in the document.
+		expect(queryAllByRole('tabpanel')).toHaveLength(1);
+
+		await expect(document.body).toBeAccessible();
+	});
+
+	it('moves the panel to the newly selected tab when the fix is enabled', async () => {
+		passGate('platform_ally_emoji_fixes_various_2');
+		const { selectReaction } = await renderReactionsDialog({ reactions });
+
+		await selectReaction('1f6c1');
+
+		const selectedTab = itemAt(queryAllByRole('tab'), 1);
+		const panel = await findByRole('tabpanel');
+		expect(selectedTab).toHaveAttribute('aria-controls', panel.id);
+		// Without the fix the first tab's panel stayed behind, labelled by the wrong tab.
+		expect(panel).toHaveAttribute('aria-labelledby', selectedTab.id);
+		expect(within(panel).getByText('Reactor 1')).toBeVisible();
+		expect(queryAllByRole('tabpanel')).toHaveLength(1);
+
+		await expect(document.body).toBeAccessible();
+	});
+
+	it('leaves the selected tab without a panel when the fix is disabled', async () => {
+		failGate('platform_ally_emoji_fixes_various_2');
+		await renderReactionsDialog({ reactions, selectedEmojiId: '1f6c1' });
+
+		expect(itemAt(queryAllByRole('tab'), 1)).toHaveAttribute('aria-selected', 'true');
+		expect(screen.queryByRole('tabpanel')).not.toBeInTheDocument();
+		// The single body only matches the first tab, so the reactors never render.
+		expect(screen.queryByText('Reactor 1')).not.toBeInTheDocument();
+	});
 });
 
 it('renders a zero count and no tabs or navigation when reactions are empty', async () => {

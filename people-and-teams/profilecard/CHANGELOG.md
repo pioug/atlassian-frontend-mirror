@@ -1,5 +1,31 @@
 # @atlaskit/profilecard
 
+## 27.30.0
+
+### Minor Changes
+
+- [`e96ba43049ead`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e96ba43049ead) -
+  Update i18n NPM package versions for people-and-teams,identity (Group 8)
+
+### Patch Changes
+
+- [`9d61fcc1f3df7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9d61fcc1f3df7) -
+  Keep the shipped Editor agent mention insertion, paste, typeahead, and profile card behavior
+  enabled.
+- Updated dependencies
+
+## 27.29.3
+
+### Patch Changes
+
+- Updated dependencies
+
+## 27.29.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 27.29.1
 
 ### Patch Changes

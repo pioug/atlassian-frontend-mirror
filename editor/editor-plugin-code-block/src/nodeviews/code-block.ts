@@ -55,7 +55,7 @@ const toDOM = (node: PMNode, contentEditable: boolean, formattedAriaLabel: strin
 		['div', { class: codeBlockClassNames.end, contenteditable: 'false' }],
 	] as DOMOutputSpec;
 
-export class CodeBlockView {
+class CodeBlockView {
 	node: PMNode;
 	dom: HTMLElement;
 	contentDOM: HTMLElement;

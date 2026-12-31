@@ -8,9 +8,7 @@ import type { ExtractInjectionAPI } from '@atlaskit/editor-common/types/next-edi
 import { useSharedPluginStateWithSelector } from '@atlaskit/editor-common/useSharedPluginStateWithSelector';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { UNSAFE_expValNoExposure } from '@atlaskit/platform-feature-experiments/unsafe-exp-val-no-exposure';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { expVal } from '@atlaskit/tmp-editor-statsig/expVal';
 
 import { fireTypeAheadClosedAnalyticsEvent } from '../pm-plugins/analytics';
 import { canOpenItemPanel } from '../pm-plugins/commands/item-panel';
@@ -36,6 +34,7 @@ type DeferredInsert = { mode: SelectItemMode; timeoutId: ReturnType<typeof setTi
 
 type WrapperProps = {
 	anchorElement: HTMLElement;
+	queryElementRef?: React.RefObject<HTMLSpanElement>;
 	api: ExtractInjectionAPI<TypeAheadPlugin> | undefined;
 	editorView: EditorView;
 	getDecorationPosition: () => number | undefined;
@@ -44,7 +43,6 @@ type WrapperProps = {
 	popupsBoundariesElement?: HTMLElement;
 	popupsMountPoint?: HTMLElement;
 	popupsScrollableElement?: HTMLElement;
-	queryElementRef?: React.RefObject<HTMLSpanElement>;
 	reopenQuery?: string;
 	shouldFocusCursorInsideQuery: boolean;
 	triggerHandler: TypeAheadHandler;
@@ -60,8 +58,6 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 		popupsMountPoint,
 		popupsBoundariesElement,
 		popupsScrollableElement,
-		inputMethod,
-		getDecorationPosition,
 		reopenQuery,
 		onUndoRedo,
 		api,
@@ -76,8 +72,6 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 		popupsMountPoint,
 		popupsBoundariesElement,
 		popupsScrollableElement,
-		inputMethod,
-		getDecorationPosition,
 		reopenQuery,
 		onUndoRedo,
 		api,
@@ -307,17 +301,8 @@ export const WrapperTypeAhead: React.MemoExoticComponent<
 		useEffect(() => {
 			const { current: view } = editorViewRef;
 			const pluginState = getPluginState(view.state);
-			// Preserve the shared experiment read for every query. Only the mention picker records Jira exposure.
-			const shouldSkipEmptyQuery =
-				!expVal('platform_editor_agent_mentions', 'isEnabled', false) &&
-				query.length === 0 &&
-				!UNSAFE_expValNoExposure(
-					'platform_editor_jira_agent_mentions_typeahead',
-					'isEnabled',
-					false,
-				);
 
-			if (shouldSkipEmptyQuery || query === pluginState?.query || !pluginState?.triggerHandler) {
+			if (query === pluginState?.query || !pluginState?.triggerHandler) {
 				return;
 			}
 

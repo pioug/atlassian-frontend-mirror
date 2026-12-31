@@ -6,7 +6,7 @@ import type {
 	SelectionExtension,
 } from '../types';
 
-export type ToolbarItemExtension = {
+type ToolbarItemExtension = {
 	getMenuItems?: GetMenuItemsFn;
 	getToolbarItem: GetToolbarItemFn;
 };

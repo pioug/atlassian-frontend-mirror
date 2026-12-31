@@ -30,7 +30,6 @@ import {
 } from '@atlaskit/mention/types';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { expVal } from '@atlaskit/tmp-editor-statsig/expVal';
 import { token } from '@atlaskit/tokens';
 
 import type { MentionsPlugin } from '../mentionsPluginType';
@@ -70,9 +69,6 @@ const AAID_MENTION_TEXT_PATTERN =
 /** Returns true if `text` looks like a raw AAID rather than a display name. */
 const isMentionTextAnAaid = (text: string): boolean => AAID_MENTION_TEXT_PATTERN.test(text);
 
-const isAgentMentionsExperimentEnabled = (): boolean =>
-	expVal('platform_editor_agent_mentions', 'isEnabled', false);
-
 const isAgentMentionUserType = (userType: string | null | undefined): boolean =>
 	userType === 'APP' || userType === 'AGENT';
 
@@ -91,8 +87,7 @@ const isHTMLElement = (node: Node): node is HTMLElement =>
  * All AAID-workaround guards should go through this helper so the checks stay
  * consistent and can't drift apart.
  */
-const isAgentAaidText = (node: PMNode, isAgentMentionsEnabled: boolean): boolean =>
-	isAgentMentionsEnabled &&
+const isAgentAaidText = (node: PMNode): boolean =>
 	isAgentMentionUserType(node.attrs.userType) &&
 	!!node.attrs.text &&
 	isMentionTextAnAaid(node.attrs.text);
@@ -114,14 +109,12 @@ const toDOM = (node: PMNode, hasAvatarSlot: boolean): DOMOutputSpec => {
 		mentionAttrs = { ...mentionAttrs, 'data-local-id': node.attrs.localId };
 	}
 
-	const isAgentMentionsEnabled = isAgentMentionsExperimentEnabled();
-
-	if (isAgentMentionsEnabled && node.attrs.userType) {
+	if (node.attrs.userType) {
 		mentionAttrs = { ...mentionAttrs, 'data-user-type': node.attrs.userType };
 	}
 
 	const browser = getBrowserInfo();
-	const hasAgentAaidText = isAgentAaidText(node, isAgentMentionsEnabled);
+	const hasAgentAaidText = isAgentAaidText(node);
 	const mentionText = node.attrs.text && !hasAgentAaidText ? node.attrs.text : '@…';
 	const visibleMentionText =
 		hasAvatarSlot && mentionText.startsWith('@') ? mentionText.slice(1) : mentionText;
@@ -187,10 +180,9 @@ const processName = (name: MentionNameDetails): string => {
 const handleProviderName = async (
 	mentionProvider: MentionProvider | undefined,
 	node: PMNode,
-	isAgentMentionsEnabled: boolean,
 ): Promise<string | undefined> => {
 	// Also resolve when text is a raw AAID — provider will return the real display name.
-	const textIsAaid = isAgentAaidText(node, isAgentMentionsEnabled);
+	const textIsAaid = isAgentAaidText(node);
 	if (
 		isResolvingMentionProvider(mentionProvider) &&
 		node.attrs.id &&
@@ -308,8 +300,7 @@ export class MentionNodeView implements NodeView {
 		});
 		// Accessibility attributes - based on `packages/people-and-teams/profilecard/src/components/User/ProfileCardTrigger.tsx`
 		if (this.domElement && options?.profilecardProvider) {
-			const isAgentMentionsEnabled = isAgentMentionsExperimentEnabled();
-			if (node.attrs.text && !isAgentAaidText(node, isAgentMentionsEnabled)) {
+			if (node.attrs.text && !isAgentAaidText(node)) {
 				this.domElement.setAttribute('aria-label', getAccessibilityLabelFromName(node.attrs.text));
 			}
 			this.domElement.setAttribute('aria-expanded', 'false');
@@ -543,9 +534,9 @@ export class MentionNodeView implements NodeView {
 		this.syncVanillaDisabledTooltip(tooltipText);
 	}
 
-	private setTextContent(name: string | undefined, isAgentMentionsEnabled: boolean) {
+	private setTextContent(name: string | undefined) {
 		// Also overwrite when text is a raw AAID so the resolved name takes precedence.
-		const textIsAaid = isAgentAaidText(this.node, isAgentMentionsEnabled);
+		const textIsAaid = isAgentAaidText(this.node);
 		if (name && (!this.node.attrs.text || textIsAaid) && this.mentionTextElement) {
 			this.setVisibleText(name);
 		}
@@ -626,7 +617,6 @@ export class MentionNodeView implements NodeView {
 	}
 
 	private async updateState(mentionProvider: MentionProvider | undefined) {
-		const isAgentMentionsEnabled = isAgentMentionsExperimentEnabled();
 		const isHighlighted = this.shouldHighlightMention(mentionProvider);
 
 		const disabledState = this.getDisabledState(mentionProvider);
@@ -653,14 +643,14 @@ export class MentionNodeView implements NodeView {
 		// the chip is already disabled.
 		this.syncDisabledTooltip(disabledState);
 
-		const name = await handleProviderName(mentionProvider, this.node, isAgentMentionsEnabled);
-		this.setTextContent(name, isAgentMentionsEnabled);
+		const name = await handleProviderName(mentionProvider, this.node);
+		this.setTextContent(name);
 		// Only overwrite the disabled-state aria-label with the name-based one
 		// when the chip is NOT disabled; otherwise the disabled reason set in
 		// `setClassList` would be silently clobbered, regressing a11y.
 		if (this.domElement && this.config.options?.profilecardProvider && newState !== 'disabled') {
 			const text = name ?? this.node.attrs.text;
-			if (text && !isAgentAaidText(this.node, isAgentMentionsEnabled)) {
+			if (text && !isAgentAaidText(this.node)) {
 				this.domElement.setAttribute('aria-label', getAccessibilityLabelFromName(text));
 			}
 		}

@@ -27,19 +27,6 @@ export const contextualMenuArrow: SerializedStyles = css`
 	}
 `;
 
-export const contextualMenuColorIcon = (color?: string): SerializedStyles => css`
-	${contextualMenuArrow}
-	&::before {
-		content: '';
-		display: block;
-		border: ${token('border.width')} solid ${DEFAULT_BORDER_COLOR};
-		border-radius: ${token('radius.small', '3px')};
-		width: 20px;
-		height: 20px;
-		${color && `background: ${color}`}
-	}
-`;
-
 export const contextualSubMenu = (index: number): SerializedStyles => css`
 	border-radius: ${token('radius.small', '3px')};
 	background: ${token('elevation.surface.overlay')};
@@ -79,22 +66,6 @@ export const buttonWrapperStyle: SerializedStyles = css`
 	&:focus,
 	&:hover {
 		border-color: ${token('color.border')} !important;
-	}
-`;
-
-export const line = (size: number, selected: boolean): SerializedStyles => css`
-	position: relative;
-	&:before {
-		content: '';
-		display: block;
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		width: 12px;
-		height: ${size}px;
-		background-color: ${selected ? token('color.icon.inverse') : token('color.icon')};
-		border-radius: 90px;
-		transform: translate(-50%, -50%) rotate(135deg);
 	}
 `;
 

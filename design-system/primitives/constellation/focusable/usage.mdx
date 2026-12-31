@@ -4,16 +4,102 @@ description: A focus ring clearly indicates which item has keyboard focus.
 order: 2
 ---
 
+import Image from '@atlaskit/image';
+
+import focusRingDo from './images/focus-ring-do.png';
+import focusRingExamples from './images/focus-ring-examples.png';
+import focusRingDont from './images/focus-ring-dont.png';
+
+import FocusRingPairings from '../../examples/constellation/focusable/focus-ring-pairings';
+
 ## Usage
 
 It's important that every keyboard-operable part of an interface shows a clear focus indicator when
 focused. This makes it clear which item has focus when navigating with a keyboard.
 
-![A few different generic components shown with a focus ring around them. A slider circle and button show an outside lined focus ring, while the radio and text input have an inset focus ring line. The line is blue.](./images/focus-ring-asset.png)
+There are three focus ring variants: **default**, **bold** and **inverse**. See the individual focus
+ring tokens in [all tokens](/components/tokens/all-tokens).
 
-## Accessibility
+Focus rings must meet WCAG AA contrast requirements. Low-contrast focus indicators make it hard for
+people with low vision to find the focused element, which creates a barrier to keyboard navigation.
+
+<Image
+	src={focusRingExamples}
+	alt='Three examples of focus rings. On a white surface, a slider, button, checkbox and text input have the default blue focus ring. On a light purple project header, the focused search field has the bold dark focus ring. On a red bold flag, the focused "No thanks" action has the inverse white focus ring.'
+/>
+
+The focus ring sits outside the element, so choose the token for the background around the element,
+not for the element's own fill. Transparent backgrounds, such as `color.background.neutral` and
+`color.background.neutral.subtle`, aren't listed below: choose the token for whatever is behind
+them.
+
+Components use `color.border.focused` by default, and don't change it for the background they're
+placed on. When you put a component on a coloured or dark background, check that its focus ring is
+still visible.
+
+### Default focus ring
+
+Use the default focus ring, `color.border.focused`, on these backgrounds.
+
+<FocusRingPairings ring="default" />
+
+### Bold focus ring
+
+Use the bold focus ring, `color.border.focused.bold`, on these backgrounds.
+
+<FocusRingPairings ring="bold" />
+
+### Inverse focus ring
+
+Use the inverse focus ring, `color.border.focused.inverse`, on these backgrounds.
+
+<FocusRingPairings ring="inverse" />
+
+### Exceptions
+
+On `color.background.warning.bold`, use the bold focus ring (`color.border.focused.bold`) in light
+mode, and the inverse focus ring (`color.border.focused.inverse`) in dark mode.
+
+<FocusRingPairings ring="exception" />
+
+Each token already changes with the theme, so no single token works here. Set the bold ring, then
+switch to the inverse ring under a dark color mode selector. `data-color-mode` is `light` or `dark`
+even when the theme follows the system setting.
+
+```tsx
+const warningFocusRingStyles = css({
+	'&:focus-visible': { outlineColor: token('color.border.focused.bold') },
+	'html[data-color-mode="dark"] &:focus-visible': {
+		outlineColor: token('color.border.focused.inverse'),
+	},
+});
+```
+
+## Best practices
 
 ### Include focus indicators on any keyboard operable UI
 
 Most design system components have the focus ring or other focus indication built-in. If you are
 composing a new component, make sure it includes a focus ring or other focus indicator.
+
+<DoDontGrid>
+	<DoDont
+		type="do"
+		image={{
+			url: focusRingDo,
+			alt: 'A "Duplicate page" modal with an open space select. The select has a blue focus ring around it.',
+		}}
+	>
+		Do include a focus ring or other focus indicator.
+	</DoDont>
+	<DoDont
+		type="dont"
+		image={{
+			url: focusRingDont,
+			alt: 'The same "Duplicate page" modal with an open space select. The select has no focus ring, so it isn\'t clear which element has focus.',
+		}}
+	>
+		Don't remove built-in focus indicators or create keyboard-operable components without a visible
+		way to identify which element has focus.
+	</DoDont>
+</DoDontGrid>

@@ -1,6 +1,6 @@
 {
 	"name": "@atlaskit/editor-core",
-	"version": "253.0.1",
+	"version": "254.0.0",
 	"description": "A package contains Atlassian editor core functionality",
 	"publishConfig": {
 		"registry": "https://registry.npmjs.org/"
@@ -138,7 +138,6 @@
 		"@atlaskit/editor-plugin-layout": "workspace:^",
 		"@atlaskit/editor-plugin-list": "workspace:^",
 		"@atlaskit/editor-plugin-media": "workspace:^",
-		"@atlaskit/editor-plugin-media-editing": "workspace:^",
 		"@atlaskit/editor-plugin-media-insert": "workspace:^",
 		"@atlaskit/editor-plugin-paste": "workspace:^",
 		"@atlaskit/editor-plugin-selection": "workspace:^",

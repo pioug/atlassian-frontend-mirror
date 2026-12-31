@@ -15,9 +15,9 @@ import useTab from '../../use-tab';
 const motionGate = 'platform-dst-motion-uplift-tab';
 const skipMountMotionGate = 'platform-dst-tabs-skip-mount-motion';
 const tabTransition = 'var(--ds-tab,color opacity .15s cubic-bezier(.4,1,.6,1))';
-const selectedBorder =
-	'var(--ds-border-width-selected,2px) solid var(--ds-border-selected,#1868db)';
-const neutralBorder = 'var(--ds-border-width-selected,2px) solid var(--ds-border,#0b120e24)';
+const selectedBorderColor = 'var(--ds-border-selected,#1868db)';
+const boldBorderColor = 'var(--ds-border-selected-bold,#1868db)';
+const indicatorWidth = 'var(--ds-border-width-selected,2px)';
 const indicatorEnterLeft =
 	'var(--ds-tab-indicator-enter-left,.15s cubic-bezier(0,.4,0,1) SlideInRight8px,.15s cubic-bezier(0,.4,0,1) FadeIn0to100)';
 const indicatorEnterRight =
@@ -168,6 +168,34 @@ describe('tab motion uplift', () => {
 		});
 	});
 
+	it.each([
+		[true, true],
+		[true, false],
+		[false, true],
+		[false, false],
+	])('uses the selected indicator colour with motion %s and Finesse %s', (motion, finesse) => {
+		(motion ? passGate : failGate)(motionGate);
+		(finesse ? passGate : failGate)('platform-dst-tokens-finesse');
+		renderDefaultTabs();
+
+		const list = screen.getByRole('tablist');
+		const color = finesse ? boldBorderColor : selectedBorderColor;
+		expect(list).toHaveCompiledCss('border-block-end-color', color, {
+			target: ' [role=tab][aria-selected=true]:after',
+		});
+		expect(list).toHaveCompiledCss('border-block-end-color', color, {
+			target: ' [role=tab][aria-selected=true]:hover:after',
+		});
+		if (motion) {
+			expect(list).toHaveCompiledCss('border-block-end-color', color, {
+				target: ' [role=tab][aria-selected=true]:active:after',
+			});
+			expect(list).toHaveCompiledCss('border-block-end-color', color, {
+				target: ' [role=tab][data-motion-state]:after',
+			});
+		}
+	});
+
 	it('preserves legacy default tab roots when the gate is off', () => {
 		failGate(motionGate);
 		renderDefaultTabs();
@@ -178,9 +206,10 @@ describe('tab motion uplift', () => {
 		expect(tab).not.toHaveAttribute('data-motion-state');
 		expect(tab).not.toHaveAttribute('data-motion-direction');
 		expect(screen.queryByTestId('tab-1--indicator')).not.toBeInTheDocument();
-		expect(tabList).toHaveCompiledCss('border-block-end', selectedBorder, {
-			target: ' [role=tab][aria-selected=true]:after',
-		});
+		const indicator = { target: ' [role=tab][aria-selected=true]:after' };
+		expect(tabList).toHaveCompiledCss('border-block-end-color', selectedBorderColor, indicator);
+		expect(tabList).toHaveCompiledCss('border-block-end-style', 'solid', indicator);
+		expect(tabList).toHaveCompiledCss('border-block-end-width', indicatorWidth, indicator);
 		expect(tabList).not.toHaveCompiledCss('transition', tabTransition, {
 			target: ' [role=tab]',
 		});
@@ -197,9 +226,10 @@ describe('tab motion uplift', () => {
 		expect(tab).not.toHaveAttribute('data-motion-state');
 		expect(tab).not.toHaveAttribute('data-motion-direction');
 		expect(screen.queryByTestId('custom-tab-1--indicator')).not.toBeInTheDocument();
-		expect(tabList).toHaveCompiledCss('border-block-end', selectedBorder, {
-			target: ' [role=tab][aria-selected=true]:after',
-		});
+		const indicator = { target: ' [role=tab][aria-selected=true]:after' };
+		expect(tabList).toHaveCompiledCss('border-block-end-color', selectedBorderColor, indicator);
+		expect(tabList).toHaveCompiledCss('border-block-end-style', 'solid', indicator);
+		expect(tabList).toHaveCompiledCss('border-block-end-width', indicatorWidth, indicator);
 	});
 
 	it('uses the same root-owned indicator contract for default and custom tabs', () => {
@@ -495,9 +525,14 @@ describe('tab motion uplift', () => {
 		expect(tabList).toHaveCompiledCss('transition', tabTransition, {
 			target: ' [role=tab]:before',
 		});
-		expect(tabList).toHaveCompiledCss('border-block-end', neutralBorder, {
-			target: ' [role=tab]:before',
-		});
+		const neutralLine = { target: ' [role=tab]:before' };
+		expect(tabList).toHaveCompiledCss(
+			'border-block-end-color',
+			'var(--ds-border,#0b120e24)',
+			neutralLine,
+		);
+		expect(tabList).toHaveCompiledCss('border-block-end-style', 'solid', neutralLine);
+		expect(tabList).toHaveCompiledCss('border-block-end-width', indicatorWidth, neutralLine);
 		expect(tabList).toHaveCompiledCss('opacity', '1', {
 			target: ' [role=tab]:hover:before',
 		});
@@ -510,9 +545,14 @@ describe('tab motion uplift', () => {
 		expect(tabList).toHaveCompiledCss('pointer-events', 'none', {
 			target: ' [role=tab][data-motion-state]:after',
 		});
-		expect(tabList).toHaveCompiledCss('border-block-end', selectedBorder, {
-			target: ' [role=tab][data-motion-state]:after',
-		});
+		const motionIndicator = { target: ' [role=tab][data-motion-state]:after' };
+		expect(tabList).toHaveCompiledCss(
+			'border-block-end-color',
+			selectedBorderColor,
+			motionIndicator,
+		);
+		expect(tabList).toHaveCompiledCss('border-block-end-style', 'solid', motionIndicator);
+		expect(tabList).toHaveCompiledCss('border-block-end-width', indicatorWidth, motionIndicator);
 		expect(tabList).toHaveCompiledCss('content', 'none', {
 			target: ' [role=tab][aria-selected=false]:not([data-motion-state=exiting]):active:after',
 		});
@@ -522,7 +562,7 @@ describe('tab motion uplift', () => {
 		expect(tabList).toHaveCompiledCss('color', 'var(--ds-text-selected,#1868db)', {
 			target: ' [role=tab][aria-selected=true]:active',
 		});
-		expect(tabList).toHaveCompiledCss('border-block-end', selectedBorder, {
+		expect(tabList).toHaveCompiledCss('border-block-end-color', selectedBorderColor, {
 			target: ' [role=tab][aria-selected=true]:active:after',
 		});
 		expect(tabList).toHaveCompiledCss('transition', 'none', {

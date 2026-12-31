@@ -42,5 +42,3 @@ export function keymapPlugin(): SafePlugin {
 // consume event to prevent status node problems with positioning and selection
 const consumeKeyEvent: Command = (state, _dispatch) =>
 	!!mayGetStatusAtSelection(state.tr.selection);
-
-export default keymapPlugin;

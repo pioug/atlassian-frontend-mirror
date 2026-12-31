@@ -19,14 +19,31 @@
 
 - Use `color.background.selected`, `color.text.selected`, `color.icon.selected`, or
   `color.border.selected` to communicate a persistent selection.
+- Use `color.border.selected.bold` for the active tab underline or a navigation indicator that
+  marks the current location. Keep `color.border.selected` for selected cards and controls.
 - Use `color.border.focused` only to show current keyboard or input focus.
-- On a coloured fill where `color.border.focused` does not meet 3:1 contrast, use
-  `color.border.focused.bold` on lighter fills (palette steps 100 to 500), such as subtle
-  backgrounds, and `color.border.focused.inverse` on darker fills (steps 600 to 1000), such as the
-  brand, neutral, danger, success, discovery and information bold backgrounds.
-- `color.background.warning.bold` is the exception: it is the same yellow in light and dark, and
-  neither token meets 3:1 on it in both themes. Keep `color.border.focused` there until design
-  decides.
+- On a coloured fill, pick the focus ring token from the background around the element. These
+  pairings meet 3:1 in both light and dark:
+  - `color.border.focused` (default): the resting and hovered `elevation.surface*` tokens,
+    `color.background.input`, the `color.background.code` backgrounds, the default danger,
+    warning, success, information and discovery backgrounds, `color.background.brand.subtlest`,
+    `color.background.selected`, `color.background.droptarget` and
+    `color.background.accent.[hue].subtlest`.
+  - `color.border.focused.bold`: `elevation.surface.pressed`, `elevation.surface.raised.pressed`,
+    `elevation.surface.overlay.pressed`, the `subtle` and `subtler` danger, warning, success,
+    information and discovery backgrounds, and `color.background.accent.[hue].subtler` and
+    `.subtle`. It also passes on the default ring's backgrounds, but keep the default ring there.
+  - `color.border.focused.inverse`: `color.background.brand.bold`, `color.background.brand.boldest`,
+    `color.background.neutral.bold`, `color.rovo.background.brand.bold`, the danger, discovery,
+    information, success and selected `.bold` backgrounds, `color.background.accent.[hue].bolder`
+    and `color.background.draghandle`.
+- `color.background.warning.bold` is the exception: use `color.border.focused.bold` in light mode
+  and `color.border.focused.inverse` in dark mode. Both are dark on its yellow. No single token does
+  this: set `outlineColor: token('color.border.focused.bold')` on `&:focus-visible`, and override it
+  with `token('color.border.focused.inverse')` on `html[data-color-mode="dark"] &:focus-visible`.
+  Do not branch on the theme in JavaScript.
+- On transparent backgrounds, such as `color.background.neutral`, pick the token for what is behind
+  them.
 - Do not use link, brand, or focused tokens to communicate selection.
 - When an element is both selected and focused, preserve its selected treatment and add the focus
   indicator.

@@ -29,7 +29,7 @@ const shape: AttributeSchema<ShapeTokenSchema<ShapePaletteToken>> = {
 					suggest: ['2px'],
 					introduced: '6.1.0',
 					description:
-						'Use for the width of a border or visual indicator that communicates selection, such as an active tab or a chosen item. Pair with color.border.selected. Do not use as a substitute for a separate keyboard focus indicator.',
+						'Use for the width of a border or visual indicator that communicates selection, such as an active tab or a chosen item. Pair with color.border.selected.bold for tabs and navigation indicators, or color.border.selected for other selected borders. Do not use as a substitute for a separate keyboard focus indicator.',
 				},
 			},
 			focused: {

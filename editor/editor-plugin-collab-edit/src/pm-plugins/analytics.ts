@@ -63,7 +63,7 @@ export const getAgentEditShimmerNotShownPayload = (
 	},
 });
 
-export type EntityEventType = 'error' | 'disconnected';
+type EntityEventType = 'error' | 'disconnected';
 
 export const addSynchronyEntityAnalytics = (state: EditorState, tr: Transaction) => {
 	return (

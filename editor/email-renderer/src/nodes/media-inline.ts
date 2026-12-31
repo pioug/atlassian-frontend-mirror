@@ -1,4 +1,5 @@
 import { N30 } from '@atlaskit/adf-schema/colors';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { applyMarks } from '../apply-marks';
 import { createTag } from '../create-tag';
@@ -79,7 +80,11 @@ const renderInlineImage = (node: NodeSerializerOpts, metadata?: MediaMetaDataCon
 		src: `cid:${id}`,
 		width: calculatedWidth,
 		height: size,
-		...(alt && { alt }),
+		// Without the fix an image with no author alt text carries no alt attribute at all. Prefer
+		// the author's text, then the file name, and fall back to decorative.
+		...(fg('platform_ally_emoji_fixes_various_2')
+			? { alt: alt || metadata?.name || '' }
+			: alt && { alt }),
 	});
 	const inlineImageWrapper = createTag(
 		'span',
@@ -101,6 +106,8 @@ const renderLozenge = (metadata?: MediaMetaDataContextItem) => {
 		src: createContentId(iconType),
 		width: `${ICON_DIMENSION}`,
 		height: `${ICON_DIMENSION}`,
+		// The file name is rendered beside the icon, so the icon is decorative.
+		alt: fg('platform_ally_emoji_fixes_various_2') ? '' : undefined,
 	});
 
 	const iconTag = createTag('span', {}, icon);

@@ -1,5 +1,14 @@
 # @atlaskit/top-layer
 
+## 9.1.3
+
+### Patch Changes
+
+- [`95d21d326fb20`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/95d21d326fb20) -
+  Deduplicate getComputedStyle ancestor walks in the toBeVisible testing matcher.
+- [`17d924d052fce`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/17d924d052fce) -
+  Add O(1) fast-path in testing polyfill when no top-layer elements are open
+
 ## 9.1.2
 
 ### Patch Changes

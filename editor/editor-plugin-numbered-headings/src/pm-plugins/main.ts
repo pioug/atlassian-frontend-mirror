@@ -25,7 +25,7 @@ import { createSSRHeadingNodeView } from './ssr-heading-node-view';
 
 type Step = Transaction['steps'][number];
 
-export type NumberedHeadingsPluginState = {
+type NumberedHeadingsPluginState = {
 	decorations: DecorationSet;
 	enabled: boolean;
 };

@@ -121,7 +121,7 @@ function extractNumber(buf: StringBuffer): number {
 	}
 }
 
-export interface Link {
+interface Link {
 	readonly linkBody: string | null;
 	readonly linkTitle: string | null;
 	readonly notLinkBody: string;

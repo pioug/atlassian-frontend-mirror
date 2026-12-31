@@ -8,7 +8,7 @@ import ToolbarButton from '@atlaskit/editor-common/ui-menu/ToolbarButton';
 
 import type { ExtensionToolbarItemConfiguration, GetMenuItemsFn, GetToolbarItemFn } from '../types';
 
-export type ToolbarItemExtension = {
+type ToolbarItemExtension = {
 	getMenuItems?: GetMenuItemsFn;
 	getToolbarItem: GetToolbarItemFn;
 };

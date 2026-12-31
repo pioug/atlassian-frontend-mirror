@@ -1,5 +1,13 @@
 # @atlaskit/link-datasource
 
+## 8.7.3
+
+### Patch Changes
+
+- [`2163b918226d2`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/2163b918226d2) -
+  Fit the Assets macro preview to short tables and scroll at 420px behind
+  `asset_macro_ui_uplift_bugfix`.
+
 ## 8.7.2
 
 ### Patch Changes

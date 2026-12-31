@@ -33,7 +33,7 @@ import { useResponsiveToolbarButtons } from './hooks/responsive-toolbar-buttons'
 import { SingleToolbarButtons } from './single-toolbar-buttons';
 import type { MenuIconItem, ToolbarType } from './types';
 
-export type ToolbarFormattingProps = {
+type ToolbarFormattingProps = {
 	api: ExtractInjectionAPI<TextFormattingPlugin> | undefined;
 	editorAnalyticsAPI?: EditorAnalyticsAPI;
 	editorView: EditorView;

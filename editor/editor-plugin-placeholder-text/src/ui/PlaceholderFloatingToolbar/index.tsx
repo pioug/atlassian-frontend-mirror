@@ -14,7 +14,7 @@ import {
 	handlePositionCalculatedWith,
 } from '../FloatingToolbar/utils';
 
-export interface Props {
+interface Props {
 	children?: React.ReactNode;
 	editorViewDOM: HTMLElement;
 	getFixedCoordinatesFromPos: (pos: number) => Coordinates;

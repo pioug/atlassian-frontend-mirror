@@ -1,8 +1,8 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::67f5c78f4f606d3d34e6a4f8cb2019a8>>
+ * @codegen <<SignedSource::d768a093905b9e0325542536209cba3b>>
  * @codegenCommand afm workspace @atlaskit/primitives codegen-styles
- * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::687824bf7dd9cdc8affbd8c64594c61f>>
+ * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::135341aab96b0f0568722c173021ff9a>>
  */
 import { token } from '@atlaskit/tokens';
 
@@ -39,6 +39,7 @@ export const borderColorMap: {
 	'color.border.input.search': 'var(--ds-border-input-search)';
 	'color.border.inverse': 'var(--ds-border-inverse)';
 	'color.border.selected': 'var(--ds-border-selected)';
+	'color.border.selected.bold': 'var(--ds-border-selected-bold)';
 	'color.border.brand': 'var(--ds-border-brand)';
 	'color.border.danger': 'var(--ds-border-danger)';
 	'color.border.danger.subtle': 'var(--ds-border-danger-subtle)';
@@ -84,6 +85,7 @@ export const borderColorMap: {
 	'color.border.input.search': token('color.border.input.search', '#0B120E24'),
 	'color.border.inverse': token('color.border.inverse', '#FFFFFF'),
 	'color.border.selected': token('color.border.selected', '#1868DB'),
+	'color.border.selected.bold': token('color.border.selected.bold', '#1868DB'),
 	'color.border.brand': token('color.border.brand', '#1868DB'),
 	'color.border.danger': token('color.border.danger', '#E2483D'),
 	'color.border.danger.subtle': token('color.border.danger.subtle', '#FD9891'),

@@ -29,7 +29,8 @@ const color: ExtendedValueSchema<BorderColorTokenSchema<BaseToken>> = {
 				value: 'Blue300',
 			},
 			selected: {
-				value: 'Blue300',
+				'[default]': { value: 'Blue300' },
+				bold: { value: 'Blue300' },
 			},
 			danger: {
 				'[default]': {

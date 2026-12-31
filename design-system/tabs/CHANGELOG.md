@@ -1,5 +1,13 @@
 # @atlaskit/tabs
 
+## 21.3.3
+
+### Patch Changes
+
+- [`900909e64e031`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/900909e64e031) -
+  Use `color.border.selected.bold` for the ADS tab underline when `platform-dst-tokens-finesse` is
+  enabled.
+
 ## 21.3.2
 
 ### Patch Changes

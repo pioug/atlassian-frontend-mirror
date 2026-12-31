@@ -36,7 +36,7 @@ var additionalChecks = exports.additionalChecks = [{
   desiredContrast: 3,
   // In light mode: darken the following tokens by one base token
   // In dark mode: lighten the following tokens by one base toke
-  updatedTokens: ['color.border.brand', 'color.border.selected']
+  updatedTokens: ['color.border.brand', 'color.border.selected', 'color.border.selected.bold']
 }, {
   foreground: 'color.chart.brand',
   backgroundLight: 'elevation.surface.sunken',

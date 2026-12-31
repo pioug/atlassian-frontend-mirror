@@ -25,7 +25,6 @@ import {
 } from '@atlaskit/mention/types';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import { insertMention } from './editor-commands';
 import { isMentionTypeAheadEnabled } from './isMentionTypeAheadEnabled';
@@ -158,13 +157,11 @@ const mentionsPlugin: MentionsPlugin = ({ config: options, api }) => {
 				},
 			];
 
-			if (editorExperiment('platform_editor_agent_mentions', true)) {
-				plugins.push({
-					name: 'agentMention',
-					plugin: (pmPluginFactoryParams: PMPluginFactoryParams) =>
-						createAgentMentionPlugin({ pmPluginFactoryParams, options }),
-				});
-			}
+			plugins.push({
+				name: 'agentMention',
+				plugin: (pmPluginFactoryParams: PMPluginFactoryParams) =>
+					createAgentMentionPlugin({ pmPluginFactoryParams, options }),
+			});
 
 			return plugins;
 		},
@@ -251,9 +248,6 @@ const mentionsPlugin: MentionsPlugin = ({ config: options, api }) => {
 				}
 			},
 			setAgentMentionRunStates: (runStateByLocalId: AgentRunStateByLocalId) => {
-				if (!editorExperiment('platform_editor_agent_mentions', true)) {
-					return false;
-				}
 				return (
 					api?.core.actions.execute(({ tr }) =>
 						tr.setMeta(mentionPluginKey, {

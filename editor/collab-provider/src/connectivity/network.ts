@@ -3,7 +3,7 @@ export enum NetworkStatus {
 	OFFLINE = 'OFFLINE',
 }
 
-export interface NetworkProps {
+interface NetworkProps {
 	initialStatus?: NetworkStatus;
 	onlineCallback?: () => void;
 }

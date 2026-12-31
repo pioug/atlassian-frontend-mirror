@@ -1,4 +1,3 @@
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled
 import type { SerializedStyles } from '@emotion/react';
 
 import { CURRENT_SURFACE_CSS_VAR } from '@atlaskit/tokens/constants';

@@ -28,10 +28,10 @@ export type RecentTransactionTimestamp = {
 	timestamp: number;
 };
 
-export type RecentTransactionTimestamps = Map<string, RecentTransactionTimestamp>;
+type RecentTransactionTimestamps = Map<string, RecentTransactionTimestamp>;
 
-export type TrackFilteredTransaction = (tr: Transaction) => void;
-export type SanitizedFilteredStep = {
+type TrackFilteredTransaction = (tr: Transaction) => void;
+type SanitizedFilteredStep = {
 	attr?: string;
 	markType?: string;
 	stepInstance?: string;
@@ -183,7 +183,7 @@ export function generateTransactionKey(tr: Transaction): string {
 	return '';
 }
 
-export const trackSpammingStepsPluginKey: PluginKey<TrackSpammingStepsMetadata> =
+const trackSpammingStepsPluginKey: PluginKey<TrackSpammingStepsMetadata> =
 	new PluginKey<TrackSpammingStepsMetadata>('trackAndFilterSpammingStepsPluginKey');
 
 export const createPlugin = (

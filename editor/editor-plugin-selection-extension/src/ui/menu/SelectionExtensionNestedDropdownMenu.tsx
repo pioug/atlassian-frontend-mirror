@@ -35,7 +35,7 @@ const styles = cssMap({
 	},
 });
 
-export type SelectionExtensionNestedDropdownMenuProps = {
+type SelectionExtensionNestedDropdownMenuProps = {
 	nestedDropdownMenu: ExtensionNestedDropdownMenuConfiguration;
 };
 

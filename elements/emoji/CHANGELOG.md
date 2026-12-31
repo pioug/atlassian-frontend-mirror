@@ -1,5 +1,14 @@
 # @atlaskit/emoji
 
+## 73.18.6
+
+### Patch Changes
+
+- [`21eff5ce31e1e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/21eff5ce31e1e) -
+  Cleanup `feature_gate` `platform_emoji_search_top`. The emoji picker now always shows search above
+  the category tabs, and the upload and delete panels always fill the picker.
+- Updated dependencies
+
 ## 73.18.5
 
 ### Patch Changes

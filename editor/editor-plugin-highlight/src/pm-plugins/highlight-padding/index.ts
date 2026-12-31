@@ -13,7 +13,7 @@ type HighlightPaddingPluginState = {
 	decorationSet: DecorationSet;
 };
 
-export const highlightPaddingPluginKey: PluginKey = new PluginKey('highlightPaddingPluginKey');
+const highlightPaddingPluginKey: PluginKey = new PluginKey('highlightPaddingPluginKey');
 
 /**
  * Plugin to add padding decorations around highlighted text.

@@ -81,7 +81,7 @@ export function useConfigPanelPluginHook({
 	}, [api, configPanelId]);
 }
 
-export function hideConfigPanel(
+function hideConfigPanel(
 	configPanelId: string,
 	api: ExtractInjectionAPI<ExtensionPlugin> | undefined,
 ): void {
@@ -91,7 +91,7 @@ export function hideConfigPanel(
 	}
 }
 
-export function showConfigPanel({
+function showConfigPanel({
 	api,
 	configPanelId,
 	editorView,
@@ -181,7 +181,7 @@ export function showConfigPanel({
 	}
 }
 
-export async function startClosingConfigPanel({
+async function startClosingConfigPanel({
 	api,
 	editorView,
 }: {
@@ -202,7 +202,7 @@ export async function startClosingConfigPanel({
 	}
 }
 
-export const getContextPanelBodyComponent = ({
+const getContextPanelBodyComponent = ({
 	api,
 	editorView,
 	extensionProvider,

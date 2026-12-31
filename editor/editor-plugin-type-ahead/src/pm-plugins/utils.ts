@@ -8,7 +8,6 @@ import type { TypeAheadItem } from '@atlaskit/editor-common/types/type-ahead';
 import type { EditorState } from '@atlaskit/editor-prosemirror/state';
 import type { EditorView } from '@atlaskit/editor-prosemirror/view';
 import { AGENT_MENTION_LOAD_ERROR_ID } from '@atlaskit/mention/types';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { TypeAheadPlugin } from '../typeAheadPluginType';
 import type { TypeAheadHandler, TypeAheadPluginState } from '../types';
@@ -241,9 +240,7 @@ export const getTypeAheadListAriaLabels = (
 ): TypeAheadAssistiveLabels => {
 	switch (trigger) {
 		case '@': {
-			const description = editorExperiment('platform_editor_agent_mentions', true)
-				? item?.mention?.description
-				: undefined;
+			const description = item?.mention?.description;
 			const name = item?.mention?.name || '';
 			const shortName = item?.mention?.mentionName || '';
 			return {

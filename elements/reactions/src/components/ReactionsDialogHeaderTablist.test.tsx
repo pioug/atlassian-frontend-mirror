@@ -3,6 +3,7 @@ import React from 'react';
 import { screen, within } from '@testing-library/react';
 
 import type { EmojiProvider } from '@atlaskit/emoji/types';
+import TabPanel from '@atlaskit/tabs/tab-panel';
 import Tabs from '@atlaskit/tabs/tabs';
 import { getTestEmojiResource } from '@atlaskit/util-data-test/get-test-emoji-resource';
 import { skipAutoA11y } from '@atlassian/a11y-jest-testing/skip-decorator';
@@ -46,6 +47,8 @@ const renderHeader = () => {
 				maxPages={3}
 				totalReactionsCount={3}
 			/>
+			{/* The dialog gives every reaction its own panel; one is enough for the selected tab. */}
+			<TabPanel>reactions</TabPanel>
 		</Tabs>,
 	);
 };
@@ -70,9 +73,7 @@ describe('ReactionsDialogHeader tablist structure', () => {
 			expect(tab).toHaveAttribute('aria-setsize', String(reactions.length));
 		});
 
-		// aria-required-children is resolved. The one violation left is the dangling aria-controls
-		// tracked by ENGHEALTH-74085 — drop this count to 0 when that lands.
-		await expect(container).toBeAccessible({ violationCount: 1 });
+		await expect(container).toBeAccessible();
 	});
 
 	it(

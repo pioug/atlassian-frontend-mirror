@@ -1,5 +1,11 @@
 # @atlaskit/editor-plugin-save-on-enter
 
+## 42.0.0
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 41.0.0
 
 ### Patch Changes

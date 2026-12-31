@@ -200,10 +200,10 @@ export type GapSpace = keyof typeof gapSpaceMap;
 
 /**
  * THIS SECTION WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::a69acfe408ac60ae84b97d237db05674>>
+ * @codegen <<SignedSource::6cc913b9069fb37d3f9faef89fbc5b24>>
  * @codegenId inverse-colors
  * @codegenCommand afm workspace @atlaskit/primitives codegen-styles
- * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::687824bf7dd9cdc8affbd8c64594c61f>>
+ * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::135341aab96b0f0568722c173021ff9a>>
  */
 export const inverseColorMap: {
 	'color.background.neutral.bold': 'color.text.inverse';
@@ -275,11 +275,11 @@ export const inverseColorMap: {
 
 /**
  * THIS SECTION WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::5fcf1681c1ff30fc93f96d7632f71d5b>>
+ * @codegen <<SignedSource::3534be6e9ace39f3000a9924f7900bf3>>
  * @codegenId elevation
  * @codegenCommand afm workspace @atlaskit/primitives codegen-styles
  * @codegenParams ["opacity", "shadow", "surface"]
- * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::687824bf7dd9cdc8affbd8c64594c61f>>
+ * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::135341aab96b0f0568722c173021ff9a>>
  */
 export const opacityMap: {
 	'opacity.disabled': 'var(--ds-opacity-disabled)';
@@ -354,11 +354,11 @@ export type SurfaceColor = keyof typeof surfaceColorMap;
 
 /**
  * THIS SECTION WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::02b89a90466d3ce78a8ee9e91e715086>>
+ * @codegen <<SignedSource::20e19988c726ad2c102294255f449f60>>
  * @codegenId colors
  * @codegenCommand afm workspace @atlaskit/primitives codegen-styles
  * @codegenParams ["border", "background", "text", "fill"]
- * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::687824bf7dd9cdc8affbd8c64594c61f>>
+ * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-light.tsx <<SignedSource::135341aab96b0f0568722c173021ff9a>>
  */
 export const borderColorMap: {
 	'color.border': 'var(--ds-border)';
@@ -393,6 +393,7 @@ export const borderColorMap: {
 	'color.border.input.search': 'var(--ds-border-input-search)';
 	'color.border.inverse': 'var(--ds-border-inverse)';
 	'color.border.selected': 'var(--ds-border-selected)';
+	'color.border.selected.bold': 'var(--ds-border-selected-bold)';
 	'color.border.brand': 'var(--ds-border-brand)';
 	'color.border.danger': 'var(--ds-border-danger)';
 	'color.border.danger.subtle': 'var(--ds-border-danger-subtle)';
@@ -438,6 +439,7 @@ export const borderColorMap: {
 	'color.border.input.search': token('color.border.input.search', '#0B120E24'),
 	'color.border.inverse': token('color.border.inverse', '#FFFFFF'),
 	'color.border.selected': token('color.border.selected', '#1868DB'),
+	'color.border.selected.bold': token('color.border.selected.bold', '#1868DB'),
 	'color.border.brand': token('color.border.brand', '#1868DB'),
 	'color.border.danger': token('color.border.danger', '#E2483D'),
 	'color.border.danger.subtle': token('color.border.danger.subtle', '#FD9891'),
@@ -1536,11 +1538,11 @@ export type Layer = keyof typeof layerMap;
 
 /**
  * THIS SECTION WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::53a0936652c1e94db1b7bf33399e4c0d>>
+ * @codegen <<SignedSource::91f182f53996be023776698e137e5cc7>>
  * @codegenId border
  * @codegenCommand afm workspace @atlaskit/primitives codegen-styles
  * @codegenParams ["width", "radius"]
- * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-shape.tsx <<SignedSource::1dd32309ee5802bafeb6486e9b0d1726>>
+ * @codegenDependency ../../../tokens/src/artifacts/tokens-raw/atlassian-shape.tsx <<SignedSource::b18b40d1da52ff85503d888086b27c75>>
  */
 export const borderWidthMap: {
 	'border.width': 'var(--ds-border-width)';

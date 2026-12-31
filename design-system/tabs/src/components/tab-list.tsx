@@ -63,7 +63,9 @@ const tabListStyles = css({
 				height: 0,
 				margin: 0,
 				position: 'absolute',
-				borderBlockEnd: `${token('border.width.selected')} solid ${token('color.border')}`,
+				borderBlockEndColor: token('color.border'),
+				borderBlockEndStyle: 'solid',
+				borderBlockEndWidth: token('border.width.selected'),
 				content: '""',
 				insetBlockEnd: 0,
 				insetInlineEnd: token('space.100'),
@@ -78,7 +80,9 @@ const tabListStyles = css({
 				height: 0,
 				margin: 0,
 				position: 'absolute',
-				borderBlockEnd: `${token('border.width.selected')} solid ${token('color.border')}`,
+				borderBlockEndColor: token('color.border'),
+				borderBlockEndStyle: 'solid',
+				borderBlockEndWidth: token('border.width.selected'),
 				content: '""',
 				insetBlockEnd: 0,
 				insetInlineEnd: token('space.100'),
@@ -94,7 +98,9 @@ const tabListStyles = css({
 				margin: 0,
 				position: 'absolute',
 				// This line is a border so it is visible in high contrast mode
-				borderBlockEnd: `${token('border.width.selected')} solid ${token('color.border.selected')}`,
+				borderBlockEndColor: token('color.border.selected'),
+				borderBlockEndStyle: 'solid',
+				borderBlockEndWidth: token('border.width.selected'),
 				content: '""',
 				insetBlockEnd: 0,
 				insetInlineEnd: token('space.100'),
@@ -103,9 +109,7 @@ const tabListStyles = css({
 			'&:hover': {
 				color: token('color.text.selected'),
 				'&::after': {
-					borderBlockEnd: `${token('border.width.selected')} solid ${token(
-						'color.border.selected',
-					)}`,
+					borderBlockEndColor: token('color.border.selected'),
 				},
 			},
 		},
@@ -124,6 +128,30 @@ const tabListStyles = css({
 	},
 });
 
+// TabList also owns the underline for custom tabs built with useTab().
+const boldIndicatorStyles = css({
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Match the existing useTab() selector.
+	'& [role="tab"][aria-selected="true"]': {
+		'&::after': {
+			borderBlockEndColor: token('color.border.selected.bold'),
+		},
+		'&:hover::after': {
+			borderBlockEndColor: token('color.border.selected.bold'),
+		},
+	},
+});
+
+const boldMotionIndicatorStyles = css({
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Match the existing motion selector for custom tabs.
+	'& [role="tab"][aria-selected="true"]:active::after': {
+		borderBlockEndColor: token('color.border.selected.bold'),
+	},
+	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors -- Match the existing motion selector for custom tabs.
+	'& [role="tab"][data-motion-state]::after': {
+		borderBlockEndColor: token('color.border.selected.bold'),
+	},
+});
+
 const tabListMotionStyles = css({
 	// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
 	'& [role="tab"]': {
@@ -133,7 +161,9 @@ const tabListMotionStyles = css({
 			height: 0,
 			margin: 0,
 			position: 'absolute',
-			borderBlockEnd: `${token('border.width.selected')} solid ${token('color.border')}`,
+			borderBlockEndColor: token('color.border'),
+			borderBlockEndStyle: 'solid',
+			borderBlockEndWidth: token('border.width.selected'),
 			content: '""',
 			insetBlockEnd: 0,
 			insetInlineEnd: token('space.100'),
@@ -157,7 +187,7 @@ const tabListMotionStyles = css({
 		'&[aria-selected="true"]:active': {
 			color: token('color.text.selected'),
 			'&::after': {
-				borderBlockEnd: `${token('border.width.selected')} solid ${token('color.border.selected')}`,
+				borderBlockEndColor: token('color.border.selected'),
 			},
 		},
 		// eslint-disable-next-line @atlaskit/ui-styling-standard/no-nested-selectors
@@ -167,7 +197,9 @@ const tabListMotionStyles = css({
 			margin: 0,
 			position: 'absolute',
 			zIndex: 1,
-			borderBlockEnd: `${token('border.width.selected')} solid ${token('color.border.selected')}`,
+			borderBlockEndColor: token('color.border.selected'),
+			borderBlockEndStyle: 'solid',
+			borderBlockEndWidth: token('border.width.selected'),
 			content: '""',
 			insetBlockEnd: 0,
 			insetInlineEnd: token('space.100'),
@@ -455,6 +487,7 @@ const TabMotionProvider = ({
 const TabList: ({ children }: TabListProps) => JSX.Element = ({ children }: TabListProps) => {
 	const { tabsId, selected, onChange } = useTabList();
 	const isMotionUpliftEnabled = fg('platform-dst-motion-uplift-tab');
+	const isFinesseEnabled = fg('platform-dst-tokens-finesse');
 
 	const ref = createRef<HTMLDivElement>();
 
@@ -543,7 +576,11 @@ const TabList: ({ children }: TabListProps) => JSX.Element = ({ children }: TabL
 
 	if (!isMotionUpliftEnabled) {
 		return (
-			<div role="tablist" ref={ref} css={[baseStyles, tabListStyles]}>
+			<div
+				role="tablist"
+				ref={ref}
+				css={[baseStyles, tabListStyles, isFinesseEnabled && boldIndicatorStyles]}
+			>
 				{tabs}
 			</div>
 		);
@@ -559,7 +596,13 @@ const TabList: ({ children }: TabListProps) => JSX.Element = ({ children }: TabL
 				<div
 					role="tablist"
 					ref={ref}
-					css={[baseStyles, tabListStyles, tabListMotionStyles]}
+					css={[
+						baseStyles,
+						tabListStyles,
+						tabListMotionStyles,
+						isFinesseEnabled && boldIndicatorStyles,
+						isFinesseEnabled && boldMotionIndicatorStyles,
+					]}
 					onAnimationEndCapture={onAnimationEndCapture}
 				>
 					{tabs}

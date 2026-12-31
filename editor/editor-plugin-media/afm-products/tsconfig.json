@@ -83,9 +83,6 @@
 			"path": "../../editor-plugin-interaction/afm-products/tsconfig.json"
 		},
 		{
-			"path": "../../editor-plugin-media-editing/afm-products/tsconfig.json"
-		},
-		{
 			"path": "../../editor-plugin-selection/afm-products/tsconfig.json"
 		},
 		{

@@ -10,6 +10,7 @@ import type { EmojiProvider } from '@atlaskit/emoji/types';
 import ModalBody from '@atlaskit/modal-dialog/modal-body';
 import Modal from '@atlaskit/modal-dialog/modal-dialog';
 import type { OnCloseHandler } from '@atlaskit/modal-dialog/types';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { Box } from '@atlaskit/primitives/compiled/box';
 import Tabs from '@atlaskit/tabs/tabs';
 import { type SelectedType } from '@atlaskit/tabs/types';
@@ -132,9 +133,35 @@ export const ReactionsDialog = ({
 		[selectedIndex, currentReactions, handleSelectReaction],
 	);
 
+	const hasTabPanels = fg('platform_ally_emoji_fixes_various_2');
+
+	// The reactions this body covers. ReactionsList renders the one that is selected, and the
+	// ReactionView inside it is what consumes the tab panel context Tabs hands to this child.
+	const renderDialogBody = (reactionsToRender: ReactionSummary[], key?: string) => (
+		<ModalBody key={key}>
+			<Box xcss={styles.modalBodyStyle}>
+				<div css={containerStyle}>
+					<ReactionsList
+						selectedEmojiId={selectedEmojiId}
+						reactions={reactionsToRender}
+						ProfileCardWrapper={ProfileCardWrapper}
+					/>
+				</div>
+			</Box>
+		</ModalBody>
+	);
+
 	return (
 		<Modal onClose={handleCloseReactionsDialog} height={600} testId={RENDER_MODAL_TESTID}>
-			<Tabs id="reactions-dialog-tabs" onChange={onTabChange} selected={selectedIndex}>
+			<Tabs
+				id="reactions-dialog-tabs"
+				onChange={onTabChange}
+				selected={selectedIndex}
+				// Tabs hides a panel it keeps around by passing `hidden` through its context, which
+				// only the nested ReactionView reads, so a kept panel would leave its modal body on
+				// screen. Unmount the panels that are not selected instead.
+				shouldUnmountTabPanelOnChange={hasTabPanels}
+			>
 				<ReactionsDialogHeader
 					totalReactionsCount={totalReactionsCount}
 					maxPages={maxPages}
@@ -144,17 +171,14 @@ export const ReactionsDialog = ({
 					emojiProvider={emojiProvider}
 					currentReactions={currentReactions}
 				/>
-				<ModalBody>
-					<Box xcss={styles.modalBodyStyle}>
-						<div css={containerStyle}>
-							<ReactionsList
-								selectedEmojiId={selectedEmojiId}
-								reactions={currentReactions}
-								ProfileCardWrapper={ProfileCardWrapper}
-							/>
-						</div>
-					</Box>
-				</ModalBody>
+				{/* Tabs treats every child after the first as a tab panel and matches it to a tab by
+				    position, so a single body only ever belongs to the first tab. Giving each
+				    reaction a body of its own means the selected tab's aria-controls points at an
+				    element that exists, and the reaction list shows up when the dialog opens on a
+				    reaction other than the first on the page. */}
+				{hasTabPanels
+					? currentReactions.map((reaction) => renderDialogBody([reaction], reaction.emojiId))
+					: renderDialogBody(currentReactions)}
 			</Tabs>
 		</Modal>
 	);

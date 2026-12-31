@@ -401,11 +401,11 @@ describe('<UploadingEmojiPicker />', () => {
 				expect(helperTestingLibrary.getEmojiErrorMessage()).toBeInTheDocument();
 			});
 
-			// Same number of emoji
+			// Same number of emoji. The list is hidden while the delete preview is open.
 			// Filter out the delete button since the class for visibility:hidden is present for the parent
 			// but the style is not being applied
 			const emoji = within(helperTestingLibrary.getVirtualList())
-				.getAllByRole('button')
+				.getAllByRole('button', { hidden: true })
 				.filter((emoji) => emoji.getAttribute('data-testid') !== 'emoji-delete-button');
 			expect(emoji.length).toEqual(3);
 			spy.mockRestore();

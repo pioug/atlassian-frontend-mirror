@@ -43,10 +43,7 @@ const areParametersEqual = (
 	return firstParameters === secondParameters;
 };
 
-export const duplicateSelection = (
-	selectionToDuplicate: Selection,
-	doc: Node,
-): Selection | undefined => {
+const duplicateSelection = (selectionToDuplicate: Selection, doc: Node): Selection | undefined => {
 	if (selectionToDuplicate instanceof NodeSelection) {
 		return NodeSelection.create(doc, selectionToDuplicate.from);
 	} else if (selectionToDuplicate instanceof TextSelection) {

@@ -8,10 +8,7 @@ import { getAllChangedCodeBlocksInTransaction } from '../pm-plugins/utils';
 
 const MIN_AUTO_DETECT_TEXT_LENGTH = 20;
 
-export const shouldTriggerLargeChangeDetection = (
-	lastObservedText: string,
-	text: string,
-): boolean => {
+const shouldTriggerLargeChangeDetection = (lastObservedText: string, text: string): boolean => {
 	if (!lastObservedText) {
 		return text.length > 0;
 	}
@@ -19,7 +16,7 @@ export const shouldTriggerLargeChangeDetection = (
 	return Math.abs(text.length - lastObservedText.length) > lastObservedText.length / 2;
 };
 
-export const getFirstLine = (text: string): string => text.split('\n')[0] ?? '';
+const getFirstLine = (text: string): string => text.split('\n')[0] ?? '';
 
 export const hasEnoughTextForAutoDetection = (text: string): boolean =>
 	text.trim().length >= MIN_AUTO_DETECT_TEXT_LENGTH;
@@ -48,7 +45,7 @@ export const createAutoDetectEntry = (
 	pos,
 });
 
-export const queueAutoDetection = (
+const queueAutoDetection = (
 	languageDetectionMap: AutoDetectState['languageDetectionMap'],
 	node: PMNode,
 	pos: number,

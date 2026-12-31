@@ -122,6 +122,17 @@ describe('customTheme', () => {
 
 						if (newBreachesLight.length > 0) {
 							newBreachesLight.forEach((pair) => {
+								if (pair.foreground.tokenName === 'color.border.selected.bold') {
+									// Navigation must retain the previous border, including its existing contrast.
+									expect(newBreachesLight).toContainEqual(
+										expect.objectContaining({
+											foreground: expect.objectContaining({ tokenName: 'color.border.selected' }),
+											background: pair.background,
+											contrast: pair.contrast,
+										}),
+									);
+									return;
+								}
 								expect(expectedFailedLightPairs).toContainEqual([
 									pair.foreground.tokenName,
 									pair.background.tokenName,

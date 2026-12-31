@@ -1,5 +1,13 @@
 # @atlaskit/datetime-picker
 
+## 20.0.1
+
+### Patch Changes
+
+- [`640df64261bb5`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/640df64261bb5) -
+  Revert preserve-offset date parsing and serialization
+- Updated dependencies
+
 ## 20.0.0
 
 ### Major Changes

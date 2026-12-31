@@ -3,7 +3,7 @@ import React from 'react';
 import { renderHook } from '@testing-library/react';
 
 import { LoomRecordingAllowedContext } from './LoomRecordingAllowedContext';
-import { publish, usePublish, useSubscribe, useSubscribeAll } from './main';
+import { getPendingOnceEvent, publish, usePublish, useSubscribe, useSubscribeAll } from './main';
 import { Topics, type Payload, type RovoRemixConsumer, type Topic } from './types';
 
 describe('PubSub', () => {
@@ -20,6 +20,29 @@ describe('PubSub', () => {
 	});
 
 	describe('useSubscribe and usePublish', () => {
+		it('inspects a pending event without consuming it and stops exposing it after replay', () => {
+			const event: Payload = {
+				type: 'chat-new',
+				source: 'post-office-marketing',
+				consumeOnce: true,
+				data: { dialogues: [], prompt: 'Compare totals' },
+			};
+			publish(topic, event);
+			expect(getPendingOnceEvent(topic, 'preview')).toBe(event);
+			expect(getPendingOnceEvent(topic, 'preview')).toBe(event);
+			const listener = renderHook(() =>
+				useSubscribe(
+					{ topic, triggerLatest: true, consumeOnceKey: 'preview', clearLatestOnUnmount: true },
+					callback,
+				),
+			);
+			expect(callback).toHaveBeenCalledTimes(1);
+			expect(getPendingOnceEvent(topic, 'preview')).toBeUndefined();
+			expect(getPendingOnceEvent(topic, 'another')).toBeUndefined();
+			listener.unmount();
+			expect(getPendingOnceEvent(topic, 'another')).toBeUndefined();
+		});
+
 		it('carries the originating Loom opt-out across the bus only for the modal prompt', () => {
 			const event: Payload = {
 				type: 'chat-new',

@@ -102,13 +102,6 @@ export const editorExperimentsConfig: {
 		productKeys?: ProductKeys;
 		typeGuard: IsBooleanType;
 	};
-	// Added 2026-06-12
-	prompt_tile_content_type_localizaiton: {
-		defaultValue: boolean;
-		param: string;
-		productKeys?: ProductKeys;
-		typeGuard: IsBooleanType;
-	};
 	// Added 2026-03-31
 	platform_editor_dnd_accessibility_fixes_expand: {
 		defaultValue: boolean;
@@ -249,14 +242,6 @@ export const editorExperimentsConfig: {
 	confluence_frontend_cwr_outcome_type_picker: createBooleanExperiment({
 		productKeys: {
 			confluence: 'confluence_frontend_cwr_outcome_type_picker',
-		},
-		param: 'isEnabled',
-		defaultValue: false,
-	}),
-	// Added 2026-06-12
-	prompt_tile_content_type_localizaiton: createBooleanExperiment({
-		productKeys: {
-			confluence: 'prompt_tile_content_type_localizaiton',
 		},
 		param: 'isEnabled',
 		defaultValue: false,

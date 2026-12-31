@@ -2,7 +2,6 @@ export const PASTE_TOOLBAR_CLASS = 'ak-editor-paste-toolbar';
 export const TEXT_HIGHLIGHT_CLASS = 'text-highlight';
 export const PASTE_HIGHLIGHT_DECORATION_KEY = 'paste-highlight-decoration-key';
 export const PASTE_TOOLBAR_ITEM_CLASS = 'ak-editor-paste-toolbar-item';
-export const EDITOR_WRAPPER_CLASS = 'akEditor';
 export const PASTE_OPTIONS_TEST_ID = 'paste-options-testid';
 export const PASTE_OPTIONS_META_ID = 'paste-options$';
 

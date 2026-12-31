@@ -25,15 +25,15 @@ export interface ShowPasteOptions {
 	type: PastePluginActionTypes.SHOW_PASTE_OPTIONS;
 }
 
-export interface HidePasteOptions {
+interface HidePasteOptions {
 	type: PastePluginActionTypes.HIDE_PASTE_OPTIONS;
 }
 
-export interface HighlightContent {
+interface HighlightContent {
 	type: PastePluginActionTypes.HIGHLIGHT_CONTENT;
 }
 
-export interface ChangeFormat {
+interface ChangeFormat {
 	data: {
 		selectedOption: ToolbarDropdownOption;
 	};

@@ -213,7 +213,6 @@ interface Props {
 }
 
 export const EXPANDED_COLOR_PICKER_COLUMNS = 9;
-export const ORIGINAL_COLOR_PICKER_COLUMNS = 5;
 
 const ColorPicker = (props: Props) => {
 	const { name, title, currentColor, onChange, onFieldChange } = props;

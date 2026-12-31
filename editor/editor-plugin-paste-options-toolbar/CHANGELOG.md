@@ -1,5 +1,23 @@
 # @atlaskit/editor-plugin-paste-options-toolbar
 
+## 43.0.0
+
+### Patch Changes
+
+- [`9d61fcc1f3df7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/9d61fcc1f3df7) -
+  Keep the shipped Editor agent mention insertion, paste, typeahead, and profile card behavior
+  enabled.
+- [`62d13c9781ce8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/62d13c9781ce8) -
+  Remove exports that nothing imports from internal modules, and delete the declarations that are
+  left with no use. No public entry point, package export or runtime behaviour changes.
+- Updated dependencies
+
+## 42.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 42.0.1
 
 ### Patch Changes

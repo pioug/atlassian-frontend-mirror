@@ -97,7 +97,7 @@ type Props = {
 } & WrappedComponentProps &
 	WithAnalyticsEventsProps;
 
-export type AltTextEditComponentState = {
+type AltTextEditComponentState = {
 	lastValue: string | undefined;
 	showClearTextButton: boolean;
 	validationErrors: string[] | undefined;

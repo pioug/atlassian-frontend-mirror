@@ -11,18 +11,7 @@ export function hasMergedColumns(map: TableMap, row: number, col: number): boole
 		(col < map.width - 1 && map.map[index + 1] === map.map[index])
 	);
 }
-export function hasMergedRows(map: TableMap, row: number, col: number): boolean {
-	const index = getCellIndex(map, row, col);
-	return (
-		(row > 0 && map.map[index - map.width] !== map.map[index]) ||
-		(row < map.height - 1 && map.map[index + map.width] === map.map[index])
-	);
-}
 export function isRootRow(map: TableMap, row: number, col: number): boolean {
 	const index = getCellIndex(map, row, col);
 	return row > 0 ? map.map[index - map.width] !== map.map[index] : true;
-}
-export function isRootCol(map: TableMap, row: number, col: number): boolean {
-	const index = getCellIndex(map, row, col);
-	return row > 0 ? map.map[index - 1] !== map.map[index] : true;
 }

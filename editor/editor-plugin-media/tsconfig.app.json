@@ -108,9 +108,6 @@
 			"path": "../editor-plugin-interaction/tsconfig.app.json"
 		},
 		{
-			"path": "../editor-plugin-media-editing/tsconfig.app.json"
-		},
-		{
 			"path": "../editor-plugin-selection/tsconfig.app.json"
 		},
 		{

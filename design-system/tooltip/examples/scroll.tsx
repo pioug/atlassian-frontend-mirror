@@ -26,9 +26,6 @@ const parentScrollStyles = cssMap({
 	vertical: {
 		overflowY: 'scroll',
 	},
-	nested: {
-		overflow: 'scroll',
-	},
 });
 
 const shimStyles = cssMap({

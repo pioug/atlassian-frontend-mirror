@@ -515,7 +515,6 @@ export const mediaPlugin: MediaNextEditorPluginType = ({ config: options = {}, a
 						allowLinking: options && options.allowLinking,
 						allowAdvancedToolBarOptions: options && options.allowAdvancedToolBarOptions,
 						allowAltTextOnImages: options && options.allowAltTextOnImages,
-						allowImageEditing: !!api?.mediaEditing && options && options.allowImageEditing,
 						allowImagePreview: options && options.allowImagePreview,
 						allowVideoPreview: options && options.allowVideoPreview,
 						altTextValidator: options && options.altTextValidator,

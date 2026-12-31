@@ -105,8 +105,6 @@ function sanitize(nodes: PMNode[], schema: Schema) {
 	return output;
 }
 
-export type Writeable<T> = { -readonly [P in keyof T]: T[P] };
-
 function transformHeading(heading: PMNode, schema: Schema): PMNode {
 	const contentBuffer: PMNode[] = [];
 	heading.content.forEach((n) => {

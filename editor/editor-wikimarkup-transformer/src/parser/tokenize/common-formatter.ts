@@ -10,7 +10,7 @@ import { parseNewlineOnly } from './whitespace';
 
 const ALPHANUMERIC_OR_NON_ASCII_REGEX = /[a-zA-Z0-9]|[^\u0000-\u007F]/u;
 
-export interface FormatterOption {
+interface FormatterOption {
 	// The closing symbol
 	closing: string;
 	context: Context;

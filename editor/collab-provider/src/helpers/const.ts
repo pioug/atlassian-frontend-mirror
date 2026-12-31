@@ -76,7 +76,7 @@ export type ErrorAnalyticsEvent = {
 	};
 };
 
-export type BaseActionAnalyticsEventAttributes = {
+type BaseActionAnalyticsEventAttributes = {
 	documentAri?: string;
 	subProduct?: string;
 };
@@ -437,8 +437,6 @@ export type ActionAnalyticsEvent =
 	| AgentEditReceivedAnalyticsEvent;
 
 export const ACK_MAX_TRY = 60;
-
-export const CONFLUENCE = 'confluence';
 
 /** Enumerable for attaching a reason to catchup (v2) call(s) */
 export enum CatchupEventReason {

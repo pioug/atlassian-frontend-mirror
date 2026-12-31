@@ -9,7 +9,6 @@ import {
 
 snapshot(EmojiPickerWithUpload, {
 	featureFlags: {
-		platform_emoji_search_top: [true, false],
 		platform_ally_emoji_fixes_various: true,
 	},
 	states: [
@@ -28,7 +27,6 @@ snapshot(EmojiPickerWithUpload, {
 });
 snapshot(EmojiPickerWithoutUpload, {
 	featureFlags: {
-		platform_emoji_search_top: [true, false],
 		platform_ally_emoji_fixes_various: true,
 	},
 	states: [
@@ -47,7 +45,6 @@ snapshot(EmojiPickerWithoutUpload, {
 });
 snapshot(EmojiPickerWithFallbackWithUpload, {
 	featureFlags: {
-		platform_emoji_search_top: [true, false],
 		platform_ally_emoji_fixes_various: true,
 	},
 	states: [
@@ -71,7 +68,6 @@ snapshot(EmojiPickerWithFallbackWithUpload, {
 });
 snapshot(EmojiPickerWithFallbackWithoutUpload, {
 	featureFlags: {
-		platform_emoji_search_top: [true, false],
 		platform_ally_emoji_fixes_various: true,
 	},
 	states: [

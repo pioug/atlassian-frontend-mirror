@@ -221,9 +221,6 @@
 			"path": "../../editor-plugin-media/afm-products/tsconfig.json"
 		},
 		{
-			"path": "../../editor-plugin-media-editing/afm-products/tsconfig.json"
-		},
-		{
 			"path": "../../editor-plugin-media-insert/afm-products/tsconfig.json"
 		},
 		{

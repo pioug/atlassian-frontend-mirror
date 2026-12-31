@@ -1,3 +1,5 @@
+import { fg } from '@atlaskit/platform-feature-flags/fg';
+
 import { createTag } from '../create-tag';
 import type { NodeSerializerOpts } from '../interfaces';
 import { createContentId } from '../static';
@@ -39,16 +41,20 @@ export const styles: string = `
 }
 `;
 
-const icons: { [K in TaskState]: string } = {
+// Built per render so the feature gate is read at serialize time rather than at module load. The
+// checkbox is the only thing conveying whether the action item is done, so it is not decorative.
+const createIcons = (): { [K in TaskState]: string } => ({
 	TODO: createTag('img', {
 		class: className + '-img',
 		src: createContentId('taskItemUnchecked'),
+		alt: fg('platform_ally_emoji_fixes_various_2') ? 'Incomplete action item' : undefined,
 	}),
 	DONE: createTag('img', {
 		class: className + '-img',
 		src: createContentId('taskItemChecked'),
+		alt: fg('platform_ally_emoji_fixes_various_2') ? 'Completed action item' : undefined,
 	}),
-};
+});
 
 interface TaskItemAttrs {
 	localId: string;
@@ -64,7 +70,7 @@ export default function taskItem({ attrs, text }: NodeSerializerOpts): string {
 	const state = (attrs as TaskItemAttrs).state;
 
 	const iconTd: TableData = {
-		text: icons[state],
+		text: createIcons()[state],
 		attrs: { class: className + '-iconTd' },
 	};
 

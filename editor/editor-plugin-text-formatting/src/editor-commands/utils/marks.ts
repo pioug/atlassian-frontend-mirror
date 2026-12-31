@@ -108,7 +108,7 @@ const nextToggleMarkInRange =
 		return null;
 	};
 
-export const nextApplyMarkOnRange = (
+const nextApplyMarkOnRange = (
 	from: number,
 	to: number,
 	removeMark: boolean,

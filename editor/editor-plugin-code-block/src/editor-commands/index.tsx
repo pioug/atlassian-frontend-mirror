@@ -483,34 +483,6 @@ export const copyContentToClipboardWithAnalytics =
 		return true;
 	};
 
-export const copyContentToClipboard: Command = (state, dispatch) => {
-	const {
-		schema: { nodes },
-		tr,
-	} = state;
-
-	// @ts-expect-error TS2345: current noUncheckedIndexedAccess diagnostic.
-	const codeBlock = findParentNodeOfType(nodes.codeBlock)(tr.selection);
-	const textContent = codeBlock && codeBlock.node.textContent;
-
-	if (textContent) {
-		copyToClipboard(textContent);
-		const copyToClipboardTr = tr;
-
-		copyToClipboardTr.setMeta(pluginKey, {
-			type: ACTIONS.SET_COPIED_TO_CLIPBOARD,
-			data: true,
-		});
-		copyToClipboardTr.setMeta(copySelectionPluginKey, 'remove-selection');
-
-		if (dispatch) {
-			dispatch(copyToClipboardTr);
-		}
-	}
-
-	return true;
-};
-
 export const resetCopiedState: Command = (state, dispatch) => {
 	const { tr } = state;
 	const codeBlockState: CodeBlockState | undefined = pluginKey.getState(state);
@@ -702,7 +674,7 @@ export const toggleWordWrapStateForCodeBlockNode =
 		return true;
 	};
 
-export const toggleLineNumbersForCodeBlockNodeEditorCommand =
+const toggleLineNumbersForCodeBlockNodeEditorCommand =
 	(editorAnalyticsAPI: EditorAnalyticsAPI | undefined): EditorCommand =>
 	({ tr }) => {
 		const { codeBlock: codeBlockType } = tr.doc.type.schema.nodes;

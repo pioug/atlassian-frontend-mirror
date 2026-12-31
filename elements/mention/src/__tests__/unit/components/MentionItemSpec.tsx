@@ -3,8 +3,6 @@ import React from 'react';
 import { screen, render } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 
-import { setupEditorExperiments } from '@atlaskit/tmp-editor-statsig/setup';
-
 import MentionItem from '../../../components/MentionItem';
 import { type Props } from '../../../components/MentionList';
 import { type MentionDescription, type LozengeProps } from '../../../types';
@@ -71,7 +69,6 @@ describe('MentionItem', () => {
 
 	describe('agent marker', () => {
 		it('should mark agent mention items', async () => {
-			setupEditorExperiments('test', { platform_editor_agent_mentions: true });
 			setupMentionItem({
 				id: 'agent-1',
 				name: 'Agent Smith',
@@ -86,7 +83,6 @@ describe('MentionItem', () => {
 		});
 
 		it('should mark APP mentions with an agent app type', async () => {
-			setupEditorExperiments('test', { platform_editor_agent_mentions: true });
 			setupMentionItem({
 				id: 'agent-2',
 				name: 'Agent Smith',
@@ -102,7 +98,6 @@ describe('MentionItem', () => {
 		});
 
 		it('should not mark people mention items as agents', async () => {
-			setupEditorExperiments('test', { platform_editor_agent_mentions: true });
 			setupMentionItem({
 				id: 'person-1',
 				name: 'Person Smith',
@@ -116,7 +111,6 @@ describe('MentionItem', () => {
 		});
 
 		it('should mark bare APP mention items as agents', async () => {
-			setupEditorExperiments('test', { platform_editor_agent_mentions: true });
 			setupMentionItem({
 				id: 'app-1',
 				name: 'App Smith',
@@ -127,20 +121,6 @@ describe('MentionItem', () => {
 			expect(screen.getByTestId('mention-item-app-1')).toHaveAttribute(
 				'data-mention-is-agent',
 				'true',
-			);
-		});
-
-		it('should not mark agent mention items when the refreshed row is disabled', async () => {
-			setupEditorExperiments('test', { platform_editor_agent_mentions: false });
-			setupMentionItem({
-				id: 'agent-1',
-				name: 'Agent Smith',
-				mentionName: 'Agent Smith',
-				userType: 'AGENT',
-			});
-
-			expect(screen.getByTestId('mention-item-agent-1')).not.toHaveAttribute(
-				'data-mention-is-agent',
 			);
 		});
 	});

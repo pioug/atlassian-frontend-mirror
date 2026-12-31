@@ -27,7 +27,6 @@ import type {
 } from '@atlaskit/mention/types';
 import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
-import { expVal } from '@atlaskit/tmp-editor-statsig/expVal';
 import { PICKER_ITEM_HEIGHT } from '@atlaskit/user-picker/picker-item-content';
 
 import { createSingleMentionFragment } from '../../editor-commands';
@@ -848,8 +847,7 @@ export const createTypeAheadConfig = ({
 			}
 			const { id, name, nickname, accessLevel, userType, isXProductUser } = item.mention;
 			const isAgentMentionSelection = isAgentMention(item.mention);
-			const isAgentMentionInsertion =
-				isAgentMentionSelection && expVal('platform_editor_agent_mentions', 'isEnabled', false);
+			const isAgentMentionInsertion = isAgentMentionSelection;
 			// userType can be missing for provider-only agent mentions. Copy/paste cannot
 			// see appType, so persist APP only when there is no explicit userType.
 			const persistedUserType = isAgentMentionInsertion && userType == null ? 'APP' : userType;

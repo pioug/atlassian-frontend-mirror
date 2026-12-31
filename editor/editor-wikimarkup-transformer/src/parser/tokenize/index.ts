@@ -73,13 +73,11 @@ export interface TextToken {
 	readonly type: 'text';
 }
 
-export interface PMNodeToken {
+interface PMNodeToken {
 	readonly length: number;
 	readonly nodes: PMNode[];
 	readonly type: 'pmnode';
 }
-
-export type TokenErrCallback = (err: Error, tokenType: string) => void;
 
 export type Token = TextToken | PMNodeToken;
 

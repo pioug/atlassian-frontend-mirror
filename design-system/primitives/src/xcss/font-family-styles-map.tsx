@@ -1,4 +1,3 @@
-// eslint-disable-next-line @atlaskit/ui-styling-standard/use-compiled
 import type { SerializedStyles } from '@emotion/react';
 
 import { type FontFamily, fontFamilyMap } from './font-family';

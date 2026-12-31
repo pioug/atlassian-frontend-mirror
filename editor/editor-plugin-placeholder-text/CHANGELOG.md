@@ -1,5 +1,14 @@
 # @atlaskit/editor-plugin-placeholder-text
 
+## 43.0.0
+
+### Patch Changes
+
+- [`62d13c9781ce8`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/62d13c9781ce8) -
+  Remove exports that nothing imports from internal modules, and delete the declarations that are
+  left with no use. No public entry point, package export or runtime behaviour changes.
+- Updated dependencies
+
 ## 42.0.0
 
 ### Patch Changes

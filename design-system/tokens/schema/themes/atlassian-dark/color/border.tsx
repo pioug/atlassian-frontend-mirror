@@ -43,7 +43,8 @@ const color: ValueSchema<BorderColorTokenSchema<BaseToken>> = {
 				value: 'Blue400',
 			},
 			selected: {
-				value: 'Blue400',
+				'[default]': { value: 'Blue400' },
+				bold: { value: 'Blue400' },
 			},
 			danger: {
 				'[default]': { value: 'Red500' },

@@ -3,7 +3,7 @@
  *
  * Metadata for generation of `@atlaskit/ads-mcp` and https://atlassian.design/llms-tokens.txt.
  *
- * @codegen <<SignedSource::14f81c1494c4d61a86817419be85f7e6>>
+ * @codegen <<SignedSource::bdc73e50e8e6abfc0323a1bb11787fe4>>
  * @codegenCommand yarn build tokens
  */
 export interface Token {
@@ -3459,9 +3459,21 @@ export const tokens: Token[] = [
 	},
 	{
 		name: 'color.border.selected',
-		path: ['color', 'border', 'selected'],
+		path: ['color', 'border', 'selected', '[default]'],
 		description:
-			'Use for borders or visual indicators that communicate selection, such as the active tab or a selected menu item, or the opened state of a dropdown trigger. Do not use as a keyboard focus indicator; use color.border.focused for focus and preserve the selected treatment when both states apply.',
+			'Use for the border of a selected control or card, such as an active filter or an open dropdown trigger. Use color.border.selected.bold for a tab underline or navigation indicator. Use color.border.focused for keyboard focus.',
+		exampleValue: '#1868DB',
+		usageGuidelines: {
+			usage:
+				'The color for borders or outlines. Use for border and outline colors on components (e.g. color.border, color.border.focused)',
+			cssProperties: ['border-color', 'outline-color'],
+		},
+	},
+	{
+		name: 'color.border.selected.bold',
+		path: ['color', 'border', 'selected', 'bold'],
+		description:
+			'Use for a strong indicator of the current location, such as the underline of an active tab or the leading edge of a selected navigation item. Keep keyboard focus separate with color.border.focused.',
 		exampleValue: '#1868DB',
 		usageGuidelines: {
 			usage:
@@ -6650,7 +6662,7 @@ export const tokens: Token[] = [
 		name: 'border.width.selected',
 		path: ['border', 'width', 'selected'],
 		description:
-			'Use for the width of a border or visual indicator that communicates selection, such as an active tab or a chosen item. Pair with color.border.selected. Do not use as a substitute for a separate keyboard focus indicator.',
+			'Use for the width of a border or visual indicator that communicates selection, such as an active tab or a chosen item. Pair with color.border.selected.bold for tabs and navigation indicators, or color.border.selected for other selected borders. Do not use as a substitute for a separate keyboard focus indicator.',
 		exampleValue: '0.125rem',
 		usageGuidelines: {
 			usage:

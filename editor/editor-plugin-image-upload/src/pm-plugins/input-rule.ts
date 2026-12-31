@@ -9,10 +9,7 @@ import { createExternalMediaNode } from '../ui/hooks/utils';
 // eslint-disable-next-line require-unicode-regexp
 const MARKDOWN_IMAGE_REGEX = /!\[(.*)\]\((\S+)\)$/;
 
-export function inputRulePlugin(
-	schema: Schema,
-	featureFlags: FeatureFlags,
-): SafePlugin | undefined {
+function inputRulePlugin(schema: Schema, featureFlags: FeatureFlags): SafePlugin | undefined {
 	if (!schema.nodes.media || !schema.nodes.mediaSingle) {
 		return;
 	}

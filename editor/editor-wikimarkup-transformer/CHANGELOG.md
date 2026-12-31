@@ -1,5 +1,14 @@
 # @atlaskit/editor-wikimarkup-transformer
 
+## 12.2.9
+
+### Patch Changes
+
+- [`d6a8cbd54aaff`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d6a8cbd54aaff) -
+  Remove exports that nothing imports from internal modules, and delete the declarations that are
+  left with no use. No public entry point, package export or runtime behaviour changes.
+- Updated dependencies
+
 ## 12.2.8
 
 ### Patch Changes

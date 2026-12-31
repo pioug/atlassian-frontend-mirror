@@ -42,6 +42,7 @@ describe('<CategorySelector />', () => {
 		});
 		const people = screen.getByRole('tab', { name: 'People', selected: true });
 
+		await user.tab();
 		expect(people).toHaveFocus();
 		await user.keyboard('{Enter}');
 		expect(onCategorySelected).toHaveBeenCalledWith('PEOPLE');
@@ -243,75 +244,13 @@ describe('<CategorySelector />', () => {
 		expectTabIndexFromList(categoryButtons, 0);
 	});
 
-	it('focuses the selected category', async () => {
-		const activeCategoryId = defaultCategories[0];
-
-		await setupComponentWithTabPanel({ activeCategoryId });
-
-		await waitFor(() => {
-			expect(screen.getByTestId(`category-selector-${activeCategoryId}`)).toHaveFocus();
-		});
-	});
-
-	it('focuses the selected dynamic frequent category', async () => {
-		await setupComponentWithTabPanel({
-			activeCategoryId: 'FREQUENT',
-			dynamicCategories: ['FREQUENT'],
-		});
-
-		await waitFor(() => {
-			expect(screen.getByTestId('category-selector-FREQUENT')).toHaveFocus();
-		});
-	});
-
-	it('does not focus any tab on mount when platform_emoji_search_top is enabled', async () => {
-		passGate('platform_emoji_search_top');
+	it('does not focus any tab on mount', async () => {
 		await setupComponentWithTabPanel({ activeCategoryId: defaultCategories[0] });
 
 		// allow effects to flush
 		await act(async () => {});
 		screen.getAllByRole('tab').forEach((tab) => expect(tab).not.toHaveFocus());
 		expect(document.body).toHaveFocus();
-	});
-
-	it('focuses the selected category on mount when platform_emoji_search_top is disabled', async () => {
-		failGate('platform_emoji_search_top');
-		const activeCategoryId = defaultCategories[0];
-		await setupComponentWithTabPanel({ activeCategoryId });
-
-		await waitFor(() => {
-			expect(screen.getByTestId(`category-selector-${activeCategoryId}`)).toHaveFocus();
-		});
-	});
-
-	it('only sets initial focus once', async () => {
-		const user = userEvent.setup();
-		const initialCategoryId = defaultCategories[0];
-		const laterCategoryId = defaultCategories[2];
-		const { rerender } = await setupComponentWithTabPanel({
-			activeCategoryId: initialCategoryId,
-		});
-		const categoryButtons = screen.getAllByRole('tab');
-
-		await waitFor(() => {
-			expect(categoryButtons[0]).toHaveFocus();
-		});
-
-		await user.keyboard('{ArrowRight}');
-		expect(categoryButtons[1]).toHaveFocus();
-
-		rerender(
-			<div data-emoji-picker-container>
-				<CategorySelector activeCategoryId={laterCategoryId} />
-				<input aria-label="Search emojis" />
-				<div id={RENDER_EMOJI_PICKER_LIST_TESTID} />
-			</div>,
-		);
-
-		await waitFor(() => {
-			expect(categoryButtons[1]).toHaveFocus();
-			expectTabIndexFromList(categoryButtons, 1);
-		});
 	});
 
 	it('does not move focus when the user focuses search before the active category is set', async () => {

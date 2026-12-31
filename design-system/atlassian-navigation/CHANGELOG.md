@@ -1,5 +1,11 @@
 # @atlaskit/atlassian-navigation
 
+## 6.4.23
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 6.4.22
 
 ### Patch Changes

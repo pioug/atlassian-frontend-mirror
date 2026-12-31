@@ -125,7 +125,7 @@ const getCommonAncestorDepth = ($from: ResolvedPos, $to: ResolvedPos): number =>
  * - For other containers returns the closest one
  * Returns the parent and its position.
  */
-export const getCommonParentContainer = (
+const getCommonParentContainer = (
 	$from: ResolvedPos,
 	$to: ResolvedPos,
 ): { node: PMNode | null; pos: number } => {
@@ -162,7 +162,7 @@ export const getCommonParentContainer = (
 /**
  * Wraps nodes in a doc fragment if there are multiple nodes
  */
-export const wrapNodesInDoc = (schema: Schema, nodes: PMNode[]): PMNode => {
+const wrapNodesInDoc = (schema: Schema, nodes: PMNode[]): PMNode => {
 	if (nodes.length === 0) {
 		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		return schema.nodes.doc.createChecked({}, Fragment.empty);
@@ -182,42 +182,6 @@ export const wrapNodesInDoc = (schema: Schema, nodes: PMNode[]): PMNode => {
 		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
 		return schema.nodes.doc.createChecked({}, Fragment.empty);
 	}
-};
-
-export const getSelectionInfoFromSameNode = (
-	selection: TextSelection,
-): {
-	nodePos: number;
-	selectedNode: PMNode;
-	selectionRanges: {
-		end: {
-			pointer: string;
-			position: number;
-		};
-		start: {
-			pointer: string;
-			position: number;
-		};
-	}[];
-} => {
-	const { $from, $to } = selection;
-
-	return {
-		selectedNode: $from.node(),
-		selectionRanges: [
-			{
-				start: {
-					pointer: `/content/${$from.index()}/text`,
-					position: $from.parentOffset,
-				},
-				end: {
-					pointer: `/content/${$from.index()}/text`,
-					position: $to.parentOffset,
-				},
-			},
-		],
-		nodePos: $from.before(),
-	};
 };
 
 export const getSelectionInfo = (

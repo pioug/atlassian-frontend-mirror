@@ -477,7 +477,10 @@ export interface BorderColorTokenSchema<BaseToken> {
 			};
 			disabled: PaintToken<BaseToken>;
 			brand: PaintToken<BaseToken>;
-			selected: PaintToken<BaseToken>;
+			selected: {
+				'[default]': PaintToken<BaseToken>;
+				bold: PaintToken<BaseToken>;
+			};
 			danger: {
 				'[default]': PaintToken<BaseToken>;
 				subtle: PaintToken<BaseToken>;

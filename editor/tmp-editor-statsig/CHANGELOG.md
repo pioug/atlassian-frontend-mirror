@@ -1,5 +1,14 @@
 # @atlaskit/editor-statsig-tmp
 
+## 311.0.0
+
+### Major Changes
+
+- [`f0e9fa6465d6c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/f0e9fa6465d6c) -
+  Migrate `prompt_tile_content_type_localizaiton` to `@atlaskit/platform-feature-experiments` and
+  remove its legacy registry entry. The existing Statsig parameter, fallback, and exposure behavior
+  are preserved.
+
 ## 310.0.0
 
 ### Major Changes

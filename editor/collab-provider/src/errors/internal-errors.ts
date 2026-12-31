@@ -98,7 +98,7 @@ export type DocumentNotFoundError = {
  * When we try to apply state updates to the editor, if that fails to apply the user can enter an invalid state where no
  * changes can be saved to NCS.
  */
-export type InternalDocumentUpdateFailure = {
+type InternalDocumentUpdateFailure = {
 	data: {
 		code: INTERNAL_ERROR_CODE.DOCUMENT_UPDATE_ERROR;
 		meta: {

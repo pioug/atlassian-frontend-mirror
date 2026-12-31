@@ -6,7 +6,7 @@ import type { Token } from './';
 // Ignored via go/ees007
 // eslint-disable-next-line @atlaskit/editor/enforce-todo-comment-format
 // TODO: Create a type for rawContentProcessor which will be shared among parsers
-export interface MacroOption {
+interface MacroOption {
 	// This function will be called with the rawAttrs and rawContent
 	context: Context;
 	// The macro keyword

@@ -115,12 +115,23 @@ const color: AttributeSchema<BorderColorTokenSchema<BaseToken>> = {
 				},
 			},
 			selected: {
-				attributes: {
-					group: 'paint',
-					state: 'active',
-					introduced: '0.6.2',
-					description:
-						'Use for borders or visual indicators that communicate selection, such as the active tab or a selected menu item, or the opened state of a dropdown trigger. Do not use as a keyboard focus indicator; use color.border.focused for focus and preserve the selected treatment when both states apply.',
+				'[default]': {
+					attributes: {
+						group: 'paint',
+						state: 'active',
+						introduced: '0.6.2',
+						description:
+							'Use for the border of a selected control or card, such as an active filter or an open dropdown trigger. Use color.border.selected.bold for a tab underline or navigation indicator. Use color.border.focused for keyboard focus.',
+					},
+				},
+				bold: {
+					attributes: {
+						group: 'paint',
+						state: 'active',
+						introduced: '20.18.0',
+						description:
+							'Use for a strong indicator of the current location, such as the underline of an active tab or the leading edge of a selected navigation item. Keep keyboard focus separate with color.border.focused.',
+					},
 				},
 			},
 			danger: {

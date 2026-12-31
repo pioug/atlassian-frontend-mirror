@@ -42,6 +42,36 @@ describe('getThemeStyles finesse overrides', () => {
 		},
 	);
 
+	it.each([
+		['light', '#292A2E'],
+		['dark', '#CECFD2'],
+	])('uses the original selected border for bold in %s Finesse themes', async (mode, original) => {
+		passGate('platform-dst-tokens-finesse');
+		passGate('platform_increased-contrast-themes');
+
+		const themes = await getThemeStyles('all');
+		for (const id of [`${mode}-finesse`, `${mode}-increased-contrast-finesse`]) {
+			const css = themes.find((theme) => theme.id === id)?.css;
+			expect(css).toContain('--ds-border-selected-bold: ' + original);
+		}
+	});
+
+	it.each([
+		['light', '#1868DB'],
+		['dark', '#669DF1'],
+		['light-increased-contrast', '#1558BC'],
+		['dark-increased-contrast', '#8FB8F6'],
+	])('preserves %s selected colours with Finesse off', async (id, original) => {
+		failGate('platform-dst-tokens-finesse');
+		passGate('platform_increased-contrast-themes');
+
+		const themes = await getThemeStyles('all');
+		const css = themes.find((theme) => theme.id === id)?.css;
+		expect(css).toContain('--ds-border-selected: ' + original);
+		expect(css).toContain('--ds-border-selected-bold: ' + original);
+		expect(css).toContain('--ds-icon-selected: ' + original);
+	});
+
 	it('includes only state-relevant finesse overrides when the gate is on', async () => {
 		passGate('platform-dst-tokens-finesse');
 		failGate('platform_increased-contrast-themes');

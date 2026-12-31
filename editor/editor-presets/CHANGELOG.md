@@ -1,5 +1,26 @@
 # @atlaskit/editor-presets
 
+## 37.0.0
+
+### Patch Changes
+
+- [`1262ea37b906c`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1262ea37b906c) -
+  Remove the abandoned image-editing feature and the `platform_editor_add_image_editing` experiment,
+  keeping its disabled behavior permanently.
+
+  The media-editing plugin and facade entry points, `allowImageEditing` options, and dedicated
+  image-editing messages are removed. Consumers must remove media-editing plugin
+  registrations/imports and stop passing `allowImageEditing`. Image editing is no longer available
+  from the media toolbar.
+
+- Updated dependencies
+
+## 36.0.2
+
+### Patch Changes
+
+- Updated dependencies
+
 ## 36.0.1
 
 ### Patch Changes

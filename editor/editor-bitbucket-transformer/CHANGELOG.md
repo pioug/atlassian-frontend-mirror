@@ -1,5 +1,22 @@
 # @atlaskit/editor-bitbucket-transformer
 
+## 10.4.1
+
+### Patch Changes
+
+- [`e4e9af82c9b30`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/e4e9af82c9b30) -
+  Preserve escaped pipes in table cells and strikethrough around formatted text, links and mentions
+  when `parseExpandMarkdown` is enabled.
+
+## 10.4.0
+
+### Minor Changes
+
+- [`d5a42337d0e2d`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d5a42337d0e2d) -
+  Set `parseExpandMarkdown: true` on `BitbucketTransformer` to parse and serialize fenced expands
+  with nested expands, formatted text, code blocks and captioned images. The default behavior is
+  unchanged.
+
 ## 10.3.0
 
 ### Minor Changes

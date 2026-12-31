@@ -97,9 +97,6 @@ import {
 const emojiPickerBoxShadow = token('elevation.shadow.overlay');
 const emojiPickerHeight = 295;
 const emojiPickerHeightWithPreview = 349; // emojiPickerHeight + emojiPickerPreviewHeight;
-const emojiPickerHeightWithPreviewNew = 310;
-const emojiPickerHeightWithPreviewAndPreviewErrorNew = 335;
-const emojiPickerHeightDeleteRefresh = 339;
 const emojiPickerWidth = 350;
 const emojiPickerMinHeight = 260;
 const heightOffset = 80;
@@ -180,14 +177,6 @@ const emojiPickerWrapperScrollable = css({
 	overflowY: 'auto',
 });
 
-// When the AI emoji experiment is on, grow the upload panel from its default
-// height to 450px so the manual upload form + the slim "Create an emoji with
-// Rovo" section are both visible without scrolling.
-const withAiUploadHeight = css({
-	height: '450px',
-	maxHeight: 'calc(100vh - 86px)',
-});
-
 // The Rovo upload uses the medium picker height at every size, so the manual upload form and the
 // Rovo section fit without scrolling. Error messages make the panel scroll.
 const withAiUploadHeightMedium = css({
@@ -206,66 +195,6 @@ const withPreviewHeight = cssMap({
 	},
 	large: {
 		height: `${emojiPickerHeightWithPreview + heightOffset * 2}px`,
-		minHeight: `${emojiPickerMinHeight + heightOffset * 2}px`,
-	},
-});
-
-const withUploadRefreshHeight = cssMap({
-	small: {
-		height: `${emojiPickerHeightWithPreviewNew}px`,
-		minHeight: `${emojiPickerMinHeight}px`,
-	},
-	medium: {
-		height: `${emojiPickerHeightWithPreviewNew + heightOffset}px`,
-		minHeight: `${emojiPickerMinHeight + heightOffset}px`,
-	},
-	large: {
-		height: `${emojiPickerHeightWithPreviewNew + heightOffset * 2}px`,
-		minHeight: `${emojiPickerMinHeight + heightOffset * 2}px`,
-	},
-});
-
-const withUploadRefreshAndPreviewErrorHeight = cssMap({
-	small: {
-		height: `${emojiPickerHeightWithPreviewAndPreviewErrorNew}px`,
-		minHeight: `${emojiPickerMinHeight}px`,
-	},
-	medium: {
-		height: `${emojiPickerHeightWithPreviewAndPreviewErrorNew + heightOffset}px`,
-		minHeight: `${emojiPickerMinHeight + heightOffset}px`,
-	},
-	large: {
-		height: `${emojiPickerHeightWithPreviewAndPreviewErrorNew + heightOffset * 2}px`,
-		minHeight: `${emojiPickerMinHeight + heightOffset * 2}px`,
-	},
-});
-
-const withDeleteRefreshHeight = cssMap({
-	small: {
-		height: `${emojiPickerHeightDeleteRefresh}px`,
-		minHeight: `${emojiPickerMinHeight}px`,
-	},
-	medium: {
-		height: `${emojiPickerHeightDeleteRefresh + heightOffset}px`,
-		minHeight: `${emojiPickerMinHeight + heightOffset}px`,
-	},
-	large: {
-		height: `${emojiPickerHeightDeleteRefresh + heightOffset * 2}px`,
-		minHeight: `${emojiPickerMinHeight + heightOffset * 2}px`,
-	},
-});
-
-const withoutPreviewHeight = cssMap({
-	small: {
-		height: `${emojiPickerHeight}px`,
-		minHeight: `${emojiPickerMinHeight}px`,
-	},
-	medium: {
-		height: `${emojiPickerHeight + heightOffset}px`,
-		minHeight: `${emojiPickerMinHeight + heightOffset}px`,
-	},
-	large: {
-		height: `${emojiPickerHeight + heightOffset * 2}px`,
 		minHeight: `${emojiPickerMinHeight + heightOffset * 2}px`,
 	},
 });
@@ -350,7 +279,6 @@ const EmojiPickerComponent = ({
 	const [activeCategory, setActiveCategory] = useState<CategoryId | null>(null);
 	const [disableCategories, setDisableCategories] = useState(false);
 	const [uploadErrorMessage, setUploadErrorMessage] = useState<MessageDescriptor | undefined>();
-	const [hasUploadPreviewError, setHasUploadPreviewError] = useState(false);
 	const [emojiToDelete, setEmojiToDelete] = useState<EmojiDescription | undefined>();
 	const [toneEmoji, setToneEmoji] = useState<OptionalEmojiDescriptionWithVariations | undefined>();
 	const [activeAtlassianSubcategory, setActiveAtlassianSubcategory] = useState<string | null>(null);
@@ -771,7 +699,6 @@ const EmojiPickerComponent = ({
 		}
 		batchedUpdates(() => {
 			setUploadErrorMessage(undefined);
-			setHasUploadPreviewError(false);
 			setUploading(true);
 		});
 		fireAnalytics(uploadBeginButton());
@@ -950,18 +877,13 @@ const EmojiPickerComponent = ({
 		};
 	}, [emojiProvider, onProviderChange]);
 
-	const isSearchOnTop =
-		fg('platform_emoji_search_top') || isExperimentEnabled('platform_editor_slash_command');
 	const isUploadOrDeleteOpen = uploading || !!emojiToDelete;
 
 	// The search row's results count and productivity colour control use these
-	const visibleEmojis = useMemo(
-		() => (isSearchOnTop ? filterHiddenEmojis(filteredEmojis) : []),
-		[isSearchOnTop, filteredEmojis],
-	);
+	const visibleEmojis = useMemo(() => filterHiddenEmojis(filteredEmojis), [filteredEmojis]);
 	const productivityColorPreviewEmojis = useMemo(
-		() => (isSearchOnTop ? getProductivityColorPreviewEmojis(visibleEmojis) : {}),
-		[isSearchOnTop, visibleEmojis],
+		() => getProductivityColorPreviewEmojis(visibleEmojis),
+		[visibleEmojis],
 	);
 
 	// The list is always mounted alongside the actions, and owns the delete focus restore
@@ -1005,26 +927,11 @@ const EmojiPickerComponent = ({
 				emojiPickerNew,
 				// Must sit before the height overrides below so they keep precedence over its maxHeight
 				fg('platform_ally_emoji_fixes_various_2') && emojiPickerReflow,
-				!!emojiToDelete
-					? isSearchOnTop
-						? withPreviewHeight[size]
-						: withDeleteRefreshHeight[size]
-					: uploading
-						? isSearchOnTop
-							? withPreviewHeight[size]
-							: hasUploadPreviewError
-								? withUploadRefreshAndPreviewErrorHeight[size]
-								: withUploadRefreshHeight[size]
-						: query && filteredEmojis.length === 0
-							? isSearchOnTop && isUploadSupported
-								? withPreviewHeight[size]
-								: withNoResultsRefreshHeight[size]
-							: showPreview
-								? withPreviewHeight[size]
-								: withoutPreviewHeight[size],
+				!isUploadOrDeleteOpen && query && filteredEmojis.length === 0 && !isUploadSupported
+					? withNoResultsRefreshHeight[size]
+					: withPreviewHeight[size],
 				// Override the fixed upload height when the AI section is present.
-				showAiUpload && !isSearchOnTop && withAiUploadHeight,
-				showAiUpload && isSearchOnTop && withAiUploadHeightMedium,
+				showAiUpload && withAiUploadHeightMedium,
 				// Must come after every height override so it releases their minHeight
 				fg('platform_ally_emoji_fixes_various_2') && emojiPickerReflowMinHeight,
 			]}
@@ -1045,40 +952,37 @@ const EmojiPickerComponent = ({
 					fg('platform_ally_emoji_fixes_various_2') && emojiPickerWrapperReflow,
 				]}
 			>
-				{isSearchOnTop && (
-					<EmojiActions
-						selectedTone={selectedTone}
-						onToneSelected={onToneSelected}
-						onToneSelectorCancelled={onToneSelectorCancelled}
-						toneEmoji={toneEmoji}
-						activeCategoryId={activeCategory}
-						activeAtlassianSubcategory={activeAtlassianSubcategory}
-						productivityColorPreviewEmojis={productivityColorPreviewEmojis}
-						selectedProductivityColor={selectedProductivityColor}
-						uploading={uploading}
-						uploadEnabled={uploadEnabled}
-						emojiToDelete={emojiToDelete}
-						initialUploadName={query}
-						uploadErrorMessage={formattedErrorMessage}
-						onUploadPreviewErrorChange={setHasUploadPreviewError}
-						onUploadCancelled={onUploadCancelled}
-						onUploadEmoji={onUploadEmoji}
-						onCloseDelete={onCloseDeleteFromActions}
-						onDeleteEmoji={onDeleteEmojiFromActions}
-						onFileChooserClicked={onFileChooserClicked}
-						onOpenUpload={onOpenUpload}
-						onProductivityColorSelected={onProductivityColorSelected}
-						query={query}
-						onChange={onSearch}
-						resultsCount={visibleEmojis.length}
-						contentId={contentId}
-						fireAnalytics={fireAnalytics}
-						focusSearch={shouldFocusSearch.current}
-						hasOwningPopup={hasOwningPopup}
-						initialActiveElement={initialActiveElement}
-					/>
-				)}
-				{!(isSearchOnTop && isUploadOrDeleteOpen) && (
+				<EmojiActions
+					selectedTone={selectedTone}
+					onToneSelected={onToneSelected}
+					onToneSelectorCancelled={onToneSelectorCancelled}
+					toneEmoji={toneEmoji}
+					activeCategoryId={activeCategory}
+					activeAtlassianSubcategory={activeAtlassianSubcategory}
+					productivityColorPreviewEmojis={productivityColorPreviewEmojis}
+					selectedProductivityColor={selectedProductivityColor}
+					uploading={uploading}
+					uploadEnabled={uploadEnabled}
+					emojiToDelete={emojiToDelete}
+					initialUploadName={query}
+					uploadErrorMessage={formattedErrorMessage}
+					onUploadCancelled={onUploadCancelled}
+					onUploadEmoji={onUploadEmoji}
+					onCloseDelete={onCloseDeleteFromActions}
+					onDeleteEmoji={onDeleteEmojiFromActions}
+					onFileChooserClicked={onFileChooserClicked}
+					onOpenUpload={onOpenUpload}
+					onProductivityColorSelected={onProductivityColorSelected}
+					query={query}
+					onChange={onSearch}
+					resultsCount={visibleEmojis.length}
+					contentId={contentId}
+					fireAnalytics={fireAnalytics}
+					focusSearch={shouldFocusSearch.current}
+					hasOwningPopup={hasOwningPopup}
+					initialActiveElement={initialActiveElement}
+				/>
+				{!isUploadOrDeleteOpen && (
 					<CategorySelector
 						activeCategoryId={uploading || emojiToDelete ? null : activeCategory}
 						dynamicCategories={dynamicCategories}
@@ -1112,7 +1016,6 @@ const EmojiPickerComponent = ({
 					uploadEnabled={uploadEnabled}
 					onUploadEmoji={onUploadEmoji}
 					onUploadCancelled={onUploadCancelled}
-					onUploadPreviewErrorChange={setHasUploadPreviewError}
 					onDeleteEmoji={onDeleteEmoji}
 					onCloseDelete={onCloseDelete}
 					onFileChooserClicked={onFileChooserClicked}

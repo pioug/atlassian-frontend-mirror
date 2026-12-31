@@ -66,7 +66,6 @@ export const createCommand: <A = PastePluginAction>(
 	action: A | ((state: Readonly<EditorState>) => false | A),
 	transform?: (tr: Transaction, state: EditorState) => Transaction,
 ) => Command = dest.createCommand;
-export const getPluginState: (state: EditorState) => PasteOptionsPluginState = dest.getPluginState;
 
 const changedFormatFromToolbar = (tr: ReadonlyTransaction): boolean => {
 	const meta = tr.getMeta(PASTE_OPTIONS_META_ID);

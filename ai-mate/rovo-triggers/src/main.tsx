@@ -211,10 +211,21 @@ const createPubSub = () => {
 		delete publishQueue[topic];
 	};
 
-	return { subscribe, subscribeAll, publish, flushQueue, clearLatest };
+	// Inspect a queued delivery without claiming or clearing it.
+	const getPendingOnceEvent = (topic: Topic, key: string): Readonly<Payload> | undefined => {
+		const event = publishQueue[topic];
+		return event?.payload.consumeOnce && !consumedEventKeys.has(`${key}:${event.id}`)
+			? event.payload
+			: undefined;
+	};
+
+	return { subscribe, subscribeAll, publish, flushQueue, clearLatest, getPendingOnceEvent };
 };
 
 const pubSub = createPubSub();
+
+export const getPendingOnceEvent = (topic: Topic, key: string): Readonly<Payload> | undefined =>
+	pubSub.getPendingOnceEvent(topic, key);
 
 export const publish = (topic: Topic, payload: Payload): void => {
 	pubSub.publish(topic, payload);

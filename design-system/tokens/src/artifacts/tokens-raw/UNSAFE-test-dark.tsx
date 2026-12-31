@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::4f1b7a5809b95b605f91d71885538372>>
+ * @codegen <<SignedSource::1483aa1a48203fbe8907032799db2c29>>
  * @codegenCommand yarn build tokens
  */
 
@@ -7235,7 +7235,7 @@ const tokens: Token[] = [
       "group": "paint",
       "state": "active",
       "introduced": "0.6.2",
-      "description": "Use for borders or visual indicators that communicate selection, such as the active tab or a selected menu item, or the opened state of a dropdown trigger. Do not use as a keyboard focus indicator; use color.border.focused for focus and preserve the selected treatment when both states apply."
+      "description": "Use for the border of a selected control or card, such as an active filter or an open dropdown trigger. Use color.border.selected.bold for a tab underline or navigation indicator. Use color.border.focused for keyboard focus."
     },
     "original": {
       "value": "Purple400",
@@ -7243,16 +7243,45 @@ const tokens: Token[] = [
         "group": "paint",
         "state": "active",
         "introduced": "0.6.2",
-        "description": "Use for borders or visual indicators that communicate selection, such as the active tab or a selected menu item, or the opened state of a dropdown trigger. Do not use as a keyboard focus indicator; use color.border.focused for focus and preserve the selected treatment when both states apply."
+        "description": "Use for the border of a selected control or card, such as an active filter or an open dropdown trigger. Use color.border.selected.bold for a tab underline or navigation indicator. Use color.border.focused for keyboard focus."
       }
     },
-    "name": "color.border.selected",
+    "name": "color.border.selected.[default]",
     "path": [
       "color",
       "border",
-      "selected"
+      "selected",
+      "[default]"
     ],
     "cleanName": "color.border.selected"
+  },
+  {
+    "value": "#C97CF4",
+    "filePath": "schema/themes/UNSAFE-test-dark/color/border.tsx",
+    "isSource": true,
+    "attributes": {
+      "group": "paint",
+      "state": "active",
+      "introduced": "20.18.0",
+      "description": "Use for a strong indicator of the current location, such as the underline of an active tab or the leading edge of a selected navigation item. Keep keyboard focus separate with color.border.focused."
+    },
+    "original": {
+      "value": "Purple400",
+      "attributes": {
+        "group": "paint",
+        "state": "active",
+        "introduced": "20.18.0",
+        "description": "Use for a strong indicator of the current location, such as the underline of an active tab or the leading edge of a selected navigation item. Keep keyboard focus separate with color.border.focused."
+      }
+    },
+    "name": "color.border.selected.bold",
+    "path": [
+      "color",
+      "border",
+      "selected",
+      "bold"
+    ],
+    "cleanName": "color.border.selected.bold"
   },
   {
     "value": "#E774BB",

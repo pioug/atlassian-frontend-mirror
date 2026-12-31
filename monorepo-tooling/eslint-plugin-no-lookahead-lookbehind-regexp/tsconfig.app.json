@@ -43,6 +43,9 @@
 	"references": [
 		{
 			"path": "../../../build/website/docs/tsconfig.app.json"
+		},
+		{
+			"path": "../../techstack/eslint-utils/tsconfig.app.json"
 		}
 	]
 }

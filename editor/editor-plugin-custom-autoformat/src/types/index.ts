@@ -10,13 +10,13 @@ export type CustomAutoformatPluginOptions = {
 	autoformattingProvider: Promise<AutoformattingProvider> | undefined;
 };
 
-export type AutoformatCandidate = {
+type AutoformatCandidate = {
 	end: number;
 	match: string[];
 	start: number;
 };
 
-export type AutoformatMatch = {
+type AutoformatMatch = {
 	matchString: string;
 	replacement?: ProsemirrorNode;
 };

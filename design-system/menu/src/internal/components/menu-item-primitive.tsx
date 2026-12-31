@@ -128,6 +128,11 @@ const styles = cssMap({
 			insetInlineStart: token('space.0'),
 		},
 	},
+	selectedNotchBold: {
+		'&::before': {
+			backgroundColor: token('color.border.selected.bold'),
+		},
+	},
 	selectedNotch: {
 		'&::before': {
 			width: 4,
@@ -263,6 +268,11 @@ const MenuItemPrimitive: (props: MenuItemPrimitiveProps) => JSX.Element = ({
 							!isDisabled && isSelected && styles.selectedOld,
 							!isDisabled && isSelected && selectionStyle === 'border' && styles.selectedBorder,
 							!isDisabled && isSelected && selectionStyle === 'notch' && styles.selectedNotch,
+							!isDisabled &&
+								isSelected &&
+								selectionStyle === 'notch' &&
+								fg('platform-dst-tokens-finesse') &&
+								styles.selectedNotchBold,
 							isDisabled && styles.disabled,
 						),
 						UNSAFE_className,

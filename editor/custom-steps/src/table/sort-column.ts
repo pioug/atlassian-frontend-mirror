@@ -5,7 +5,7 @@ import { Step } from '@atlaskit/editor-prosemirror/transform-override';
 
 import type { TableColumnOrdering } from './types';
 
-export const tableSortingStepType = 'atlaskit-table-sorting-ordering';
+const tableSortingStepType = 'atlaskit-table-sorting-ordering';
 
 export class TableSortStep extends Step {
 	prev: TableColumnOrdering | undefined;

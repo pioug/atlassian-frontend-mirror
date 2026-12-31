@@ -16,7 +16,7 @@ import { getMarkStepRange, isPositionNeutralStep } from './agent-shimmer-ranges'
 
 // Statsig dynamic config: which BE-streaming `agentType` values may open Review Moment.
 // Code default is `[]` (fail closed) until the list is set in Statsig.
-export const REVIEW_MOMENT_AGENT_TYPES_CONFIG = 'platform_editor_backend_review_moment_agent_types';
+const REVIEW_MOMENT_AGENT_TYPES_CONFIG = 'platform_editor_backend_review_moment_agent_types';
 
 // [CCI-17994] Post Stream Review ("Review moment") recording for BE streaming.
 //

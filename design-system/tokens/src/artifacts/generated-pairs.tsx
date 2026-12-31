@@ -4,7 +4,7 @@
  * Auto-generated list of token pairings that may need to have sufficient contrast.
  * Not currently used by tests, but is used by the custom theme contrast checker example
  *
- * @codegen <<SignedSource::1026667e090ac72d849c59e17ec33bb9>>
+ * @codegen <<SignedSource::d89534192b8daba9693a96a4bd866ade>>
  * @codegenCommand yarn build tokens
  */
 export const generatedPairs: {
@@ -9344,6 +9344,24 @@ export const generatedPairs: {
 		layeredTokens: ['color.background.neutral.subtle', 'color.background.neutral'],
 	},
 	{
+		foreground: 'color.border.selected.bold',
+		background: 'color.background.selected',
+		desiredContrast: 3,
+		layeredTokens: ['color.background.neutral.subtle', 'color.background.neutral'],
+	},
+	{
+		foreground: 'color.border.selected.bold',
+		background: 'color.background.selected.hovered',
+		desiredContrast: 3,
+		layeredTokens: ['color.background.neutral.subtle', 'color.background.neutral'],
+	},
+	{
+		foreground: 'color.border.selected.bold',
+		background: 'color.background.selected.pressed',
+		desiredContrast: 3,
+		layeredTokens: ['color.background.neutral.subtle', 'color.background.neutral'],
+	},
+	{
 		foreground: 'color.border.brand',
 		background: 'color.background.brand.subtlest',
 		desiredContrast: 3,
@@ -19263,6 +19281,54 @@ export const generatedPairs: {
 	},
 	{
 		foreground: 'color.border.selected',
+		background: 'elevation.surface.sunken',
+		desiredContrast: 3,
+		layeredTokens: ['color.background.neutral.subtle', 'color.background.neutral'],
+	},
+	{
+		foreground: 'color.border.selected.bold',
+		background: 'elevation.surface',
+		desiredContrast: 3,
+		layeredTokens: ['color.background.neutral.subtle', 'color.background.neutral'],
+	},
+	{
+		foreground: 'color.border.selected.bold',
+		background: 'elevation.surface.hovered',
+		desiredContrast: 3,
+		layeredTokens: ['color.background.neutral.subtle', 'color.background.neutral'],
+	},
+	{
+		foreground: 'color.border.selected.bold',
+		background: 'elevation.surface.pressed',
+		desiredContrast: 3,
+		layeredTokens: ['color.background.neutral.subtle', 'color.background.neutral'],
+	},
+	{
+		foreground: 'color.border.selected.bold',
+		background: 'elevation.surface.overlay',
+		desiredContrast: 3,
+		layeredTokens: ['color.background.neutral.subtle', 'color.background.neutral'],
+	},
+	{
+		foreground: 'color.border.selected.bold',
+		background: 'elevation.surface.raised',
+		desiredContrast: 3,
+		layeredTokens: ['color.background.neutral.subtle', 'color.background.neutral'],
+	},
+	{
+		foreground: 'color.border.selected.bold',
+		background: 'elevation.surface.raised.hovered',
+		desiredContrast: 3,
+		layeredTokens: ['color.background.neutral.subtle', 'color.background.neutral'],
+	},
+	{
+		foreground: 'color.border.selected.bold',
+		background: 'elevation.surface.raised.pressed',
+		desiredContrast: 3,
+		layeredTokens: ['color.background.neutral.subtle', 'color.background.neutral'],
+	},
+	{
+		foreground: 'color.border.selected.bold',
 		background: 'elevation.surface.sunken',
 		desiredContrast: 3,
 		layeredTokens: ['color.background.neutral.subtle', 'color.background.neutral'],

@@ -13,7 +13,6 @@ export enum FieldTypeError {
 	isMultipleAndRadio = 'isMultipleAndRadio',
 }
 
-export type Entry<T> = [string, T];
 export type OnFieldChange = (name: string, isDirty: boolean) => void;
 
 export interface ValidationErrors {

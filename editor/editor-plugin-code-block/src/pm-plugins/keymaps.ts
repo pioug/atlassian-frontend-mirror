@@ -28,7 +28,7 @@ const setTextSelection =
 		return tr;
 	};
 
-export function keymapPlugin(schema: Schema): SafePlugin | undefined {
+function keymapPlugin(schema: Schema): SafePlugin | undefined {
 	return keymap({
 		Backspace: (state: EditorState, dispatch?: CommandDispatch) => {
 			const $cursor = getCursor(state.selection);

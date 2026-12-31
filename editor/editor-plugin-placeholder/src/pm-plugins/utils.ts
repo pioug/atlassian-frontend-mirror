@@ -17,7 +17,7 @@ export function getPlaceholderState(editorState: EditorState): PlaceHolderState 
 	return pluginKey.getState(editorState);
 }
 
-export function setPlaceHolderState({
+function setPlaceHolderState({
 	placeholderText,
 	pos,
 	placeholderPrompts,
@@ -49,7 +49,7 @@ export function setPlaceHolderState({
 	};
 }
 
-export const emptyPlaceholder = ({
+const emptyPlaceholder = ({
 	placeholderText,
 	placeholderPrompts,
 	userHadTyped,

@@ -5,7 +5,7 @@ import type { EditorState, Transaction } from '@atlaskit/editor-prosemirror/stat
 import { PluginKey } from '@atlaskit/editor-prosemirror/state';
 import { fg } from '@atlaskit/platform-feature-flags/fg';
 
-export const codeBlockAutoFullStopTransformPluginKey: PluginKey = new PluginKey(
+const codeBlockAutoFullStopTransformPluginKey: PluginKey = new PluginKey(
 	'codeBlockAutoFullStopTransformPluginKey',
 );
 export function codeBlockAutoFullStopTransformPlugin(): SafePlugin {

@@ -1,5 +1,18 @@
 # @atlaskit/tokens
 
+## 20.18.0
+
+### Minor Changes
+
+- [`d76b815e6dded`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/d76b815e6dded) -
+  Add `color.border.selected.bold` for active tab underlines and navigation indicators. Its initial
+  values match `color.border.selected` with `platform-dst-tokens-finesse` enabled or disabled.
+
+  Custom schemas using `BorderColorTokenSchema` should now define `selected` as a group with
+  `[default]` and `bold` entries. The existing border keeps its CSS variable and theme values. If
+  you read raw token records, match on `cleanName` (`color.border.selected`). The raw `name` is now
+  `color.border.selected.[default]`.
+
 ## 20.17.0
 
 ### Minor Changes

@@ -330,7 +330,6 @@ export const debarrelPackageFolders = [
 	'platform/packages/editor/editor-plugin-loom',
 	'platform/packages/editor/editor-plugin-max-content-size',
 	'platform/packages/editor/editor-plugin-media',
-	'platform/packages/editor/editor-plugin-media-editing',
 	'platform/packages/editor/editor-plugin-mentions',
 	'platform/packages/editor/editor-plugin-metrics',
 	'platform/packages/editor/editor-plugin-native-embeds',

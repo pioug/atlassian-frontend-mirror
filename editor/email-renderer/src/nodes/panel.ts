@@ -1,4 +1,5 @@
 import { B50, R50, Y50, G50, P50 } from '@atlaskit/adf-schema/colors';
+import { fg } from '@atlaskit/platform-feature-flags/fg';
 
 import { createTag } from '../create-tag';
 import type { NodeSerializerOpts } from '../interfaces';
@@ -84,6 +85,8 @@ export default function panel({ attrs, text }: NodeSerializerOpts): string {
 		src: createContentId(type),
 		width: 16,
 		height: 16,
+		// The panel body carries the meaning, so the type icon is decorative.
+		alt: fg('platform_ally_emoji_fixes_various_2') ? '' : undefined,
 	});
 
 	const iconTd: TableData = {

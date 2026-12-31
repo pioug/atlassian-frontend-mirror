@@ -103,38 +103,6 @@ export const getSelectionTextInfoNew = (
 	return { text, from, to, coords };
 };
 
-/**
- * @private
- * @deprecated use getFragmentInfoFromSelectionNew instead
- */
-export const getFragmentInfoFromSelection = (
-	state: EditorState,
-): { selectedNodeAdf: ADFEntity } => {
-	const { schema, selection } = state;
-
-	const slice = selection.content();
-	let newDoc;
-	try {
-		const { schema } = state;
-
-		const doc = schema.node('doc', null, [schema.node('paragraph', null, [])]);
-		const transform = new Transform(doc);
-
-		newDoc = transform.replaceRange(0, 2, slice).doc;
-	} catch (error) {
-		// @ts-expect-error TS18048: current noUncheckedIndexedAccess diagnostic.
-		newDoc = schema.nodes.doc.createChecked({}, Fragment.empty);
-		logException(error as Error, { location: 'editor-plugin-selection-extension' });
-	}
-
-	const serializer = new JSONTransformer();
-	const selectedNodeAdf = serializer.encodeNode(newDoc);
-
-	return {
-		selectedNodeAdf,
-	};
-};
-
 export const getFragmentInfoFromSelectionNew = (
 	selection: Selection,
 ): { selectedNodeAdf: ADFEntity } => {

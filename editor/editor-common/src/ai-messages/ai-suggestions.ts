@@ -546,13 +546,13 @@ export const aiSuggestionsMessages: {
 			'Tooltip for the Review button in the editor toolbar while it is disabled because a review of the content is already running',
 	},
 	suggestEditsPromptPrefix: {
-		id: 'fabric.editor.ai.suggestions.suggestEditsPromptPrefix.non-final',
+		id: 'fabric.editor.ai.suggestions.suggestEditsPromptPrefix',
 		defaultMessage: 'Review my content with ',
 		description:
 			'Localised text that precedes the add-suggestions-to-content skill tag in the prompt sent to the AI service. The trailing space is intentional — it separates this text from the skill tag that follows. Localise it in a way where the prompt ends with the skill tag. (With the skill tag it will look like e.g. "Review my content with /add-suggestions-to-content")',
 	},
 	contentReviewAgentPrompt: {
-		id: 'fabric.editor.ai.suggestions.contentReviewAgentPrompt.non-final',
+		id: 'fabric.editor.ai.suggestions.contentReviewAgentPrompt',
 		defaultMessage: 'Review my content and suggest improvements',
 		description:
 			'The whole prompt sent to the AI service when the review is handled by the Content Reviewer agent. The agent already knows how to produce suggestions, so unlike suggestEditsPromptPrefix this is plain text with no skill tag appended.',
@@ -563,7 +563,7 @@ export const aiSuggestionsMessages: {
 		description: 'Label for the suggestions toolbar button',
 	},
 	suggestionsToolbarButtonLoadingLabel: {
-		id: 'fabric.editor.ai.suggestions.toolbarButton.loadingLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.toolbarButton.loadingLabel',
 		defaultMessage: 'Loading',
 		description: 'Label for the suggestions toolbar button when loading',
 	},
@@ -615,31 +615,31 @@ export const aiSuggestionsMessages: {
 		description: 'Label for the fetch suggestions button when loading',
 	},
 	followUpCardTitle: {
-		id: 'fabric.editor.ai.suggestions.followUpCard.title.non-final',
+		id: 'fabric.editor.ai.suggestions.followUpCard.title',
 		defaultMessage: 'Review the rest?',
 		description:
 			'Title of the card shown in place of the AI suggestion card once the last suggestion has been actioned, offering to review the rest of the page',
 	},
 	followUpCardDescription: {
-		id: 'fabric.editor.ai.suggestions.followUpCard.description.non-final',
+		id: 'fabric.editor.ai.suggestions.followUpCard.description',
 		defaultMessage: 'Generate suggestions to improve the rest of your content.',
 		description:
 			'Body text of the card shown in place of the AI suggestion card once the last suggestion has been actioned',
 	},
 	followUpCardReviewButtonLabel: {
-		id: 'fabric.editor.ai.suggestions.followUpCard.reviewButtonLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.followUpCard.reviewButtonLabel',
 		defaultMessage: 'Review',
 		description:
 			'Label for the review button on the card shown once the last AI suggestion has been actioned, which generates suggestions for the rest of the page',
 	},
 	iconButtonSuggestionsCountLabel: {
-		id: 'fabric.editor.ai.suggestions.iconButton.suggestionsCountLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.iconButton.suggestionsCountLabel',
 		defaultMessage: '{count} suggestions',
 		description:
 			'Tooltip text for the suggestion icon button when there are multiple AI suggestions',
 	},
 	labsLozengeLabel: {
-		id: 'fabric.editor.ai.suggestions.labsLozengeLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.labsLozengeLabel',
 		defaultMessage: 'Labs',
 		description: 'Label for the Labs lozenge shown on AI suggestion cards and sidebar tabs',
 	},
@@ -659,12 +659,12 @@ export const aiSuggestionsMessages: {
 		description: 'Label for the suggestions section in the AI suggestions staging area',
 	},
 	cardCloseButtonLabel: {
-		id: 'fabric.editor.ai.suggestions.card.closeSuggestionButtonLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.closeSuggestionButtonLabel',
 		defaultMessage: 'Close suggestion',
 		description: 'Label and tooltip for the close button on the AI suggestions card',
 	},
 	cardShowSidebarButtonLabel: {
-		id: 'fabric.editor.ai.suggestions.card.showSuggestionsButtonLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.showSuggestionsButtonLabel',
 		defaultMessage: 'Show suggestions',
 		description:
 			'Label and tooltip for the button on the AI suggestions card that opens the suggestions sidebar',
@@ -672,16 +672,16 @@ export const aiSuggestionsMessages: {
 	cardOutdatedLabel: {
 		defaultMessage: 'Outdated',
 		description: 'Status lozenge shown before an AI suggestion that is no longer up to date',
-		id: 'fabric.editor.ai.suggestions.card.outdatedLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.outdatedLabel',
 	},
 	cardPreviousSuggestionButtonLabel: {
-		id: 'fabric.editor.ai.suggestions.card.previousSuggestionButtonLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.previousSuggestionButtonLabel',
 		defaultMessage: 'Previous suggestion',
 		description:
 			'Label and tooltip for the up chevron button on the AI suggestions card, which moves to the previous suggestion',
 	},
 	cardNextSuggestionButtonLabel: {
-		id: 'fabric.editor.ai.suggestions.card.nextSuggestionButtonLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.nextSuggestionButtonLabel',
 		defaultMessage: 'Next suggestion',
 		description:
 			'Label and tooltip for the down chevron button on the AI suggestions card, which moves to the next suggestion',
@@ -707,7 +707,7 @@ export const aiSuggestionsMessages: {
 		description: 'Accessible name and tooltip identity for suggestions without a named agent',
 	},
 	cardAuthorsTooltipLabel: {
-		id: 'fabric.editor.ai.suggestions.card.authorsTooltipLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.authorsTooltipLabel',
 		defaultMessage: '{agentName} with {userName}',
 		description: 'Tooltip identifying the agent and user who authored an AI suggestion together',
 	},
@@ -722,17 +722,17 @@ export const aiSuggestionsMessages: {
 		description: 'Tooltip shown on the private indicator icon in the AI suggestions card',
 	},
 	cardRestrictedLabel: {
-		id: 'fabric.editor.ai.suggestions.card.restrictedLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.restrictedLabel',
 		defaultMessage: 'Restricted',
 		description: 'Label for the restricted suggestion lozenge',
 	},
 	cardRestrictedTooltipLabel: {
-		id: 'fabric.editor.ai.suggestions.card.restrictedTooltip.non-final',
+		id: 'fabric.editor.ai.suggestions.card.restrictedTooltip',
 		defaultMessage: 'Only editors with access to the source can see this suggestion',
 		description: 'Tooltip for the restricted suggestion lozenge',
 	},
 	cardDetailsButtonLabel: {
-		id: 'fabric.editor.ai.suggestions.card.detailsButtonLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.detailsButtonLabel',
 		defaultMessage: 'Details',
 		description: 'Label for the details toggle button on the AI suggestions card',
 	},
@@ -743,7 +743,7 @@ export const aiSuggestionsMessages: {
 			'Accessible name for the stack of app logos showing which apps an AI suggestion drew on',
 	},
 	cardSourceAppsTooltip: {
-		id: 'fabric.editor.ai.suggestions.card.sourceAppsTooltip.non-final',
+		id: 'fabric.editor.ai.suggestions.card.sourceAppsTooltip',
 		defaultMessage: 'Sources from {apps}',
 		description:
 			'Tooltip and accessible name for the stack of product logos showing which apps an AI suggestion drew on. {apps} is a localized list of product names, such as “Confluence and Jira”.',
@@ -764,56 +764,56 @@ export const aiSuggestionsMessages: {
 		description: 'Label for the sources toggle button when sources are collapsed',
 	},
 	cardAcceptButtonLabel: {
-		id: 'fabric.editor.ai.suggestions.card.acceptButtonLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.acceptButtonLabel',
 		defaultMessage: 'Accept',
 		description: 'Label for the accept button on the AI suggestions card',
 	},
 	cardStaleBannerLabel: {
-		id: 'fabric.editor.ai.suggestions.card.staleBannerLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.staleBannerLabel',
 		defaultMessage: 'This suggestion is outdated.',
 		description:
 			'Banner shown at the top of the AI suggestions card when the suggestion is out of date (stale)',
 	},
 	cardRegeneratingBannerLabel: {
-		id: 'fabric.editor.ai.suggestions.card.regeneratingBannerLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.regeneratingBannerLabel',
 		defaultMessage: 'Updating suggestion...',
 		description:
 			'Banner shown at the top of the AI suggestions card while the suggestion is being updated (regenerated)',
 	},
 	cardUpdatedBannerLabel: {
-		id: 'fabric.editor.ai.suggestions.card.updatedBannerLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.updatedBannerLabel',
 		defaultMessage: 'Suggestion updated.',
 		description:
 			'Banner shown briefly at the top of the AI suggestions card after the suggestion has been successfully updated (regenerated)',
 	},
 	cardDiscardButtonLabel: {
-		id: 'fabric.editor.ai.suggestions.card.discardButtonLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.discardButtonLabel',
 		defaultMessage: 'Discard',
 		description: 'Label for the discard button on the AI suggestions card',
 	},
 	cardDisclaimerText: {
-		id: 'fabric.editor.ai.suggestions.card.disclaimerText.non-final',
+		id: 'fabric.editor.ai.suggestions.card.disclaimerText',
 		defaultMessage: 'Uses AI. Verify results.',
 		description: 'Disclaimer text shown in the footer of the AI suggestions card',
 	},
 	cardDismissButtonLabel: {
-		id: 'fabric.editor.ai.suggestions.card.dismissButtonLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.dismissButtonLabel',
 		defaultMessage: 'Dismiss',
 		description: 'Label for the dismiss button on the AI suggestions card',
 	},
 	cardMoreOptionsButtonLabel: {
-		id: 'fabric.editor.ai.suggestions.card.moreActionsButtonLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.moreActionsButtonLabel',
 		defaultMessage: 'More actions',
 		description: 'Label and tooltip for the overflow actions button on the AI suggestions card',
 	},
 	cardGoodSuggestionLabel: {
-		id: 'fabric.editor.ai.suggestions.card.goodSuggestionLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.goodSuggestionLabel',
 		defaultMessage: 'Good suggestion',
 		description:
 			'Label for the overflow menu item / button that submits positive (thumbs up) feedback on an AI suggestion',
 	},
 	cardBadSuggestionLabel: {
-		id: 'fabric.editor.ai.suggestions.card.badSuggestionLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.badSuggestionLabel',
 		defaultMessage: 'Bad suggestion',
 		description:
 			'Label for the overflow menu item / button that submits negative (thumbs down) feedback on an AI suggestion',
@@ -829,19 +829,19 @@ export const aiSuggestionsMessages: {
 		description: 'Label for the dropdown action to compare suggestion with original content',
 	},
 	cardHideDeletedDiffsLabel: {
-		id: 'fabric.editor.ai.suggestions.card.hideDeletedDiffsLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.hideDeletedDiffsLabel',
 		defaultMessage: 'Hide comparison',
 		description:
 			'Tooltip label for the eye icon button on the AI suggestions card when deleted diffs are visible',
 	},
 	cardShowDeletedDiffsLabel: {
-		id: 'fabric.editor.ai.suggestions.card.showDeletedDiffsLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.showDeletedDiffsLabel',
 		defaultMessage: 'Show comparison',
 		description:
 			'Tooltip label for the eye icon button on the AI suggestions card when deleted diffs are hidden',
 	},
 	cardScrollBackToSuggestionLabel: {
-		id: 'fabric.editor.ai.suggestions.card.scrollBackToSuggestionLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.card.scrollBackToSuggestionLabel',
 		defaultMessage: 'Back to suggestion',
 		description: 'Label for the scroll back to suggestion button on the AI suggestions card',
 	},
@@ -857,7 +857,7 @@ export const aiSuggestionsMessages: {
 			'Accessible label for the stop button displayed while the AI is thinking. When clicked, it cancels the ongoing action.',
 	},
 	thinkingReviewingContent: {
-		id: 'fabric.editor.ai.suggestions.thinking.rovoReviewingPage.non-final',
+		id: 'fabric.editor.ai.suggestions.thinking.rovoReviewingPage',
 		defaultMessage: 'Rovo is reviewing your page',
 		description:
 			'First loading message on the AI suggestions thinking bar, shown when the name of the reviewing agent is unknown',
@@ -870,50 +870,50 @@ export const aiSuggestionsMessages: {
 			'Informational banner shown above the AI suggestions thinking bar while a review is in progress, reassuring the user that the page is not modified until they accept a suggestion.',
 	},
 	thinkingPreparingAgent: {
-		id: 'fabric.editor.ai.suggestions.thinking.preparingAgent.non-final',
+		id: 'fabric.editor.ai.suggestions.thinking.preparingAgent',
 		defaultMessage: 'Preparing agent',
 		description:
 			'First loading message on the AI suggestions thinking bar, shown while the reviewing agent is still being loaded and its name is not yet known. Animated dots are appended by the UI.',
 	},
 	thinkingReviewingContentWithAgent: {
-		id: 'fabric.editor.ai.suggestions.thinking.agentAnalyzing.non-final',
+		id: 'fabric.editor.ai.suggestions.thinking.agentAnalyzing',
 		defaultMessage: '{agentName} is analyzing',
 		description:
 			'First loading message on the AI suggestions thinking bar. The {agentName} placeholder is replaced with the reviewing agent name (for example "Content Reviewer"). Shown for a few seconds before the remaining rotating statuses.',
 	},
 	thinkingMayTakeAFewMinutes: {
-		id: 'fabric.editor.ai.suggestions.thinking.mayTakeAFewMinutes.non-final',
+		id: 'fabric.editor.ai.suggestions.thinking.mayTakeAFewMinutes',
 		defaultMessage: 'This may take a few minutes',
 		description: 'Loading message setting expectations that the AI review may take a few minutes',
 	},
 	thinkingKeepEditing: {
-		id: 'fabric.editor.ai.suggestions.thinking.keepEditing.non-final',
+		id: 'fabric.editor.ai.suggestions.thinking.keepEditing',
 		defaultMessage: 'Feel free to keep editing, suggestions are on the way',
 		description:
 			'Loading message on the AI suggestions thinking bar telling the user the review is running and they can keep editing while suggestions are generated',
 	},
 	thinkingReviewingConsistency: {
-		id: 'fabric.editor.ai.suggestions.thinking.reviewingConsistency.non-final',
+		id: 'fabric.editor.ai.suggestions.thinking.reviewingConsistency',
 		defaultMessage: 'Reviewing consistency',
 		description: 'Loading message shown while the AI is reviewing content consistency',
 	},
 	thinkingCheckingWritingClarity: {
-		id: 'fabric.editor.ai.suggestions.thinking.checkingWritingClarity.non-final',
+		id: 'fabric.editor.ai.suggestions.thinking.checkingWritingClarity',
 		defaultMessage: 'Checking writing clarity',
 		description: 'Loading message shown while the AI is checking the clarity of the writing',
 	},
 	thinkingGeneratingAiSuggestions: {
-		id: 'fabric.editor.ai.suggestions.thinking.generatingAiSuggestions.non-final',
+		id: 'fabric.editor.ai.suggestions.thinking.generatingAiSuggestions',
 		defaultMessage: 'Generating AI suggestions',
 		description: 'Loading message shown while the AI is generating suggestions',
 	},
 	thinkingRefiningAiSuggestions: {
-		id: 'fabric.editor.ai.suggestions.thinking.refiningAiSuggestions.non-final',
+		id: 'fabric.editor.ai.suggestions.thinking.refiningAiSuggestions',
 		defaultMessage: 'Refining AI suggestions',
 		description: 'Loading message shown while the AI is refining the suggestions it generated',
 	},
 	thinkingPrioritizingAiSuggestions: {
-		id: 'fabric.editor.ai.suggestions.thinking.prioritizingAiSuggestions.non-final',
+		id: 'fabric.editor.ai.suggestions.thinking.prioritizingAiSuggestions',
 		defaultMessage: 'Prioritizing AI suggestions',
 		description: 'Loading message shown while the AI is prioritizing the suggestions it generated',
 	},
@@ -931,12 +931,12 @@ export const aiSuggestionsMessages: {
 		description: 'Loading message shown while the AI is checking related sources',
 	},
 	thinkingGatheringContext: {
-		id: 'fabric.editor.ai.suggestions.thinking.gatheringContext.non-final',
+		id: 'fabric.editor.ai.suggestions.thinking.gatheringContext',
 		defaultMessage: 'Gathering context',
 		description: 'Loading message shown while the AI is gathering context',
 	},
 	thinkingIdentifyingImprovements: {
-		id: 'fabric.editor.ai.suggestions.thinking.identifyingImprovements.non-final',
+		id: 'fabric.editor.ai.suggestions.thinking.identifyingImprovements',
 		defaultMessage: 'Identifying improvements',
 		description: 'Loading message shown while the AI is identifying improvements',
 	},
@@ -966,26 +966,26 @@ export const aiSuggestionsMessages: {
 		description: 'Loading message shown while the AI is finalizing suggestions for review',
 	},
 	thinkingCompleteSuggestionCount: {
-		id: 'fabric.editor.ai.suggestions.thinkingComplete.suggestionCount.non-final',
+		id: 'fabric.editor.ai.suggestions.thinkingComplete.suggestionCount',
 		defaultMessage: '{count, plural, one {# suggestion} other {# suggestions}} from {reviewer}',
 		description:
 			'Number of newly available suggestions after a review that began with no pending suggestions. Reviewer is the agent name.',
 	},
 	thinkingCompleteNewSuggestionCount: {
-		id: 'fabric.editor.ai.suggestions.thinkingComplete.newSuggestionCount.non-final',
+		id: 'fabric.editor.ai.suggestions.thinkingComplete.newSuggestionCount',
 		defaultMessage:
 			'{count, plural, one {# new suggestion} other {# new suggestions}} from {reviewer}',
 		description:
 			'Number of newly available suggestions after a review that began with pending suggestions. Reviewer is the agent name.',
 	},
 	thinkingCompleteSuggestionCountWithoutReviewer: {
-		id: 'fabric.editor.ai.suggestions.thinkingComplete.suggestionCountWithoutReviewer.non-final',
+		id: 'fabric.editor.ai.suggestions.thinkingComplete.suggestionCountWithoutReviewer',
 		defaultMessage: '{count, plural, one {# suggestion} other {# suggestions}}',
 		description:
 			'Review result count when the reviewer name is unavailable and no suggestions existed at review start.',
 	},
 	thinkingCompleteNewSuggestionCountWithoutReviewer: {
-		id: 'fabric.editor.ai.suggestions.thinkingComplete.newSuggestionCountWithoutReviewer.non-final',
+		id: 'fabric.editor.ai.suggestions.thinkingComplete.newSuggestionCountWithoutReviewer',
 		defaultMessage: '{count, plural, one {# new suggestion} other {# new suggestions}}',
 		description:
 			'Review result count when the reviewer name is unavailable and suggestions existed at review start.',
@@ -997,7 +997,7 @@ export const aiSuggestionsMessages: {
 		description: 'Text shown when the AI has finished reviewing the content',
 	},
 	thinkingCompleteReviewCompleteUpdated: {
-		id: 'fabric.editor.ai.suggestions.thinkingComplete.reviewCompleteUpdated.non-final',
+		id: 'fabric.editor.ai.suggestions.thinkingComplete.reviewCompleteUpdated',
 		defaultMessage: 'Review complete, view your suggestions.',
 		description: 'Updated text shown when the AI has finished reviewing the content',
 	},
@@ -1008,13 +1008,13 @@ export const aiSuggestionsMessages: {
 			'Text shown when the AI has finished reviewing the content and no suggestions were found',
 	},
 	thinkingCompleteNoSuggestionsUpdated: {
-		id: 'fabric.editor.ai.suggestions.thinkingComplete.noSuggestionsUpdated.non-final',
+		id: 'fabric.editor.ai.suggestions.thinkingComplete.noSuggestionsUpdated',
 		defaultMessage: 'Review complete. No suggestions found.',
 		description:
 			'Updated text shown when the AI has finished reviewing the content and no suggestions were found',
 	},
 	thinkingCompleteReviewCompleteStatus: {
-		id: 'fabric.editor.ai.suggestions.thinkingComplete.reviewCompleteStatus.non-final',
+		id: 'fabric.editor.ai.suggestions.thinkingComplete.reviewCompleteStatus',
 		defaultMessage: 'Review complete',
 		description:
 			'Status text shown on the Rovo button nudge when the AI has finished reviewing the content',
@@ -1030,13 +1030,13 @@ export const aiSuggestionsMessages: {
 		description: 'Accessible label for the close button on the thinking complete bar',
 	},
 	thinkingErrorTokenLimitExceeded: {
-		id: 'fabric.editor.ai.suggestions.thinkingError.tokenLimitExceeded.non-final',
+		id: 'fabric.editor.ai.suggestions.thinkingError.tokenLimitExceeded',
 		defaultMessage: 'There’s too much content to process.',
 		description:
 			'Error shown on the suggested-edits thinking bar when the request exceeds the maximum content limit.',
 	},
 	teamworkGraphLabel: {
-		id: 'fabric.editor.ai.suggestions.teamworkGraphLabel.non-final',
+		id: 'fabric.editor.ai.suggestions.teamworkGraphLabel',
 		defaultMessage: 'Teamwork Graph',
 		description: 'Label for the Teamwork Graph sources section on the AI suggestions card',
 	},

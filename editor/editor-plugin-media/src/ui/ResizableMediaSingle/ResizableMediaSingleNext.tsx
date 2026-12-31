@@ -249,7 +249,7 @@ const updateSizeInPluginState = throttle(
 	MEDIA_SINGLE_RESIZE_THROTTLE_TIME,
 );
 
-export const ResizableMediaSingleNextFunctional = (
+const ResizableMediaSingleNextFunctional = (
 	props: ResizableMediaSingleNextProps,
 ): jsx.JSX.Element => {
 	const {

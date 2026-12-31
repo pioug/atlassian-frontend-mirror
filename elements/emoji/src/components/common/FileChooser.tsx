@@ -8,8 +8,6 @@ import { css, jsx } from '@compiled/react';
 
 import Button from '@atlaskit/button/default/button';
 import UploadIcon from '@atlaskit/icon/core/upload';
-import { isExperimentEnabled } from '@atlaskit/platform-feature-experiments/is-experiment-enabled';
-import { fg } from '@atlaskit/platform-feature-flags/fg';
 import { dropTargetForExternal } from '@atlaskit/pragmatic-drag-and-drop/adapter/drop-target-for-external';
 import { containsFiles } from '@atlaskit/pragmatic-drag-and-drop/utils/contains-files';
 import { getFiles } from '@atlaskit/pragmatic-drag-and-drop/utils/get-files';
@@ -237,12 +235,7 @@ const FileChooser = (props: Props): React.JSX.Element => {
 	return (
 		<div
 			ref={dropzoneRef}
-			css={[
-				dropzone,
-				(fg('platform_emoji_search_top') || isExperimentEnabled('platform_editor_slash_command')) &&
-					dropzoneFill,
-				isDragging && dropzoneActive,
-			]}
+			css={[dropzone, dropzoneFill, isDragging && dropzoneActive]}
 			data-testid={dropzoneTestId}
 			data-dragging={isDragging ? 'true' : undefined}
 			role="region"

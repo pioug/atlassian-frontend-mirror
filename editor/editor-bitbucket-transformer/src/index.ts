@@ -1,8 +1,9 @@
 import type { Node as PMNode, Schema } from '@atlaskit/editor-prosemirror/model';
 import { DOMParser } from '@atlaskit/editor-prosemirror/model';
 
-import { MarkdownSerializer } from './serializer';
-import { marks, nodes } from './serializer-nodes';
+import { generateOuterBacktickChain } from './backtick-chain';
+import { MarkdownSerializer, MarkdownSerializerState } from './serializer';
+import { getExpandSerializers, marks, nodes } from './serializer-nodes';
 import { transformHtml } from './transform-html';
 
 interface Transformer<T> {
@@ -10,8 +11,24 @@ interface Transformer<T> {
 	parse: (content: T, additionalOptions?: AdditionalParseOptions) => PMNode;
 }
 
+function serializeExpand(state: MarkdownSerializerState, node: PMNode): void {
+	const body = new MarkdownSerializerState(...getExpandSerializers(state));
+	body.context.insideExpand = true;
+	body.renderContent(node);
+	const title = (node.attrs.title || '').replace(/[\r\n]+/gu, ' ');
+	const content = title + '\n' + (body.out || '\u200c');
+	const fence = generateOuterBacktickChain(content, 3);
+	state.write(fence + 'expand\n');
+	state.text(content, false);
+	state.ensureNewLine();
+	state.write(fence);
+	state.closeBlock(node);
+}
+
 export interface TransformerOptions {
 	disableBitbucketLinkStripping?: boolean;
+	/** Parse and serialize expand bodies as Bitbucket Markdown. Defaults to false. */
+	parseExpandMarkdown?: boolean;
 }
 
 export interface AdditionalParseOptions {
@@ -22,14 +39,18 @@ export interface AdditionalParseOptions {
 }
 
 export class BitbucketTransformer implements Transformer<string> {
-	// @ts-expect-error - Our node definitions are not compatible with prosemirror-markdown types
-	private serializer = new MarkdownSerializer(nodes, marks);
+	private serializer: MarkdownSerializer;
 	private schema: Schema;
 	private options: TransformerOptions;
 
 	constructor(schema: Schema, options: TransformerOptions = {}) {
 		this.schema = schema;
-		this.options = options;
+		this.options = { ...options, parseExpandMarkdown: options.parseExpandMarkdown === true };
+		const serializers = this.options.parseExpandMarkdown
+			? { ...nodes, expand: serializeExpand, nestedExpand: serializeExpand }
+			: nodes;
+		// @ts-expect-error - Our node definitions are not compatible with prosemirror-markdown types
+		this.serializer = new MarkdownSerializer(serializers, marks);
 	}
 
 	encode(node: PMNode): string {
@@ -45,6 +66,11 @@ export class BitbucketTransformer implements Transformer<string> {
 		// Only rewrite task-list markup when the injected schema has the task nodes; otherwise a
 		// schema without them (e.g. the deprecated bitbucketSchema) would lose the list formatting.
 		const supportsTaskList = Boolean(this.schema.nodes.taskList && this.schema.nodes.taskItem);
-		return transformHtml(html, { ...this.options, ...additionalParseOptions, supportsTaskList });
+		return transformHtml(html, {
+			...this.options,
+			...additionalParseOptions,
+			parseExpandMarkdown: this.options.parseExpandMarkdown,
+			supportsTaskList,
+		});
 	}
 }

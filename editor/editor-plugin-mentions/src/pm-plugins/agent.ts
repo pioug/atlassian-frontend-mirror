@@ -13,7 +13,6 @@ import { isResolvingMentionProvider } from '@atlaskit/mention/is-resolving-menti
 import type { ResolvingMentionProvider } from '@atlaskit/mention/mention-resource';
 import type { MentionProvider } from '@atlaskit/mention/types';
 import { MentionNameStatus } from '@atlaskit/mention/types';
-import { editorExperiment } from '@atlaskit/tmp-editor-statsig/editor-experiment';
 
 import type { MentionPluginOptions, MentionPluginState } from '../types';
 import { getAgentMentionParentContext } from './agent-mention-context';
@@ -454,7 +453,6 @@ const applyAgentMentionState = ({
 	};
 	let hasPublicPluginStateChanged = false;
 	let newPluginState = pluginState;
-	const isAgentMentionsExperimentEnabled = editorExperiment('platform_editor_agent_mentions', true);
 
 	const hasPositionChanged =
 		oldState.selection.from !== newState.selection.from ||
@@ -464,7 +462,6 @@ const applyAgentMentionState = ({
 		case ACTIONS.COMMIT_PENDING_TYPED_AGENT_MENTION: {
 			const pendingTypedAgentMention = newPluginState.pendingTypedAgentMention;
 			if (
-				!isAgentMentionsExperimentEnabled ||
 				!pendingTypedAgentMention ||
 				pendingTypedAgentMention.localId !== params?.localId ||
 				pendingTypedAgentMention.resetCount !== params?.resetCount
@@ -485,7 +482,6 @@ const applyAgentMentionState = ({
 		case ACTIONS.DISCARD_PENDING_TYPED_AGENT_MENTION: {
 			const pendingTypedAgentMentionToDiscard = newPluginState.pendingTypedAgentMention;
 			if (
-				!isAgentMentionsExperimentEnabled ||
 				!pendingTypedAgentMentionToDiscard ||
 				pendingTypedAgentMentionToDiscard.localId !== params?.localId ||
 				pendingTypedAgentMentionToDiscard.resetCount !== params?.resetCount
@@ -508,7 +504,6 @@ const applyAgentMentionState = ({
 			break;
 		case ACTIONS.RESOLVE_PASTED_AGENT_MENTION_NAME: {
 			if (
-				!isAgentMentionsExperimentEnabled ||
 				!params?.id ||
 				!params?.name ||
 				newPluginState.pendingPastedAgentMention?.id !== params.id
@@ -530,11 +525,7 @@ const applyAgentMentionState = ({
 			break;
 		}
 		case ACTIONS.CLEAR_PENDING_PASTED_AGENT_MENTION: {
-			if (
-				!isAgentMentionsExperimentEnabled ||
-				!params?.id ||
-				newPluginState.pendingPastedAgentMention?.id !== params.id
-			) {
+			if (!params?.id || newPluginState.pendingPastedAgentMention?.id !== params.id) {
 				break;
 			}
 			newPluginState = {
@@ -545,7 +536,7 @@ const applyAgentMentionState = ({
 		}
 	}
 
-	if (isAgentMentionsExperimentEnabled && isQualifyingLocalUserDocChange(tr)) {
+	if (isQualifyingLocalUserDocChange(tr)) {
 		const mentionSchema = newState.schema.nodes.mention;
 
 		const newDocRanges: Array<[number, number]> = [];
@@ -812,7 +803,6 @@ const applyAgentMentionState = ({
 	}
 
 	if (
-		isAgentMentionsExperimentEnabled &&
 		tr.docChanged &&
 		tr.getMeta('replaceDocument') &&
 		hasTrackedAgentMentionState(newPluginState)
@@ -822,7 +812,6 @@ const applyAgentMentionState = ({
 	}
 
 	if (
-		isAgentMentionsExperimentEnabled &&
 		newPluginState.pendingTypedAgentMention &&
 		action !== ACTIONS.SET_PENDING_TYPED_AGENT_MENTION &&
 		action !== ACTIONS.COMMIT_PENDING_TYPED_AGENT_MENTION &&
@@ -841,7 +830,6 @@ const applyAgentMentionState = ({
 
 	const shouldCheckPendingTypedAgentMentionParent = isLocalSelectionChange(tr, hasPositionChanged);
 	if (
-		isAgentMentionsExperimentEnabled &&
 		newPluginState.pendingTypedAgentMention &&
 		action !== ACTIONS.SET_PENDING_TYPED_AGENT_MENTION &&
 		action !== ACTIONS.COMMIT_PENDING_TYPED_AGENT_MENTION &&
@@ -909,7 +897,6 @@ const createAgentMentionPluginView = ({
 	getIsRovoPanelOpen,
 	stateKey,
 }: CreateAgentMentionPluginViewParams): AgentMentionPluginView => {
-	const isAgentMentionsEnabled = editorExperiment('platform_editor_agent_mentions', true);
 	let pendingTypedAgentMentionTimer: ReturnType<typeof setTimeout> | undefined;
 	let pendingTypedAgentMentionTimerKey: string | null = null;
 	let pendingTypedAgentMentionFocusDeferCount = 0;
@@ -935,11 +922,6 @@ const createAgentMentionPluginView = ({
 		mentionPluginState: MentionPluginState | undefined,
 		{ preserveFocusDeferCount = false }: { preserveFocusDeferCount?: boolean } = {},
 	) => {
-		if (!isAgentMentionsEnabled) {
-			clearPendingTypedAgentMentionTimer();
-			return;
-		}
-
 		const pendingTypedAgentMention = mentionPluginState?.pendingTypedAgentMention;
 		if (!pendingTypedAgentMention) {
 			clearPendingTypedAgentMentionTimer();
@@ -1015,7 +997,6 @@ const createAgentMentionPluginView = ({
 			schedulePendingTypedAgentMentionTimer(mentionPluginState);
 
 			if (
-				editorExperiment('platform_editor_agent_mentions', true) &&
 				mentionPluginState?.pendingPastedAgentMention?.id != null &&
 				mentionPluginState?.mentionProvider &&
 				isResolvingMentionProvider(mentionPluginState.mentionProvider)

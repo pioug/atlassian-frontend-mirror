@@ -12,6 +12,7 @@
 		"examples/**/*.tsx",
 		"src/**/*.ts",
 		"src/**/*.tsx",
+		"utils/**/*.test.tsx",
 		"**/stories.ts",
 		"**/stories.tsx",
 		"**/stories/*.ts",

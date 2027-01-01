@@ -1,6 +1,6 @@
 /**
  * THIS FILE WAS CREATED VIA CODEGEN DO NOT MODIFY {@see http://go/af-codegen}
- * @codegen <<SignedSource::094f8a058153c7e839c5d98d2718ca4e>>
+ * @codegen <<SignedSource::14dd7d9e30a967e33948f397e8d537d3>>
  * @codegenCommand afm workspace @atlaskit/eslint-plugin-ui-styling-standard codegen
  */
 import type { Rule } from 'eslint';
@@ -22,6 +22,7 @@ import noNestedSelectors from './no-nested-selectors';
 import noStyled from './no-styled';
 import noUnsafeSelectors from './no-unsafe-selectors';
 import noUnsafeValues from './no-unsafe-values';
+import noUnsupportedCompiledStyleUsage from './no-unsupported-compiled-style-usage';
 import noUnusedCssmapProperties from './no-unused-cssmap-properties';
 import useCompiled from './use-compiled';
 
@@ -43,6 +44,7 @@ export const rules: Record<string, Rule.RuleModule> = {
 	'no-styled': noStyled,
 	'no-unsafe-selectors': noUnsafeSelectors,
 	'no-unsafe-values': noUnsafeValues,
+	'no-unsupported-compiled-style-usage': noUnsupportedCompiledStyleUsage,
 	'no-unused-cssmap-properties': noUnusedCssmapProperties,
 	'use-compiled': useCompiled,
 };

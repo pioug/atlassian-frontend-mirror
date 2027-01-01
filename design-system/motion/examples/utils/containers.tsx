@@ -4,7 +4,7 @@
  */
 import React, { useState } from 'react';
 
-import Button from '@atlaskit/button/button';
+import Button from '@atlaskit/button/default/button';
 import { css, jsx } from '@atlaskit/css';
 
 const containerStyles = css({

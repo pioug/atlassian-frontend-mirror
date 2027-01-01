@@ -1,4 +1,10 @@
+/**
+ * @jsxRuntime classic
+ * @jsx jsx
+ */
 import React, { useState } from 'react';
+
+import { cssMap, jsx } from '@compiled/react';
 
 import ButtonGroup from '@atlaskit/button/button-group';
 import Button from '@atlaskit/button/default/button';
@@ -6,12 +12,21 @@ import { RatingGroup } from '@atlaskit/rating/rating-group';
 import { Star } from '@atlaskit/rating/star';
 import { token } from '@atlaskit/tokens';
 
-export default (): React.JSX.Element => {
+const styles = cssMap({
+	centered: { textAlign: 'center' },
+	rating: {
+		marginTop: token('space.200'),
+		marginRight: 0,
+		marginBottom: token('space.100'),
+		marginLeft: 0,
+	},
+});
+
+export default function StarRatingExample(): React.JSX.Element {
 	const [color, setColor] = useState<string>();
 
 	return (
-		// eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766
-		<div style={{ textAlign: 'center' }}>
+		<div css={styles.centered}>
 			<ButtonGroup>
 				<Button
 					isSelected={!!color}
@@ -20,8 +35,7 @@ export default (): React.JSX.Element => {
 					{color ? 'Reset color' : 'Use custom color'}
 				</Button>
 			</ButtonGroup>
-			{/* eslint-disable-next-line @atlaskit/ui-styling-standard/enforce-style-prop -- Ignored via go/DSP-18766 */}
-			<div style={{ margin: '16px 0 8px' }}>
+			<div css={styles.rating}>
 				<RatingGroup groupName="rating--star">
 					<Star color={color} label="Terrible" value="one" />
 					<Star color={color} label="Meh" value="two" />
@@ -32,4 +46,4 @@ export default (): React.JSX.Element => {
 			</div>
 		</div>
 	);
-};
+}

@@ -1,7 +1,7 @@
 import type { Rule } from 'eslint';
 import type { CallExpression as ESCallExpression } from 'estree';
 
-import { getScope, getSourceCode } from '@atlaskit/eslint-utils/context-compat';
+import { getSourceCode } from '@atlaskit/eslint-utils/context-compat';
 import { getSupportedImportNames } from '@atlaskit/eslint-utils/get-supported-import-names';
 import {
 	CSS_IN_JS_IMPORTS,
@@ -9,30 +9,19 @@ import {
 	isCssMap,
 } from '@atlaskit/eslint-utils/is-supported-import';
 import { isSupportedImportName } from '@atlaskit/eslint-utils/is-supported-import-name';
+import { reportExportedUsage } from '@atlaskit/eslint-utils/report-exported-usage';
 
 import { createLintRule } from '../utils/create-lint-rule';
-import { checkIfSupportedExport } from '../utils/create-no-exported-rule/check-if-supported-export';
 import { getCssMapObject } from './get-css-map-object';
 import { CssMapObjectChecker } from './utils';
 
 type CallExpression = ESCallExpression & Rule.NodeParentExtension;
 
 const IMPORT_SOURCES: ImportSource[] = [CSS_IN_JS_IMPORTS.compiled, CSS_IN_JS_IMPORTS.atlaskitCss];
-
-const reportIfExported = (node: CallExpression, context: Rule.RuleContext) => {
-	const state = checkIfSupportedExport(context, node, IMPORT_SOURCES);
-	if (!state.isExport) {
-		return;
-	}
-
-	context.report({
-		messageId: 'noExportedCssMap',
-		node: state.node,
-	});
-};
+const CSS_MAP_CHECKERS = [isCssMap];
 
 const reportIfNotTopLevelScope = (node: CallExpression, context: Rule.RuleContext) => {
-	// Treat `export` keyword as valid because the reportIfExported function already handles those
+	// The shared export check handles the export keyword separately
 	const validTypes: Readonly<Rule.Node['type'][]> = [
 		'ExportDefaultDeclaration',
 		'ExportNamedDeclaration',
@@ -112,13 +101,19 @@ const noInvalidCssMapRule: Rule.RuleModule = createLintRule({
 				return;
 			}
 
-			const references = getScope(context, node).references;
-
-			if (!isCssMap(node.callee, references, IMPORT_SOURCES)) {
+			if (
+				!reportExportedUsage(
+					context,
+					node,
+					node.callee,
+					CSS_MAP_CHECKERS,
+					IMPORT_SOURCES,
+					'noExportedCssMap',
+				)
+			) {
 				return;
 			}
 
-			reportIfExported(node, context);
 			reportIfNotTopLevelScope(node, context);
 
 			const cssMapObject = getCssMapObject(node);

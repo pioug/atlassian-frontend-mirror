@@ -114,6 +114,7 @@ const renderComponents = (componentPath) => {
 		React.createElement(
 			React.Fragment,
 			null,
+			// oxlint-disable-next-line react/no-array-index-key -- The icon list is static during SVG generation.
 			Components.map((Component, index) => React.createElement(Component, { key: index })),
 		);
 	return ReactDOMServer.renderToString(React.createElement(WrapperComponent));

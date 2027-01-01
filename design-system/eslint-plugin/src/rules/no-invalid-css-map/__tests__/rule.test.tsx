@@ -11,6 +11,33 @@ typescriptEslintTester.run(
 	{
 		valid: [
 			{
+				name: 'private styles applied through conditional composition and a custom element',
+				code: `
+					import { cssMap, jsx } from '@atlaskit/css';
+					const styles = cssMap({ root: { display: 'flex' }, accent: { width: '100%' } });
+					export const Example = <my-element css={[styles.root, enabled && styles.accent, enabled ? styles.root : styles.accent]} />;
+				`,
+			},
+			{
+				name: 'a private style applied to a native element inside an exported docs template',
+				code: `
+					import { cssMap, jsx } from '@atlaskit/css';
+					import { md } from '@atlaskit/docs';
+					const styles = cssMap({ root: { display: 'flex' } });
+					export const Example = md\`\${<div css={styles.root} />}\`;
+				`,
+			},
+			{
+				name: 'a private cssMap applied directly to an exported native element',
+				code: outdent`
+					import { cssMap, jsx } from '@compiled/react';
+
+					const styles = cssMap({ root: { display: 'flex' }, accent: { width: '100%' } });
+					const key = enabled ? 'root' : 'accent';
+					export const EmptyView = <div css={false || (styles[key] as string)} />;
+				`,
+			},
+			{
 				name: 'example valid css map',
 				code: outdent`
         import React from 'react';
@@ -285,6 +312,17 @@ typescriptEslintTester.run(
           },
         });
       `,
+			},
+			{
+				name: 'an exported cssMap entry still reports when the same entry is applied locally',
+				errors: [{ messageId: 'noExportedCssMap' }],
+				code: outdent`
+					import { cssMap, jsx } from '@compiled/react';
+
+					const styles = cssMap({ root: { display: 'flex' } });
+					export const EmptyView = <div css={styles.root} />;
+					export const exportedStyle = styles.root;
+				`,
 			},
 			{
 				name: 'exporting css map',

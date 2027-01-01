@@ -1,4 +1,5 @@
 import type { Rule, Scope as ScopeNamespace } from 'eslint';
+import { isNodeOfType } from 'eslint-codemod-utils';
 
 import { getSourceCode } from '../context-compat';
 import { getScope } from '../get-scope';
@@ -114,10 +115,55 @@ type No = {
 
 type IsSupportedExport = Yes | No;
 
+function isAsExpression(node: Node, value: Node): boolean {
+	const assertion = node as { type: string; expression?: Node };
+	return assertion.type === 'TSAsExpression' && assertion.expression === value;
+}
+
+function isAppliedToNativeElement(reference: Node): boolean {
+	const entry = reference.parent;
+	if (!isNodeOfType(entry, 'MemberExpression') || entry.object !== reference) {
+		return false;
+	}
+
+	let value: Node = entry;
+	let container = value.parent;
+	while (
+		isNodeOfType(container, 'ArrayExpression') ||
+		isAsExpression(container, value) ||
+		(isNodeOfType(container, 'LogicalExpression') && container.right === value) ||
+		(isNodeOfType(container, 'ConditionalExpression') &&
+			(container.consequent === value || container.alternate === value))
+	) {
+		value = container;
+		container = value.parent;
+	}
+	if (!isNodeOfType(container, 'JSXExpressionContainer')) {
+		return false;
+	}
+
+	const attribute = container.parent;
+	if (
+		!isNodeOfType(attribute, 'JSXAttribute') ||
+		attribute.name.type !== 'JSXIdentifier' ||
+		attribute.name.name !== 'css'
+	) {
+		return false;
+	}
+
+	const element = attribute.parent;
+	return (
+		isNodeOfType(element, 'JSXOpeningElement') &&
+		element.name.type === 'JSXIdentifier' &&
+		/^[a-z]/.test(element.name.name)
+	);
+}
+
 export const checkIfSupportedExport = (
 	context: RuleContext,
 	node: Node,
 	importSources: ImportSource[],
+	isCompiledCssMap: boolean,
 	scope: Scope = getScope(context, node),
 ): IsSupportedExport => {
 	// Ignore any expression defined outside of the global or module scope as we have no way of statically analysing them
@@ -176,6 +222,11 @@ export const checkIfSupportedExport = (
 			continue;
 		}
 
+		// Compiled turns this use into classes on the element. Continue tracing other references.
+		if (isCompiledCssMap && isAppliedToNativeElement(identifier as Rule.Node)) {
+			continue;
+		}
+
 		const { nodes: refs, scope: nextScope } = getStack(context, (identifier as Rule.Node).parent);
 
 		// Only validate the resolved reference if it accesses the definition node
@@ -186,6 +237,7 @@ export const checkIfSupportedExport = (
 				context,
 				identifier as Rule.Node,
 				importSources,
+				isCompiledCssMap,
 				nextScope,
 			);
 

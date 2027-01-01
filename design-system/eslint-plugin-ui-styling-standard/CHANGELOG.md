@@ -1,5 +1,18 @@
 # @atlaskit/eslint-plugin-ui-styling-standard
 
+## 3.2.3
+
+### Patch Changes
+
+- [`1149bf058d78e`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/1149bf058d78e) -
+  Recognize private Compiled style map entries applied to exported native elements while retaining
+  diagnostics for exported styles.
+
+  Add an opt-in rule for Compiled style values passed directly to unsupported JSX props or docs
+  templates.
+
+- Updated dependencies
+
 ## 3.2.2
 
 ### Patch Changes

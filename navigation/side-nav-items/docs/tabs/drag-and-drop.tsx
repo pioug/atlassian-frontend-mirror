@@ -17,7 +17,6 @@ const styles = cssMap({
 	},
 });
 
-// eslint-disable-next-line @atlaskit/ui-styling-standard/no-exported-styles, @atlaskit/design-system/no-invalid-css-map -- false positive
 export const DragAndDropTab: JSX.Element = md`
 
 Use this guide to set up drag and drop for menu items in the side navigation. This guide assumes a working knowledge of [Pragmatic drag and drop](https://atlassian.design/components/pragmatic-drag-and-drop).

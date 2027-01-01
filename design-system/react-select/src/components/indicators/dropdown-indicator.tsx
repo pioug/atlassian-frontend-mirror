@@ -78,8 +78,18 @@ const dropdownStyles = cssMap({
 	disabled: {
 		color: token('color.text.disabled'),
 	},
-	finesse: { color: token('color.icon.subtle') },
-	finesseDisabled: { color: token('color.icon.disabled') },
+	finesse: {
+		color: token('color.icon'),
+		'&:hover': {
+			color: token('color.icon'),
+		},
+	},
+	finesseDisabled: {
+		color: token('color.icon.disabled'),
+		'&:hover': {
+			color: token('color.icon.disabled'),
+		},
+	},
 });
 
 const semanticDropdownStyles = strictCssMap({

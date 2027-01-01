@@ -1,5 +1,15 @@
 # @atlaskit/react-select
 
+## 4.14.2
+
+### Patch Changes
+
+- [`17c455b91ade7`](https://bitbucket.org/atlassian/atlassian-frontend-monorepo/commits/17c455b91ade7) -
+  [ux] With `platform-dst-tokens-finesse` enabled, the Select dropdown indicator chevron uses the
+  `color.icon` token instead of `color.icon.subtle`, so it appears slightly darker and matches the
+  Figma component. The chevron also keeps its icon colour on hover, instead of switching to a text
+  token. The clear indicator is unchanged. With the gate off, nothing changes.
+
 ## 4.14.1
 
 ### Patch Changes

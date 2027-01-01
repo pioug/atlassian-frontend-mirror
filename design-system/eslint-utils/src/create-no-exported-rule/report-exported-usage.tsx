@@ -2,10 +2,20 @@ import type { Rule } from 'eslint';
 import type { CallExpression } from 'estree';
 
 import { getScope } from '../get-scope';
-import type { ImportSource, SupportedNameChecker } from '../is-supported-import';
+import {
+	CSS_IN_JS_IMPORTS,
+	type ImportSource,
+	isCssMap,
+	type SupportedNameChecker,
+} from '../is-supported-import';
 import { checkIfSupportedExport } from './check-if-supported-export';
 
-// Reports the export of node when its callee or tag matches isUsage, which lets fast rules share createNoExportedRule
+const COMPILED_IMPORTS: ImportSource[] = [
+	CSS_IN_JS_IMPORTS.compiled,
+	CSS_IN_JS_IMPORTS.atlaskitCss,
+];
+
+// Report exports and return whether the callee or tag matched a supported styling API.
 export const reportExportedUsage = (
 	context: Rule.RuleContext,
 	node: Rule.Node,
@@ -13,20 +23,22 @@ export const reportExportedUsage = (
 	isUsage: readonly SupportedNameChecker[],
 	importSources: ImportSource[],
 	messageId: string,
-): void => {
+): boolean => {
 	const { references } = getScope(context, node);
 
-	if (isUsage.every((func) => !func(callee, references, importSources))) {
-		return;
+	const matched = isUsage.find((check) => check(callee, references, importSources));
+	if (!matched) {
+		return false;
 	}
 
-	const state = checkIfSupportedExport(context, node, importSources);
-	if (!state.isExport) {
-		return;
+	const isCompiledCssMap = matched === isCssMap && isCssMap(callee, references, COMPILED_IMPORTS);
+	const state = checkIfSupportedExport(context, node, importSources, isCompiledCssMap);
+	if (state.isExport) {
+		context.report({
+			messageId,
+			node: state.node,
+		});
 	}
 
-	context.report({
-		messageId,
-		node: state.node,
-	});
+	return true;
 };

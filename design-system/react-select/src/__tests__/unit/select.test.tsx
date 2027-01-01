@@ -99,6 +99,52 @@ test('focused option retains the selected border color when Finesse is disabled'
 	expect(option).toHaveCompiledCss('box-shadow', 'inset 2px 0 0 var(--ds-border-selected,#1868db)');
 });
 
+test('dropdown chevron uses the icon token when Finesse is enabled', () => {
+	passGate('platform-dst-tokens-finesse');
+	const { container } = render(<Select {...BASIC_PROPS} />);
+
+	const indicator = container.querySelector('.react-select__dropdown-indicator')!;
+	expect(indicator).toHaveCompiledCss('color', 'var(--ds-icon,#292a2e)');
+	expect(indicator).toHaveCompiledCss('color', 'var(--ds-icon,#292a2e)', { target: ':hover' });
+});
+
+test('disabled dropdown chevron keeps the disabled icon token on hover when Finesse is enabled', () => {
+	passGate('platform-dst-tokens-finesse');
+	const { container } = render(<Select {...BASIC_PROPS} isDisabled />);
+
+	const indicator = container.querySelector('.react-select__dropdown-indicator')!;
+	expect(indicator).toHaveCompiledCss('color', 'var(--ds-icon-disabled,#080f214a)');
+	expect(indicator).toHaveCompiledCss('color', 'var(--ds-icon-disabled,#080f214a)', {
+		target: ':hover',
+	});
+});
+
+test('dropdown chevron keeps the text token when Finesse is disabled', () => {
+	failGate('platform-dst-tokens-finesse');
+	const { container } = render(<Select {...BASIC_PROPS} />);
+
+	const indicator = container.querySelector('.react-select__dropdown-indicator')!;
+	expect(indicator).toHaveCompiledCss('color', 'var(--ds-text-subtle,#505258)');
+});
+
+test('clear indicator uses icon tokens when Finesse is enabled', () => {
+	passGate('platform-dst-tokens-finesse');
+	const { container } = render(<Select {...BASIC_PROPS} isClearable value={OPTIONS[0]} />);
+
+	const indicator = container.querySelector('.react-select__clear-indicator')!;
+	expect(indicator).toHaveCompiledCss('color', 'var(--ds-icon-subtle,#505258)');
+	expect(indicator).toHaveCompiledCss('color', 'var(--ds-icon,#292a2e)', { target: ':hover' });
+});
+
+test('select with dropdown and clear indicators is accessible when Finesse is enabled', async () => {
+	passGate('platform-dst-tokens-finesse');
+	const { container } = render(
+		<Select {...BASIC_PROPS} aria-label="Fruit" isClearable value={OPTIONS[0]} />,
+	);
+
+	await expect(container).toBeAccessible();
+});
+
 test('instanceId prop > to have instanceId as id prefix for the select components', () => {
 	render(<Select {...BASIC_PROPS} menuIsOpen instanceId={'custom-id'} />);
 	expect(screen.getByTestId(`${testId}-select--input`).id).toContain('custom-id');
